@@ -3,9 +3,12 @@
 #if defined(DATAMUNGE_ENABLE_DATA_ASSETS) && defined(DATAMUNGE_ENABLE_HDF5)
 #include <H5Cpp.h>
 
-#include <dm/dm.hpp>
+#include <datamunge/nn/io.hpp>
+#include <datamunge/nn/ops.hpp>
 #include <filesystem>
 #include <iostream>
+#include <string>
+#include <vector>
 
 #include "preparation.hpp"
 
@@ -17,7 +20,7 @@ int datamunge::datasets::detail::prepare_style(int argc, char** argv) {
   try {
     if (argc != 2)
       throw std::invalid_argument("expected style source/cache directory");
-    namespace n                      = dm::nn;
+    namespace n                      = datamunge::nn;
     const std::filesystem::path root = argv[1];
     for (int version : {16, 19}) {
       H5::H5File file(

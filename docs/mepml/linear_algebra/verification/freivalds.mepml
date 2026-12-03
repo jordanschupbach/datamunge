@@ -35,7 +35,6 @@ Every round computes three products: Br, A(Br), and Cr.
 
 ```{cpp, results="markdown", file="figures/freivalds_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const dm::algorithms::FreivaldsMatrix a{{1,2},{3,4}},b{{1,0},{0,1}},c{{2,2},{3,4}};
@@ -124,7 +123,6 @@ IID sampling design or confidence intervals.
 
 ```{cpp, results="markdown", file="figures/freivalds_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto f=dm::algorithms::freivalds_example_matrices();
@@ -215,7 +213,6 @@ floating test and are not independent exact-arithmetic oracles.
 
 ```{cpp, results="markdown", file="figures/freivalds_numerical.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const dm::algorithms::FreivaldsMatrix a{{1e16,1,-1e16}},b{{1,1},{1,0},{1,1}},c{{1,0}};
@@ -281,7 +278,6 @@ after all three matvecs for its round have been computed.
 
 ```{cpp, results="markdown", file="figures/freivalds_work.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::vector<double>x,actual,reference;
@@ -345,7 +341,6 @@ perform the requested number of empty rounds with no random draws.
 
 ```{cpp, results="markdown", file="figures/freivalds_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   dm::algorithms::FreivaldsMatrix a{{1,2},{3,4}},b{{1,0},{0,1}},c{{2,2},{3,4}};

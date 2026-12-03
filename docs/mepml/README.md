@@ -147,7 +147,10 @@ without a result cache.
 After changing an external input such as datamunge, prepared data, or an
 environment option, use `mep-mepml run --refresh-cache PATH.mepml`,
 `:MepmlRefreshCache` in the editor, or change the chunk's `cache-key=`.
-To refresh the entire collection, run `just docs-force`.
+To refresh the entire collection, run `just docs-force` (also `just force-docs`).
+Report execution defaults to one report at a time. The docs recipes and the
+website's report runner limit Nix to one local build job per invocation and two
+build cores, including when a report enters a Nix shell to build a binding.
 
 | Option | Default | Effect |
 | --- | --- | --- |
@@ -155,6 +158,7 @@ To refresh the entire collection, run `just docs-force`.
 | `DOCS_MEPML_FORCE` | `OFF` | Rerun every report and refresh cached chunk results. |
 | `DOCS_MEPML_ALLOW_FAILURES` | `OFF` | Build the site even when a block failed (the status page and a warning on the report's page still say so). |
 | `DOCS_MEPML_TIMEOUT` | `1800` | Seconds a block may run before it is stopped and counted as failed. |
+| `DOCS_MEPML_JOBS` | `1` | Reports to run concurrently. An existing setting of `0` also selects one. |
 | `DOCS_MEPML_PKG_CONFIG_PATH` | empty | `PKG_CONFIG_PATH` for the blocks. `just` passes `$DATAMUNGE_MEPML_PKG_CONFIG_PATH`; set it to `$PWD/build/mepml-pc` to build against the working tree. |
 
 mep's command line works on any report from any directory:

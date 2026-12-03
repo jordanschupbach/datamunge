@@ -629,7 +629,7 @@ int main() {
 // result_begin: markdown
 CNNClassifier (6578 parameters): training accuracy 1.000, held-out accuracy 1.000.
 
-PC1 (12.4% of variance); PC2 (11.0% of variance). 29 of 180 points lie in another class's region; 0 are misclassified.
+PC1 (12.4% of variance); PC2 (11.0% of variance). 17 of 180 points lie in another class's region; 0 are misclassified.
 \image(figures/cnn-regions.svg)
 // result_end
 \caption(Decision regions of `dm::stats::CNNClassifier` in the plane of the first two principal components of the 180 held-out bar images. Each cell is shaded by the class the network gives the image \(\bar x+s_1v_1+s_2v_2\); points are the held-out images at their scores, coloured by true orientation.)

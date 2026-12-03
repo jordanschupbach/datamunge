@@ -27,7 +27,6 @@ there is no local reimplementation of its recurrence.
 
 ```{cpp, results="markdown", file="figures/seidel_first.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto t=dm::algorithms::gauss_seidel_history({{2,-1},{-1,2}}, {1,1},1,0,16);
@@ -120,7 +119,6 @@ executed result exactly.
 
 ```{cpp, results="markdown", file="figures/seidel_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const std::vector<std::vector<double>> a{{4,-1,1},{4,-8,1},{-2,1,5}};const std::vector<double>b{7,-21,15};
@@ -191,7 +189,6 @@ The Jacobi column is the derived exact spectral radius; no Jacobi solver is run.
 
 ```{cpp, results="markdown", file="figures/seidel_rates.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  std::print("| q | exact Jacobi radius | exact Seidel radius | observed first residual ratio | residual after eight sweeps | converged |\n| ---: | ---: | ---: | ---: | ---: | --- |\n");
@@ -237,7 +234,6 @@ same transformation and may introduce a zero diagonal.
 
 ```{cpp, results="markdown", file="figures/seidel_transient.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto t=dm::algorithms::gauss_seidel_history({{1,.5},{0,1./128}}, {0,1},10,0,0);
@@ -300,7 +296,6 @@ its separate online cap on actual residual entries, including the initial one.
 
 ```{cpp, results="markdown", file="figures/seidel_work.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  std::vector<double>dims,off,resprod;std::print("| n | assigned coordinates | off-diagonal products | residual products | norm evaluations | actual history entries |\n| ---: | ---: | ---: | ---: | ---: | ---: |\n");

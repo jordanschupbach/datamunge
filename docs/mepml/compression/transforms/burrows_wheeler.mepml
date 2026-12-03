@@ -299,13 +299,13 @@ int main() {
 // result_begin: markdown
 | unary input bytes n | actual rotation comparisons C | actual byte-pair tests B | checked n*C | full-equality comparisons | inverse writes |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 14 | 112 | 112 | 14 | 8 |
-| 16 | 30 | 480 | 480 | 30 | 16 |
-| 32 | 101 | 3232 | 3232 | 101 | 32 |
-| 64 | 307 | 19648 | 19648 | 307 | 64 |
-| 128 | 797 | 102016 | 102016 | 797 | 128 |
-| 256 | 1967 | 503552 | 503552 | 1967 | 256 |
-| 512 | 4689 | 2400768 | 2400768 | 4689 | 512 |
+| 8 | 12 | 96 | 96 | 12 | 8 |
+| 16 | 32 | 512 | 512 | 32 | 16 |
+| 32 | 80 | 2560 | 2560 | 80 | 32 |
+| 64 | 192 | 12288 | 12288 | 192 | 64 |
+| 128 | 448 | 57344 | 57344 | 448 | 128 |
+| 256 | 1024 | 262144 | 262144 | 1024 | 256 |
+| 512 | 2304 | 1179648 | 1179648 | 2304 | 512 |
 \image(figures/bwt_comparison_work.svg)
 // result_end
 \caption(All logarithms are applied explicitly to positive observed counts. The gap between byte tests and comparator calls is exactly log2(n). The inverse curve counts writes, without claiming that LF construction or metadata operations take zero time.)

@@ -2,10 +2,15 @@
 #include "preparation.hpp"
 /// @file ocr.cpp
 /// @brief Tensor original-image word cropping from checked human annotation metadata.
-#include <dm/dm.hpp>
+#include <datamunge/nn/ocr_data.hpp>
+#include <datamunge/nn/parallel.hpp>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 /// @brief Prepare43/7/6 source-image-disjoint human word tensors.
 /// @param argc Three arguments are required.
@@ -15,7 +20,7 @@ int datamunge::datasets::detail::prepare_ocr(int argc, char** argv) {
   try {
     if (argc != 3)
       throw std::invalid_argument("expected OCR metadata/cache and original image directories");
-    namespace n = dm::nn;
+    namespace n = datamunge::nn;
     namespace m = n::models;
     n::set_num_threads(2);
     const std::filesystem::path root = argv[1], images = argv[2];

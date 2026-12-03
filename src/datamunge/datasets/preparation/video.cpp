@@ -2,15 +2,23 @@
 /// @brief Native video tensor preparation from verified source metadata.
 #ifdef DATAMUNGE_ENABLE_DATA_ASSETS
 #include <datamunge/image/read_image.hpp>
-#include <dm/dm.hpp>
+#include <datamunge/image/read_image.hpp>
+#include <datamunge/nn/image_io.hpp>
+#include <datamunge/nn/image_ops.hpp>
+#include <datamunge/nn/io.hpp>
+#include <datamunge/nn/ops.hpp>
+#include <datamunge/nn/parallel.hpp>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <string>
+#include <vector>
 
 #include "preparation.hpp"
 int datamunge::datasets::detail::prepare_video(int argc, char** argv) {
   try {
-    namespace n = dm::nn;
+    namespace n = datamunge::nn;
     n::set_num_threads(2);
     if (argc != 2)
       return 1;
@@ -24,7 +32,7 @@ int datamunge::datasets::detail::prepare_video(int argc, char** argv) {
       for (int i = 0; i < 16; ++i) {
         input >> path;
         const auto rgb =
-            n::from_image(dm::image::read_image((root / path).string())).to(n::DType::Float32);
+            n::from_image(datamunge::image::read_image((root / path).string())).to(n::DType::Float32);
         frames.push_back(n::resize_bilinear(n::expand_dims(rgb, 0), {32, 32}) / 255.);
       }
       parts[split]["rgb"].push_back(n::expand_dims(n::concat(frames, 0), 0));

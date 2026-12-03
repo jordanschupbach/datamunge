@@ -29,7 +29,6 @@ coordinates are zero placeholders.
 
 ```{cpp, results="markdown", file="figures/gaussian_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto t=dm::algorithms::gaussian_elimination_trace({{1,1},{2,3}},{3,8},73);
@@ -98,7 +97,6 @@ integer, which would hide entries such as 0.2 and 0.667.
 
 ```{cpp, results="markdown", file="figures/gaussian_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto f=dm::algorithms::gaussian_elimination_example();
@@ -163,7 +161,6 @@ are O(n⁴). The following plot measures counts, not elapsed time.
 
 ```{cpp, results="markdown", file="figures/gaussian_work.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  std::vector<double>x,updates,pairs,history;
@@ -219,7 +216,6 @@ when coefficient growth is large.
 
 ```{cpp, results="markdown", file="figures/gaussian_growth.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  std::vector<double>x,observed,formula;
@@ -273,7 +269,6 @@ linalg::backward_error(), which uses Frobenius/2-norm units.
 
 ```{cpp, results="markdown", file="figures/gaussian_residual.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const dm::algorithms::GaussianMatrix a{{1,0},{0,1e-10}};const std::vector<double>b{1,1e-10};
@@ -332,7 +327,6 @@ quota discount. Shape/finite/control validation precedes admission.
 
 ```{cpp, results="markdown", file="figures/gaussian_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const dm::algorithms::GaussianMatrix tiny{{1e-13,0},{0,1e-13}};const std::vector<double>rhs{1e-13,2e-13};

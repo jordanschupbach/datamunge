@@ -25,7 +25,6 @@ All vertices read the same positions during force accumulation and move afterwar
 
 ```{cpp, results="markdown", file="figures/force_directed_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const std::vector<dm::algorithms::Point2D> initial{{-.25,0},{.25,0}};const std::vector<std::pair<std::size_t,std::size_t>> edges{{0,1}};
@@ -100,7 +99,6 @@ The figure uses undirected paths, so its links carry no arrowheads.
 
 ```{cpp, results="markdown", file="figures/force_directed_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto edges=dm::algorithms::force_directed_layout_example_edges();const auto p=dm::algorithms::force_directed_layout(4,edges,500,7);
@@ -116,13 +114,13 @@ int main(){
 }
 ```
 // result_begin: markdown
--0.56251 0.82679
--0.199704 0.29353
-0.199714 -0.293544
-0.562501 -0.826776
+-0.56248 0.826745
+-0.199636 0.29343
+0.199606 -0.293385
+0.56251 -0.82679
 
 Original work: 3000 pair visits; 1500 attraction visits; 2000 moves; 8 uniform variates.
-Final geometry: centroid (0.000000, -0.000000); maximum centered radius 1.000000; mean edge length 0.666661.
+Final geometry: centroid (-0.000000, -0.000000); maximum centered radius 1.000000; mean edge length 0.666649.
 \image(figures/force_directed_original.svg)
 // result_end
 \caption(The original path is centered and scaled after500 sweeps. Equal diagram scales on x and y preserve the geometry; its original actual coordinates are printed above.)
@@ -166,7 +164,6 @@ uses only raw states, before final normalization changes the fixed-k potential.
 
 ```{cpp, results="markdown", file="figures/force_directed_history.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto edges=dm::algorithms::force_directed_layout_example_edges();const auto t=dm::algorithms::force_directed_layout_trace(4,edges,500,7);std::vector<double> x,potential,step_x,temperature,movement;
@@ -182,9 +179,9 @@ int main(){
 }
 ```
 // result_begin: markdown
-Actual history: 500 frames; 244 potential increases; largest raw movement 0.100000; last temperature 0.000200.
-Raw initial potential 2.228310; raw final potential 0.567830; normalized output potential 0.576076.
-Normalization metadata: mean (-0.155235, 0.082650); raw scale 0.943124.
+Actual history: 500 frames; 241 potential increases; largest raw movement 0.100000; last temperature 0.000200.
+Raw initial potential 2.228310; raw final potential 0.567831; normalized output potential 0.576062.
+Normalization metadata: mean (-0.150226, 0.075286); raw scale 0.942410.
 \image(figures/force_directed_history.svg)
 // result_end
 \caption(The left panel measures raw-state potential; the right compares the actual largest movement with its temperature cap. A fixed iteration budget ends the run without a convergence or optimality certificate.)
@@ -201,7 +198,6 @@ from the capped motion. Three attractive records can reverse the net direction.
 
 ```{cpp, results="markdown", file="figures/force_directed_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   using Points=std::vector<dm::algorithms::Point2D>;using Edges=std::vector<std::pair<std::size_t,std::size_t>>;const Points initial{{-.25,0},{.25,0}};
@@ -251,7 +247,6 @@ executed visits, not wall-clock time or cross-library performance.
 
 ```{cpp, results="markdown", file="figures/force_directed_work.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::vector<double> x,pairs,attractions;std::vector<std::string> labels;

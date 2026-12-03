@@ -136,10 +136,10 @@ int main() {
 | Rastrigin | Uniform | 7 | 256 | 1.2368699 |
 | Rastrigin | Uniform | 42 | 256 | 6.1830774 |
 | Rastrigin | Uniform | 123 | 256 | 3.2867619 |
-| Rastrigin | Latin hypercube | 1 | 256 | 2.5518287 |
-| Rastrigin | Latin hypercube | 7 | 256 | 3.0406598 |
-| Rastrigin | Latin hypercube | 42 | 256 | 4.2556627 |
-| Rastrigin | Latin hypercube | 123 | 256 | 2.107685 |
+| Rastrigin | Latin hypercube | 1 | 256 | 1.9949597 |
+| Rastrigin | Latin hypercube | 7 | 256 | 3.2986107 |
+| Rastrigin | Latin hypercube | 42 | 256 | 4.1868398 |
+| Rastrigin | Latin hypercube | 123 | 256 | 2.1663233 |
 | Rastrigin | Sobol | 1 | 256 | 6.1041443 |
 | Rastrigin | Sobol | 7 | 256 | 2.4065538 |
 | Rastrigin | Sobol | 42 | 256 | 3.855738 |
@@ -152,10 +152,10 @@ int main() {
 | Rotated quadratic | Uniform | 7 | 256 | 0.49234342 |
 | Rotated quadratic | Uniform | 42 | 256 | 2.243481 |
 | Rotated quadratic | Uniform | 123 | 256 | 0.80268756 |
-| Rotated quadratic | Latin hypercube | 1 | 256 | 0.77000502 |
-| Rotated quadratic | Latin hypercube | 7 | 256 | 1.077408 |
-| Rotated quadratic | Latin hypercube | 42 | 256 | 0.61513903 |
-| Rotated quadratic | Latin hypercube | 123 | 256 | 0.97087743 |
+| Rotated quadratic | Latin hypercube | 1 | 256 | 1.9756569 |
+| Rotated quadratic | Latin hypercube | 7 | 256 | 0.70265929 |
+| Rotated quadratic | Latin hypercube | 42 | 256 | 0.81071732 |
+| Rotated quadratic | Latin hypercube | 123 | 256 | 1.6591925 |
 | Rotated quadratic | Sobol | 1 | 256 | 0.37467131 |
 | Rotated quadratic | Sobol | 7 | 256 | 1.5930369 |
 | Rotated quadratic | Sobol | 42 | 256 | 0.86549186 |

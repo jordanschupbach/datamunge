@@ -121,7 +121,7 @@ dm::graphics::RLayout::create(1, 2).size(1250, 470)
 }
 ```
 // result_begin: markdown
-Validation accuracy is highest at k = 13 (0.960 ± 0.023); the one-standard-error rule picks k = 25 (0.940).
+Validation accuracy is highest at k = 9 (0.967 ± 0.018); the one-standard-error rule picks k = 25 (0.953).
 \image(figures/selection_curves.svg)
 // result_end
 \caption(Left: training and 10-fold validation accuracy of 5-nearest neighbours against the number of training flowers, with ±1 SD ribbons over folds. Right: training accuracy and validation accuracy ± standard error against \(k\), with the best value (red line) and the one-standard-error choice (grey line).)
@@ -194,8 +194,8 @@ dm::graphics::RLayout::create(1, 2).size(1250, 440)
 // result_begin: markdown
 | comparison | mean difference | corrected 95% interval | p |
 | :--- | ---: | :---: | ---: |
-| 5-NN − LDA | -0.0267 | [-0.0624, +0.0091] | 0.126 |
-| 25-NN − LDA | -0.0267 | [-0.0851, +0.0318] | 0.329 |
+| 5-NN − LDA | -0.0333 | [-0.0699, +0.0032] | 0.069 |
+| 25-NN − LDA | -0.0400 | [-0.0884, +0.0084] | 0.095 |
 \image(figures/selection_compare.svg)
 // result_end
 \caption(Left: accuracy of each classifier on each of the ten folds as boxes and points, with grey lines joining the same fold across models and the mean accuracy in each label. Right: Nadeau–Bengio corrected 95% intervals for each model's accuracy minus that of LDA. Grey means the interval covers zero.)
@@ -286,7 +286,7 @@ dm::graphics::RLayout::create(1, 3).size(1700, 520)
 }
 ```
 // result_begin: markdown
-Best random-search trial: 0.967 (k = 4, 2 measurements).
+Best random-search trial: 0.973 (k = 4, 2 measurements).
 \image(figures/selection_search.svg)
 // result_end
 \caption(Left: 5-fold accuracy over the grid of \(k\) and the number of measurements, with the best cell outlined. Centre: each random-search trial's accuracy and the best so far. Right: the same trials in parallel coordinates, coloured by accuracy.)
@@ -344,7 +344,7 @@ s::plot_nested_cv(nested, "k").save_svg("build/selection_nested.svg");
 }
 ```
 // result_begin: markdown
-Nested cross-validated accuracy of tuning k on four measurements: 0.953; selected k per outer fold: 9 5 9 1 5.
+Nested cross-validated accuracy of tuning k on four measurements: 0.953; selected k per outer fold: 5 3 3 5 3.
 \image(figures/selection_nested.svg)
 // result_end
 \caption(Nested cross-validation of \(k\): left, each outer fold's accuracy with the selected \(k\) and the mean ± standard error; right, the inner cross-validation curve of every outer fold with its chosen \(k\) marked.)

@@ -27,7 +27,6 @@ API nevertheless pays for old-field discovery and a separate full comparison.
 
 ```{cpp, results="markdown", file="figures/generation_first.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const dm::algorithms::ObjectGraph g{3,{{1},{},{}},{0},{}};const std::vector<int>ages{1,0,0};const auto t=dm::algorithms::minor_gc_trace(g,ages,0);
@@ -102,7 +101,6 @@ never pops it.
 
 ```{cpp, results="markdown", file="figures/generation_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto input=dm::algorithms::generational_chain_example(4,1,7);const auto t=dm::algorithms::minor_gc_trace(input.graph,input.generations,0);const auto legacy=dm::algorithms::minor_gc(input.graph,input.generations);
@@ -159,7 +157,6 @@ source’s root reachability. Minor retention can consequently exceed full liven
 
 ```{cpp, results="markdown", file="figures/generation_floating.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  dm::algorithms::ObjectGraph g{3,{{1},{2},{}},{0},{}};const std::vector<int>ages{1,0,0};
@@ -201,7 +198,6 @@ ages would require rebuilding or updating the boundary index under a separate AP
 
 ```{cpp, results="markdown", file="figures/generation_barrier.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const dm::algorithms::ObjectGraph g{4,{{0,0},{2},{},{}},{0},{}};const std::vector<int>ages{1,0,0,1};dm::algorithms::GenerationalHeap heap(g,ages);
@@ -257,7 +253,6 @@ collection expensive even with few young objects.
 
 ```{cpp, results="markdown", file="figures/generation_scaling.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  std::vector<double>x,eager_y,maintained_y;std::print("| old objects | eager old fields | eager full visits | setup old fields | maintained slots | maintained young visits | maintained young classifications |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n");
@@ -310,7 +305,6 @@ allocation; one original seven-object example requires cap 7 and rejects 6.
 
 ```{cpp, results="markdown", file="figures/generation_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const dm::algorithms::ObjectGraph one{1,{{}},{0},{}};const auto observed=dm::algorithms::minor_gc_trace(one,{0},0);bool trace_denied=false;try{(void)dm::algorithms::minor_gc_trace(one,{0},7);}catch(const std::length_error&){trace_denied=true;}

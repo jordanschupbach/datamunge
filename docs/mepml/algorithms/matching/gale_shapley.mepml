@@ -30,7 +30,6 @@ The incumbent and newly-free columns use none when no such proposer exists.
 
 ```{cpp, results="markdown", file="figures/gale_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const dm::algorithms::StablePreferences p{{0,1},{0,1}},r{{1,0},{0,1}};
@@ -122,7 +121,6 @@ portable. Keep the rows or the toolchain when exact numeric reproduction matters
 
 ```{cpp, results="markdown", file="figures/gale_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto f=dm::algorithms::stable_matching_example_preferences();
@@ -151,22 +149,22 @@ int main(){
 // result_begin: markdown
 | agent ID | resident preference row | hospital preference row |
 | ---: | --- | --- |
-| 0 | [3, 2, 1, 4, 0] | [4, 0, 2, 3, 1] |
-| 1 | [0, 1, 3, 4, 2] | [2, 3, 0, 4, 1] |
-| 2 | [3, 1, 4, 2, 0] | [3, 2, 4, 0, 1] |
-| 3 | [0, 3, 2, 4, 1] | [2, 3, 1, 4, 0] |
-| 4 | [1, 4, 0, 3, 2] | [2, 1, 3, 4, 0] |
+| 0 | [4, 1, 2, 0, 3] | [1, 4, 2, 0, 3] |
+| 1 | [1, 3, 4, 0, 2] | [3, 0, 1, 2, 4] |
+| 2 | [4, 2, 1, 3, 0] | [2, 1, 0, 4, 3] |
+| 3 | [4, 0, 2, 1, 3] | [3, 1, 2, 0, 4] |
+| 4 | [4, 2, 3, 1, 0] | [2, 3, 1, 0, 4] |
 
 | resident | hospital when residents propose | resident rank | hospital when hospitals propose | resident rank |
 | ---: | ---: | ---: | ---: | ---: |
-| 0 | 2 | 2 | 1 | 3 |
-| 1 | 4 | 4 | 4 | 4 |
-| 2 | 3 | 1 | 3 | 1 |
-| 3 | 0 | 1 | 2 | 3 |
-| 4 | 1 | 1 | 0 | 3 |
+| 0 | 1 | 2 | 2 | 3 |
+| 1 | 3 | 2 | 3 | 2 |
+| 2 | 4 | 1 | 4 | 1 |
+| 3 | 0 | 2 | 1 | 4 |
+| 4 | 2 | 2 | 0 | 5 |
 
-Resident-proposing: proposals 9; mean resident rank 1.80; resident first choices 3; mean hospital rank 3.00; stable true.
-Hospital-proposing: proposals 8; mean resident rank 2.80; resident first choices 1; mean hospital rank 1.60; stable true.
+Resident-proposing: proposals 9; mean resident rank 1.80; resident first choices 1; mean hospital rank 2.80; stable true.
+Hospital-proposing: proposals 9; mean resident rank 3.00; resident first choices 1; mean hospital rank 1.80; stable true.
 \image(figures/gale_original.svg)
 // result_end
 \caption(Both outcomes are stable, but each resident is weakly better off under resident-proposing deferred acceptance. The displayed means are ordinal summaries of this synthetic profile, not calibrated utility.)
@@ -203,7 +201,6 @@ or that ordinal mean rank is the unique objective of a matching policy.
 
 ```{cpp, results="markdown", file="figures/gale_stable_set.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const dm::algorithms::StablePreferences p{{0,1,2},{1,2,0},{2,0,1}},r{{1,2,0},{2,0,1},{0,1,2}};
@@ -264,7 +261,6 @@ history, while the ordinary FIFO/maps themselves need only linear state.
 
 ```{cpp, results="markdown", file="figures/gale_work.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::vector<double>x,best_y,common_y,rank_y;
@@ -335,7 +331,6 @@ candidate-count limits. These limits do not share the units of the trace quota.
 
 ```{cpp, results="markdown", file="figures/gale_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   dm::algorithms::StablePreferences p{{0,1},{0,1}},r{{1,0},{0,1}};

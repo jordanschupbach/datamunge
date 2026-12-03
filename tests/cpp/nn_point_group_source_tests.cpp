@@ -1,4 +1,6 @@
+#include <datamunge/datasets/download.hpp>
 #include <dm/dm.hpp>
+#include <filesystem>
 #include <gtest/gtest.h>
 #include "../fixtures/nn_point_geometry_reference.hpp"
 
@@ -6,7 +8,11 @@ TEST(PointGeometrySource, EveryActualCompactCadGroupAtBothSetAbstractionLevels) 
   namespace n = dm::nn;
   namespace m = n::models;
   n::NoGradGuard guard;
-  const auto pools = m::LoadPoints("build/cnn-datasets/modelnet");
+  const std::filesystem::path local = "build/cnn-datasets/modelnet";
+  const auto root = std::filesystem::exists(local)
+                        ? local
+                        : std::filesystem::path(dm::datasets::data_home()) / "modelnet";
+  const auto pools = m::LoadPoints(root);
   int objects = 0;
   for (const auto &pool : pools)
     for (std::int64_t row = 0; row < pool.xyz.size(0); ++row) {

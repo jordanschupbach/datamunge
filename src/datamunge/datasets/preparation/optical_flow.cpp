@@ -2,10 +2,15 @@
 #include "preparation.hpp"
 /// @file optical_flow.cpp
 /// @brief Tensor original Middlebury ingress and predetermined family-disjoint64px cropping.
-#include <dm/dm.hpp>
+#include <datamunge/nn/flow_data.hpp>
+#include <datamunge/nn/parallel.hpp>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 /// @brief Prepare64 aligned observed/GT crops and source-coordinate metadata.
 /// @param argc Exactly two arguments are required.
@@ -15,7 +20,7 @@ int datamunge::datasets::detail::prepare_optical_flow(int argc, char** argv) {
   try {
     if (argc != 2)
       throw std::invalid_argument("expected Middlebury scene/cache directory");
-    namespace n = dm::nn;
+    namespace n = datamunge::nn;
     namespace m = n::models;
     n::set_num_threads(2);
     const std::filesystem::path root = argv[1];

@@ -255,14 +255,14 @@ int main() {
 // result_begin: markdown
 | position n | 8 digits from n | 8 digits from n + 1 | digits that agree | time (ms) |
 | ---: | --- | --- | ---: | ---: |
-| 100 | 29B7C97C | 9B7C97C5 | 8 | 0.0268 |
-| 1000 | 49F1C09B | 9F1C09B0 | 8 | 0.244 |
-| 10000 | 8AC8FCFB | AC8FCFB8 | 8 | 2.99 |
-| 100000 | 35EA16C4 | 5EA16C40 | 8 | 51.4 |
-| 1000000 | 6C65E52C | C65E52CB | 8 | 369 |
-| 10000000 | 7AF5863E | AF5863EF | 8 | 3.84e+03 |
+| 100 | 29B7C97C | 9B7C97C5 | 8 | 3 |
+| 1000 | 49F1C09B | 9F1C09B0 | 8 | 0.177 |
+| 10000 | 8AC8FCFB | AC8FCFB8 | 8 | 4.84 |
+| 100000 | 35EA16C4 | 5EA16C40 | 8 | 61.4 |
+| 1000000 | 6C65E52C | C65E52CB | 8 | 1.08e+03 |
+| 10000000 | 7AF5863E | AF5863EF | 8 | 1.22e+04 |
 
-Slope of log time against log n over the last two decades: 0.94.
+Slope of log time against log n over the last two decades: 1.15.
 \image(figures/bbp_cost.svg)
 // result_end
 

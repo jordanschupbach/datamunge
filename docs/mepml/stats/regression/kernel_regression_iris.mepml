@@ -390,10 +390,9 @@ attraction of apparent interpolation at tiny h.
 ```{cpp, results="markdown", file="figures/kreg_known_function.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
 int main() {
-    const auto x =
-        dm::seql(0, 1, 31), truth =
-        dm::sin(x * (2 * std::acos(-1.0))), y =
-        truth + .2 * dm::cos(x * (20 * std::acos(-1.0)));
+    const auto x = dm::seql(0, 1, 31);
+    const auto truth = dm::sin(x * (2 * std::acos(-1.0)));
+    const auto y = truth + .2 * dm::cos(x * (20 * std::acos(-1.0)));
     dm::dstruct::DataFrame d;
     d.add_column("x", x.values());
     d.add_column("y", y.values());

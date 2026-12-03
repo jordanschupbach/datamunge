@@ -1,16 +1,24 @@
 /// @file two_stream.cpp
 /// @brief Native two_stream tensor preparation from verified source metadata.
 #ifdef DATAMUNGE_ENABLE_DATA_ASSETS
+#include <cmath>
 #include <datamunge/image/read_image.hpp>
-#include <dm/dm.hpp>
+#include <datamunge/nn/image_io.hpp>
+#include <datamunge/nn/image_ops.hpp>
+#include <datamunge/nn/optim.hpp>
+#include <datamunge/nn/parallel.hpp>
+#include <datamunge/nn/two_stream_models.hpp>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <print>
+#include <string>
+#include <vector>
 
 #include "preparation.hpp"
 int datamunge::datasets::detail::prepare_two_stream(int argc, char** argv) {
   try {
-    namespace n = dm::nn;
+    namespace n = datamunge::nn;
     namespace m = n::models;
     n::set_num_threads(2);
     if (argc != 2)
@@ -27,7 +35,7 @@ int datamunge::datasets::detail::prepare_two_stream(int argc, char** argv) {
       for (int i = 0; i < 11; ++i) {
         input >> path;
         const auto rgb =
-            n::from_image(dm::image::read_image((root / path).string())).to(n::DType::Float32);
+            n::from_image(datamunge::image::read_image((root / path).string())).to(n::DType::Float32);
         frames.push_back(n::resize_bilinear(n::expand_dims(rgb, 0), {96, 96}) / 255.);
       }
       const auto rgb  = n::concat(frames, 0);

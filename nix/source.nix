@@ -63,10 +63,13 @@ let
 
     # Measurement/editor-audit tooling is never executed by core/binding package builds.
     # Updating benchmark metadata or hover expectations must not rebuild the library.
+    (under "scripts/benchmark_build.py")
+    (under "scripts/native_build.py")
     (under "scripts/benchmark_fruit_render.py")
     (under "scripts/benchmark_fruit_render_gpu.py")
     (under "scripts/benchmark_fruit_wrist.py")
     (under "scripts/check_documentation_hover.py")
+    (under "scripts/website")
 
     # report / notebook / plot output anywhere in the tree
     (fs.fileFilter (

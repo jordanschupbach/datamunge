@@ -2,18 +2,26 @@
 /// @brief Native pose tensor preparation from verified source metadata.
 #ifdef DATAMUNGE_ENABLE_DATA_ASSETS
 #include <datamunge/image/jpeg.hpp>
-#include <dm/dm.hpp>
+#include <datamunge/nn/autograd.hpp>
+#include <datamunge/nn/image_io.hpp>
+#include <datamunge/nn/image_ops.hpp>
+#include <datamunge/nn/io.hpp>
+#include <datamunge/nn/ops.hpp>
+#include <datamunge/nn/parallel.hpp>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
 #include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 #include "preparation.hpp"
 
 /// @brief Private source ingress and tensor preparation helpers.
 namespace {
-namespace n = dm::nn;
+namespace n = datamunge::nn;
 /// @brief Own original decoded RGB and unmodified YOLO person annotation ingress.
 struct SourceFrame {
   n::Tensor rgb;         ///< Original Float32[1,H,W,3] byte-valued JPEG decode.
@@ -27,9 +35,9 @@ struct SourceFrame {
 /// @return Owning image/annotation ingress without resize or coordinate arithmetic.
 SourceFrame
 ReadFrame(const std::filesystem::path& image, const std::filesystem::path& labels, int id) {
-  dm::image::JpegDecodeOptions options;
+  datamunge::image::JpegDecodeOptions options;
   options.channels = 3;
-  const auto rgb = n::expand_dims(n::from_image(dm::image::read_jpeg(image.string(), options)), 0);
+  const auto rgb = n::expand_dims(n::from_image(datamunge::image::read_jpeg(image.string(), options)), 0);
   std::ifstream       stream(labels);
   std::vector<double> values;
   std::string         line;

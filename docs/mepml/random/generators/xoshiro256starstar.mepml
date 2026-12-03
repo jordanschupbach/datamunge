@@ -298,8 +298,8 @@ int main() {
     const auto waiting =
         dm::datasets::faithful().get_column("waiting").values();
     dm::random::Xoshiro256StarStar rng(2026);
-    const auto result =
-        dm::stats::Bootstrap({5000, 0.95, 42}).run(waiting, dm::mean, rng);
+    const auto result = dm::stats::Bootstrap({5000, 0.95, 42}).run(
+        waiting, [](const auto& sample) { return dm::mean(sample); }, rng);
     const double n = waiting.size();
     const double exact_se = dm::sd(waiting) * std::sqrt(n - 1) / n;
     std::print("| n | mean (min) | exact conditional SE | simulated SE | simulated bias | percentile lower | percentile upper |\n" "| ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n" "| {:.0f} | {:.6f} | {:.6f} | {:.6f} | {:.6f} | {:.6f} | {:.6f} |\n",
@@ -355,8 +355,8 @@ int main() {
     std::print("| stream | estimated SE | exact conditional SE |\n| ---: | ---: | ---: |\n");
     for (int k = 0; k < 8; ++k) {
         auto stream = start;
-        const auto result =
-            dm::stats::Bootstrap({2000, 0.95, 42}).run(waiting, dm::mean, stream);
+        const auto result = dm::stats::Bootstrap({2000, 0.95, 42}).run(
+            waiting, [](const auto& sample) { return dm::mean(sample); }, stream);
         ids.push_back(k);
         se.push_back(result.standard_error);
         std::print("| {} | {:.6f} | {:.6f} |\n", k, result.standard_error, exact);

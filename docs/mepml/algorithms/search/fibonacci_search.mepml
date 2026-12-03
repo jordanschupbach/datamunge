@@ -33,7 +33,6 @@ Eytzinger layout's index convention.
 
 ```{cpp, results="markdown", file="figures/fibonacci_search_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const std::vector<int>a{1,3,5,7,9,11,13};const auto t=dm::algorithms::fibonacci_search_trace(a,9);const auto&o=t.outcome;std::print("| actual read | index | value | before (small,middle,large) | offset before | decision | after (small,middle,large) | offset after | key comparisons |\n| ---: | ---: | ---: | :--- | ---: | :--- | :--- | ---: | ---: |\n");std::set<std::size_t>visited;for(std::size_t j=0;j<t.probes.size();++j){const auto&r=t.probes[j];visited.insert(r.index);std::print("| {} | {} | {} | ({},{},{}) | {} | {} | ({},{},{}) | {} | {} |\n",j+1,r.index,r.value,r.small_before,r.middle_before,r.large_before,r.offset_before,r.decision==0?"match":r.decision>0?"upper":"lower",r.small_after,r.middle_after,r.large_after,r.offset_after,r.comparisons);}
@@ -90,7 +89,6 @@ different behavior. No equivalence of their general search trees is claimed.
 
 ```{cpp, results="markdown", file="figures/fibonacci_search_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const std::vector<int>a{1,3,5,7,9,11,13,15,17,19};std::print("| original key | found | original-array index | actual reads | key comparisons | main transitions |\n| ---: | :--- | ---: | ---: | ---: | ---: |\n");for(int key:{13,1,19,8,20}){const auto o=dm::algorithms::fibonacci_search_work(a,key);std::print("| {} | {} | {} | {} | {} | {} |\n",key,o.result.found,o.result.index,o.result.probes,o.comparisons,o.transitions);}
@@ -139,7 +137,6 @@ a nondecreasing input that stays unmodified during the search.
 
 ```{cpp, results="markdown", file="figures/fibonacci_search_edges.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const std::vector<int>a{1,3,5,7,9,11,13,15,17,19};std::print("| key | actual read | index | value | final equality check | decision | comparisons |\n| ---: | ---: | ---: | ---: | :--- | :--- | ---: |\n");auto plot=dm::graphics::RPlot::create();const std::vector<dm::graphics::RGB>colours{{37,99,235},{220,38,38}};int c=0;for(int key:{8,20}){const auto t=dm::algorithms::fibonacci_search_trace(a,key);std::vector<double>x,y;std::set<std::size_t>unique;for(std::size_t j=0;j<t.probes.size();++j){const auto&r=t.probes[j];unique.insert(r.index);std::print("| {} | {} | {} | {} | {} | {} | {} |\n",key,j+1,r.index,r.value,r.final_check,r.decision==2?"tail miss":r.decision==0?"match":r.decision>0?"upper":"lower",r.comparisons);x.push_back(j+1);y.push_back(r.index);if(r.final_check)plot.points({double(j+1)},{double(r.index)},"Final equality",{22,163,74},10);}std::print("\nKey {} totals: reads {}; distinct positions {}; comparisons {}; transitions {}.\n",key,t.outcome.result.probes,unique.size(),t.outcome.comparisons,t.outcome.transitions);plot.line(x,y,std::format("Key {}",key),colours[c],2).points(x,y,"",colours[c],5);++c;}
@@ -189,7 +186,6 @@ selected family does not imply a universal runtime advantage.
 
 ```{cpp, results="markdown", file="figures/fibonacci_search_census.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::print("| n | Fibonacci mean present | binary mean present | Fibonacci mean missing | binary mean missing | Fibonacci worst reads | binary worst reads | initial additions | conservative bound |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n");std::vector<double>x,fmean,bmean,fworst,bworst;for(std::size_t n:{1,2,3,5,8,10,13,21,34,55,89,144,233,377,610,987,1597,2584,4096}){std::vector<int>a(n);for(std::size_t i=0;i<n;++i)a[i]=2*i;std::size_t fp=0,bp=0,fm=0,bm=0,fx=0,bx=0;for(std::size_t i=0;i<n;++i){const auto f=dm::algorithms::fibonacci_search(a,2*i),b=dm::algorithms::binary_search(a,2*i);fp+=f.probes;bp+=b.probes;fx=std::max(fx,f.probes);bx=std::max(bx,b.probes);if(!f.found||!b.found)throw std::runtime_error("present census failed");}for(std::size_t i=0;i<=n;++i){const int key=i==0?-1:int(2*i-1);const auto f=dm::algorithms::fibonacci_search(a,key),b=dm::algorithms::binary_search(a,key);fm+=f.probes;bm+=b.probes;fx=std::max(fx,f.probes);bx=std::max(bx,b.probes);if(f.found||b.found)throw std::runtime_error("missing census failed");}const auto schedule=dm::algorithms::fibonacci_search_schedule(n);const auto bound=schedule.growth_steps+2;std::print("| {} | {:.6f} | {:.6f} | {:.6f} | {:.6f} | {} | {} | {} | {} |\n",n,double(fp)/n,double(bp)/n,double(fm)/(n+1),double(bm)/(n+1),fx,bx,schedule.growth_steps,bound);if(fx>bound)throw std::runtime_error("rank bound failed");x.push_back(std::log2(double(n)));fmean.push_back(double(fp)/n);bmean.push_back(double(bp)/n);fworst.push_back(fx);bworst.push_back(bx);}
@@ -245,7 +241,6 @@ history quota; capture errors expose no partial trace.
 
 ```{cpp, results="markdown", file="figures/fibonacci_search_limits.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto limit=std::size_t(std::numeric_limits<std::ptrdiff_t>::max());std::print("| hypothetical n, no array allocated | small | middle | covering large | actual growth additions |\n| ---: | ---: | ---: | ---: | ---: |\n");for(std::size_t n:std::vector<std::size_t>{0,1,10,std::size_t(1)<<(std::numeric_limits<std::size_t>::digits/2),limit}){const auto s=dm::algorithms::fibonacci_search_schedule(n);std::print("| {} | {} | {} | {} | {} |\n",n,s.small,s.middle,s.large,s.growth_steps);}

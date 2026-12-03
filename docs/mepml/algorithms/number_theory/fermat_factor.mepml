@@ -33,7 +33,6 @@ The three boxes are actual captured solver rows, rather than a local search.
 
 ```{cpp, results="markdown", file="figures/fermat_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto t=dm::algorithms::fermat_factor_trace(5959,3,3);const auto& o=t.outcome;
@@ -105,7 +104,6 @@ It is explicitly separate from the measured integer test counts.
 
 ```{cpp, results="markdown", file="figures/fermat_gaps.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::print("| original n | actual factor | cofactor | actual tests | increments |\n| ---: | ---: | ---: | ---: | ---: |\n");for(std::uint64_t n:{5959ULL,100000007ULL*100000037ULL}){const auto o=dm::algorithms::fermat_factor_work(n);std::print("| {} | {} | {} | {} | {} |\n",n,o.returned_factor,o.cofactor,o.trials,o.increments);if(!o.proper_split||static_cast<unsigned __int128>(o.returned_factor)*o.cofactor!=n)throw std::runtime_error("original split failed");}
@@ -157,7 +155,6 @@ separate operation. Odd squares succeed immediately with b=0.
 
 ```{cpp, results="markdown", file="figures/fermat_stops.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const std::vector<std::pair<std::uint64_t,std::size_t>> cases{{2,1},{10,1},{49,1},{945,1},{13,3},{13,4},{5959,1},{5959,2},{5959,3},{3000000021ULL,5000000}};std::print("| n | trial budget | stop | returned factor | known cofactor | proper split | actual tests | increments |\n| ---: | ---: | :--- | ---: | ---: | :--- | ---: | ---: |\n");for(const auto& [n,cap]:cases){const auto o=dm::algorithms::fermat_factor_work(n,cap);std::print("| {} | {} | {} | {} | {} | {} | {} | {} |\n",n,cap,dm::algorithms::fermat_stop_name(o.stop),o.returned_factor,o.cofactor,o.proper_split,o.trials,o.increments);}
@@ -217,7 +214,6 @@ range, as shown by the final 2^128−1 root check.
 
 ```{cpp, results="markdown", file="figures/fermat_width.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const std::uint64_t p=4294967295ULL,near=p*p+2;const std::vector<std::uint64_t> ns{p*p,near,UINT64_MAX};std::print("| n | exact start a | first exact difference | first floor root | stop after one test |\n| ---: | ---: | ---: | ---: | :--- |\n");for(auto n:ns){const auto t=dm::algorithms::fermat_factor_trace(n,1);const auto& r=t.rows.front();std::print("| {} | {} | {} | {} | {} |\n",n,t.outcome.start_a,dm::algorithms::uint128_text(r.difference),r.b,dm::algorithms::fermat_stop_name(t.outcome.stop));}
@@ -271,7 +267,6 @@ benchmarks or a claim that this beats general factorization methods.
 
 ```{cpp, results="markdown", file="figures/fermat_capture.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   bool quota=false;try{(void)dm::algorithms::fermat_factor_trace(5959,3,2);}catch(const std::length_error&){quota=true;}const auto admitted=dm::algorithms::fermat_factor_trace(5959,3,3);const auto noquota=dm::algorithms::fermat_factor_trace(5959,3,0);const auto work=dm::algorithms::fermat_factor_work(5959,3);

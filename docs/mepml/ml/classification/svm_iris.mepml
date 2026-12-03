@@ -810,7 +810,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-Chosen: C = 100, gamma = 0.01; cross-validated accuracy 0.981 (SE 0.012), 17.4 support vectors.
+Chosen: C = 100, gamma = 0.01; cross-validated accuracy 0.962 (SE 0.018), 17.4 support vectors.
 
 Refit on all 105 training flowers: test accuracy 0.9556 on 45 flowers.
 \image(figures/svm-grid.svg)

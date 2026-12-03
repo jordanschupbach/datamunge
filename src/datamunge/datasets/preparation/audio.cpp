@@ -1,11 +1,18 @@
 /// @file audio.cpp
 /// @brief Native audio tensor preparation from verified source metadata.
 #ifdef DATAMUNGE_ENABLE_DATA_ASSETS
-#include <dm/dm.hpp>
+#include <datamunge/nn/audio.hpp>
+#include <datamunge/nn/autograd.hpp>
+#include <datamunge/nn/io.hpp>
+#include <datamunge/nn/ops.hpp>
+#include <datamunge/nn/parallel.hpp>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 #include "preparation.hpp"
 /// @brief Convert exact original WAVs to tensor mu-law windows and held-out audio prompts.
@@ -16,7 +23,7 @@ int datamunge::datasets::detail::prepare_audio(int argc, char** argv) {
   try {
     if (argc != 2)
       throw std::invalid_argument("expected original audio source root");
-    namespace n = dm::nn;
+    namespace n = datamunge::nn;
     n::set_num_threads(2);
     n::NoGradGuard              guard;
     const std::filesystem::path root = argv[1];

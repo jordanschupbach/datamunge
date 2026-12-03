@@ -52,7 +52,6 @@ representation exact between the nodes.
 
 ```{cpp, results="markdown", file="figures/fd_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 const auto r=dm::algorithms::finite_difference_poisson_solve([](double){return 1.;},0,0,1);
@@ -99,7 +98,6 @@ the system in the report. Its exact reference is 2+3x+x(1−x)/2.
 
 ```{cpp, results="markdown", file="figures/fd_boundaries.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 const auto r=dm::algorithms::finite_difference_poisson_solve([](double){return 1.;},2,5,3);
@@ -161,7 +159,6 @@ analytical prediction for the measured error and its limiting h² coefficient π
 
 ```{cpp, results="markdown", file="figures/fd_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 constexpr double pi=std::numbers::pi_v<double>;
@@ -206,7 +203,6 @@ small error on a fixed grid: the fourth-derivative bound grows as k⁴.
 
 ```{cpp, results="markdown", file="figures/fd_resolution.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 constexpr double pi=std::numbers::pi_v<double>;
@@ -255,7 +251,6 @@ These are outputs describing one solve, without an optional iteration-history qu
 
 ```{cpp, results="markdown", file="figures/fd_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 int callbacks=0;const auto f=[&](double){++callbacks;return 1.;};

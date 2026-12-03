@@ -75,10 +75,10 @@ int main() {
 | actual first-sweep neuron | local field | sign before | sign after |
 | ---: | ---: | ---: | ---: |
 | 2 | 0.000000000 | 1 | 1 |
-| 0 | 0.000000000 | 1 | 1 |
 | 1 | -0.666666667 | 1 | -1 |
+| 0 | 0.666666667 | 1 | 1 |
 
-Actual order [2, 0, 1]; initial energy 0.333333333; final energy -1.000000000; actual sweeps 2; no-change stop true; capture units 24.
+Actual order [2, 1, 0]; initial energy 0.333333333; final energy -1.000000000; actual sweeps 2; no-change stop true; capture units 24.
 \image(figures/hopfield_tiny.svg)
 // result_end
 \caption(Local fields use the current in-place state: later neurons immediately see earlier decisions. The second sweep confirms no further computed changes.)
@@ -246,7 +246,7 @@ int main() {
 
 energy -37.96 to -49.32 over 200 decisions; 6 flips; never increases.
 
-Largest difference from the full energy at sweep ends: 1.9e-12. Flips at decisions: 15 16 31 36 37 66.
+Largest difference from the full energy at sweep ends: 1.9e-12. Flips at decisions: 16 21 25 30 32 57.
 Distinct weight values: -0.0300 -0.0100 0.0000 0.0100 0.0300.
 \image(figures/hopfield_weights_energy.svg)
 // result_end
@@ -361,10 +361,10 @@ int main() {
 | 20 | 30 | 19.233333 | 30 | 30 | 1.000000000 | 1.000000000 |
 | 25 | 30 | 25.466667 | 30 | 30 | 1.000000000 | 1.000000000 |
 | 30 | 30 | 30.900000 | 28 | 30 | 0.977666667 | 0.933333333 |
-| 35 | 30 | 34.466667 | 27 | 30 | 0.959000000 | 0.900000000 |
-| 40 | 30 | 39.833333 | 19 | 30 | 0.852666667 | 0.633333333 |
-| 45 | 30 | 45.600000 | 10 | 30 | 0.726666667 | 0.333333333 |
-| 50 | 30 | 50.600000 | 2 | 30 | 0.437666667 | 0.066666667 |
+| 35 | 30 | 34.466667 | 25 | 30 | 0.944333333 | 0.833333333 |
+| 40 | 30 | 39.833333 | 20 | 30 | 0.861000000 | 0.666666667 |
+| 45 | 30 | 45.600000 | 10 | 30 | 0.732000000 | 0.333333333 |
+| 50 | 30 | 50.600000 | 2 | 30 | 0.448000000 | 0.066666667 |
 \image(figures/hopfield_noise.svg)
 // result_end
 \caption(Both curves use the actual complete trials. No confidence band or universal storage-capacity threshold is inferred from thirty probes at each level.)

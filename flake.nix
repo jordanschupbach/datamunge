@@ -79,6 +79,7 @@
         bindingPkgs = pkgs // {
           swig = swigPkg;
         };
+        nativeBuildTools = [ pkgs.ninja pkgs.ccache ] ++ lib.optional pkgs.stdenv.isLinux pkgs.mold;
         datamunge = import ./nix/datamunge.nix { inherit pkgs; };
         # CUDA is opt-in and Linux-only; ordinary packages/shells never evaluate
         # unfree SDKs. The running host supplies the NVIDIA driver and devices.
@@ -1274,7 +1275,7 @@
         };
 
         devShells.default = pkgs.mkShell {
-          packages = [
+          packages = nativeBuildTools ++ [
 
             creplPkg
             mepPkg
@@ -1422,7 +1423,7 @@
         # NOTE: :( this ... seems to fail a lot
         devShells.cpp-tools = pkgs.mkShell {
 
-          packages = [
+          packages = nativeBuildTools ++ [
             creplPkg
             # mep-mepml runs and exports the docs' mepml reports (just docs).
             mepPkg

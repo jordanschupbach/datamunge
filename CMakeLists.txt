@@ -390,6 +390,20 @@ int main() { return std::strstr(openblas_get_config(), "USE64BITINT") ? 0 : 1; }
   endif()
 endif()
 
+# A private standard-library PCH helps clean builds. Keep sources with different
+# floating-point, ISA or preprocessor options on their own compilation paths.
+option(DATAMUNGE_PRECOMPILE_HEADERS "Precompile common C++ headers for the core" OFF)
+if(DATAMUNGE_PRECOMPILE_HEADERS AND COMMAND target_precompile_headers)
+  target_precompile_headers(${PROJECT_NAME} PRIVATE <algorithm> <cmath> <cstdint> <memory> <stdexcept> <string> <vector>)
+  foreach(source IN LISTS cxx_sources)
+    get_source_file_property(source_options "${source}" COMPILE_OPTIONS)
+    get_source_file_property(source_definitions "${source}" COMPILE_DEFINITIONS)
+    if(source_options OR source_definitions)
+      set_source_files_properties("${source}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    endif()
+  endforeach()
+endif()
+
 string(TOLOWER ${PROJECT_NAME}/version.h VERSION_HEADER_LOCATION)
 # Package the C library
 packageProject(

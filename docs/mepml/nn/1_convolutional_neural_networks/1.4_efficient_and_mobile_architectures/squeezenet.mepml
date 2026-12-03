@@ -537,10 +537,10 @@ int main() {
 }
 ```
 // result_begin: markdown
-SqueezeNet v1.0: 2500 Adam updates in 83 s of CPU training.
-SqueezeNet v1.0 + bypass: 2500 Adam updates in 70 s of CPU training.
-SqueezeNet v1.1: 2500 Adam updates in 38 s of CPU training.
-Inference device: CPU (no usable CUDA device in this build); all inference took 51.2 s.
+SqueezeNet v1.0: 2500 Adam updates in 520 s of CPU training.
+SqueezeNet v1.0 + bypass: 2500 Adam updates in 364 s of CPU training.
+SqueezeNet v1.1: 2500 Adam updates in 129 s of CPU training.
+Inference device: CPU (no usable CUDA device in this build); all inference took 170.2 s.
 8000 fit / 2000 validation / 10000 official-test rows per configuration.
 
 | configuration | parameters | best_epoch | selected_train_NLL | validation_NLL | test_NLL | test_accuracy |

@@ -32,7 +32,6 @@ the reusable native rooted-tree drawing method, rather than a hand-coded layout.
 
 ```{cpp, results="markdown", file="figures/fp_growth_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const std::vector<std::vector<std::size_t>> rows{{0,1},{0,1},{0},{1}};const std::vector<std::string> names{"bread","milk"};const auto t=dm::algorithms::fp_growth_trace(rows,2,38);
@@ -119,7 +118,6 @@ from those native records.
 
 ```{cpp, results="markdown", file="figures/fp_growth_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto rows=dm::algorithms::fp_growth_example_transactions();const auto names=dm::algorithms::fp_growth_example_labels();const auto t=dm::algorithms::fp_growth_trace(rows,2);const auto a=dm::algorithms::apriori_frequent_itemsets(rows,2),e=dm::algorithms::eclat_frequent_itemsets(rows,2);
@@ -184,7 +182,6 @@ with no separately supplied data file.
 
 ```{cpp, results="markdown", file="figures/fp_growth_titanic.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto encoded=dm::algorithms::encode_transactions(dm::datasets::titanic(),{"Pclass","Sex","Survived"});const auto t=dm::algorithms::fp_growth_trace(encoded.transactions,45);const auto a=dm::algorithms::apriori_frequent_itemsets(encoded.transactions,45),e=dm::algorithms::eclat_frequent_itemsets(encoded.transactions,45);
@@ -242,7 +239,6 @@ axis explicitly shows log2 of the untransformed result counts.
 
 ```{cpp, results="markdown", file="figures/fp_growth_work.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::vector<double>x,dense_y,disjoint_y;
@@ -311,7 +307,6 @@ Their complete-output equivalence claim requires a positive threshold.
 
 ```{cpp, results="markdown", file="figures/fp_growth_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::vector<std::vector<std::size_t>> rows{{0,1},{0,1},{0},{1}};const auto original=rows;const auto bound=std::size_t(38);bool rejected=false;try{dm::algorithms::fp_growth_trace(rows,2,bound-1);}catch(const std::length_error&){rejected=true;}const auto t=dm::algorithms::fp_growth_trace(rows,2,bound);rows[0].clear();const bool owned=t.transactions==original&&t.steps[1].base[0].weight==2;

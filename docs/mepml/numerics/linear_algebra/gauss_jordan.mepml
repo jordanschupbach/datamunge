@@ -31,7 +31,6 @@ coefficient matrix, RHS and row-interchange IDs. It does not replay the algorith
 
 ```{cpp, results="markdown", file="figures/jordan_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto t=dm::algorithms::gauss_jordan_trace({{1,1},{2,3}},{3,8},110);
@@ -114,7 +113,6 @@ The figure shows the actual inverse and A*V-I, retaining small residual values.
 
 ```{cpp, results="markdown", file="figures/jordan_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto f=dm::algorithms::gaussian_elimination_example();const auto t=dm::algorithms::gauss_jordan_trace(f.a,f.b);
@@ -190,7 +188,6 @@ events of O(n²) entries each, giving O(n⁴) copying and retained storage.
 
 ```{cpp, results="markdown", file="figures/jordan_work.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  std::vector<double>x,gaussian,jordan,history;
@@ -240,7 +237,6 @@ product errors, even though its supplied norm product is much smaller.
 
 ```{cpp, results="markdown", file="figures/jordan_above.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const dm::algorithms::GaussianMatrix a{{1,100},{0,1}};const auto t=dm::algorithms::gauss_jordan_trace(a,{101,1});
@@ -303,7 +299,6 @@ Inverse diagnostics use a separate product-row/cell quota with different units.
 
 ```{cpp, results="markdown", file="figures/jordan_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto singular=dm::algorithms::gauss_jordan_trace({{1,2},{2,4}},{1,3});

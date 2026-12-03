@@ -197,6 +197,23 @@ def test_nonlibrary_blocks_do_not_require_an_installed_package(tmp_path, monkeyp
     reports.validate_cpp_toolchain([str(source)])
 
 
+def test_report_limits_nested_nix_builds(tmp_path, monkeypatch):
+    source = tmp_path / "report.mepml"
+    status = tmp_path / "status.json"
+    monkeypatch.setenv("NIX_CONFIG", "keep-going = true\nmax-jobs = 32\ncores = 0")
+
+    def run(command, *, env, **kwargs):
+        config = dict(line.split(" = ") for line in env["NIX_CONFIG"].splitlines() if line)
+        assert config == {"keep-going": "true", "max-jobs": "1", "cores": "2"}
+        assert "--refresh-cache" in command
+        status.write_text('{"files": [{"failed": 0}]}')
+        return SimpleNamespace(returncode=0, stdout="")
+
+    monkeypatch.setattr(reports.subprocess, "run", run)
+    reports.run_report("mep-mepml", str(source), str(status), refresh_cache=True)
+    assert reports.load_status(status)["failed"] == 0
+
+
 def test_report_data_preparation_is_native_and_independent_of_checkout_scripts():
     reports = list((ROOT / "docs/mepml").rglob("*.mepml"))
     native = []

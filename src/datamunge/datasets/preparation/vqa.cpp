@@ -2,12 +2,21 @@
 /// @brief Native vqa tensor preparation from verified source metadata.
 #ifdef DATAMUNGE_ENABLE_DATA_ASSETS
 #include <datamunge/image/jpeg.hpp>
-#include <dm/dm.hpp>
+#include <datamunge/image/jpeg.hpp>
+#include <datamunge/nn/autograd.hpp>
+#include <datamunge/nn/image_io.hpp>
+#include <datamunge/nn/image_ops.hpp>
+#include <datamunge/nn/io.hpp>
+#include <datamunge/nn/ops.hpp>
+#include <datamunge/nn/parallel.hpp>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
 #include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 #include "preparation.hpp"
 
@@ -19,7 +28,7 @@ int datamunge::datasets::detail::prepare_vqa(int argc, char** argv) {
   try {
     if (argc != 2)
       throw std::invalid_argument("expected VQA metadata/cache root");
-    namespace n = dm::nn;
+    namespace n = datamunge::nn;
     n::set_num_threads(2);
     n::NoGradGuard              guard;
     const std::filesystem::path root = argv[1];
@@ -42,9 +51,9 @@ int datamunge::datasets::detail::prepare_vqa(int argc, char** argv) {
       if (parsed != tab)
         throw std::invalid_argument("invalid VQA source image ID");
       path = source_line.substr(tab + 1);
-      dm::image::JpegDecodeOptions options;
+      datamunge::image::JpegDecodeOptions options;
       options.channels    = 3;
-      const auto original = n::expand_dims(n::from_image(dm::image::read_jpeg(path, options)), 0);
+      const auto original = n::expand_dims(n::from_image(datamunge::image::read_jpeg(path, options)), 0);
       images.emplace(image_id, n::resize_bilinear(original / 255., {64, 64}).contiguous());
     }
     std::ifstream records(root / "records.tsv");

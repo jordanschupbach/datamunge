@@ -218,18 +218,16 @@ int main() {
 | (4,4) | 2 |
 | (0,4) | 3 |
 
-Original cloud: 40 points -> 8 hull vertices.
+Original cloud: 40 points -> 6 hull vertices.
 
 | hull order | input index | x | y |
 | ---: | ---: | ---: | ---: |
-| 0 | 39 | -1.831598 | -0.292127 |
-| 1 | 7 | -0.924948 | -1.975080 |
-| 2 | 16 | 0.580365 | -1.288770 |
-| 3 | 26 | 2.075783 | -0.461395 |
-| 4 | 15 | 1.972302 | 1.379471 |
-| 5 | 35 | 1.459736 | 1.935340 |
-| 6 | 33 | -0.294532 | 1.574090 |
-| 7 | 19 | -1.582805 | 1.133178 |
+| 0 | 31 | -2.574171 | 0.270910 |
+| 1 | 19 | -1.654703 | -1.538207 |
+| 2 | 15 | 2.206867 | -2.636149 |
+| 3 | 11 | 2.262291 | 0.404580 |
+| 4 | 5 | 1.151080 | 2.049057 |
+| 5 | 39 | 0.527967 | 2.286034 |
 \image(figures/convex_hull.svg)
 // result_end
 \caption(The original seeded forty-point cloud has eight hull vertices on this toolchain. Native equal coordinate scales preserve its geometry; the table rounds coordinates for display while the hull uses their full stored values.)
@@ -289,16 +287,16 @@ int main() {
 // result_begin: markdown
 | cloud | original n | distinct m | hull h | sort comparisons | exact tests | pushes | pops | peak chain |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| normal | 16 | 16 | 7 | 64 | 48 | 32 | 23 | 6 |
-| parabola | 16 | 16 | 16 | 85 | 28 | 32 | 14 | 16 |
-| normal | 32 | 32 | 8 | 199 | 110 | 64 | 54 | 8 |
-| parabola | 32 | 32 | 32 | 207 | 60 | 64 | 30 | 32 |
-| normal | 64 | 64 | 7 | 456 | 239 | 128 | 119 | 7 |
-| parabola | 64 | 64 | 64 | 440 | 124 | 128 | 62 | 64 |
-| normal | 128 | 128 | 8 | 1034 | 498 | 256 | 246 | 9 |
-| parabola | 128 | 128 | 128 | 1022 | 252 | 256 | 126 | 128 |
-| normal | 256 | 256 | 8 | 2551 | 1006 | 512 | 502 | 9 |
-| parabola | 256 | 256 | 256 | 2459 | 508 | 512 | 254 | 256 |
+| normal | 16 | 16 | 6 | 45 | 48 | 32 | 24 | 5 |
+| parabola | 16 | 16 | 16 | 45 | 28 | 32 | 14 | 16 |
+| normal | 32 | 32 | 6 | 120 | 113 | 64 | 56 | 7 |
+| parabola | 32 | 32 | 32 | 121 | 60 | 64 | 30 | 32 |
+| normal | 64 | 64 | 9 | 306 | 238 | 128 | 117 | 9 |
+| parabola | 64 | 64 | 64 | 301 | 124 | 128 | 62 | 64 |
+| normal | 128 | 128 | 9 | 736 | 492 | 256 | 245 | 8 |
+| parabola | 128 | 128 | 128 | 733 | 252 | 256 | 126 | 128 |
+| normal | 256 | 256 | 9 | 1718 | 999 | 512 | 501 | 9 |
+| parabola | 256 | 256 | 256 | 1728 | 508 | 512 | 254 | 256 |
 \image(figures/hull_work.svg)
 // result_end
 \caption(Both the small-hull normal samples and all-extreme parabola samples satisfy the actual push/pop identity and test bound. Comparison counts include the producing standard-library sort; the figure measures scan work, not wall-clock speed.)

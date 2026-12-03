@@ -5,10 +5,15 @@
 #include <H5Cpp.h>
 
 #include <cstdint>
-#include <dm/dm.hpp>
+#include <datamunge/nn/depth_data.hpp>
+#include <datamunge/nn/parallel.hpp>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <set>
+#include <string>
+#include <vector>
 
 /// @brief Private source ingress and tensor preparation helpers.
 namespace {
@@ -50,7 +55,7 @@ int datamunge::datasets::detail::prepare_depth(int argc, char** argv) {
   try {
     if (argc < 2 || argc > 3)
       throw std::invalid_argument("expected NYU cache directory and optional --inventory");
-    namespace n = dm::nn;
+    namespace n = datamunge::nn;
     namespace m = n::models;
     n::set_num_threads(2);
     const std::filesystem::path root = argv[1];

@@ -33,7 +33,6 @@ coding or decoding.
 
 ```{cpp, results="markdown", file="figures/fibonacci_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto t=dm::algorithms::fibonacci_encode_trace({10});const auto& w=t.words.front();std::print("Ten codeword: {}; payload bits {}; appended terminators {}; actual emitted bits {}.\n",dm::algorithms::exp_golomb_bit_string(t.bits),t.work.payload_bits,t.work.terminator_bits,t.work.bit_visits);std::print("Actual span: [{},{}); overlapping delimiter [{},{}); captured entries {}.\n",w.begin,w.end,w.delimiter_begin,w.end,t.captured_entries);
@@ -93,7 +92,6 @@ exact native count.
 
 ```{cpp, results="markdown", file="figures/fibonacci_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::print("| original value | native codeword | native length |\n| ---: | :--- | ---: |\n");for(std::uint64_t n:{1ULL,2ULL,3ULL,4ULL,10ULL,20ULL,50ULL,100ULL}){const auto bits=dm::algorithms::fibonacci_encode({n});std::print("| {} | {} | {} |\n",n,dm::algorithms::exp_golomb_bit_string(bits),dm::algorithms::fibonacci_code_length(n));}
@@ -155,7 +153,6 @@ following program shows valid maximum-width round trips and explicit errors.
 
 ```{cpp, results="markdown", file="figures/fibonacci_width.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::print("| coding weight index | exact native weight | exact word length |\n| ---: | ---: | ---: |\n");for(std::size_t i:{0,1,89,90,91}){const auto n=dm::algorithms::fibonacci_coding_weight(i);std::print("| {} | {} | {} |\n",i,n,dm::algorithms::fibonacci_code_length(n));}
@@ -201,7 +198,6 @@ unconditional original-boundary certificate is unsafe. The original blanket
 
 ```{cpp, results="markdown", file="figures/fibonacci_corruption.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto original=dm::algorithms::fibonacci_encode({1,2,3,4,7,10,50,100,1000,100000});std::size_t same=0,changed=0,rejected=0;for(std::size_t i=0;i<original.size();++i){auto mutated=original;mutated[i]=!mutated[i];try{const auto decoded=dm::algorithms::fibonacci_decode(mutated);if(decoded==std::vector<std::uint64_t>{1,2,3,4,7,10,50,100,1000,100000})++same;else ++changed;}catch(const std::invalid_argument&){++rejected;}catch(const std::overflow_error&){++rejected;}}
@@ -244,7 +240,6 @@ not specify byte serialization, endianness, padding or outer framing.
 
 ```{cpp, results="markdown", file="figures/fibonacci_capture.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const std::vector<std::uint64_t>values{1,2,10};const auto e=dm::algorithms::fibonacci_encode_trace(values,17),d=dm::algorithms::fibonacci_decode_trace(e.bits,17);std::print("| actual word | value | begin | overlapping delimiter begin | end | emitted length | parsed length |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n");for(std::size_t i=0;i<e.words.size();++i){const auto&w=e.words[i];const auto&v=d.words[i];std::print("| {} | {} | {} | {} | {} | {} | {} |\n",i,w.value,w.begin,w.delimiter_begin,w.end,w.end-w.begin,v.end-v.begin);}

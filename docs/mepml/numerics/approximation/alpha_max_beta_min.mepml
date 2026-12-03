@@ -445,10 +445,10 @@ int main() {
 // result_begin: markdown
 | method | ns per vector |
 | :--- | ---: |
-| std::hypot | 12.58 |
-| std::sqrt(x*x + y*y) | 2.76 |
-| alpha max beta min | 3.89 |
-| 2-line polygon | 5.03 |
+| std::hypot | 16.77 |
+| std::sqrt(x*x + y*y) | 2.68 |
+| alpha max beta min | 6.52 |
+| 2-line polygon | 38.70 |
 // result_end
 
 On the machine that built this report, the estimate was *slower* than

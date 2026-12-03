@@ -1,15 +1,22 @@
 /// @file mesh.cpp
 /// @brief Native mesh tensor preparation from verified source metadata.
 #ifdef DATAMUNGE_ENABLE_DATA_ASSETS
-#include <dm/dm.hpp>
+#include <datamunge/nn/io.hpp>
+#include <datamunge/nn/ops.hpp>
+#include <datamunge/nn/parallel.hpp>
+#include <datamunge/nn/random.hpp>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 #include "preparation.hpp"
 int datamunge::datasets::detail::prepare_mesh(int argc, char** argv) {
   try {
-    namespace n = dm::nn;
+    namespace n = datamunge::nn;
     if (argc != 2)
       return 1;
     n::set_num_threads(2);

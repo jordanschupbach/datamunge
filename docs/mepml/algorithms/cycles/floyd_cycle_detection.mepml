@@ -34,7 +34,6 @@ The ordinary Floyd and Brent results agree on tail length three and period four.
 
 ```{cpp, results="markdown", file="figures/floyd_graph.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto next=dm::algorithms::rho_successors(3,4);const dm::algorithms::CycleFunction f=[&](auto x){return next.at(x);};
@@ -81,7 +80,6 @@ be the entry, and its gap need not be the least period.
 
 ```{cpp, results="markdown", file="figures/floyd_phases.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto next=dm::algorithms::rho_successors(3,4);const auto t=dm::algorithms::floyd_cycle_trace(0,[&](auto x){return next.at(x);});
@@ -159,7 +157,6 @@ call count remains exact. The native work summaries supply the counts directly.
 
 ```{cpp, results="markdown", file="figures/floyd_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::vector<double> x,fc,bc,ratios;std::vector<std::string> labels;
@@ -213,7 +210,6 @@ are consecutive controlled integer inputs, not a fitted probabilistic trend.
 
 ```{cpp, results="markdown", file="figures/floyd_work.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::vector<double> mu,fc,bc,meeting;
@@ -260,7 +256,6 @@ costs four calls in total: three for detection and one to measure period one.
 
 ```{cpp, results="markdown", file="figures/floyd_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto next=dm::algorithms::rho_successors(3,4);const dm::algorithms::CycleFunction f=[&](auto value){return next.at(value);};

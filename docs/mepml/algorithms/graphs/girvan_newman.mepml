@@ -29,7 +29,6 @@ source directions, producing twice these conventional values.
 
 ```{cpp, results="markdown", file="figures/gn_bridge.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto graph=dm::algorithms::clique_bridge_graph();const auto b=dm::algorithms::edge_betweenness(graph.vertex_count,graph.edges);
@@ -83,7 +82,6 @@ below come from the actual executing BFS and reverse accumulation.
 
 ```{cpp, results="markdown", file="figures/gn_diamond.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const std::vector<std::pair<std::size_t,std::size_t>> edges{{0,1},{0,2},{1,3},{2,3}};const auto t=dm::algorithms::edge_betweenness_trace(4,edges);using K=dm::algorithms::GirvanNewmanEventKind;
@@ -146,7 +144,6 @@ meet its target without any betweenness computation.
 
 ```{cpp, results="markdown", file="figures/gn_batch.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto graph=dm::algorithms::clique_bridge_graph();const auto original=dm::algorithms::girvan_newman_run(6,graph.edges,2);
@@ -198,7 +195,6 @@ The layout is a separate seeded native drawing, not an input to community detect
 
 ```{cpp, results="markdown", file="figures/gn_karate.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto data=dm::datasets::karate_club();const auto n=data.node_ids.size();const auto r=dm::algorithms::girvan_newman_run(n,data.edges,2);const auto q=dm::algorithms::graph_modularity(n,data.edges,r.groups);
@@ -246,7 +242,6 @@ worse late partitions.
 
 ```{cpp, results="markdown", file="figures/gn_modularity.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto data=dm::datasets::karate_club();const auto n=data.node_ids.size();const auto t=dm::algorithms::girvan_newman_trace(n,data.edges,n,200000);using K=dm::algorithms::GirvanNewmanEventKind;
@@ -330,7 +325,6 @@ allocation, sorting comparisons, validation and arithmetic FLOPs; they are not t
 
 ```{cpp, results="markdown", file="figures/gn_work.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  std::vector<double>x,slots,searches;std::print("| clique size | vertices | edges | bridge conventional score | scored batches | source slots | dependency contributions | actual edge-search comparisons |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n");
@@ -371,7 +365,6 @@ double order and does not silently switch to exact arithmetic or long double.
 
 ```{cpp, results="markdown", file="figures/gn_numeric.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto finite_graph=dm::algorithms::layered_graph(60,2);const auto finite=dm::algorithms::girvan_newman_run(finite_graph.vertex_count,finite_graph.edges,2);const auto large=dm::algorithms::layered_graph(1030,2);const auto original_edges=large.edges;bool rejected=false;
@@ -422,7 +415,6 @@ source/node/edge ingress; the verified dataset accessor does not invent missing 
 
 ```{cpp, results="markdown", file="figures/gn_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto t=dm::algorithms::girvan_newman_trace(2,{{0,1}},2,33);bool rejected=false,empty_rejected=false,whole_rejected=false,invalid=false,target=false;

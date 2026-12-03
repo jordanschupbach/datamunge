@@ -46,7 +46,6 @@ the native byte kernel; it does not implement a second checksum in the report.
 
 ```{cpp, results="markdown", file="figures/fletcher_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 const auto t=dm::algorithms::fletcher16_trace(std::string("\1\2",2));
@@ -89,7 +88,6 @@ probabilities. The numerical magnitude of a packed tag is not a measure of stren
 
 ```{cpp, results="markdown", file="figures/fletcher_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 const auto t=dm::algorithms::fletcher16_trace("abcde");const auto flips=dm::algorithms::fletcher16_flip_scan("abracadabra");
@@ -145,7 +143,6 @@ the tag therefore does not independently bind a message length.
 
 ```{cpp, results="markdown", file="figures/fletcher_alias.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 const std::string zero(1,'\0'),ff(1,static_cast<char>(255));const auto c=dm::algorithms::fletcher16_replacement_scan(zero,0);
@@ -200,7 +197,6 @@ error probabilities.
 
 ```{cpp, results="markdown", file="figures/fletcher_transpositions.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 std::print("| distance | octet difference | original raw tag | swapped raw tag | predicted delta B | detected |\n| ---: | ---: | ---: | ---: | ---: | --- |\n");
@@ -256,7 +252,6 @@ values, no input view is retained, and no partial census is returned on failure.
 
 ```{cpp, results="markdown", file="figures/fletcher_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 const auto left=dm::algorithms::fletcher16("ab"),right=dm::algorithms::fletcher16("cde");

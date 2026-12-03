@@ -136,7 +136,7 @@ int main() {
 // result_begin: markdown
 | iterations | retained records | log evidence | finite-box reference | heuristic sqrt(H/N) | information | weight sum | weighted mean x | weighted mean y |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 3965 | 4265 | -4.003723167956392 | -4.153587480698637 | 0.10026777693744117 | 3.016088127592938 | 0.9999999999999308 | 1.9811613311980927 | -1.0011612928736444 |
+| 3987 | 4287 | -4.07663955371324 | -4.153587480698637 | 0.10071512450606307 | 3.0430608912815353 | 1.0000000000000053 | 2.0457400349840515 | -0.9860143813856417 |
 \image(figures/nested_original.svg)
 // result_end
 \caption(Actual dead-point and final-live weights for the original Gaussian controls.)
@@ -195,7 +195,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-240 actual proposals; 10 outside; 240 callbacks; 0 replacements not strictly above threshold.
+240 actual proposals; 19 outside; 231 callbacks; 0 replacements not strictly above threshold.
 \image(figures/nested_walk.svg)
 // result_end
 \caption(Actual accepted and rejected inside-box proposals from a fixed-budget run.)
@@ -300,7 +300,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-Fitted mean 1.144 (grid 1.150). Log evidence -6.316 (grid -6.260).
+Fitted mean 1.153 (grid 1.150). Log evidence -6.334 (grid -6.260).
 \image(figures/nested_calibration.svg)
 // result_end
 \caption(Observed calibration readings overlaid on the fitted mean from weighted nested posterior draws.)

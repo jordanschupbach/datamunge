@@ -1,12 +1,17 @@
 /// @file signals.cpp
 /// @brief Native signals tensor preparation from verified source metadata.
 #ifdef DATAMUNGE_ENABLE_DATA_ASSETS
-#include <dm/dm.hpp>
+#include <datamunge/nn/autograd.hpp>
+#include <datamunge/nn/io.hpp>
+#include <datamunge/nn/ops.hpp>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
 #include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 #include "preparation.hpp"
 /// @brief Preserve raw source numeric ingress as Float32 tensors with aligned exact row metadata.
@@ -17,7 +22,7 @@ int datamunge::datasets::detail::prepare_signals(int argc, char** argv) {
   try {
     if (argc != 3)
       throw std::invalid_argument("expected raw metadata root and output basename");
-    namespace n = dm::nn;
+    namespace n = datamunge::nn;
     n::NoGradGuard              guard;
     const std::filesystem::path root = argv[1];
     int                         time, channels, classes, train;

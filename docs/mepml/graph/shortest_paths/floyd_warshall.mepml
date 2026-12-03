@@ -29,7 +29,6 @@ Stage0 is the seeded matrix; stage k+1 has completed the sweep admitting vertex 
 
 ```{cpp, results="markdown", file="figures/floyd_warshall_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto t=dm::algorithms::floyd_warshall_trace(3,{{0,1,2.},{1,2,3.},{0,2,9.}});
@@ -94,7 +93,6 @@ labels make the original highlighted graph unambiguous.
 
 ```{cpp, results="markdown", file="figures/floyd_warshall_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto edges=dm::algorithms::floyd_warshall_example_edges();const auto result=dm::algorithms::floyd_warshall(5,edges);const auto path=dm::algorithms::reconstruct_path(result,0,2);
@@ -140,7 +138,6 @@ The next table and plots query that evidence for the original0-to2 pair.
 
 ```{cpp, results="markdown", file="figures/floyd_warshall_stages.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto t=dm::algorithms::floyd_warshall_trace(5,dm::algorithms::floyd_warshall_example_edges());std::vector<double> stage_x,cost,phase_x,counts;std::vector<std::string> labels;
@@ -185,7 +182,6 @@ to destinations1,2,3. The diagonal routes0-to0,3-to3 and4-to4 remain finite, whi
 
 ```{cpp, results="markdown", file="figures/floyd_warshall_negative.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto r=dm::algorithms::floyd_warshall(5,{{0,1,1.},{1,2,-3.},{2,1,1.},{2,3,1.}});const auto mask=dm::algorithms::floyd_warshall_unbounded_pairs(r);std::size_t affected=0;for(const auto&row:mask)affected+=std::count(row.begin(),row.end(),true);
@@ -239,7 +235,6 @@ control, with a constant cost attached to each generated arc.
 
 ```{cpp, results="markdown", file="figures/floyd_warshall_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   using Edges=std::vector<std::tuple<std::size_t,std::size_t,double>>;std::vector<double> x,dense_y,empty_y;std::vector<std::string> labels;

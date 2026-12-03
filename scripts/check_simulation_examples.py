@@ -2,6 +2,7 @@
 """Compile and execute every Doxygen example in the native compute/game/sim headers."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -13,7 +14,11 @@ def main():
     """Build one executable with isolated examples and check each printed output comment."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--compiler', default='c++')
-    parser.add_argument('--library-dir', type=Path, default=ROOT/'build/debug/tests/_deps/datamunge-build')
+    test_build = ROOT / os.environ.get("DATAMUNGE_BUILD_ROOT", "build") / "debug/tests"
+    marker = test_build / ".native-directory"
+    if marker.is_file():
+        test_build = test_build / marker.read_text()
+    parser.add_argument('--library-dir', type=Path, default=test_build/'_deps/datamunge-build')
     parser.add_argument('--out', type=Path, default=ROOT/'build/simulation-verification')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)

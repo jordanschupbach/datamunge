@@ -37,7 +37,6 @@ down was discovered first.
 
 ```{cpp, results="markdown", file="figures/flood_fill_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto t=dm::algorithms::flood_fill_trace({{1,1},{1,1}},0,0,9);
@@ -80,7 +79,6 @@ uses a shared categorical palette, so value 9 means the same color in both panel
 
 ```{cpp, results="markdown", file="figures/flood_fill_connectivity.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto input=dm::algorithms::component_checkerboard(3,3);
@@ -117,7 +115,6 @@ statistics independently measure the two binary foreground areas before painting
 
 ```{cpp, results="markdown", file="figures/flood_fill_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto input=dm::algorithms::flood_fill_example();auto output=input;
@@ -181,7 +178,6 @@ depends on geometry and discovery order, even for equal region sizes.
 
 ```{cpp, results="markdown", file="figures/flood_fill_work.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   using Grid=std::vector<std::vector<int>>;
@@ -236,7 +232,6 @@ without allocating an impossible grid or multiplying those dimensions.
 
 ```{cpp, results="markdown", file="figures/flood_fill_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   using Grid=std::vector<std::vector<int>>;bool ragged=false,quota=false;

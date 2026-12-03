@@ -221,7 +221,7 @@ class Site:
                 rep.validate_cpp_toolchain([p for p, _ in stale])
                 env = {} if a.no_pch else rep.toolchain(os.path.join(os.path.dirname(status_dir), "mepml-pch"), files,
                                                          a.mep_mepml)
-                rep.run_reports(a.mep_mepml, stale, timeout=a.timeout, jobs=a.jobs or rep.default_jobs(),
+                rep.run_reports(a.mep_mepml, stale, timeout=a.timeout, jobs=a.jobs or 1,
                                 env=env, refresh_cache=a.force)
         for path in files:
             r = rep.Report(path, rep.report_rel(path, examples))
@@ -756,8 +756,8 @@ def main():
     ap.add_argument("--run", action="store_true", help="run each changed report's code blocks with mep first")
     ap.add_argument("--force", action="store_true", help="with --run, rerun every report")
     ap.add_argument("--timeout", type=float, default=0, help="with --run, the longest a block may run (s)")
-    ap.add_argument("--jobs", "-j", type=int, default=0,
-                    help="with --run, how many reports run at once (default: one per core, as memory allows)")
+    ap.add_argument("--jobs", "-j", type=int, default=1,
+                    help="with --run, how many reports run at once (default: 1; 0 also selects 1)")
     ap.add_argument("--no-pch", action="store_true",
                     help="with --run, compile the blocks with plain g++, not clang++ with a precompiled dm.hpp")
     ap.add_argument("--status-dir", help="where each report's last run status is kept (default: OUT/../mepml-status)")

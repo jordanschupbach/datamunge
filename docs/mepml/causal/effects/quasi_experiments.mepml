@@ -13,7 +13,6 @@ the treated group after the baseline period.
 ```{cpp, results="markdown", file="figures/quasi_experiments.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
 
-namespace dm = datamunge;
 
 int main() {
     constexpr std::size_t n = 500;

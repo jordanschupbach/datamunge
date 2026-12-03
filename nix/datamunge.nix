@@ -1,5 +1,7 @@
 {
   pkgs ? import <nixpkgs> { config.allowUnfree = true; },
+  useNinja ? false,
+  usePrecompiledHeaders ? pkgs.stdenv.isLinux,
   enableCuda ? false,
   enableMujoco ? false,
   enableCublas ? false,
@@ -20,6 +22,7 @@ let
         "include"
         "src/datamunge"
         "datamunge.pc.in"
+        "datamunge-c.pc.in"
         "third_party_licenses"
         "tools/prepare_example_data.cpp"
       ];
@@ -28,7 +31,7 @@ let
     nativeBuildInputs = [
       pkgs.cmake
       pkgs.pkg-config
-    ];
+    ] ++ pkgs.lib.optional useNinja pkgs.ninja;
 
     buildInputs = [
       pkgs.clang
@@ -45,6 +48,7 @@ let
 
     cmakeFlags = [
       "-DCMAKE_CXX_COMPILER=clang++"
+      "-DDATAMUNGE_PRECOMPILE_HEADERS=${if usePrecompiledHeaders then "ON" else "OFF"}"
       "-DDATAMUNGE_ENABLE_MUJOCO=${if enableMujoco then "ON" else "OFF"}"
       "-DCMAKE_INSTALL_LIBDIR=lib"
       "-DDATAMUNGE_ENABLE_CUDA=${if enableCuda then "ON" else "OFF"}"
@@ -59,11 +63,11 @@ let
     ++ pkgs.lib.optional enableCublas "-DCUDAToolkit_ROOT=${cudaToolkit}";
 
     configurePhase = ''
-      cmake -S . -B build -DCMAKE_INSTALL_PREFIX=$out ${pkgs.lib.escapeShellArgs cmakeFlags}
+      cmake -S . -B build -G ${pkgs.lib.escapeShellArg (if useNinja then "Ninja" else "Unix Makefiles")} -DCMAKE_INSTALL_PREFIX=$out ${pkgs.lib.escapeShellArgs cmakeFlags}
     '';
 
     buildPhase = ''
-      cmake --build build -j $NIX_BUILD_CORES -- --jobserver-style=pipe
+      cmake --build build --parallel "$NIX_BUILD_CORES" ${pkgs.lib.optionalString (!useNinja) "-- --jobserver-style=pipe"}
     '';
 
     installPhase = ''

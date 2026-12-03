@@ -5,11 +5,15 @@
 
 #include "preparation.hpp"
 namespace charcnn = datamunge::nn::models;
-#include <dm/dm.hpp>
+#include <datamunge/datasets/assets.hpp>
+#include <datamunge/nn/io.hpp>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 #include "sentence_assets.hpp"
 /// @brief Prepare aligned genuine word and raw-character observations from pinned MR text.
@@ -21,11 +25,11 @@ int datamunge::datasets::detail::prepare_text(int argc, char** argv) {
   try {
     if (argc != 2)
       throw std::invalid_argument("expected dataset-cache parent");
-    namespace n                      = dm::nn;
+    namespace n                      = datamunge::nn;
     const std::filesystem::path root = argv[1];
     datamunge::datasets::detail::sentence::EnsureSentences((root / "sentence").string());
     datamunge::datasets::detail::Temporary stage(root);
-    dm::datasets::extract_archive(
+    datamunge::datasets::extract_archive(
         (root / "sentence/rt-polaritydata.tar.gz").string(),
         stage.path.string(),
         {"rt-polaritydata/rt-polarity.neg", "rt-polaritydata/rt-polarity.pos"});

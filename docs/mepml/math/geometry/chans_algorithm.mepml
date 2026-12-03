@@ -239,12 +239,12 @@ int main() {
 }
 ```
 // result_begin: markdown
-Hull: 8 vertices; 277 orientation tests in all.
+Hull: 8 vertices; 224 orientation tests in all.
 
 | guess m | groups | group-hull vertices | wrap steps | closed | tests: group hulls | tests: wrap |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 4 | 5 | 19 | 4 | no | 24 | 110 |
-| 16 | 2 | 11 | 8 | yes | 119 | 24 |
+| 4 | 5 | 19 | 4 | no | 25 | 110 |
+| 16 | 2 | 11 | 8 | yes | 65 | 24 |
 
 \image(figures/chans_rounds.svg)
 // result_end
@@ -412,13 +412,13 @@ At \(n=2^{20}\):
 
 | cloud | h | rounds | last m | Chan / (n log2 h) | doubling / (n log2 h) | Graham / (n log2 n) |
 | :--- | ---: | :--- | :--- | ---: | ---: | ---: |
-| Gaussian | 19 | 3 | 256 | 8.164 | 11.052 | 1.271 |
-| square | 34 | 3 | 256 | 7.211 | 13.550 | 1.293 |
-| disc | 356 | 4 | 65536 | 8.616 | 18.429 | 1.292 |
-| parabola | 1048576 | 5 | 1048576 | 8.720 | 49.976 | 1.119 |
+| Gaussian | 14 | 2 | 16 | 5.216 | 8.339 | 0.997 |
+| square | 34 | 3 | 256 | 6.312 | 12.371 | 1.001 |
+| disc | 356 | 4 | 65536 | 7.495 | 16.614 | 0.993 |
+| parabola | 1048576 | 5 | 1048576 | 7.022 | 41.488 | 0.575 |
 
 
-Over all 24 runs the largest Chan ratio is 8.90. Chan's algorithm made fewer tests than Graham scan in 2 runs: Gaussian at \(n=2^{16}\) (h = 12), Gaussian at \(n=2^{18}\) (h = 14).
+Over all 24 runs the largest Chan ratio is 7.49. Chan's algorithm made fewer tests than Graham scan in 1 runs: Gaussian at \(n=2^{20}\) (h = 14).
 \image(figures/chans_scaling.svg)
 // result_end
 
@@ -480,11 +480,11 @@ int main() {
 // result_begin: markdown
 | n = h | tests / n, binary search | tests / n, scan | scan / binary |
 | :--- | ---: | ---: | ---: |
-| 2^8 | 35.605 | 32.734 | 0.919 |
-| 2^10 | 72.990 | 237.454 | 3.253 |
-| 2^12 | 81.600 | 289.417 | 3.547 |
-| 2^14 | 85.188 | 304.410 | 3.573 |
-| 2^16 | 82.284 | 309.631 | 3.763 |
+| 2^8 | 30.500 | 28.594 | 0.938 |
+| 2^10 | 63.561 | 228.076 | 3.588 |
+| 2^12 | 69.869 | 277.103 | 3.966 |
+| 2^14 | 69.411 | 290.082 | 4.179 |
+| 2^16 | 65.589 | 294.079 | 4.484 |
 // result_end
 
 \caption(Chan's algorithm on the parabola with binary-search tangents and with scanned tangents: orientation tests per point.)
@@ -552,10 +552,10 @@ int main() {
 // result_begin: markdown
 | cloud | Chan (ms) | Graham scan (ms) | monotone chain (ms) |
 | :--- | ---: | ---: | ---: |
-| Gaussian | 2965.727 | 3587.383 | 701.119 |
-| square | 3087.151 | 3676.361 | 673.757 |
-| disc | 5965.351 | 4351.132 | 982.345 |
-| parabola | 9099.764 | 2228.639 | 368.229 |
+| Gaussian | 2834.453 | 6862.958 | 2119.253 |
+| square | 4152.003 | 6704.667 | 1795.964 |
+| disc | 8742.574 | 6537.498 | 1718.090 |
+| parabola | 10595.283 | 3504.552 | 1027.691 |
 // result_end
 
 \caption(Median wall-clock time of three runs at \(n=2^{20}\) on this machine, while other blocks of this report ran in parallel.)

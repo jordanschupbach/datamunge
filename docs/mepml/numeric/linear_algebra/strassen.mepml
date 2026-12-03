@@ -104,7 +104,7 @@ int main() {
 ```
 // result_begin: markdown
 Original2x2 default result `[[19, 22], [43, 50]]`, actual scalar products 8 (default crossover64).
-Original100x100: padded order 128, actual products 1835008, unpadded reference products 1000000, maximum difference 1.42108547e-14.
+Original100x100: padded order 128, actual products 1835008, unpadded reference products 1000000, maximum difference 1.24344979e-14.
 
 | n | n cubed analytic reference | n^log2(7) analytic reference |
 | ---: | ---: | ---: |

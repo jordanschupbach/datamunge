@@ -41,7 +41,6 @@ on the actual tiny input. A transpose is not an inverse.
 
 ```{cpp, results="markdown", file="figures/fbp_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::vector<double>image(9);image[5]=1;const auto angles=dm::algorithms::parallel_projection_angles(4);const auto sino=dm::algorithms::radon_transform(image,3,angles,3);std::print("| actual angle degrees | detector 0 | detector 1 | detector 2 | row sum |\n| ---: | ---: | ---: | ---: | ---: |\n");double lhs=0;for(std::size_t v=0;v<sino.size();++v){const auto&row=sino[v];std::print("| {:.1f} | {:.9f} | {:.9f} | {:.9f} | {:.9f} |\n",angles[v]*180/std::numbers::pi,row[0],row[1],row[2],std::accumulate(row.begin(),row.end(),0.));lhs+=std::inner_product(row.begin(),row.end(),row.begin(),0.);}const auto back=dm::algorithms::back_projection(sino,3,angles,3);const double rhs=(angles.size()/std::numbers::pi)*std::inner_product(image.begin(),image.end(),back.begin(),0.);std::print("\nScaled-adjoint check: dot(Ax,Ax) {:.12f}; (M/pi)*dot(x,B(Ax)) {:.12f}; absolute gap {:.3e}.\n",lhs,rhs,std::abs(lhs-rhs));
@@ -86,7 +85,6 @@ is not an infinite DC signal annihilated by an ideal ramp.
 
 ```{cpp, results="markdown", file="figures/fbp_filter.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::vector<double>impulse(9);impulse[4]=1;const auto response=dm::algorithms::ram_lak_filter({impulse}),constant=dm::algorithms::ram_lak_filter({std::vector<double>(9,1)});std::vector<double>lag,x;std::print("| actual lag from impulse | filtered impulse | filtered finite constant |\n| ---: | ---: | ---: |\n");for(int d=0;d<9;++d){lag.push_back(d-4);x.push_back(d);std::print("| {} | {:.12f} | {:.12f} |\n",d-4,response[0][d],constant[0][d]);}std::print("\nFinite constant: edge {:.12f}; center {:.12f}; center is nonzero {}.\n",constant[0].front(),constant[0][4],constant[0][4]!=0);
@@ -138,7 +136,6 @@ detector coordinate and actual angle in degrees.
 
 ```{cpp, results="markdown", file="figures/fbp_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   constexpr int N=96,D=144;const auto image=dm::algorithms::disk_phantom(N,22),angles=dm::algorithms::parallel_projection_angles(120);const auto sino=dm::algorithms::radon_transform(image,N,angles,D),filtered=dm::algorithms::ram_lak_filter(sino);const auto rec=dm::algorithms::back_projection(filtered,N,angles,D);const bool same=rec==dm::algorithms::filtered_back_projection(sino,N,angles,D);dm::algorithms::OnlineCovariance covariance;double squared=0,maximum=0;for(std::size_t i=0;i<image.size();++i){covariance.add(image[i],rec[i]);const double error=rec[i]-image[i];squared+=error*error;maximum=std::max(maximum,std::abs(error));}std::print("Original phantom {}x{}; views {}; detectors {}; correlation {:.4f}; center truth {:.1f}; center reconstruction {:.4f}.\n",N,N,angles.size(),D,covariance.correlation(),image[(N/2)*N+N/2],rec[(N/2)*N+N/2]);std::print("Actual residuals: RMSE {:.9f}; maximum absolute {:.9f}; explicit pipeline equals legacy-signature wrapper {}.\n",std::sqrt(squared/image.size()),maximum,same);
@@ -179,7 +176,6 @@ original correlation claim.
 
 ```{cpp, results="markdown", file="figures/fbp_sampling.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   constexpr int N=64;const auto image=dm::algorithms::disk_phantom(N,14);const double mass=std::accumulate(image.begin(),image.end(),0.);std::vector<double>views_x,views_error,detector_x,detector_error;std::print("| views M, D=96 | actual correlation | actual RMSE | maximum pixel error |\n| ---: | ---: | ---: | ---: |\n");for(std::size_t M:{1,3,6,12,30,60,120}){const auto angles=dm::algorithms::parallel_projection_angles(M);const auto sino=dm::algorithms::radon_transform(image,N,angles,96);const auto r=dm::algorithms::filtered_back_projection(sino,N,angles,96);dm::algorithms::OnlineCovariance cov;double sum=0,maximum=0;for(std::size_t i=0;i<r.size();++i){cov.add(image[i],r[i]);const double e=r[i]-image[i];sum+=e*e;maximum=std::max(maximum,std::abs(e));}const double rmse=std::sqrt(sum/r.size());std::print("| {} | {:.9f} | {:.9f} | {:.9f} |\n",M,cov.correlation(),rmse,maximum);views_x.push_back(M);views_error.push_back(rmse);}
@@ -236,7 +232,6 @@ physical calibration implied by the numeric arrays.
 
 ```{cpp, results="markdown", file="figures/fbp_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   int invalid=0;try{(void)dm::algorithms::radon_transform({},2,{0},3);}catch(const std::invalid_argument&){++invalid;}try{(void)dm::algorithms::filtered_back_projection({},1,{},1);}catch(const std::invalid_argument&){++invalid;}try{(void)dm::algorithms::ram_lak_filter({{1},{1,2}});}catch(const std::invalid_argument&){++invalid;}try{(void)dm::algorithms::radon_transform({1},1,{std::numeric_limits<double>::quiet_NaN()},1);}catch(const std::invalid_argument&){++invalid;}bool geometry=false,overflow=false;try{(void)dm::algorithms::disk_phantom(INT_MAX,1);}catch(const std::length_error&){geometry=true;}try{(void)dm::algorithms::back_projection({{std::numeric_limits<double>::max()}},1,{0},1);}catch(const std::overflow_error&){overflow=true;}std::print("Checked controls: invalid shape/empty-angle/ragged/nonfinite-angle rejections {}/4; oversized image rejects {}; finite-input gather overflow rejects {}.\n",invalid,geometry,overflow);std::print("Standalone empty filter returns {} rows.\n",dm::algorithms::ram_lak_filter({}).size());

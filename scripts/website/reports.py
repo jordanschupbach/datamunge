@@ -140,19 +140,6 @@ def mep_env(extra=None):
     return env
 
 
-def default_jobs():
-    """How many reports to run at once: one per core, as many as memory allows
-    (a block's compile takes up to about 1.5 GB)."""
-    cores = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
-    try:
-        with open("/proc/meminfo") as f:
-            avail_kb = next(int(line.split()[1]) for line in f if line.startswith("MemAvailable:"))
-        cores = min(cores, max(1, avail_kb // (1536 * 1024)))
-    except (OSError, StopIteration, ValueError):
-        pass
-    return max(1, cores)
-
-
 # -- the precompiled dm.hpp ---------------------------------------------------------
 # Almost all of a block's time is its compiler parsing <dm/dm.hpp>. With clang++ on
 # PATH, the report blocks are compiled against a precompiled dm.hpp instead
@@ -384,8 +371,12 @@ def run_report(mep_mepml, path, status_path, timeout=0, env=None, *, refresh_cac
         cmd.append("--refresh-cache")
     if timeout:
         cmd += ["--timeout", str(timeout)]
+    # A report's nix-shell blocks can build entire bindings. Nix commands inside
+    # mep inherit these limits even when the website was invoked outside just.
+    run_env = mep_env(env)
+    run_env["NIX_CONFIG"] = run_env.get("NIX_CONFIG", "") + "\nmax-jobs = 1\ncores = 2\n"
     t0 = time.time()
-    r = subprocess.run(cmd, env=mep_env(env), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    r = subprocess.run(cmd, env=run_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if r.returncode not in (0, 1) or not os.path.exists(status_path):
         # mep could not run it at all (missing, too old, crashed).
         with open(status_path, "w") as f:

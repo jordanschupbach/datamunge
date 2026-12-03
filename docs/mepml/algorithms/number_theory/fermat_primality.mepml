@@ -33,7 +33,6 @@ explicit-base range is [1,n); the seeded sampler later uses [2,n−2].
 
 ```{cpp, results="markdown", file="figures/fermat_primality_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::print("| n | base a | actual gcd | a^(n-1) mod n | passes | conclusion |\n| ---: | ---: | ---: | ---: | :--- | :--- |\n");dm::graphics::Diagram g(56,1100);dm::graphics::DiagramNodeStyle box;box.width=3.8;box.height=1.6;box.font_size=24;int i=0;
@@ -71,7 +70,6 @@ No census or modular exponentiation is reimplemented in the report.
 
 ```{cpp, results="markdown", file="figures/fermat_primality_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::print("| original n | default seeded result | actual rounds | stop |\n| ---: | :--- | ---: | :--- |\n");for(std::uint64_t n:{97,91,561}){const auto o=dm::algorithms::fermat_probable_prime_work(n);std::print("| {} | {} | {} | {} |\n",n,o.probable_prime,o.completed_rounds,dm::algorithms::fermat_primality_stop_name(o.stop));}
@@ -123,7 +121,6 @@ populations and, later, an explicitly hypothetical iid sampling model.
 
 ```{cpp, results="markdown", file="figures/fermat_primality_population.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto factors=dm::algorithms::trial_division_factorize(561);std::print("| factor p of 561 | p is prime | (p-1) divides 560 |\n| ---: | :--- | :--- |\n");for(auto p:factors){const bool prime=dm::algorithms::is_probable_prime(p),divides=560%(p-1)==0;std::print("| {} | {} | {} |\n",p,prime,divides);if(!prime||!divides)throw std::runtime_error("561 factor controls failed");}
@@ -170,7 +167,6 @@ The diagram uses at most the first four captured rows, explicitly labelled.
 
 ```{cpp, results="markdown", file="figures/fermat_primality_rounds.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   constexpr auto default_seed=0x9E3779B97F4A7C15ULL;const auto original=dm::algorithms::fermat_probable_prime_trace(561);std::print("| default-561 actual round | base | gcd | residue | passes |\n| ---: | ---: | ---: | ---: | :--- |\n");for(std::size_t i=0;i<original.rows.size();++i){const auto&r=original.rows[i];std::print("| {} | {} | {} | {} | {} |\n",i+1,r.base,r.common_divisor,r.residue,r.passes);}
@@ -240,7 +236,6 @@ cryptographic primitives.
 
 ```{cpp, results="markdown", file="figures/fermat_primality_limits.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto c=dm::algorithms::fermat_base_census(561,2,560);const double conditional=double(c.passes)/c.coprime,unconditional=double(c.passes)/c.total;std::vector<double>x,unit,all;std::print("| hypothetical iid rounds k | coprime-conditioned 561 pass probability | uniform-support 561 pass probability |\n| ---: | ---: | ---: |\n");for(int k:{1,2,4,8,16,20}){x.push_back(k);unit.push_back(std::pow(conditional,k));all.push_back(std::pow(unconditional,k));std::print("| {} | {:.9f} | {:.9f} |\n",k,unit.back(),all.back());}

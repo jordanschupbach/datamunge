@@ -137,7 +137,7 @@ int main() {
 
 | original variables | population/archive | selection generations | actual callbacks | front points | mean vertical gap |
 | ---: | --- | ---: | ---: | ---: | ---: |
-| 30 | 100/100 | 250 | 25000 | 100 | 0.0019199913475396626 |
+| 30 | 100/100 | 250 | 25000 | 100 | 0.0019199913475396817 |
 \image(figures/spea2_original.svg)
 // result_end
 \caption(Retained original inputs and substantive experiment, with actual native outputs and explicitly labelled mathematical references.)

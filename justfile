@@ -1,6 +1,9 @@
 TARGET := "dataframe_ex"
 BENCH_TARGET := "linalg_bench"
-JOBS := "20"
+# The native driver selects a Release or Debug limit. Other recipes default to 20 jobs.
+JOBS := env_var_or_default("CMAKE_BUILD_PARALLEL_LEVEL", "")
+BUILD_JOBS := if JOBS == "" { "20" } else { JOBS }
+NATIVE_JOBS := if JOBS == "" { "" } else { "--jobs " + quote(JOBS) }
 NN_JOBS := env_var_or_default("DATAMUNGE_EXAMPLE_BUILD_JOBS", "4")
 
 # Set DATAMUNGE_SWIG_SRC to a local checkout of the swig fork (e.g. ~/projects/swig) to build
@@ -15,7 +18,14 @@ ROSETTA_SIBLING := clean(justfile_directory() / ".." / "rosetta")
 ROSETTA_SRC_ENV := env_var_or_default("DATAMUNGE_ROSETTA_SRC", "")
 ROSETTA_SRC := if ROSETTA_SRC_ENV == "none" { "" } else if ROSETTA_SRC_ENV != "" { ROSETTA_SRC_ENV } else if path_exists(ROSETTA_SIBLING / "flake.nix") == "true" { ROSETTA_SIBLING } else { "" }
 ROSETTA_OVERRIDE := if ROSETTA_SRC == "" { "" } else { " --override-input rosetta git+file://" + ROSETTA_SRC }
+CPP_TOOLS_SHELL := ".#cpp-tools"
 NIX_DEVELOP := "nix develop --accept-flake-config --option eval-cache false" + SWIG_OVERRIDE + ROSETTA_OVERRIDE
+# nix develop initializes CC/CXX from stdenv. Forward a caller's compiler selection.
+NATIVE_CC := env_var_or_default("CC", "")
+NATIVE_CXX := env_var_or_default("CXX", "")
+NATIVE_ENV := "env" + (if NATIVE_CC == "" { "" } else { " " + quote("CC=" + NATIVE_CC) }) + (if NATIVE_CXX == "" { "" } else { " " + quote("CXX=" + NATIVE_CXX) })
+NATIVE_NIX := "nix develop --accept-flake-config" + SWIG_OVERRIDE + ROSETTA_OVERRIDE
+NATIVE_BUILD := NATIVE_NIX + " " + quote(CPP_TOOLS_SHELL) + " --command " + NATIVE_ENV + " python3 scripts/native_build.py"
 # PKG_CONFIG_PATH the docs' mepml report blocks build against (empty: the shell's own;
 # a directory with a datamunge.pc for the working tree makes them use the current library).
 MEPML_PKG_CONFIG_PATH := env_var_or_default("DATAMUNGE_MEPML_PKG_CONFIG_PATH", "")
@@ -480,13 +490,13 @@ run-all-cpp: examples
 run-cpp *ARGS:
     @echo "Running target {{ TARGET }}"
     {{ NIX_DEVELOP }} .#cpp-tools --command cmake -S examples/cpp -B build/debug/examples -DCMAKE_BUILD_TYPE=Debug -DBUILD_W_INSTALLED=OFF
-    {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/debug/examples --target {{ TARGET }} --parallel {{ JOBS }}
+    {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/debug/examples --target {{ TARGET }} --parallel {{ BUILD_JOBS }}
     {{ NIX_DEVELOP }} .#cpp-tools --command ./build/debug/examples/{{ TARGET }} "$@"
 
 run-plot:
     @echo "Running plot example"
     {{ NIX_DEVELOP }} .#cpp-tools --command bash -c 'cmake -S examples/cpp -B build/debug/examples --preset=debug -DCMAKE_MAKE_PROGRAM="$(command -v make)" -DBUILD_W_INSTALLED=OFF'
-    {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/debug/examples --target plot_ex --parallel {{ JOBS }}
+    {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/debug/examples --target plot_ex --parallel {{ BUILD_JOBS }}
     ./build/debug/examples/plot_ex
 
 view-plot: examples
@@ -688,11 +698,15 @@ prebuild-swift:
 # Installs libdatamunge_php into build/php/prefix/lib (DATAMUNGE_PHP_LIBRARY in the dev shells).
 build-php: prebuild-php
   {{ NIX_DEVELOP }} .#php --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungephp -B build/datamungephp -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#php --command bash -c 'cmake --build build/datamungephp -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#php --command bash -c 'cmake --build build/datamungephp -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#php --command bash -c 'rm -rf build/php/prefix && cmake --install build/datamungephp --prefix build/php/prefix >/dev/null'
 
 
 build: build-cpp
+
+# Rebuild the complete native Release core using the selected toolchain and compiler cache.
+rebuild:
+  {{ NATIVE_BUILD }} {{ NATIVE_JOBS }} --clean-first
 
 build-example-installed:
   {{ NIX_DEVELOP }} .#cpp --command bash -c 'cmake -S examples/cpp -B build/debug/examples-installed -DCMAKE_BUILD_TYPE=Debug -DCMAKE_MAKE_PROGRAM=$(command -v make) -DBUILD_W_INSTALLED=ON'
@@ -706,18 +720,19 @@ build-debug:
   {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake -S . -B build/debug --preset=debug-clang-linux-x86 -DCMAKE_MAKE_PROGRAM=$(command -v make)"
   ln -sf build/debug/compile_commands.json compile_commands.json
 
+[positional-arguments]
+bench-build *ARGS:
+  {{ NATIVE_NIX }} .#cpp-tools --command python3 scripts/benchmark_build.py "$@"
+
 build-cpp:
-    @echo "Building datamunge"
-    {{ NIX_DEVELOP }} .#cpp-tools --command bash -c "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDATAMUNGE_ENABLE_DATA_ASSETS=ON -DDATAMUNGE_ENABLE_HDF5=ON"
-    {{ NIX_DEVELOP }} .#cpp-tools --command bash -c "cmake --build build --config Release -j{{ JOBS }} --verbose"
-    {{ NIX_DEVELOP }} .#cpp-tools --command bash -c "find ./build -name 'compile_commands.json' -exec cat {} + | jq -s add > compile_commands.json"
+  {{ NATIVE_BUILD }} {{ NATIVE_JOBS }}
 
 
 # Installs the native library and the project into build/csharp/prefix/share/dotnet/Datamunge, and
 # builds Datamunge.dll (with Datamunge.xml) into its bin/ for `#r` in a C# console.
 build-csharp: prebuild-csharp
   {{ NIX_DEVELOP }} .#csharp --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungecsharp -B build/datamungecsharp -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#csharp --command bash -c 'cmake --build build/datamungecsharp -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#csharp --command bash -c 'cmake --build build/datamungecsharp -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#csharp --command bash -c 'rm -rf build/csharp/prefix && cmake --install build/datamungecsharp --prefix build/csharp/prefix'
   {{ NIX_DEVELOP }} .#csharp --command bash -c 'dotnet build src/datamungecsharp/Datamunge.csproj -c Release -nologo -v q -o build/csharp/prefix/share/dotnet/Datamunge/bin'
 
@@ -725,7 +740,7 @@ build-csharp: prebuild-csharp
 # builds Datamunge.dll (with Datamunge.xml) into its bin/.
 build-vb: prebuild-vb
   {{ NIX_DEVELOP }} .#csharp --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungevb -B build/datamungevb -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#csharp --command bash -c 'cmake --build build/datamungevb -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#csharp --command bash -c 'cmake --build build/datamungevb -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#csharp --command bash -c 'rm -rf build/vb/prefix && cmake --install build/datamungevb --prefix build/vb/prefix'
   {{ NIX_DEVELOP }} .#csharp --command bash -c 'dotnet build src/datamungevb/Datamunge.vbproj -c Release -nologo -v q -o build/vb/prefix/share/dotnet/DatamungeVB/bin'
 
@@ -735,7 +750,7 @@ build-vb: prebuild-vb
 # into build/fortran/prefix: compile programs with FORTRAN_FC (run-fortran, test-fortran).
 build-fortran: prebuild-fortran
   {{ NIX_DEVELOP }} .#fortran --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungefortran -B build/datamungefortran -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#fortran --command bash -c 'cmake --build build/datamungefortran -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#fortran --command bash -c 'cmake --build build/datamungefortran -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#fortran --command bash -c 'rm -rf build/fortran/prefix && cmake --install build/datamungefortran --prefix build/fortran/prefix'
 
 # Links the shell's datamunge library rather than recompiling the core into the addon.
@@ -750,14 +765,14 @@ build-python: prebuild-python
   # .venv lets editors (mep's Python hover/completion) find the interpreter outside the dev shell.
   test -e .venv || ln -s build/venv/pydatamunge-run .venv
   # Link the shell's datamunge library (built with native data assets) rather than recompiling the core without them.
-  {{ NIX_DEVELOP }} .#python --command bash -c 'if test -f build/nn-python/enabled; then export DATAMUNGE_BUILD_NN_EXAMPLES=${DATAMUNGE_BUILD_NN_EXAMPLES:-1}; fi; DATAMUNGE_USE_SYSTEM_LIB=1 CMAKE_BUILD_PARALLEL_LEVEL={{ JOBS }} build/venv/pydatamunge-run/bin/python -m pip install --force-reinstall . --no-deps --no-build-isolation'
+  {{ NIX_DEVELOP }} .#python --command bash -c 'if test -f build/nn-python/enabled; then export DATAMUNGE_BUILD_NN_EXAMPLES=${DATAMUNGE_BUILD_NN_EXAMPLES:-1}; fi; DATAMUNGE_USE_SYSTEM_LIB=1 CMAKE_BUILD_PARALLEL_LEVEL={{ BUILD_JOBS }} build/venv/pydatamunge-run/bin/python -m pip install --force-reinstall . --no-deps --no-build-isolation'
 
 
 # Installs datamunge.jar (share/java) and the JNI library libdatamunge_java (lib) into
 # build/java/prefix: run with JAVA or the dev shells' DATAMUNGE_JAVA_LIBRARY and MEP_JAVA_CLASSPATH.
 build-java: prebuild-java
   {{ NIX_DEVELOP }} .#java --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungejava -B build/datamungejava -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#java --command bash -c 'cmake --build build/datamungejava -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#java --command bash -c 'cmake --build build/datamungejava -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#java --command bash -c 'rm -rf build/java/prefix && cmake --install build/datamungejava --prefix build/java/prefix'
 
 # Installs the shared library libdatamunge_go (lib) and the module datamunge (share/go/datamunge)
@@ -765,7 +780,7 @@ build-java: prebuild-java
 # module (as examples/go resolves them) into the Go build cache, so the first `go run` is quick.
 build-go: prebuild-go
   {{ NIX_DEVELOP }} .#go --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungego -B build/datamungego -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#go --command bash -c 'cmake --build build/datamungego -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#go --command bash -c 'cmake --build build/datamungego -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#go --command bash -c 'rm -rf build/go/prefix && cmake --install build/datamungego --prefix build/go/prefix'
   {{ NIX_DEVELOP }} .#go --command bash -c '{{ GO_ENV }} && go build github.com/jordanschupbach/datamunge/src/datamungego/go/datamunge github.com/jordanschupbach/datamunge/src/datamungego/go/datamunge/data'
 
@@ -784,14 +799,14 @@ build-d: prebuild-d
 # Installs Datamunge.pm and auto/Datamunge/libdatamunge_perl.so into build/perl/prefix/lib/perl5.
 build-perl: prebuild-perl
   {{ NIX_DEVELOP }} .#perl --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungeperl -B build/datamungeperl -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#perl --command bash -c 'cmake --build build/datamungeperl -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#perl --command bash -c 'cmake --build build/datamungeperl -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#perl --command bash -c 'rm -rf build/perl/prefix && cmake --install build/datamungeperl --prefix build/perl/prefix >/dev/null'
 
 # Installs datamunge.rb and the extension datamunge/datamunge.so into build/ruby/prefix/lib: run with
 # RUBY (`ruby -I build/ruby/prefix/lib`) or the dev shells' RUBYLIB.
 build-ruby: prebuild-ruby
   {{ NIX_DEVELOP }} .#ruby --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungeruby -B build/datamungeruby -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -DRuby_EXECUTABLE="$(command -v ruby)" -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#ruby --command bash -c 'cmake --build build/datamungeruby -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#ruby --command bash -c 'cmake --build build/datamungeruby -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#ruby --command bash -c 'rm -rf build/ruby/prefix && cmake --install build/datamungeruby --prefix build/ruby/prefix'
 
 package-r: prebuild-r
@@ -806,19 +821,19 @@ build-r: prebuild-r
 # datamunge.so) into build/tcl/prefix/lib: run with TCLSH or the dev shells' TCLLIBPATH.
 build-tcl: prebuild-tcl
   {{ NIX_DEVELOP }} .#tcl --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungetcl -B build/datamungetcl -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -DDATAMUNGE_TCLSH_EXECUTABLE="$(command -v tclsh)" -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#tcl --command bash -c 'cmake --build build/datamungetcl -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#tcl --command bash -c 'cmake --build build/datamungetcl -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#tcl --command bash -c 'rm -rf build/tcl/prefix && cmake --install build/datamungetcl --prefix build/tcl/prefix'
 
 build-lua: prebuild-lua
   {{ NIX_DEVELOP }} .#lua --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungelua -B build/datamungelua -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#lua --command bash -c 'cmake --build build/datamungelua -j{{ JOBS }} --verbose'
+  {{ NIX_DEVELOP }} .#lua --command bash -c 'cmake --build build/datamungelua -j{{ BUILD_JOBS }} --verbose'
   {{ NIX_DEVELOP }} .#lua --command bash -c 'rm -rf build/lua/prefix && cmake --install build/datamungelua --prefix build/lua/prefix'
 
 # Installs datamunge.asd, datamunge.lisp and datamunge.so into build/lisp/prefix, which the
 # dev shells put on CL_SOURCE_REGISTRY: (asdf:load-system "datamunge"), package nickname dm.
 build-lisp: prebuild-lisp
   {{ NIX_DEVELOP }} .#lisp --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungelisp -B build/datamungelisp -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#lisp --command bash -c 'cmake --build build/datamungelisp -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#lisp --command bash -c 'cmake --build build/datamungelisp -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#lisp --command bash -c 'rm -rf build/lisp/prefix && cmake --install build/datamungelisp --prefix build/lisp/prefix'
 
 test-lisp: build-lisp
@@ -828,7 +843,7 @@ test-lisp: build-lisp
 # build/julia/prefix/share/julia, which the dev shells put on JULIA_LOAD_PATH: `using Datamunge`.
 build-julia: prebuild-julia
   {{ NIX_DEVELOP }} .#julia --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungejulia -B build/datamungejulia -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#julia --command bash -c 'cmake --build build/datamungejulia -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#julia --command bash -c 'cmake --build build/datamungejulia -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#julia --command bash -c 'rm -rf build/julia/prefix && cmake --install build/datamungejulia --prefix build/julia/prefix'
 
 test-julia: build-julia
@@ -838,7 +853,7 @@ test-julia: build-julia
 # share/cobol/copy/, which the dev shells put on COBCPY).
 build-cobol: prebuild-cobol
   {{ NIX_DEVELOP }} .#cobol --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungecobol -B build/datamungecobol -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#cobol --command bash -c 'cmake --build build/datamungecobol -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#cobol --command bash -c 'cmake --build build/datamungecobol -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#cobol --command bash -c 'rm -rf build/cobol/prefix && cmake --install build/datamungecobol --prefix build/cobol/prefix'
 
 test-cobol: build-cobol
@@ -847,54 +862,54 @@ test-cobol: build-cobol
 # Installs libdatamunge_rust into build/rust/prefix/lib and the crate into build/rust/prefix/share/cargo/datamunge.
 build-rust: prebuild-rust
   {{ NIX_DEVELOP }} .#rust --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungerust -B build/datamungerust -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#rust --command bash -c 'cmake --build build/datamungerust -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#rust --command bash -c 'cmake --build build/datamungerust -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#rust --command bash -c 'rm -rf build/rust/prefix && cmake --install build/datamungerust --prefix build/rust/prefix >/dev/null'
 
 # Installs libdatamunge_haskell and the GHC package datamunge (datamunge.cabal; lib/haskell, registered in
 # lib/haskell/package.db) into build/haskell/prefix.
 build-haskell: prebuild-haskell
   {{ NIX_DEVELOP }} .#haskell --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungehaskell -B build/datamungehaskell -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$(pwd)/build/haskell/prefix" -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#haskell --command bash -c 'cmake --build build/datamungehaskell -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#haskell --command bash -c 'cmake --build build/datamungehaskell -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#haskell --command bash -c 'cmake --install build/datamungehaskell >/dev/null'
 
 # Installs libdatamunge_prolog (lib) and the module (prolog/datamunge.pl) into build/prolog/prefix.
 build-prolog: prebuild-prolog
   {{ NIX_DEVELOP }} .#prolog --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungeprolog -B build/datamungeprolog -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#prolog --command bash -c 'cmake --build build/datamungeprolog -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#prolog --command bash -c 'cmake --build build/datamungeprolog -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#prolog --command bash -c 'rm -rf build/prolog/prefix && cmake --install build/datamungeprolog --prefix build/prolog/prefix >/dev/null'
 
 # Installs libdatamunge_objc, the classes libDM (clang, ARC, GNUstep 2.0 runtime) and include/DM/DM.h into
 # build/objc/prefix.
 build-objc: prebuild-objc
   {{ NIX_DEVELOP }} .#objc --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungeobjc -B build/datamungeobjc -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#objc --command bash -c 'cmake --build build/datamungeobjc -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#objc --command bash -c 'cmake --build build/datamungeobjc -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#objc --command bash -c 'rm -rf build/objc/prefix && cmake --install build/datamungeobjc --prefix build/objc/prefix >/dev/null'
 
 # Installs libdatamunge_ada and the compiled package (lib/ada/datamunge: .ads, .adb, .gpr, .ali, .o; the
 # package takes about a minute to compile) into build/ada/prefix.
 build-ada: prebuild-ada
   {{ NIX_DEVELOP }} .#ada --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungeada -B build/datamungeada -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#ada --command bash -c 'cmake --build build/datamungeada -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#ada --command bash -c 'cmake --build build/datamungeada -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#ada --command bash -c 'rm -rf build/ada/prefix && cmake --install build/datamungeada --prefix build/ada/prefix >/dev/null'
 
 # Installs libdatamunge_dart and the package (share/dart/datamunge) into build/dart/prefix.
 build-dart: prebuild-dart
   {{ NIX_DEVELOP }} .#dart --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungedart -B build/datamungedart -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#dart --command bash -c 'cmake --build build/datamungedart -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#dart --command bash -c 'cmake --build build/datamungedart -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#dart --command bash -c 'rm -rf build/dart/prefix && cmake --install build/datamungedart --prefix build/dart/prefix >/dev/null'
 
 # Installs libdatamunge_pascal and the compiled unit (lib/fpc/datamunge: datamunge.ppu, .o, .pas) into
 # build/pascal/prefix.
 build-pascal: prebuild-pascal
   {{ NIX_DEVELOP }} .#pascal --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungepascal -B build/datamungepascal -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#pascal --command bash -c 'cmake --build build/datamungepascal -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#pascal --command bash -c 'cmake --build build/datamungepascal -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#pascal --command bash -c 'rm -rf build/pascal/prefix && cmake --install build/datamungepascal --prefix build/pascal/prefix >/dev/null'
 
 # Installs libdatamunge_swift, the Swift module (libDatamunge.so, lib/swift/Datamunge.swiftmodule) and
 # the C module share/swift/CDatamunge into build/swift/prefix.
 build-swift: prebuild-swift
   {{ NIX_DEVELOP }} .#swift --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungeswift -B build/datamungeswift -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#swift --command bash -c 'cmake --build build/datamungeswift -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#swift --command bash -c 'cmake --build build/datamungeswift -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#swift --command bash -c 'rm -rf build/swift/prefix && cmake --install build/datamungeswift --prefix build/swift/prefix >/dev/null'
 
 # Installs datamunge.scm, datamunge/ and libdatamunge_guile.so into
@@ -902,21 +917,21 @@ build-swift: prebuild-swift
 # the dev shells' GUILE_LOAD_PATH put on the load path.
 build-guile: prebuild-guile
   {{ NIX_DEVELOP }} .#guile --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungeguile -B build/datamungeguile -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#guile --command bash -c 'cmake --build build/datamungeguile -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#guile --command bash -c 'cmake --build build/datamungeguile -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#guile --command bash -c 'rm -rf build/guile/prefix && cmake --install build/datamungeguile --prefix build/guile/prefix >/dev/null'
 
 # Installs __datamunge__.oct and the package +datamunge into build/octave/prefix/share/octave/site/m,
 # which OCTAVE (run-octave, test-octave, repl-octave) and the dev shells' OCTAVE_PATH put on the path.
 build-octave: prebuild-octave
   {{ NIX_DEVELOP }} .#octave --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungeoctave -B build/datamungeoctave -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#octave --command bash -c 'cmake --build build/datamungeoctave -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#octave --command bash -c 'cmake --build build/datamungeoctave -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#octave --command bash -c 'rm -rf build/octave/prefix && cmake --install build/datamungeoctave --prefix build/octave/prefix >/dev/null'
 
 # Installs the findlib package datamunge/ (META, datamunge.cma/.cmxa/.cmi/.mli, dlldatamunge_stubs.so and
 # libdatamunge_stubs.a) into build/ocaml/prefix/lib: use with OCAML_ENV or the dev shells' OCAMLPATH.
 build-ocaml: prebuild-ocaml
   {{ NIX_DEVELOP }} .#ocaml --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungeocaml -B build/datamungeocaml -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#ocaml --command bash -c 'cmake --build build/datamungeocaml -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#ocaml --command bash -c 'cmake --build build/datamungeocaml -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#ocaml --command bash -c 'rm -rf build/ocaml/prefix && cmake --install build/datamungeocaml --prefix build/ocaml/prefix >/dev/null'
 
 
@@ -925,7 +940,7 @@ build-ocaml: prebuild-ocaml
 # build/apl/prefix/share/apl: use with APL or the dev shells' DATAMUNGE_APL_LIBRARY.
 build-apl: prebuild-apl
   {{ NIX_DEVELOP }} .#apl --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungeapl -B build/datamungeapl -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DROSETTA_GNU_APL_SOURCE_DIR="$ROSETTA_GNU_APL_SOURCE_DIR" -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
-  {{ NIX_DEVELOP }} .#apl --command bash -c 'cmake --build build/datamungeapl -j{{ JOBS }}'
+  {{ NIX_DEVELOP }} .#apl --command bash -c 'cmake --build build/datamungeapl -j{{ BUILD_JOBS }}'
   {{ NIX_DEVELOP }} .#apl --command bash -c 'rm -rf build/apl/prefix && cmake --install build/datamungeapl --prefix build/apl/prefix >/dev/null'
 
 
@@ -1144,21 +1159,11 @@ test-ocaml: build-ocaml
 
 
 test-cpp:
-    @echo "Running Tests"
-    @bash -c 'set -euo pipefail; \
-      gtest_prefix=""; \
-      for p in /nix/store/*-gtest-*-dev; do \
-        if [ -f "$p/lib/cmake/GTest/GTestConfig.cmake" ]; then gtest_prefix="$p"; break; fi; \
-      done; \
-      rm -rf build/debug/tests; \
-      cmake -S tests -B build/debug/tests -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_MAKE_PROGRAM="$(command -v make)" ${gtest_prefix:+-DCMAKE_PREFIX_PATH="$gtest_prefix"}; \
-      cmake --build build/debug/tests -j{{ JOBS }} --verbose; \
-      if command -v jq > /dev/null; then find ./build/ -name "compile_commands.json" -exec cat {} + | jq -s add > compile_commands.json; fi; \
-      ctest --test-dir build/debug/tests --output-on-failure'
+  {{ NATIVE_BUILD }} --tests {{ NATIVE_JOBS }}
 
 # Incrementally rebuild the C++ tests and run only the nn (tensor + autograd) suites.
 test-nn:
-  {{ NIX_DEVELOP }} .#cpp-tools --command bash -c "cmake --build build/debug/tests -j{{ NN_JOBS }} && ./build/debug/tests/run_tests --gtest_filter='Nn*'"
+  {{ NATIVE_BUILD }} --tests --jobs {{ NN_JOBS }} --target run_tests --gtest-filter "Nn*"
 
 
 # }}} test commands
@@ -1389,7 +1394,7 @@ rename NEW:
   ./rename_datamunge {{ NEW }}
 
 jq:
-    {{ NIX_DEVELOP }} . --command bash -c "find ./build -name 'compile_commands.json' -exec cat {} + | jq -s add > compile_commands.json"
+    {{ NATIVE_BUILD }} --merge-only
 
 
 # Run the playground document, print its captured results, and export HTML/TeX.
@@ -1449,7 +1454,7 @@ flamechart:
 benchmark:
     @echo "Building benchmarks"
     {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake -S benchmarks -B build/benchmarks -DCMAKE_BUILD_TYPE=Release -DCMAKE_MAKE_PROGRAM=$(command -v make)"
-    {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake --build build/benchmarks --config Release -j{{ JOBS }}"
+    {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake --build build/benchmarks --config Release -j{{ BUILD_JOBS }}"
     mkdir -p benchmarks/results
     @echo "Running {{ BENCH_TARGET }}"
     python3 scripts/benchmark_backend.py run --no-build --suite {{ BENCH_TARGET }}
@@ -1481,14 +1486,14 @@ bench-fruit-render-gpu *ARGS:
 # Extra arguments go to the driver, e.g. `just bench-squeezenet --threads 16 --seconds 60`.
 bench-squeezenet *ARGS:
     {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake -S benchmarks -B build/benchmarks -DCMAKE_BUILD_TYPE=Release -DCMAKE_MAKE_PROGRAM=$(command -v make)"
-    {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake --build build/benchmarks --config Release --target squeezenet_train -j{{ JOBS }}"
+    {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake --build build/benchmarks --config Release --target squeezenet_train -j{{ BUILD_JOBS }}"
     {{ NIX_DEVELOP }} .#cpp --command ./build/benchmarks/squeezenet_train {{ ARGS }}
 
 # Per-op micro-benchmarks at SqueezeNet's exact layer shapes, 1 and 16 threads (see benchmarks/SQUEEZENET.md).
 # Extra arguments go to Google Benchmark, e.g. `just bench-squeezenet-ops --benchmark_filter=Conv2dForward`.
 bench-squeezenet-ops *ARGS:
     {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake -S benchmarks -B build/benchmarks -DCMAKE_BUILD_TYPE=Release -DCMAKE_MAKE_PROGRAM=$(command -v make)"
-    {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake --build build/benchmarks --config Release --target squeezenet_ops_bench -j{{ JOBS }}"
+    {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake --build build/benchmarks --config Release --target squeezenet_ops_bench -j{{ BUILD_JOBS }}"
     {{ NIX_DEVELOP }} .#cpp --command ./build/benchmarks/squeezenet_ops_bench {{ ARGS }}
 
 # In-house BLAS (every instruction set this CPU runs) against OpenBLAS (nixpkgs Haswell
@@ -1498,7 +1503,7 @@ bench-squeezenet-ops *ARGS:
 # Extra arguments go to the driver, e.g. `just bench-blas --quick --threads 1,8`.
 bench-blas *ARGS:
     {{ NIX_DEVELOP }} .#blas-bench --command bash -c "cmake -S benchmarks -B build/benchmarks -DCMAKE_BUILD_TYPE=Release -DCMAKE_MAKE_PROGRAM=$(command -v make)"
-    {{ NIX_DEVELOP }} .#blas-bench --command bash -c "cmake --build build/benchmarks --config Release --target blas_compare -j{{ JOBS }}"
+    {{ NIX_DEVELOP }} .#blas-bench --command bash -c "cmake --build build/benchmarks --config Release --target blas_compare -j{{ BUILD_JOBS }}"
     mkdir -p benchmarks/results/blas
     {{ NIX_DEVELOP }} .#blas-bench --command ./build/benchmarks/blas_compare --json benchmarks/results/blas/cpu.json {{ ARGS }}
     python3 benchmarks/blas/summarize.py benchmarks/results/blas/cpu.json --out benchmarks/results/blas/cpu.md
@@ -1510,7 +1515,7 @@ bench-blas *ARGS:
 # `just bench-linalg --threads 1 --sizes 256,1024`.
 bench-linalg *ARGS:
     {{ NIX_DEVELOP }} .#blas-bench --command bash -c "cmake -S benchmarks -B build/benchmarks-lapack -DCMAKE_BUILD_TYPE=Release -DDATAMUNGE_USE_LAPACK=ON -DCMAKE_MAKE_PROGRAM=$(command -v make)"
-    {{ NIX_DEVELOP }} .#blas-bench --command bash -c "cmake --build build/benchmarks-lapack --config Release --target linalg_compare -j{{ JOBS }}"
+    {{ NIX_DEVELOP }} .#blas-bench --command bash -c "cmake --build build/benchmarks-lapack --config Release --target linalg_compare -j{{ BUILD_JOBS }}"
     mkdir -p benchmarks/results/blas
     {{ NIX_DEVELOP }} .#blas-bench --command bash -c 'lib=$(printf "%s" "$DATAMUNGE_BLAS_LIBS" | tr ";" "\n" | sed -n "s|^openblas-avx512=\(.*\)/libopenblas.so.*|\1|p"); LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ./build/benchmarks-lapack/linalg_compare --json benchmarks/results/blas/linalg.json "$@"' linalg_compare {{ ARGS }}
     python3 benchmarks/blas/summarize.py benchmarks/results/blas/linalg.json --out benchmarks/results/blas/linalg.md
@@ -1518,7 +1523,7 @@ bench-linalg *ARGS:
 # Build and run the datamunge::nn speed benchmarks (GEMM, conv, pooling, batch norm, a cnn_mnist epoch).
 bench-nn *ARGS:
     {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake -S benchmarks -B build/benchmarks -DCMAKE_BUILD_TYPE=Release -DCMAKE_MAKE_PROGRAM=$(command -v make)"
-    {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake --build build/benchmarks --config Release --target nn_bench -j{{ JOBS }}"
+    {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake --build build/benchmarks --config Release --target nn_bench -j{{ BUILD_JOBS }}"
     mkdir -p benchmarks/results
     python3 scripts/benchmark_backend.py run --no-build --suite nn_bench -- {{ ARGS }}
 
@@ -1534,10 +1539,10 @@ benchmark-compare BASE NEW:
 
 # Focused backend suites; forward Google Benchmark options after --.
 bench-backend *ARGS:
-    {{ NIX_DEVELOP }} .#cpp-tools --command python3 scripts/benchmark_backend.py run --jobs {{ JOBS }} {{ ARGS }}
+    {{ NIX_DEVELOP }} .#cpp-tools --command python3 scripts/benchmark_backend.py run --jobs {{ BUILD_JOBS }} {{ ARGS }}
 
 bench-backend-smoke:
-    {{ NIX_DEVELOP }} .#cpp-tools --command python3 scripts/benchmark_backend.py run --jobs {{ JOBS }} --smoke
+    {{ NIX_DEVELOP }} .#cpp-tools --command python3 scripts/benchmark_backend.py run --jobs {{ BUILD_JOBS }} --smoke
 
 # Check the agreed operation matrix and all current tensor optimizer registrations.
 bench-backend-audit:
@@ -1546,13 +1551,13 @@ bench-backend-audit:
 # Optional isolated TensorFlow CPU comparison (see benchmarks/TENSORFLOW.md).
 bench-tensorflow *ARGS:
     {{ NIX_DEVELOP }} .#cpp-tools --command cmake -S benchmarks -B build/benchmarks -DCMAKE_BUILD_TYPE=Release
-    {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/benchmarks --config Release --target backend_bench -j {{ JOBS }}
+    {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/benchmarks --config Release --target backend_bench -j {{ BUILD_JOBS }}
     build/tensorflow-venv/bin/python scripts/benchmark_tensorflow.py {{ ARGS }}
 
 # Existing correctness tests linked to the same core as the benchmarks.
 bench-backend-check:
     {{ NIX_DEVELOP }} .#cpp-tools --command cmake -S benchmarks -B build/benchmarks -DCMAKE_BUILD_TYPE=Release -DDATAMUNGE_BENCH_CHECKS=ON
-    {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/benchmarks --config Release --target backend_checks -j {{ JOBS }}
+    {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/benchmarks --config Release --target backend_checks -j {{ BUILD_JOBS }}
     ./build/benchmarks/backend_checks
     python3 -m unittest discover -s benchmarks -p 'test*runner.py'
 
@@ -1570,7 +1575,7 @@ coverage:
         if [ -f "$p/lib/cmake/GTest/GTestConfig.cmake" ]; then gtest_prefix="$p"; break; fi; \
       done; \
       cmake -S tests -B build/coverage/tests -DCMAKE_BUILD_TYPE=Debug -DENABLE_TEST_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_MAKE_PROGRAM="$(command -v make)" ${gtest_prefix:+-DCMAKE_PREFIX_PATH="$gtest_prefix"}; \
-      cmake --build build/coverage/tests -j{{ JOBS }} --verbose; \
+      cmake --build build/coverage/tests -j{{ BUILD_JOBS }} --verbose; \
       ctest --test-dir build/coverage/tests --output-on-failure'
     mkdir -p build/coverage
     lcov -c --rc lcov_function_coverage=0 --ignore-errors mismatch,inconsistent --directory build/coverage/tests --output-file build/coverage/coverage.info
@@ -1669,6 +1674,7 @@ docs-report-catalogue:
 docs-mepml-run *FILES:
     #!/usr/bin/env bash
     set -euo pipefail
+    export NIX_CONFIG="${NIX_CONFIG:-}"$'\nmax-jobs = 1\ncores = 2'
     files=({{ if FILES == "" { "$(find docs/mepml -name '*.mepml' | sort)" } else { FILES } }})
     pc="{{ MEPML_PKG_CONFIG_PATH }}"
     # mep finds its own libraries; an outside LD_LIBRARY_PATH can stop it starting.
@@ -1718,16 +1724,25 @@ docs-md-file INPUT OUTPUT:
 # that failed) and exports them, and scripts/website/build.py writes the site, with a
 # "Report build status" page. Fails if a report's code block failed. ARGS go to CMake:
 # -DDOCS_MEPML_FORCE=ON reruns every report, -DDOCS_MEPML_JOBS=N runs N reports at once
-# (default: one per core, as memory allows), -DDOCS_MEPML_PCH=OFF compiles the blocks
+# (default: one), -DDOCS_MEPML_PCH=OFF compiles the blocks
 # with plain g++ (not clang++ with a precompiled dm.hpp), -DDOCS_MEPML_RUN=OFF uses the
 # stored results, -DDOCS_MEPML_ALLOW_FAILURES=ON builds the site anyway.
 docs *ARGS:
-    @echo "Building docs"
-    {{ NIX_DEVELOP }} .#cpp --command cmake -U MEP_MEPML_EXECUTABLE -S docs -B build/debug/docs -DDOCS_MEPML_PKG_CONFIG_PATH="{{ MEPML_PKG_CONFIG_PATH }}" -DDOCS_MEPML_RUN=ON -DDOCS_MEPML_ALLOW_FAILURES=OFF -DDOCS_MEPML_FORCE=OFF {{ ARGS }}
-    {{ NIX_DEVELOP }} .#cpp --command cmake --build build/debug/docs --target Website
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Bound cold dev-shell builds, including the core package.
+    export NIX_CONFIG="${NIX_CONFIG:-}"$'\nmax-jobs = 1\ncores = 2'
+    echo "Building docs"
+    {{ NIX_DEVELOP }} .#cpp --command bash -c '
+      set -euo pipefail
+      cmake -U MEP_MEPML_EXECUTABLE -S docs -B build/debug/docs "$@"
+      cmake --build build/debug/docs --target Website --parallel 1
+    ' _ -DDOCS_MEPML_PKG_CONFIG_PATH="{{ MEPML_PKG_CONFIG_PATH }}" -DDOCS_MEPML_RUN=ON -DDOCS_MEPML_ALLOW_FAILURES=OFF -DDOCS_MEPML_FORCE=OFF {{ ARGS }}
 
 # Rerun every report and refresh its cached code chunk results.
 docs-force *ARGS: (docs ARGS + " -DDOCS_MEPML_FORCE=ON")
+
+alias force-docs := docs-force
 
 # Export stored report results and the API reference without running experiments.
 docs-preview:
@@ -1779,16 +1794,16 @@ docs-hover *ARGS:
 # Opt-in SDK build; the host NVIDIA driver is discovered at runtime, including NixOS.
 build-cuda *CMAKE_ARGS:
     {{ NIX_DEVELOP }} .#cuda --command cmake -S . -B build/cuda -DCMAKE_BUILD_TYPE=Release -DDATAMUNGE_ENABLE_CUDA=ON {{ CMAKE_ARGS }}
-    {{ NIX_DEVELOP }} .#cuda --command cmake --build build/cuda --target datamunge -j{{ JOBS }}
+    {{ NIX_DEVELOP }} .#cuda --command cmake --build build/cuda --target datamunge -j{{ BUILD_JOBS }}
 
 test-cuda *CMAKE_ARGS:
     {{ NIX_DEVELOP }} .#cuda --command cmake -S tests -B build/cuda-tests -DCMAKE_BUILD_TYPE=Release -DDATAMUNGE_ENABLE_CUDA=ON {{ CMAKE_ARGS }}
-    {{ NIX_DEVELOP }} .#cuda --command cmake --build build/cuda-tests --target run_simulation_tests run_nn_device_tests check_simulation_allocations -j{{ JOBS }}
+    {{ NIX_DEVELOP }} .#cuda --command cmake --build build/cuda-tests --target run_simulation_tests run_nn_device_tests check_simulation_allocations -j{{ BUILD_JOBS }}
     {{ NIX_DEVELOP }} .#cuda --command env DATAMUNGE_REQUIRE_CUDA=1 ctest --test-dir build/cuda-tests -R '^(simulation|nn-device)\.' --output-on-failure
 
 test-cad *CMAKE_ARGS:
   {{ NIX_DEVELOP }} .#cpp-tools --command cmake -S tests/cad -B build/cad-tests -DCMAKE_BUILD_TYPE=Release {{ CMAKE_ARGS }}
-  {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/cad-tests -j{{ JOBS }}
+  {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/cad-tests -j{{ BUILD_JOBS }}
   {{ NIX_DEVELOP }} .#cpp-tools --command ctest --test-dir build/cad-tests --output-on-failure
 
 cad-assets:
@@ -1800,7 +1815,7 @@ cad-rebot: cad-assets
 
 test-simulation *CMAKE_ARGS:
     {{ NIX_DEVELOP }} .#cpp-tools --command cmake -S tests -B build/simulation -DCMAKE_BUILD_TYPE=Release {{ CMAKE_ARGS }}
-    {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/simulation --target run_simulation_tests check_simulation_allocations -j{{ JOBS }}
+    {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/simulation --target run_simulation_tests check_simulation_allocations -j{{ BUILD_JOBS }}
     {{ NIX_DEVELOP }} .#cpp-tools --command ctest --test-dir build/simulation -R '^simulation\.' --output-on-failure
 
 # Regenerate the native Vulkan shader test asset with a standard SDK shader compiler.
@@ -1819,7 +1834,7 @@ prebuild-nn-storage-shaders *ARGS:
 # shapes, float and double. Writes benchmarks/results/blas/cuda.json and cuda.md.
 bench-blas-cuda *ARGS:
     {{ NIX_DEVELOP }} .#cuda --command cmake -S benchmarks -B build/benchmarks-cuda -DCMAKE_BUILD_TYPE=Release -DDATAMUNGE_ENABLE_CUDA=ON -DDATAMUNGE_ENABLE_CUBLAS=ON
-    {{ NIX_DEVELOP }} .#cuda --command cmake --build build/benchmarks-cuda --target cuda_gemm_compare -j{{ JOBS }}
+    {{ NIX_DEVELOP }} .#cuda --command cmake --build build/benchmarks-cuda --target cuda_gemm_compare -j{{ BUILD_JOBS }}
     mkdir -p benchmarks/results/blas
     {{ NIX_DEVELOP }} .#cuda --command ./build/benchmarks-cuda/cuda_gemm_compare --json benchmarks/results/blas/cuda.json {{ ARGS }}
     python3 benchmarks/blas/summarize.py benchmarks/results/blas/cuda.json --out benchmarks/results/blas/cuda.md
@@ -1833,7 +1848,7 @@ prebuild-nn-cuda-kernels *ARGS:
 
 test-nn-device *CMAKE_ARGS:
     {{ NIX_DEVELOP }} .#cpp-tools --command cmake -S tests -B build/simulation -DCMAKE_BUILD_TYPE=Release {{ CMAKE_ARGS }}
-    {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/simulation --target run_nn_device_tests -j{{ JOBS }}
+    {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/simulation --target run_nn_device_tests -j{{ BUILD_JOBS }}
     {{ NIX_DEVELOP }} .#cpp-tools --command ctest --test-dir build/simulation -R '^nn-device\.' --output-on-failure
 
 test-simulation-examples: test-simulation
@@ -1901,8 +1916,8 @@ view-org-pdf NAME="dense_linear_algebra": (org-pdf NAME)
 examples:
     @echo "Building Examples"
     {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake -S examples/cpp -B build/debug/examples --preset=debug -DCMAKE_MAKE_PROGRAM=$(command -v make) -DBUILD_W_INSTALLED=OFF"
-    {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake --build build/debug/examples -j{{ JOBS }} --verbose"
-    {{ NIX_DEVELOP }} .#cpp --command bash -c "find ./build -name 'compile_commands.json' -exec cat {} + | jq -s add > compile_commands.json"
+    {{ NIX_DEVELOP }} .#cpp --command bash -c "cmake --build build/debug/examples -j{{ BUILD_JOBS }} --verbose"
+    {{ NATIVE_BUILD }} --merge-only
     # nix develop . --command bash -c "make -C ./build/debug/examples -j10 --verbose"
 
 example EXAMPLE:
@@ -1942,14 +1957,10 @@ windows-run: build
 # {{{ all commands
 
 test-nn-model-plot:
-  {{ NIX_DEVELOP }} .#cpp-tools --command cmake -S tests -B build/debug/tests -DCMAKE_BUILD_TYPE=Debug
-  {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/debug/tests --target run_nn_model_plot_tests -j{{ NN_JOBS }}
-  {{ NIX_DEVELOP }} .#cpp-tools --command ctest --test-dir build/debug/tests -R '^nn-model-plot\.' --output-on-failure --no-tests=error
+  {{ NATIVE_BUILD }} --tests --jobs {{ NN_JOBS }} --target run_nn_model_plot_tests --filter "^nn-model-plot[.]"
 
 test-nn-metrics-plot:
-  {{ NIX_DEVELOP }} .#cpp-tools --command cmake -S tests -B build/debug/tests -DCMAKE_BUILD_TYPE=Debug
-  {{ NIX_DEVELOP }} .#cpp-tools --command cmake --build build/debug/tests --target run_nn_metrics_plot_tests -j{{ NN_JOBS }}
-  {{ NIX_DEVELOP }} .#cpp-tools --command ctest --test-dir build/debug/tests -R '^nn-metrics-plot\.' --output-on-failure --no-tests=error
+  {{ NATIVE_BUILD }} --tests --jobs {{ NN_JOBS }} --target run_nn_metrics_plot_tests --filter "^nn-metrics-plot[.]"
 
 test-nix:
   nix flake check --accept-flake-config -L{{ SWIG_OVERRIDE }}

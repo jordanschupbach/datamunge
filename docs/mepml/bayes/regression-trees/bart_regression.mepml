@@ -121,9 +121,9 @@ int main() {
 }
 ```
 // result_begin: markdown
-Held-out RMSE 0.269. Training-mean baseline RMSE 0.983.
+Held-out RMSE 0.251. Training-mean baseline RMSE 0.983.
 
-Mean posterior residual SD 0.265. Simulated residual SD 0.250. Accepted grow/prune proposals 24.1%.
+Mean posterior residual SD 0.265. Simulated residual SD 0.250. Accepted grow/prune proposals 22.8%.
 \image(figures/bart_regression.svg)
 // result_end
 \caption(Observed data and posterior predictions for both settings, with pointwise mean and observation limits and a residual SD trace.)
@@ -174,7 +174,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-Share of all splits on the predictor: 0.916. Mean residual SD 0.265.
+Share of all splits on the predictor: 0.910. Mean residual SD 0.265.
 \image(figures/bart-diagnostics.svg)
 // result_end
 \caption(BART diagnostics for the simulated two-setting data: posterior of the residual SD (top left), distribution of tree sizes (top centre), share of splitting rules on each predictor (top right), and partial dependence on the continuous predictor and on the setting with 95% bands (bottom).)

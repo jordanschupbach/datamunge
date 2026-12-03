@@ -27,7 +27,6 @@ the report does not implement a second inference algorithm.
 
 ```{cpp, results="markdown", file="figures/forward_backward_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const dm::algorithms::HiddenMarkovModel h{{.5,.5},{{.8,.2},{.2,.8}},{{.9,.1},{.1,.9}}};const std::vector<std::size_t> obs{0,1};const auto r=dm::algorithms::forward_backward(h,obs);const auto e=dm::algorithms::hmm_enumerate_paths(h,obs);
@@ -134,7 +133,6 @@ come from future observations.
 
 ```{cpp, results="markdown", file="figures/forward_backward_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto h=dm::algorithms::forward_backward_example_model();const auto obs=dm::algorithms::forward_backward_example_observations();const auto short_result=dm::algorithms::forward_backward(h,{0,1,2,2});const auto short_sum=dm::algorithms::hmm_enumerate_paths(h,{0,1,2,2});const auto r=dm::algorithms::forward_backward(h,obs);const auto v=dm::algorithms::viterbi(h,obs);
@@ -196,7 +194,6 @@ through the same native joint-probability API.
 
 ```{cpp, results="markdown", file="figures/forward_backward_modes.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const dm::algorithms::HiddenMarkovModel h{{.4,.3,.3},{{0,0,1},{0,1,0},{0,1,0}},{{1},{1},{1}}};const std::vector<std::size_t>obs{0,0};const auto r=dm::algorithms::forward_backward(h,obs);const auto v=dm::algorithms::viterbi(h,obs);std::vector<std::size_t> modes;
@@ -235,7 +232,6 @@ double probability underflows to zero. The table separates those two operations.
 
 ```{cpp, results="markdown", file="figures/forward_backward_numerics.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const dm::algorithms::HiddenMarkovModel h{{1},{{1}},{{.5,.5}}};std::vector<double>x,y;
@@ -296,7 +292,6 @@ counts are forecasts, not executed enumerations or elapsed-time measurements.
 
 ```{cpp, results="markdown", file="figures/forward_backward_work.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   auto h=dm::algorithms::forward_backward_example_model();std::vector<double>x,terms,paths;std::vector<std::string>labels;

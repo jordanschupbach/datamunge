@@ -130,9 +130,9 @@ int main() {
 // result_begin: markdown
 | original fit | actual slope | actual intercept | actual consensus |
 | --- | ---: | ---: | ---: |
-| all-point native OLS | 0.8650863056307673 | 4.462022715199357 | not a threshold consensus |
-| winning native minimal model | 1.9873571777951002 | 1.0843746246912054 | 80 |
-| native TLS refit, rescored | 2.0018106397240176 | 0.995737352961313 | 80 |
+| all-point native OLS | 0.9097818685728448 | 5.6407496072135626 | not a threshold consensus |
+| winning native minimal model | 2.0189423549682677 | 1.0329029942485024 | 81 |
+| native TLS refit, rescored | 1.9972300410616992 | 1.0120805020004684 | 81 |
 Actual attempted pairs500, index draws 1000, skipped duplicate ids 4, coincident points 0, distance tests 59640. Ideal w=.67 bound 8; finite80-of120 distinct-pair bound 8.
 \image(figures/ransac_original.svg)
 // result_end
@@ -223,10 +223,10 @@ int main() {
 // result_begin: markdown
 | explicit threshold | actual winning minimal count | actual rescored TLS count | actual distance tests |
 | ---: | ---: | ---: | ---: |
-| 0.01 | 25 | 24 | 59640 |
-| 0.05 | 79 | 78 | 59640 |
+| 0.01 | 28 | 28 | 59640 |
+| 0.05 | 78 | 78 | 59640 |
 | 0.1 | 80 | 80 | 59640 |
-| 0.2 | 80 | 80 | 59640 |
+| 0.2 | 81 | 81 | 59640 |
 | 0.5 | 82 | 82 | 59640 |
 | 1 | 85 | 83 | 59640 |
 \image(figures/ransac_work.svg)

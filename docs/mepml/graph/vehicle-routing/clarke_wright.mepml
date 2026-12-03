@@ -341,7 +341,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-Actual pairs 6; endpoint-slot visits 24; final edges 5; distance evaluations 15; sorting comparisons 11.
+Actual pairs 6; endpoint-slot visits 24; final edges 5; distance evaluations 15; sorting comparisons 8.
 
 | preflight case | expected rejection observed |
 | :--- | :--- |

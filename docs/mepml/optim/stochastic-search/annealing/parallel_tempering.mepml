@@ -131,22 +131,22 @@ int main() {
 // result_begin: markdown
 | Surface | Setting | Seed | Calls | Best loss |
 | --- | --- | ---: | ---: | ---: |
-| Rastrigin | Hot endpoint 2 | 1 | 256 | 2.1731789 |
-| Rastrigin | Hot endpoint 2 | 7 | 256 | 1.9975941 |
-| Rastrigin | Hot endpoint 2 | 42 | 256 | 2.0710408 |
-| Rastrigin | Hot endpoint 2 | 123 | 256 | 1.5991347 |
-| Rastrigin | Hot endpoint 10 | 1 | 256 | 4.0708257 |
-| Rastrigin | Hot endpoint 10 | 7 | 256 | 1.1702266 |
-| Rastrigin | Hot endpoint 10 | 42 | 256 | 0.90337919 |
-| Rastrigin | Hot endpoint 10 | 123 | 256 | 2.4124414 |
-| Rotated quadratic | Hot endpoint 2 | 1 | 256 | 0.32377421 |
-| Rotated quadratic | Hot endpoint 2 | 7 | 256 | 0.06292314 |
-| Rotated quadratic | Hot endpoint 2 | 42 | 256 | 0.17749051 |
-| Rotated quadratic | Hot endpoint 2 | 123 | 256 | 0.35553166 |
-| Rotated quadratic | Hot endpoint 10 | 1 | 256 | 0.11719787 |
-| Rotated quadratic | Hot endpoint 10 | 7 | 256 | 0.014710311 |
-| Rotated quadratic | Hot endpoint 10 | 42 | 256 | 0.15381729 |
-| Rotated quadratic | Hot endpoint 10 | 123 | 256 | 0.076855446 |
+| Rastrigin | Hot endpoint 2 | 1 | 256 | 1.3745176 |
+| Rastrigin | Hot endpoint 2 | 7 | 256 | 3.8343842 |
+| Rastrigin | Hot endpoint 2 | 42 | 256 | 1.2805897 |
+| Rastrigin | Hot endpoint 2 | 123 | 256 | 3.5024472 |
+| Rastrigin | Hot endpoint 10 | 1 | 256 | 0.72302939 |
+| Rastrigin | Hot endpoint 10 | 7 | 256 | 1.5542218 |
+| Rastrigin | Hot endpoint 10 | 42 | 256 | 1.8009705 |
+| Rastrigin | Hot endpoint 10 | 123 | 256 | 1.1806926 |
+| Rotated quadratic | Hot endpoint 2 | 1 | 256 | 0.0049576006 |
+| Rotated quadratic | Hot endpoint 2 | 7 | 256 | 0.51557475 |
+| Rotated quadratic | Hot endpoint 2 | 42 | 256 | 0.31240869 |
+| Rotated quadratic | Hot endpoint 2 | 123 | 256 | 0.024351535 |
+| Rotated quadratic | Hot endpoint 10 | 1 | 256 | 0.40289855 |
+| Rotated quadratic | Hot endpoint 10 | 7 | 256 | 0.73864322 |
+| Rotated quadratic | Hot endpoint 10 | 42 | 256 | 0.22612343 |
+| Rotated quadratic | Hot endpoint 10 | 123 | 256 | 0.21108995 |
 // result_end
 
 \image(figures/parallel_tempering_0.svg)
@@ -202,14 +202,14 @@ int main() {
 ```
 // result_begin: markdown
 Ladder: [10, 5.18, 2.68, 1.39, 0.72, 0.373, 0.193, 0.1].
-Best 0.000641 at (0.0018, 0.0004); 1400 exchange attempts.
-Sweeps in the coldest slot by walker: [1231, 0, 0, 0, 0, 0, 660, 109]; the coldest slot changed walker 89 times.
-Coldest slot first below 0.5 after sweep 22.
-Exchange acceptance: 0–1 46.5%, 1–2 51.5%, 2–3 47.5%, 3–4 52.5%, 4–5 59.0%, 5–6 31.0%, 6–7 44.5%.
-hottest 45.3%, coldest 4.6%.
-1400 attempts; per pair 31% to 59%.
-1 hot→cold→hot round trip by all 8 walkers.
-final coldest 6.41e-04, best 6.41e-04.
+Best 0.000545 at (0.0014, 0.0009); 1400 exchange attempts.
+Sweeps in the coldest slot by walker: [120, 60, 0, 90, 381, 610, 130, 609]; the coldest slot changed walker 120 times.
+Coldest slot first below 0.5 after sweep 223.
+Exchange acceptance: 0–1 57.0%, 1–2 44.0%, 2–3 59.0%, 3–4 61.0%, 4–5 56.0%, 5–6 44.5%, 6–7 60.0%.
+hottest 45.1%, coldest 4.3%.
+1400 attempts; per pair 44% to 61%.
+5 hot→cold→hot round trips by all 8 walkers.
+final coldest 0.141, best 5.45e-04.
 \image(figures/parallel_tempering_history.svg)
 // result_end
 \caption(One recorded parallel-tempering run on two-dimensional Rastrigin from (3, 3): eight slots on a geometric ladder from temperature 10 (slot 0) to 0.1 (slot 7), base proposal σ = 0.1, exchanges attempted every 10 sweeps for 2000 sweeps. Top left: share of proposals accepted in each slot against its temperature. Top right: share of exchange attempts accepted for each adjacent pair. Bottom left: the slot occupied by walker 0 (starting hottest) and walker 7 (starting coldest). Bottom right: objective of the coldest slot's state and the best so far.)

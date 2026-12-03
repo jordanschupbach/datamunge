@@ -295,8 +295,8 @@ must be considered directly.
 int main() {
     const auto mpg = dm::datasets::mtcars().get_column("mpg").values();
     dm::random::Xoroshiro128Plus rng(2026);
-    const auto result =
-        dm::stats::Bootstrap({10000, 0.95, 42}).run(mpg, dm::mean, rng);
+    const auto result = dm::stats::Bootstrap({10000, 0.95, 42}).run(
+        mpg, [](const auto& sample) { return dm::mean(sample); }, rng);
     const double n = mpg.size(), exact = dm::sd(mpg) * std::sqrt(n - 1) / n;
     std::print("| cars | mean mpg | exact conditional SE | simulated SE | bias | percentile lower | percentile upper |\n" "| ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n" "| {} | {:.6f} | {:.6f} | {:.6f} | {:.6f} | {:.6f} | {:.6f} |\n",
                mpg.size(), result.estimate, exact, result.standard_error,

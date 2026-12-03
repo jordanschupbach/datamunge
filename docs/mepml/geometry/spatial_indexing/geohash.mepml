@@ -28,7 +28,6 @@ come from the executing native kernel, not a local report implementation.
 
 ```{cpp, results="markdown", file="figures/hash_first.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto t=dm::algorithms::geohash_encode_trace(42.6,-5.6,1,7);std::string decisions;
@@ -93,7 +92,6 @@ from geographical proximity to long prefix agreement.
 
 ```{cpp, results="markdown", file="figures/hash_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto canonical=dm::algorithms::geohash_encode_run(42.6,-5.6,5);const auto cell=dm::algorithms::geohash_decode(canonical.hash);
@@ -155,7 +153,6 @@ width is 0.0439453125°, rather than a universally fixed 2.4 km side.
 
 ```{cpp, results="markdown", file="figures/hash_resolution.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  std::vector<double>p,lon_y,lat_y;std::print("| characters | longitude bits | latitude bits | ideal longitude degrees | ideal latitude degrees | longitude shrink | latitude shrink |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n");
@@ -203,7 +200,6 @@ microdegrees, not a projection or a physical-distance map.
 
 ```{cpp, results="markdown", file="figures/hash_boundary.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  constexpr double epsilon=1e-6;const auto west=dm::algorithms::geohash_encode(0,-epsilon,7),east=dm::algorithms::geohash_encode(0,epsilon,7);const auto shared=dm::algorithms::geohash_common_prefix(west,east);
@@ -250,7 +246,6 @@ computed center is not promised to recover an arbitrarily long degenerate key.
 
 ```{cpp, results="markdown", file="figures/hash_precision.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const auto t=dm::algorithms::geohash_encode_trace(42.6,-5.6,32,193);std::vector<double>x,actual_lon,actual_lat,ideal_lon,ideal_lat;
@@ -314,7 +309,6 @@ means the world; input is not silently lowercased or wrapped at the date line.
 
 ```{cpp, results="markdown", file="figures/hash_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  bool denied=false,negative=false,nonfinite=false,bad_key=false,large=false;

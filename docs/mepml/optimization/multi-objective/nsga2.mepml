@@ -205,23 +205,23 @@ int main() {
 // result_begin: markdown
 | actual front points | observed minimum f1 | observed maximum f1 | mean signed vertical gap | actual objective callbacks | actual ranking pairs |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 9.697665362470373e-09 | 0.999881761250123 | 0.0015309447256761598 | 25100 | 4979950 |
+| 100 | 6.688296379315676e-09 | 0.9999028999008097 | 0.0019157734563821443 | 25100 | 4979950 |
 
 | original every-eighth sorted index | actual f1 | actual f2 |
 | ---: | ---: | ---: |
-| 0 | 9.697665362470373e-09 | 1.0007888362708872 |
-| 8 | 0.018866798544321217 | 0.8636579406652478 |
-| 16 | 0.07082481412817732 | 0.7350211904298316 |
-| 24 | 0.14895058759473123 | 0.6158905313904821 |
-| 32 | 0.20848056367932974 | 0.5444751730342177 |
-| 40 | 0.2929289347108772 | 0.46304721018311806 |
-| 48 | 0.3755319836768318 | 0.3880196388371126 |
-| 56 | 0.479102837539228 | 0.30908002112340965 |
-| 64 | 0.5727612676956135 | 0.2526203301667985 |
-| 72 | 0.6588872396016552 | 0.18906608923789978 |
-| 80 | 0.7447003561924225 | 0.13785082934009169 |
-| 88 | 0.8548868743265052 | 0.07595639382432066 |
-| 96 | 0.9735777774529647 | 0.014002709609471801 |
+| 0 | 6.688296379315676e-09 | 1.0008236371862498 |
+| 8 | 0.02867631234637094 | 0.8318663182917152 |
+| 16 | 0.08553470548500391 | 0.708677320263447 |
+| 24 | 0.14498965160024546 | 0.6201788927179588 |
+| 32 | 0.2051295753857115 | 0.5483585857607245 |
+| 40 | 0.2785327785526797 | 0.4730211244552756 |
+| 48 | 0.35532222523334134 | 0.4054017919984929 |
+| 56 | 0.4465327363000957 | 0.3405095799163678 |
+| 64 | 0.5401480793627643 | 0.2657200895059037 |
+| 72 | 0.6741961368237137 | 0.18998480981868984 |
+| 80 | 0.7584117116529803 | 0.12956871111165344 |
+| 88 | 0.8719870908297044 | 0.06724481477646273 |
+| 96 | 0.9721426485390383 | 0.017370618377422098 |
 \image(figures/nsga_original.svg)
 // result_end
 \caption(Actual final nondominated points from the original ZDT1 controls and the analytic reference.)
@@ -292,14 +292,14 @@ int main() {
 Final population matches the run above: true.
 Generation 0: hypervolume 0.0000 (0.0% of the analytic front's 0.8767).
 Generation 10: hypervolume 0.0000 (0.0% of the analytic front's 0.8767).
-Generation 25: hypervolume 0.2584 (29.5% of the analytic front's 0.8767).
-Generation 50: hypervolume 0.6857 (78.2% of the analytic front's 0.8767).
-Generation 100: hypervolume 0.8522 (97.2% of the analytic front's 0.8767).
-Generation 250: hypervolume 0.8698 (99.2% of the analytic front's 0.8767).
-Smallest f2 at generation 10: 1.503; first generation with positive hypervolume: 12.
-First generation at 99% of the analytic hypervolume: 192.
+Generation 25: hypervolume 0.3490 (39.8% of the analytic front's 0.8767).
+Generation 50: hypervolume 0.6997 (79.8% of the analytic front's 0.8767).
+Generation 100: hypervolume 0.8510 (97.1% of the analytic front's 0.8767).
+Generation 250: hypervolume 0.8694 (99.2% of the analytic front's 0.8767).
+Smallest f2 at generation 10: 1.527; first generation with positive hypervolume: 14.
+First generation at 99% of the analytic hypervolume: 199.
 Generation 10: 15 of 100 points non-dominated.
-Generation 25: 24 of 100 points non-dominated.
+Generation 25: 34 of 100 points non-dominated.
 Generation 250: 100 of 100 points non-dominated.
 \image(figures/nsga_fronts.svg)
 // result_end
@@ -391,12 +391,12 @@ int main() {
 }
 ```
 // result_begin: markdown
-Final population: distance from the origin 1.0008 to 1.0286 (the front has distance 1).
+Final population: distance from the origin 1.0012 to 1.0345 (the front has distance 1).
 Generation 0: hypervolume 0.0053 (0.7% of the front's 0.8074).
-Generation 20: hypervolume 0.5731 (71.0% of the front's 0.8074).
-Generation 50: hypervolume 0.6657 (82.5% of the front's 0.8074).
-Generation 100: hypervolume 0.7012 (86.9% of the front's 0.8074).
-Generation 200: hypervolume 0.7063 (87.5% of the front's 0.8074).
+Generation 20: hypervolume 0.5889 (72.9% of the front's 0.8074).
+Generation 50: hypervolume 0.6582 (81.5% of the front's 0.8074).
+Generation 100: hypervolume 0.6908 (85.6% of the front's 0.8074).
+Generation 200: hypervolume 0.7143 (88.5% of the front's 0.8074).
 100 of 100 points non-dominated (in all three objectives).
 \image(figures/nsga_dtlz2_front.svg)
 // result_end
@@ -441,7 +441,7 @@ int main() {
 }
 ```
 // result_begin: markdown
-Largest one-generation fall 0.0107 at generation 36; highest value 0.7147 at generation 134.
+Largest one-generation fall 0.0129 at generation 42; highest value 0.7143 at generation 200.
 \image(figures/nsga_dtlz2_hv.svg)
 // result_end
 \caption(Hypervolume of each generation of the three-objective DTLZ2 run for reference point (1.1, 1.1, 1.1), as a share of the true front's 1.1³ − π/6 ≈ 0.8074 (dashed line), computed exactly by dimension sweep.)
@@ -518,13 +518,13 @@ int main() {
 }
 ```
 // result_begin: markdown
-Distance of the final population from the origin: 1.090 to 2.584 (the front has distance 1).
-Median distance 1.699; 0 of 100 members are within 0.05 of the front.
-f1: 0.000 to 2.218.
-f2: 0.000 to 2.514.
-f3: 0.000 to 2.579.
-f4: 0.000 to 2.402.
-f5: 0.000 to 1.800.
+Distance of the final population from the origin: 1.057 to 2.515 (the front has distance 1).
+Median distance 1.589; 0 of 100 members are within 0.05 of the front.
+f1: 0.000 to 2.489.
+f2: 0.000 to 2.184.
+f3: 0.000 to 2.294.
+f4: 0.000 to 2.161.
+f5: 0.000 to 1.787.
 100 of 100 points non-dominated.
 \image(figures/nsga_dtlz2_parallel.svg)
 // result_end

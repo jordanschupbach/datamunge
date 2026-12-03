@@ -151,20 +151,20 @@ int main() {
 // result_begin: markdown
 | actual method | final position | final velocity | realized position MSE |
 | --- | ---: | ---: | ---: |
-| filtered | 101.871901844643 | 2.112542231354 | 1.206192133235e+00 |
-| RTS smoothed | 101.871901844643 | 2.112542231354 | 4.161553043460e-01 |
-| information | 101.871901844643 | 2.112542231354 | 1.206192133235e+00 |
+| filtered | 100.659487589452 | 2.114738667981 | 8.718073945110e-01 |
+| RTS smoothed | 100.659487589452 | 2.114738667981 | 1.534992686733e-01 |
+| information | 100.659487589452 | 2.114738667981 | 8.718073945110e-01 |
 
 Maximum actual information/KF state difference 5.684341886081e-14; minimum symmetric-part eigenvalue of filtered-minus-smoothed covariance -4.960224939121e-18.
 
 | original step | measurement | true position | actual filtered position | actual smoothed position |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0.899531011159 | 2 | 0.881894012754 | 2.031424278111 |
-| 2 | 5.030866139382 | 4 | 4.794856701660 | 3.953389494021 |
-| 3 | 6.947721711332 | 6 | 7.218295842859 | 5.870000685621 |
-| 10 | 18.141630696442 | 20 | 18.550161995447 | 19.480113692670 |
-| 25 | 45.946560704673 | 50 | 49.856616281728 | 50.054828582930 |
-| 50 | 100.171846934142 | 100 | 101.871901844643 | 101.871901844643 |
+| 1 | 2.547900901907 | 2 | 2.497944509536 | 2.454710616372 |
+| 2 | 5.232719789202 | 4 | 5.138147563324 | 4.322932859981 |
+| 3 | 4.842305181145 | 6 | 5.378061577410 | 6.189183162102 |
+| 10 | 16.795150713653 | 20 | 18.616448067362 | 19.339422079484 |
+| 25 | 46.774739905900 | 50 | 49.423634480334 | 49.743425566045 |
+| 50 | 100.416023899109 | 100 | 100.659487589452 | 100.659487589452 |
 \image(figures/kalman_linear.svg)
 // result_end
 \caption(Actual causal and full-sequence smoothed estimates on the original linear observations.)
@@ -221,13 +221,13 @@ int main() {
 // result_begin: markdown
 Step-by-step rerun matches the study's filtered states to 0.0e+00.
 
-RMSE (share inside ±2 sd): predicted 0.49 (100%), filtered 0.401 (100%), smoothed 0.09 (100%).
-Step 1: filtered velocity 0.441 ± 14.282; smoothed 1.919 ± 0.464.
-Step 2: filtered velocity 3.565 ± 5.054; smoothed 1.916 ± 0.423.
-Step 3: filtered velocity 2.905 ± 2.711; smoothed 1.914 ± 0.385.
-Step 5: filtered velocity 2.011 ± 1.276; smoothed 1.923 ± 0.323.
-Step 10: filtered velocity 1.784 ± 0.586; smoothed 2.014 ± 0.260.
-Step 50: filtered velocity 2.113 ± 0.508; smoothed 2.113 ± 0.508.
+RMSE (share inside ±2 sd): predicted 0.369 (100%), filtered 0.238 (100%), smoothed 0.072 (100%).
+Step 1: filtered velocity 1.249 ± 14.282; smoothed 1.868 ± 0.464.
+Step 2: filtered velocity 2.501 ± 5.054; smoothed 1.869 ± 0.423.
+Step 3: filtered velocity 1.194 ± 2.711; smoothed 1.871 ± 0.385.
+Step 5: filtered velocity 2.096 ± 1.276; smoothed 1.872 ± 0.323.
+Step 10: filtered velocity 1.697 ± 0.586; smoothed 1.942 ± 0.260.
+Step 50: filtered velocity 2.115 ± 0.508; smoothed 2.115 ± 0.508.
 \image(figures/kalman_velocity_track.svg)
 // result_end
 \caption(Velocity estimates of the linear fifty-step study (only position is measured; true velocity 2, black): predicted (blue), filtered (red) and RTS-smoothed (green), each with a ±2 sd band. Values outside −4 to 8 are drawn at the edge of the window.)
@@ -309,11 +309,11 @@ int main() {
 Step-by-step rerun matches the study's filtered states to 0.0e+00.
 
 Innovation variance S: step 1 204.01, step 5 9.851, step 50 5.513.
-Largest NIS 5.269 at step 25 (innovation -5.390).
-With R = 1 assumed instead of 4, the mean NIS is 2.820.
-49 of 50 inside ±2√S (98%).
-no lag outside ±0.277.
-mean 0.74 (95% range 0.647 to 1.428); 1 of 50 above 5.024.
+Largest NIS 6.125 at step 33 (innovation 5.811).
+With R = 1 assumed instead of 4, the mean NIS is 4.823.
+47 of 50 inside ±2√S (94%).
+outside ±0.277 at lag 2.
+mean 1.243 (95% range 0.647 to 1.428); 2 of 50 above 5.024.
 \image(figures/kalman_innovations.svg)
 // result_end
 \caption(Innovation diagnostics of the linear filter on the fifty-step study. Left: each innovation with its ±2√S band. Middle: autocorrelation of the standardized innovations at lags 1 to 15 with ±1.96/√50 bounds (red). Right: normalized innovation squared with the per-step 95% χ²(1) limits (red), the 95% range of the 50-step average (green band) and the observed average (green line).)
@@ -395,8 +395,8 @@ int main() {
 // result_begin: markdown
 Step-by-step rerun matches the study's filtered states to 0.0e+00.
 
-Step 3: measurement 6.948; predicted (8.360, 3.565), sd (4.109, 2.529), correlation 0.939.
-Step 3: filtered (7.218, 2.905), sd (1.798, 1.355), correlation 0.767.
+Step 3: measurement 4.842; predicted (7.639, 2.501), sd (4.109, 2.529), correlation 0.939.
+Step 3: filtered (5.378, 1.194), sd (1.798, 1.355), correlation 0.767.
 95% ellipses; area predicted 67.305, filtered 29.458.
 Step 4: velocity sd 0.881, correlation 0.791.
 Step 10: velocity sd 0.293, correlation 0.715.
@@ -561,19 +561,19 @@ int main() {
 // result_begin: markdown
 | actual method | complete steps | final position | final velocity | realized position MSE |
 | --- | ---: | ---: | ---: | ---: |
-| EKF | 50 | 100.070344877635 | 2.083567933218 | 3.177015500071e-02 |
-| UKF | 50 | 100.048717010701 | 2.076830921384 | 1.915117832103e-01 |
-| EnKF | 50 | 100.037690010167 | 2.088934543373 | 2.631675185064e-02 |
-| PF | 50 | 100.047848724083 | 2.051603548222 | 3.023891617006e-02 |
+| EKF | 50 | 100.198755612746 | 2.017766126328 | 3.261933816526e-02 |
+| UKF | 50 | 134.354085551161 | 2.666576735181 | 3.929685215884e+03 |
+| EnKF | 50 | 100.206392583772 | 2.009219047008 | 2.980300645146e-02 |
+| PF | 50 | 100.191182898878 | 1.981670792256 | 2.597334868420e+00 |
 
 | original step | nonlinear observation | true position | actual EKF | actual UKF | actual EnKF | actual PF |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 4.154318788412 | 2 | 1.384580636227 | 1.384611397739 | 2.082115142714 | 1.714370215131 |
-| 2 | 7.603948745376 | 4 | 3.772901582206 | 3.805406932764 | 3.814690851844 | 4.080701843816 |
-| 3 | 11.298874535391 | 6 | 5.875914258273 | 4.179918774474 | 5.787836096478 | 6.146597897316 |
-| 10 | 41.251828964589 | 20 | 20.162580507997 | 20.190908256696 | 20.162568595958 | 20.159038231961 |
-| 25 | 99.270743719889 | 50 | 49.859805874532 | 49.851660650171 | 49.872785847758 | 49.847647079035 |
-| 50 | 199.869027297140 | 100 | 100.070344877635 | 100.048717010701 | 100.037690010167 | 100.047848724083 |
+| 1 | 4.630827463262 | 2 | 1.543394804757 | 1.543429094676 | 2.286977806000 | 1.955378786555 |
+| 2 | 7.334153731768 | 4 | 3.799169882246 | 4.077156689466 | 3.684140009860 | 3.474223946570 |
+| 3 | 12.330867325377 | 6 | 6.198790176790 | 11.115207208634 | 6.214423657279 | 4.991058299034 |
+| 10 | 40.796330782115 | 20 | 19.970469402209 | 17.790451484248 | 19.950671297061 | 16.429265487805 |
+| 25 | 99.840694139614 | 50 | 50.165132828186 | 116.397476071882 | 50.153936194066 | 50.305509426539 |
+| 50 | 200.105636422917 | 100 | 100.198755612746 | 134.354085551161 | 100.206392583772 | 100.191182898878 |
 \image(figures/kalman_nonlinear.svg)
 // result_end
 \caption(All original nonlinear estimator trajectories are shown rather than replacing poor outcomes.)
@@ -645,20 +645,20 @@ int main() {
 ```
 // result_begin: markdown
 Rerun matches the study's PF positions to 0.0e+00.
-Step 1: ESS 8.71.
-Step 2: ESS 34.17.
-Step 3: ESS 20.06.
-Step 10: ESS 231.42.
-Step 50: ESS 96.34.
-Steps 4 to 50: ESS from 66.19 (step 6) to 287.76 (step 11).
-Particle velocities: step 1 from -26.28 to 30.34; step 10 from 1.52 to 2.46.
-Weighted-mean velocity: step 1 2.941, step 10 2.083, step 50 2.052.
-Step 1: 271 particles with N·w below 1e-4; 10 particles carry 90% of the weight.
-Step 26: 3 particles with N·w below 1e-4; 170 particles carry 90% of the weight.
-Step 50: 65 particles with N·w below 1e-4; 90 particles carry 90% of the weight.
-mean RMSE 0.123; 100 of 300 drawn.
-ESS 8.709 to 287.761 of 300; below N/10 at step 1, 3.
-largest N·w: step 1 52.156, step 26 2.333, step 50 4.359.
+Step 1: ESS 9.23.
+Step 2: ESS 9.67.
+Step 3: ESS 1.44.
+Step 10: ESS 1.86.
+Step 50: ESS 173.09.
+Steps 4 to 50: ESS from 1.03 (step 14) to 288.15 (step 21).
+Particle velocities: step 1 from -25.91 to 30.05; step 10 from 1.08 to 1.93.
+Weighted-mean velocity: step 1 0.700, step 10 1.671, step 50 1.982.
+Step 1: 272 particles with N·w below 1e-4; 9 particles carry 90% of the weight.
+Step 26: 0 particles with N·w below 1e-4; 175 particles carry 90% of the weight.
+Step 50: 17 particles with N·w below 1e-4; 152 particles carry 90% of the weight.
+mean RMSE 0.397; 100 of 300 drawn.
+ESS 1.028 to 288.148 of 300; below N/10 at step 1, 2, 3, 4, 5, 6 (+13 more).
+largest N·w: step 1 47.142, step 26 3.668, step 50 2.258.
 \image(figures/kalman_particles.svg)
 // result_end
 \caption(The study's bootstrap particle filter (300 particles, seed 7) on the fifty nonlinear observations, velocity coordinate. Left: 100 of the 300 weighted particles at each step before resampling (grey; values outside −4 to 8 drawn at the edge), the weighted mean (red) and the true velocity 2 (black). Middle: effective sample size 1/Σw² with lines at N = 300 and N/10. Right: histograms of the scaled weights N·w at steps 1, 26 and 50.)
@@ -718,12 +718,12 @@ int main() {
 }
 ```
 // result_begin: markdown
-EKF: largest error 0.615 at step 1; largest NEES 13.6 at step 1; average NEES over steps 11 to 50 0.577.
-UKF: largest error 1.930 at step 4; largest NEES 13.6 at step 1; average NEES over steps 11 to 50 0.598.
-EnKF: largest error 0.375 at step 33; largest NEES 2.2 at step 33; average NEES over steps 11 to 50 0.589.
-PF: largest error 0.353 at step 37; largest NEES 3.3 at step 5; average NEES over steps 11 to 50 0.586.
-RMSE: EKF 0.178, UKF 0.438, EnKF 0.162, PF 0.174.
-EKF 0.823, UKF 0.85, EnKF 0.59, PF 0.7; 3 of 4 inside 0.647 to 1.428.
+EKF: largest error 0.656 at step 24; largest NEES 8.2 at step 24; average NEES over steps 11 to 50 0.780.
+UKF: largest error 117.300 at step 41; largest NEES 7.5 at step 1; average NEES over steps 11 to 50 1.996.
+EnKF: largest error 0.619 at step 24; largest NEES 7.2 at step 24; average NEES over steps 11 to 50 0.757.
+PF: largest error 3.571 at step 10; largest NEES 206313.9 at step 14; average NEES over steps 11 to 50 10304.969.
+RMSE: EKF 0.181, UKF 62.687, EnKF 0.173, PF 1.612.
+EKF 0.842, UKF 1.756, EnKF 0.66, PF 10919.121; 2 of 4 inside 0.647 to 1.428.
 \image(figures/kalman_comparison.svg)
 // result_end
 \caption(Position errors and consistency of the EKF, UKF, EnKF and particle filter on the fifty nonlinear observations. Left: absolute position error at each step on a log scale. Right: the average over the 50 steps of the normalized estimation error squared e²/P for each filter, with the 95% range of χ²(50)/50 (green band) and its expected value 1 (green line).)
@@ -799,7 +799,7 @@ int main() {
 // result_begin: markdown
 | original tracker | steps | final position | final velocity | final acceleration |
 | --- | ---: | ---: | ---: | --- |
-| alpha-beta | 50 | 100.956292177149 | 1.088279224617 | not modeled |
+| alpha-beta | 50 | 101.790290197963 | 2.245539042039 | not modeled |
 | alpha-beta-gamma | 40 | 399.875694249503 | 19.914407946221 | 0.500849943526 |
 
 | acceleration step | original measurement | actual acceleration estimate |
@@ -879,11 +879,11 @@ int main() {
 
 | actual UKF alpha | outcome | final position | realized nonlinear position MSE |
 | ---: | --- | ---: | ---: |
-| 0.001 | complete | 100.048717010701 | 1.915117832103e-01 |
-| 0.050 | complete | 100.048727233335 | 7.858096208681e+01 |
-| 0.100 | complete | 100.048741358480 | 2.734108139852e+00 |
-| 0.500 | complete | 100.049320170055 | 2.801233672899e-02 |
-| 1.000 | complete | 100.051057995635 | 2.690618335175e-02 |
+| 0.001 | complete | 134.354085551161 | 3.929685215884e+03 |
+| 0.050 | complete | 100.188529291031 | 8.125784117323e+01 |
+| 0.100 | complete | 100.188914573998 | 1.088523922336e+01 |
+| 0.500 | complete | 100.189085034474 | 3.276452154916e-02 |
+| 1.000 | complete | 100.189606570429 | 2.991734329674e-02 |
 
 The complete140-input-step study rejects a139-step ceiling before running filters.
 \image(figures/kalman_controls.svg)

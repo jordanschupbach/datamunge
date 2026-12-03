@@ -126,12 +126,12 @@ int main() {
 ```
 // result_begin: markdown
 Original square-plus-interior diameter 14.142135623730951, mathematical sqrt(200) 14.142135623730951.
-Original 50-point cloud: actual hull 9, diameter 11.346703069705043, area tests 21, pair tests 18, advances 12.
+Original 50-point cloud: actual hull 7, diameter 14.874128434168249, area tests 15, pair tests 14, advances 8.
 
 | actual winning endpoint | x | y |
 | --- | ---: | ---: |
-| first | 5.702785428915684 | 1.3579590609313268 |
-| second | -5.105222126659477 | -2.096696237457222 |
+| first | 5.479123237437672 | 1.3046417473315286 |
+| second | -9.186162311125793 | -1.179124838970011 |
 \image(figures/rotating_calipers_original.svg)
 // result_end
 \caption(Retained original inputs and substantive experiment, with actual native outputs and explicitly labelled mathematical references.)
@@ -215,14 +215,14 @@ int main() {
 // result_begin: markdown
 | original seed | actual hull vertices | actual area tests | pair tests | pointer advances |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 6 | 14 | 12 | 8 |
-| 2 | 9 | 21 | 18 | 12 |
-| 3 | 7 | 15 | 14 | 8 |
+| 1 | 9 | 21 | 18 | 12 |
+| 2 | 9 | 23 | 18 | 14 |
+| 3 | 10 | 23 | 20 | 13 |
 | 7 | 8 | 18 | 16 | 10 |
-| 11 | 9 | 20 | 18 | 11 |
-| 31337 | 9 | 21 | 18 | 12 |
-| 42 | 8 | 20 | 16 | 12 |
-| 99 | 7 | 16 | 14 | 9 |
+| 11 | 9 | 21 | 18 | 12 |
+| 31337 | 7 | 15 | 14 | 8 |
+| 42 | 7 | 16 | 14 | 9 |
+| 99 | 10 | 23 | 20 | 13 |
 \image(figures/rotating_calipers_work.svg)
 // result_end
 \caption(Actual selected event counts or represented numerical outcomes; raw values are retained in the computed table.)

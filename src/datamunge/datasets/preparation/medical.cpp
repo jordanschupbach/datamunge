@@ -1,16 +1,24 @@
 /// @file medical.cpp
 /// @brief Native medical tensor preparation from verified source metadata.
 #ifdef DATAMUNGE_ENABLE_DATA_ASSETS
-#include <dm/dm.hpp>
+#include <array>
+#include <datamunge/nn/io.hpp>
+#include <datamunge/nn/ops.hpp>
+#include <datamunge/nn/parallel.hpp>
+#include <datamunge/nn/training.hpp>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
 #include <set>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 #include "preparation.hpp"
 int datamunge::datasets::detail::prepare_medical(int argc, char** argv) {
   try {
-    namespace n = dm::nn;
+    namespace n = datamunge::nn;
     if (argc != 2)
       return 1;
     n::set_num_threads(2);

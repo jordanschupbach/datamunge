@@ -44,7 +44,6 @@ The table follows every actual raster quantization, including incoming errors.
 
 ```{cpp, results="markdown", file="figures/floyd_steinberg_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto t=dm::algorithms::floyd_steinberg_trace({{128.,128.},{128.,128.}});
@@ -93,7 +92,6 @@ unchanged when rounded to six decimals.
 
 ```{cpp, results="markdown", file="figures/floyd_steinberg_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const auto input=dm::algorithms::dither_gradient(40,64);const auto result=dm::algorithms::floyd_steinberg_work(input);
@@ -136,7 +134,6 @@ that patch, not a universal ranking across images, devices or viewing conditions
 
 ```{cpp, results="markdown", file="figures/floyd_steinberg_comparison.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   const std::vector<std::vector<double>> input(32,std::vector<double>(32,128.));
@@ -189,7 +186,6 @@ only valid destinations cause an update.
 
 ```{cpp, results="markdown", file="figures/floyd_steinberg_balance.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   std::vector<double> index,density,pixels,slots,updates;std::vector<std::string> labels;
@@ -242,7 +238,6 @@ its own display domain0..255; that does not change the numerical kernel's input 
 
 ```{cpp, results="markdown", file="figures/floyd_steinberg_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
   bool ragged=false,nonfinite=false,quota=false,overflow=false;const auto maximum=std::numeric_limits<double>::max();

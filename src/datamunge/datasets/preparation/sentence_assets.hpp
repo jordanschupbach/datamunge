@@ -2,7 +2,7 @@
 /// @file sentence_assets.hpp
 /// @brief Original deterministic MR vocabulary and duplicate-group partition preparation.
 #include <algorithm>
-#include <datamunge/nn/nn.hpp>
+#include <datamunge/nn/io.hpp>
 #include <map>
 #include <numeric>
 #include <random>

@@ -2,10 +2,14 @@
 #include "preparation.hpp"
 /// @file flowers.cpp
 /// @brief Metadata-only flower row ingress delegates all pixel preprocessing to tensor APIs.
-#include <dm/dm.hpp>
+#include <datamunge/nn/flower_data.hpp>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 /// @brief Build the prepared archive from checksummed official split-row metadata.
 /// @param argc Exactly two arguments are required.
@@ -15,7 +19,7 @@ int datamunge::datasets::detail::prepare_flowers(int argc, char** argv) {
   try {
     if (argc != 2)
       throw std::invalid_argument("expected official Flowers102 cache directory");
-    namespace n                      = dm::nn;
+    namespace n                      = datamunge::nn;
     const std::filesystem::path root = argv[1];
     std::ifstream               rows(root / "prepared_rows.tsv");
     if (!rows)

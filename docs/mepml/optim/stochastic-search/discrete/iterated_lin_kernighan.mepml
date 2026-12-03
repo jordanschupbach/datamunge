@@ -108,9 +108,9 @@ The exact optimum is 26.68408656. All seeds follow.
 | Depth two | 7 | 192 | 0.00000 | 2 |
 | Depth two | 42 | 192 | 0.00000 | 2 |
 | Depth two | 123 | 192 | 0.00000 | 2 |
-| Depth five | 1 | 192 | 0.00000 | 4 |
-| Depth five | 7 | 192 | 0.00000 | 3 |
-| Depth five | 42 | 192 | 0.00000 | 4 |
+| Depth five | 1 | 192 | 0.00000 | 5 |
+| Depth five | 7 | 192 | 0.00000 | 4 |
+| Depth five | 42 | 192 | 0.00000 | 5 |
 | Depth five | 123 | 192 | 0.00000 | 4 |
 // result_end
 

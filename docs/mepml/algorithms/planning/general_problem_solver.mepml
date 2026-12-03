@@ -28,7 +28,6 @@ the same successful result inspectable.
 
 ```{cpp, results="markdown", file="figures/planner_first.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const std::vector<dm::algorithms::PlanningAction>a{{"make",0,1,0}};
@@ -108,7 +107,6 @@ goal satisfaction; it does not certify shortestness or impose a step budget.
 
 ```{cpp, results="markdown", file="figures/planner_door.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const std::vector<dm::algorithms::PlanningAction>a{{"enter",2,4,0},{"unlock",1,2,1},{"get-key",0,1,0}};
@@ -159,7 +157,6 @@ depth of each state and reopens only at a strictly smaller depth.
 
 ```{cpp, results="markdown", file="figures/planner_reopen.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const std::vector<dm::algorithms::PlanningAction>a{{"clear",0,0,4},{"set",0,6,2},{"consume",2,1,7}};
@@ -257,7 +254,6 @@ All these counters exclude trace capture, copies and hashing internals.
 
 ```{cpp, results="markdown", file="figures/planner_scaling.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  std::vector<double>bits_x,length_y,visits_y;std::print("| fact bits | plan length | visits | operator checks | repeat prunes | depth cutoffs | peak heap frames |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n");
@@ -322,7 +318,6 @@ with a failed action applicable.
 
 ```{cpp, results="markdown", file="figures/planner_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
  std::filesystem::create_directories("build");
  const std::vector<dm::algorithms::PlanningAction>make{{"make",0,1,0}};const auto observed=dm::algorithms::general_problem_solver_trace(0,1,make,32,0);bool event_denied=false;

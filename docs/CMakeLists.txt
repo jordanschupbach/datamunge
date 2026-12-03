@@ -4,6 +4,12 @@ project(Documentation LANGUAGES NONE)
 
 # XML extraction needs only Doxygen. Executable website reports additionally use
 # the installed library supplied by the cpp shell (or an explicit pkg-config override).
+# A Nix shell upgrade and garbage collection can remove a cached tool path.
+foreach(tool IN ITEMS DOXYGEN_EXECUTABLE DOXYGEN_DOT_EXECUTABLE)
+  if(${tool} AND NOT EXISTS "${${tool}}")
+    unset(${tool} CACHE)
+  endif()
+endforeach()
 find_package(Doxygen REQUIRED)
 get_filename_component(DOXYGEN_PROJECT_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 
@@ -45,7 +51,7 @@ option(DOCS_MEPML_RUN "Run the mepml reports' code blocks with mep when building
 option(DOCS_MEPML_ALLOW_FAILURES "Build the docs even when a report's code block fails" OFF)
 option(DOCS_MEPML_FORCE "Rerun every mepml report, not only the ones that changed" OFF)
 set(DOCS_MEPML_TIMEOUT 1800 CACHE STRING "Longest a report's code block may run, in seconds (0: no limit)")
-set(DOCS_MEPML_JOBS 0 CACHE STRING "How many reports mep runs at once (0: one per core, as memory allows)")
+set(DOCS_MEPML_JOBS 1 CACHE STRING "How many reports mep runs at once (0 also selects one)")
 # Nearly all of a C++ block's time is parsing <dm/dm.hpp>: with clang++ on PATH the
 # blocks that include it compile against a precompiled dm.hpp, about six times
 # faster (scripts/website/pch_cxx.py); everything else still goes to g++.

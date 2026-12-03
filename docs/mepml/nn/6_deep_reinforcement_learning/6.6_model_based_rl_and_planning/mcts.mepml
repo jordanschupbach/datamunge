@@ -421,6 +421,22 @@ root visits 2000; 12 of 141 nodes drawn; labels: visits | value.
 \image(figures/mcts_tree.svg)
 // result_end
 ```
+X X . 
+. O . 
+. . . 
+```
+
+Root visits by action: [0, 0, 1949, 10, 0, 10, 10, 11, 10]; most visited 2; root value for O -0.002; 141 nodes in the tree.
+O plays 2: 1949 visits, value for O +0.022.
+O plays 3: 10 visits, value for O -0.925.
+O plays 5: 10 visits, value for O -1.000.
+O plays 6: 10 visits, value for O -0.950.
+O plays 7: 11 visits, value for O -0.909.
+O plays 8: 10 visits, value for O -0.950.
+root visits 2000; 12 of 141 nodes drawn; labels: visits | value.
+\image(figures/mcts_tree.svg)
+// result_end
+```
 X . . 
 O X . 
 . . . 

@@ -50,7 +50,6 @@ kernel immediately before each swap, rather than a report-local replay.
 
 ```{cpp, results="markdown", file="figures/fy_tiny.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 const auto t=dm::algorithms::fisher_yates_shuffle_trace({1,2,3},42);
@@ -88,7 +87,6 @@ bias for this model; it does not identify every possible flawed shuffle.
 
 ```{cpp, results="markdown", file="figures/fy_choices.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 const auto good=dm::algorithms::shuffle_choice_census(3);
@@ -139,7 +137,6 @@ an ideal benchmark, not an expectation established by sequential seed enumeratio
 
 ```{cpp, results="markdown", file="figures/fy_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 const std::vector<int> items{1,2,3,4,5,6};const auto a=dm::algorithms::fisher_yates_shuffle(items,42),again=dm::algorithms::fisher_yates_shuffle(items,42);
@@ -188,7 +185,6 @@ the ideal Fisher–Yates multiplicities must instead be divided by six.
 
 ```{cpp, results="markdown", file="figures/fy_marginals.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 const auto ideal=dm::algorithms::shuffle_choice_census(3);
@@ -246,7 +242,6 @@ specified seed; it does not infer speed or statistical independence.
 
 ```{cpp, results="markdown", file="figures/fy_controls.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>
-namespace dm=datamunge;
 int main(){
   std::filesystem::create_directories("build");
 constexpr std::uint64_t seed=0x61c8864680b583ebULL;

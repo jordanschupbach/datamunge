@@ -201,7 +201,7 @@ Population mean of y 2.239; P(y > 4) = 0.128.
 | Complete cases | -0.468 | 0.003 | -0.0587 | 0.087 |
 | Single regression imputation | -0.121 | 0.557 | -0.0499 | 0.180 |
 | MICE, normal model | -0.123 | 0.633 | -0.0141 | 0.767 |
-| MICE, PMM | -0.059 | 0.850 | -0.0021 | 0.940 |
+| MICE, PMM | -0.058 | 0.850 | -0.0021 | 0.933 |
 | MICE, normal model on log y | +0.010 | 0.960 | +0.0013 | 0.977 |
 
 Normal-model imputations of the positive outcome that were negative: 3.1%.
@@ -278,7 +278,7 @@ int main() {
 // result_begin: markdown
 Normal model, means: observed 1.8, imputed 2.68 (124 × 5); 16 below observed min.
 
-PMM, means: observed 1.8, imputed 2.79 (124 × 5).
+PMM, means: observed 1.8, imputed 2.84 (124 × 5).
 \image(figures/mice-diagnostics.svg)
 // result_end
 \caption(Diagnostics for one simulated dataset of 400 rows. Left: missingness patterns (blue observed, red missing), most frequent first, with each variable's missing count. Middle and right: kernel densities of the 276 observed y values (blue) and of the 124 imputed values in each of five completed datasets (red), under the normal imputation model and under predictive mean matching; strips below show the observed values and the first dataset's imputations.)
