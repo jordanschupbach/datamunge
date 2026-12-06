@@ -58,13 +58,6 @@ struct AdaBoostModel {
 /// @brief Implementation helpers for adaboost_train().
 namespace detail {
 
-/// \brief Best weighted-error decision stump for the current example weights.
-///
-/// For each feature the examples are sorted once and the thresholds swept in increasing order
-/// while accumulating the weight of each class on the "<=" side, so a feature costs
-/// \f$O(n\log n)\f$ rather than \f$O(n^2)\f$. Candidate thresholds are one below the minimum,
-/// the midpoints between consecutive distinct values, and the maximum; ties keep the first
-/// stump found (by feature, then threshold, then polarity +1 before -1).
 /// @brief Row-major copy of @p X (first row's width); throws on shorter rows.
 inline std::vector<double> flatten_features(const std::vector<std::vector<double>>& X, std::size_t& dim) {
     dim = X.empty() ? 0 : X.front().size();
@@ -85,6 +78,16 @@ inline std::vector<datamunge_algorithms_DecisionStump> c_stumps(const AdaBoostMo
     return out;
 }
 
+/// @brief Fits the minimum-error stump for the current training weights.
+///
+/// Sorts each feature and sweeps its thresholds in O(n log n) time.
+/// Ties favor the first feature, then the first threshold, then polarity +1.
+/// @param X Feature rows without NaN.
+/// @param y One label per row.
+/// @param w One example weight per row.
+/// @param best_error Receives the weighted error.
+/// @return The chosen stump with zero vote weight.
+/// @throws std::invalid_argument For a row shorter than the first or a NaN predictor.
 inline DecisionStump train_stump(const std::vector<std::vector<double>>& X, const std::vector<int>& y,
                                  const std::vector<double>& w, double& best_error) {
     std::size_t dim  = 0;
@@ -105,9 +108,11 @@ inline DecisionStump train_stump(const std::vector<std::vector<double>>& X, cons
 /// weighted error (a perfect stump; it receives a large capped vote) or fails to
 /// beat chance (\f$\varepsilon_t\ge\tfrac12\f$).
 ///
-/// \param features   Row-major design matrix.
+/// \param features   Row-major design matrix without NaN predictors.
 /// \param labels     Class labels, each \f$+1\f$ or \f$-1\f$.
 /// \param num_rounds Maximum number of boosting rounds.
+/// \return The trained stumps and per-round errors.
+/// \throws std::invalid_argument For a mismatched label count, a row shorter than the first, or a NaN predictor.
 inline AdaBoostModel adaboost_train(const std::vector<std::vector<double>>& features,
                                     const std::vector<int>& labels, std::size_t num_rounds = 50) {
     if (features.size() != labels.size()) throw std::invalid_argument("adaboost: size mismatch");

@@ -18,7 +18,7 @@
 
 static datamunge_status no_memory(void) { return datamunge_error(DATAMUNGE_NO_MEMORY, "jackknife: out of memory"); }
 
-static datamunge_status finite(long double x, long double* out) {
+static datamunge_status check_finite(long double x, long double* out) {
   if (!isfinite(x)) return datamunge_error(DATAMUNGE_OVERFLOW, "jackknife summary arithmetic");
   *out = x;
   return DATAMUNGE_OK;
@@ -26,7 +26,7 @@ static datamunge_status finite(long double x, long double* out) {
 
 static datamunge_status narrow(long double x, double* out) {
   long double unused = 0;
-  DATAMUNGE_TRY(finite(x, &unused));
+  DATAMUNGE_TRY(check_finite(x, &unused));
   if (fabsl(x) > DBL_MAX) return datamunge_error(DATAMUNGE_OVERFLOW, "jackknife summary range");
   *out = (double)x;
   return DATAMUNGE_OK;
@@ -132,7 +132,7 @@ static datamunge_status delete_one(const double* x, size_t n, datamunge_stats_Sa
     if ((st = evaluate(kept, n - 1, statistic, user, &value)) != DATAMUNGE_OK) goto done;
     out->leave_one_out[i] = value;
     const long double delta = (long double)value - out->estimate;
-    if ((st = finite(mean_delta + (delta - mean_delta) / (long double)(i + 1), &mean_delta)) != DATAMUNGE_OK)
+    if ((st = check_finite(mean_delta + (delta - mean_delta) / (long double)(i + 1), &mean_delta)) != DATAMUNGE_OK)
       goto done;
   }
   if ((st = narrow((long double)(n - 1) * mean_delta, &out->bias)) != DATAMUNGE_OK ||
@@ -142,7 +142,7 @@ static datamunge_status delete_one(const double* x, size_t n, datamunge_stats_Sa
   long double spread = 0;
   for (size_t i = 0; i < n; ++i) {
     const long double delta = (long double)out->leave_one_out[i] - out->estimate;
-    if ((st = finite(hypotl(spread, delta - mean_delta), &spread)) != DATAMUNGE_OK ||
+    if ((st = check_finite(hypotl(spread, delta - mean_delta), &spread)) != DATAMUNGE_OK ||
         (st = narrow((long double)out->estimate - (long double)(n - 1) * delta, &out->pseudo_values[i])) !=
             DATAMUNGE_OK)
       goto done;
@@ -251,8 +251,8 @@ static datamunge_status delete_d(const double* x, size_t n, datamunge_stats_Samp
     if ((st = evaluate(kept, k, statistic, user, &value)) != DATAMUNGE_OK) goto done;
     ++out->evaluations;
     const long double delta = (long double)value - mean;
-    if ((st = finite(mean + delta / (long double)(draw + 1), &mean)) != DATAMUNGE_OK ||
-        (st = finite(m2 + delta * ((long double)value - mean), &m2)) != DATAMUNGE_OK)
+    if ((st = check_finite(mean + delta / (long double)(draw + 1), &mean)) != DATAMUNGE_OK ||
+        (st = check_finite(m2 + delta * ((long double)value - mean), &m2)) != DATAMUNGE_OK)
       goto done;
     if (capture) {
       memcpy(out->deletion_sets + out->replicate_count * d, deletion, d * sizeof(size_t));
@@ -273,10 +273,10 @@ static datamunge_status delete_d(const double* x, size_t n, datamunge_stats_Samp
   if ((st = narrow(mean, &out->mean_replicate)) != DATAMUNGE_OK) goto done;
   {
     const long double v = m2 / (long double)count;
-    if ((st = finite(0.L < v ? v : 0.L, &out->replicate_population_variance)) != DATAMUNGE_OK) goto done;
+    if ((st = check_finite(0.L < v ? v : 0.L, &out->replicate_population_variance)) != DATAMUNGE_OK) goto done;
   }
   long double scaled = 0;
-  if ((st = finite(((long double)(n - d) / (long double)d) * out->replicate_population_variance, &scaled)) !=
+  if ((st = check_finite(((long double)(n - d) / (long double)d) * out->replicate_population_variance, &scaled)) !=
       DATAMUNGE_OK)
     goto done;
   st = narrow(sqrtl(scaled), &out->result.standard_error);

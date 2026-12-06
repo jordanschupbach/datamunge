@@ -2,6 +2,10 @@
 /// @file normalized_mountain_car.hpp
 /// @brief Source affine observation adapter for the native mountain-car dynamics.
 #include <datamunge/rl/environments/classic_control.hpp>
+#include <datamunge/rl/environments/normalized_mountain_car.h>
+
+#include <array>
+
 namespace datamunge::rl::environments {
 
 /// @brief Affine observation adapter for the source native mountain-car task.
@@ -145,9 +149,12 @@ class NormalizedMountainCar : public Env {
   /// Schulman et al. (2016), Generalized Advantage Estimation, https://arxiv.org/abs/1506.02438 .
   /// @see MountainCar
   static Obs Scale(const Obs& o) {
-    if (o.size() != 2 || !std::isfinite(o[0]) || !std::isfinite(o[1]))
+    const auto source = datamunge_cvec_f32_of(o.data(), o.size());
+    if (!datamunge_rl_normalized_mountain_car_valid_impl(source))
       throw std::invalid_argument("finite mountain-car observation width2 required");
-    return {(o[0] + 0.3f) / 0.9f, o[1] / 0.07f};
+    std::array<float, 2> row;
+    datamunge_rl_normalized_mountain_car_observe_impl(source, row.data());
+    return {row.begin(), row.end()};
   }
 
  protected:
@@ -165,9 +172,18 @@ class NormalizedMountainCar : public Env {
   /// - Sutton and Barto (2018), Chapter13, http://incompleteideas.net/book/the-book-2nd.html;
   /// Schulman et al. (2016), Generalized Advantage Estimation, https://arxiv.org/abs/1506.02438 .
   /// @see MountainCar
-  Obs Reset() override { return Scale(inner_.reset()); }
+  Obs Reset() override {
+    auto obs = inner_.reset();
+    ScaleOwned(obs);
+    return obs;
+  }
 
  private:
+  /// @brief Normalize the owned two-coordinate row produced by the inner dynamics in place.
+  static void ScaleOwned(Obs& obs) {
+    datamunge_rl_normalized_mountain_car_observe_impl(
+        datamunge_cvec_f32_of(obs.data(), obs.size()), obs.data());
+  }
   MountainCar inner_; ///< Owning source dynamics, episode state and local RNG.
 };
 

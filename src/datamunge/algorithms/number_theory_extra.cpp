@@ -1,5 +1,7 @@
 /// @file number_theory_extra.cpp
 /// @brief C++ wrappers over the C bounded Fermat kernel (number_theory_extra.h).
+#include "int128_bridge.hpp"
+
 #include <datamunge/algorithms/number_theory_extra.h>
 #include <datamunge/algorithms/number_theory_extra.hpp>
 #include <datamunge/base/bridge.hpp>
@@ -39,7 +41,7 @@ FermatTrace fermat_factor_trace(std::uint64_t n, std::size_t max_trials, std::si
   t.outcome = convert(c.outcome);
   t.rows.reserve(c.row_count);
   for (std::size_t i = 0; i < c.row_count; ++i)
-    t.rows.push_back({c.rows[i].a, c.rows[i].difference, c.rows[i].b, c.rows[i].square});
+    t.rows.push_back({c.rows[i].a, wide_bridge::to_unsigned(c.rows[i].difference), c.rows[i].b, c.rows[i].square});
   t.captured_entries = c.captured_entries;
   return t;
 }

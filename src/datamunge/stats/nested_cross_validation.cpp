@@ -1,79 +1,100 @@
 /// @file nested_cross_validation.cpp
-/// @brief Nested model selection with isolated predictor and response subsets.
-
+/// @brief C++ values and callbacks for native nested cross-validation.
 #include <datamunge/stats/nested_cross_validation.hpp>
+#include <datamunge/stats/nested_cross_validation.h>
 
-#include <datamunge/nn/validation.hpp>
+#include <datamunge/base/bridge.hpp>
 
 #include <algorithm>
-#include <cmath>
-#include <limits>
 #include <random>
-#include <stdexcept>
 #include <utility>
 
 namespace datamunge::stats {
-/// @brief Row gathering and finite loss calculations.
+/// @brief Conversions for the existing C++ candidates and fold results.
 namespace {
 
-/// @brief Copies selected predictor rows in the supplied index order.
-linalg::DenseMatrix<double> gather(const linalg::DenseMatrix<double>& matrix,
-    const std::vector<std::size_t>& indices) {
-    linalg::DenseMatrix<double> subset(indices.size(),matrix.cols());
-    for (std::size_t i = 0; i < indices.size(); ++i)
-        for (std::size_t j = 0; j < matrix.cols(); ++j)
-            subset(i,j) = matrix(indices[i],j);
-    return subset;
+/// @brief Owns a native result until the C++ vectors have been constructed.
+struct NativeResult {
+    datamunge_stats_NestedCVResult value{}; ///< Native predictions and folds.
+
+    /// @brief Releases the native result.
+    ~NativeResult() { datamunge_stats_NestedCVResult_clear(&value); }
+};
+
+/// @brief C++ callback arguments shared by candidates in a partition.
+struct FitInput {
+    linalg::DenseMatrix<double> training; ///< Packed training design.
+    std::vector<double> response;         ///< Aligned training outcomes.
+    linalg::DenseMatrix<double> query;    ///< Packed query design.
+};
+
+/// @brief Supplies the original predictor with shared per-partition inputs.
+struct CandidateBridge {
+    const NestedCandidate* candidate; ///< Borrowed original candidate and label.
+    FitInput* input;                   ///< Reused callback inputs for the current partition.
+};
+
+/// @brief Copies a packed native design into a C++ matrix.
+/// @param matrix Borrowed row-major design.
+/// @return Owned matrix with the same shape and row order.
+linalg::DenseMatrix<double> copy_matrix(datamunge_cmat_f64 matrix) {
+    return {matrix.rows, matrix.cols, {matrix.data, matrix.data + matrix.rows * matrix.cols}};
 }
 
-/// @brief Copies the response values corresponding to the selected fitting or scoring rows.
-std::vector<double> gather(const std::vector<double>& values, const std::vector<std::size_t>& indices) {
-    std::vector<double> subset;
-    subset.reserve(indices.size());
-    for (const auto i : indices)
-        subset.push_back(values[i]);
-    return subset;
-}
-
-/// @brief Converts a loss to the finite reporting range.
-double finite_loss(long double value) {
-    if (!std::isfinite(value) || std::abs(value) > std::numeric_limits<double>::max())
-        throw std::domain_error("nested cross-validation: loss is outside finite range");
-    return static_cast<double>(value);
-}
-
-/// @brief Adds observation losses divided by the eventual number of scoring rows.
-long double weighted_loss(const std::vector<double>& observed, const std::vector<double>& predicted,
-    const NestedLoss& loss, std::size_t denominator) {
-    if (predicted.size() != observed.size())
-        throw std::invalid_argument("nested cross-validation: prediction count must match the queried rows");
-    long double sum = 0;
-    for (std::size_t i = 0; i < predicted.size(); ++i) {
-        if (!std::isfinite(predicted[i]))
-            throw std::domain_error("nested cross-validation: nonfinite prediction");
-        const long double difference = static_cast<long double>(observed[i])-predicted[i];
-        sum += finite_loss(loss ? loss(observed[i],predicted[i]) : difference*difference) /
-            static_cast<long double>(denominator);
-    }
-    return sum;
-}
-
-/// @brief Reuses one set of inner partitions for every candidate and aggregates row-level losses.
-std::vector<double> tune(const linalg::DenseMatrix<double>& x, const std::vector<double>& y,
-    const std::vector<NestedCandidate>& candidates, const std::vector<nn::ml::Fold>& folds,
-    const NestedLoss& loss) {
-    std::vector<long double> score(candidates.size());
-    for (const auto& fold : folds) {
-        const auto x_fit = gather(x,fold.training), x_validate = gather(x,fold.validation);
-        const auto y_fit = gather(y,fold.training), y_validate = gather(y,fold.validation);
-        for (std::size_t c = 0; c < candidates.size(); ++c) {
-            const auto predictions = candidates[c].predict(x_fit,y_fit,x_validate);
-            score[c] += weighted_loss(y_validate,predictions,loss,y.size());
+/// @brief Calls the original predictor, converting the input views once per partition.
+/// @param training Borrowed packed fitting predictors.
+/// @param response Borrowed packed fitting outcomes.
+/// @param query Borrowed packed design to score.
+/// @param first Nonzero for the first invocation on this partition.
+/// @param out Writable predictions, one per query row.
+/// @param userdata Borrowed CandidateBridge.
+/// @return DATAMUNGE_OK, an invalid result-size status, or the status of a captured exception.
+datamunge_status predict(datamunge_cmat_f64 training, datamunge_cvec_f64 response, datamunge_cmat_f64 query,
+                        int first, datamunge_vec_f64 out, void* userdata) noexcept {
+    return base::guard([&] {
+        const auto& bridge = *static_cast<const CandidateBridge*>(userdata);
+        auto& input = *bridge.input;
+        if (first) {
+            input.training = copy_matrix(training);
+            input.response.assign(response.data, response.data + response.size);
+            input.query = copy_matrix(query);
         }
-    }
-    std::vector<double> result(score.size());
-    std::ranges::transform(score,result.begin(),finite_loss);
-    return result;
+        const auto result = bridge.candidate->predict(input.training, input.response, input.query);
+        if (result.size() != out.size)
+            return datamunge_error(DATAMUNGE_INVALID_ARGUMENT,
+                                   "nested cross-validation: prediction count must match the queried rows");
+        std::copy(result.begin(), result.end(), out.data);
+        return DATAMUNGE_OK;
+    });
+}
+
+/// @brief Borrows the original candidate name at the end of a fold.
+/// @param userdata Borrowed CandidateBridge.
+/// @return Current name of the selected candidate.
+datamunge_text selected_label(void* userdata) noexcept {
+    return base::text(static_cast<const CandidateBridge*>(userdata)->candidate->name);
+}
+
+/// @brief Calls a borrowed C++ loss function and captures any exception.
+/// @param observed,prediction Row outcome and held-out prediction.
+/// @param out Receives the evaluated loss.
+/// @param context Borrowed NestedLoss.
+/// @return DATAMUNGE_OK or the status of a captured exception.
+datamunge_status evaluate_loss(double observed, double prediction, double* out, void* context) noexcept {
+    return base::guard([&] { *out = (*static_cast<const NestedLoss*>(context))(observed, prediction); });
+}
+
+/// @brief Recreates the C++ standard library's seeded shuffle for a partition.
+/// @param rows,size Contiguous mutable indices and length.
+/// @param seed Partition seed.
+/// @param context Unused callback state.
+/// @return DATAMUNGE_OK or the status of a captured exception.
+datamunge_status permute(size_t* rows, size_t size, uint64_t seed, void* context) noexcept {
+    (void)context;
+    return base::guard([&] {
+        std::mt19937_64 engine(seed);
+        std::shuffle(rows, rows + size, engine);
+    });
 }
 
 } // namespace
@@ -81,39 +102,34 @@ std::vector<double> tune(const linalg::DenseMatrix<double>& x, const std::vector
 NestedCVResult nested_cross_validate(const linalg::DenseMatrix<double>& predictors,
     const std::vector<double>& response, const std::vector<NestedCandidate>& candidates,
     const NestedCVOptions& options, const NestedLoss& loss) {
-    const auto n = predictors.rows();
-    if (predictors.cols() == 0 || response.size() != n || options.inner_folds < 2 ||
-        options.outer_folds < 2 || static_cast<std::size_t>(options.outer_folds) > n ||
-        candidates.empty() || !std::ranges::all_of(candidates,[](const auto& c) { return bool(c.predict); }) ||
-        !std::ranges::all_of(predictors.data(),[](double x) { return std::isfinite(x); }) ||
-        !std::ranges::all_of(response,[](double y) { return std::isfinite(y); }))
-        throw std::invalid_argument("nested cross-validation: invalid data, candidates or fold counts");
-    const auto fold_count = static_cast<std::size_t>(options.outer_folds);
-    const auto min_training = n - (n/fold_count + (n%fold_count != 0));
-    if (static_cast<std::size_t>(options.inner_folds) > min_training)
-        throw std::invalid_argument("nested cross-validation: inner folds exceed the smallest outer training size");
-
-    auto folds = nn::ml::KFold(n,options.outer_folds,options.seed,options.shuffle);
-    std::mt19937_64 inner_seed(options.seed);
-    NestedCVResult result;
-    result.predictions.resize(n);
-    long double overall = 0;
-    for (auto& fold : folds) {
-        const auto train = gather(predictors,fold.training);
-        const auto train_response = gather(response,fold.training);
-        const auto inner = nn::ml::KFold(train.rows(),options.inner_folds,inner_seed(),options.shuffle);
-        auto score = tune(train,train_response,candidates,inner,loss);
-        const auto best = static_cast<std::size_t>(std::ranges::min_element(score)-score.begin());
-        const auto& chosen = candidates[best];
-        const auto predicted = chosen.predict(train,train_response,gather(predictors,fold.validation));
-        const auto test_response = gather(response,fold.validation);
-        const auto mean = weighted_loss(test_response,predicted,loss,predicted.size());
-        for (std::size_t i = 0; i < predicted.size(); ++i)
-            result.predictions[fold.validation[i]] = predicted[i];
-        overall += mean*(static_cast<long double>(predicted.size())/n);
-        result.folds.push_back({std::move(fold.validation),std::move(score),best,chosen.name,finite_loss(mean)});
+    FitInput input;
+    std::vector<CandidateBridge> bridges;
+    std::vector<datamunge_stats_NestedCandidate> native_candidates;
+    bridges.reserve(candidates.size());
+    native_candidates.reserve(candidates.size());
+    for (const auto& candidate : candidates) {
+        bridges.push_back({&candidate, &input});
+        native_candidates.push_back({candidate.predict ? predict : nullptr, &bridges.back(), selected_label});
     }
-    result.mean_loss = finite_loss(overall);
+    const datamunge_stats_NestedCVOptions controls{
+        options.outer_folds, options.inner_folds, options.seed, options.shuffle, permute, nullptr};
+    NativeResult native;
+    base::check(datamunge_stats_nested_cross_validate(
+        datamunge_cmat_f64_of(predictors.data().data(), predictors.rows(), predictors.cols()),
+        datamunge_cvec_f64_of(response.data(), response.size()), native_candidates.data(), native_candidates.size(),
+        &controls, loss ? evaluate_loss : nullptr, const_cast<NestedLoss*>(&loss), &native.value));
+
+    const auto& fit = native.value;
+    NestedCVResult result;
+    result.predictions.assign(fit.predictions, fit.predictions + fit.size);
+    result.folds.reserve(fit.fold_count);
+    for (std::size_t i = 0; i < fit.fold_count; ++i) {
+        const auto& fold = fit.folds[i];
+        result.folds.push_back({{fold.test_rows, fold.test_rows + fold.size},
+            {fold.inner_loss, fold.inner_loss + candidates.size()}, fold.selected_index,
+            {fold.selected_name ? fold.selected_name : "", fold.name_size}, fold.test_loss});
+    }
+    result.mean_loss = fit.mean_loss;
     return result;
 }
 

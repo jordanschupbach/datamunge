@@ -1,32 +1,85 @@
 /// @file bar_images.cpp
-/// @brief Validated noisy horizontal/vertical image generation with true masks and local shuffle state.
-#include <datamunge/nn/bar_images.hpp>
+/// @brief Adapt the original standard-library random stream to native bar-image generation.
+
+#include <datamunge/nn/bar_images.h>
+
 #include <algorithm>
-#include <cmath>
-#include <limits>
-#include <numeric>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/bar_images.hpp>
 #include <random>
-#include <stdexcept>
+
 namespace datamunge::nn {
-BarImageBatch make_bar_images(std::int64_t per_class,std::uint64_t seed,BarImageOptions options) {
-  if(per_class<1 || options.side<1 || options.thickness<1 || options.thickness>options.side || !std::isfinite(options.noise_stddev) || options.noise_stddev<0 || (options.dtype!=DType::Float32 && options.dtype!=DType::Float64))throw std::invalid_argument("bar images: invalid count, geometry, noise or floating dtype");
-  const auto last=options.max_position==-1?options.side-options.thickness:options.max_position;
-  if(options.min_position<0 || last<options.min_position || last>options.side-options.thickness)throw std::invalid_argument("bar images: invalid position interval");
-  if(per_class>std::numeric_limits<std::int64_t>::max()/2)throw std::length_error("bar images: sample count overflow");
-  const auto rows=2*per_class;
-  std::int64_t count;
-  try { count=shape_numel({rows,options.side,options.side,1}); }
-  catch(const std::overflow_error&) { throw std::length_error("bar images: tensor dimensions overflow"); }
-  std::vector<double> pixels(static_cast<std::size_t>(count)),mask(static_cast<std::size_t>(count));std::vector<std::int64_t> labels(rows),positions(rows);
-  std::mt19937_64 engine(seed);std::uniform_int_distribution<std::int64_t> position(options.min_position,last);
-  for(std::int64_t row=0;row<rows;++row) {
-    labels[row]=row%2;positions[row]=position(engine);std::normal_distribution<double> noise(0,options.noise_stddev>0?options.noise_stddev:1);
-    for(std::int64_t y=0;y<options.side;++y)for(std::int64_t x=0;x<options.side;++x) {
-      const auto coordinate=labels[row]?x:y;const bool occupied=coordinate>=positions[row] && coordinate<positions[row]+options.thickness;
-      const auto index=(row*options.side+y)*options.side+x;mask[index]=occupied?1:0;
-      pixels[index]=std::clamp(double(occupied)+(options.noise_stddev>0?noise(engine):0),0.0,1.0);
-    }
-  }
-  BarImageBatch out;out.images=from_vector(pixels,{rows,options.side,options.side,1}).to(options.dtype);out.object_mask=from_vector(mask,{rows,options.side,options.side,1}).to(options.dtype);out.labels=from_vector(labels);out.positions=from_vector(positions);out.shuffled_rows.resize(rows);std::iota(out.shuffled_rows.begin(),out.shuffled_rows.end(),0);std::shuffle(out.shuffled_rows.begin(),out.shuffled_rows.end(),engine);return out;
+
+/// @brief Private standard-library sampling adapters.
+namespace {
+
+/// @brief Retain the engine and the position distribution for the whole batch.
+struct Sampling {
+  std::mt19937_64 engine; ///< Shared engine for positions, noise, and the final shuffle.
+  std::uniform_int_distribution<std::int64_t> positions; ///< Original bounded position mapping.
+};
+
+/// @brief Draw a position with the original uniform-integer distribution.
+datamunge_status position(void* user, std::int64_t, std::int64_t, std::int64_t* out) {
+  return base::guard([&] {
+    auto& rng = *static_cast<Sampling*>(user);
+    *out      = rng.positions(rng.engine);
+  });
 }
+
+/// @brief Draw one row-major image with a fresh normal-distribution cache.
+datamunge_status noise(void* user, double stddev, double* out, std::size_t count) {
+  return base::guard([&] {
+    auto&                            engine = static_cast<Sampling*>(user)->engine;
+    std::normal_distribution<double> sample(0.0, stddev);
+    for (std::size_t i = 0; i < count; ++i)
+      out[i] = sample(engine);
+  });
 }
+
+/// @brief Shuffle all IDs with the platform's original standard-library algorithm.
+datamunge_status shuffle(void* user, std::int64_t* out, std::size_t count) {
+  return base::guard([&] { std::shuffle(out, out + count, static_cast<Sampling*>(user)->engine); });
+}
+
+/// @brief Borrow the packed address of a floating output.
+void* pixels(Tensor& tensor) {
+  if (tensor.dtype() == DType::Float32)
+    return tensor.data_ptr<float>();
+  return tensor.data_ptr<double>();
+}
+
+} // namespace
+
+BarImageBatch make_bar_images(std::int64_t per_class, std::uint64_t seed, BarImageOptions options) {
+  const datamunge_nn_BarImageOptions native{
+      options.side,
+      options.thickness,
+      options.min_position,
+      options.max_position,
+      options.noise_stddev,
+      static_cast<int>(options.dtype)};
+  datamunge_nn_BarImagePlan plan{};
+  base::check(datamunge_nn_bar_image_plan(per_class, native, &plan));
+  const Shape   image_shape{plan.rows, options.side, options.side, 1};
+  BarImageBatch out{
+      empty(image_shape, options.dtype),
+      empty({plan.rows}, DType::Int64),
+      empty({plan.rows}, DType::Int64),
+      empty(image_shape, options.dtype),
+      std::vector<std::int64_t>(static_cast<std::size_t>(plan.rows))};
+  Sampling sampling{
+      std::mt19937_64(seed),
+      std::uniform_int_distribution<std::int64_t>(options.min_position, plan.last_position)};
+  const datamunge_nn_BarImageRandom  random{&sampling, position, noise, shuffle};
+  const datamunge_nn_BarImageBuffers buffers{
+      pixels(out.images),
+      pixels(out.object_mask),
+      out.labels.data_ptr<std::int64_t>(),
+      out.positions.data_ptr<std::int64_t>(),
+      out.shuffled_rows.data()};
+  base::check(datamunge_nn_make_bar_images(per_class, native, &random, buffers));
+  return out;
+}
+
+} // namespace datamunge::nn

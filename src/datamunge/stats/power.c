@@ -1,5 +1,7 @@
 /** @file power.c
  *  @brief Power and integer sample-size inversion for Gaussian and binomial designs. */
+#include "../base/platform/floating_point.h"
+
 #include <datamunge/stats/power.h>
 
 #include <datamunge/random/distributions.h>
@@ -24,7 +26,7 @@ static datamunge_status check_power_probability(double p) {
 static double one_tail_level(double alpha, int two_sided) {
   if (!two_sided) return alpha;
   const double half = alpha / 2;
-  return half < DBL_TRUE_MIN ? DBL_TRUE_MIN : half;
+  return half < datamunge_double_true_min() ? datamunge_double_true_min() : half;
 }
 
 /* Standard normal quantile refined by two Newton steps on its smaller tail. */

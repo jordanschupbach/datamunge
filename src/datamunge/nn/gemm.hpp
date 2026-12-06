@@ -6,13 +6,24 @@
 //
 // op(A) is [M, K] and op(B) is [K, N]; lda/ldb/ldc are row strides of the
 // matrices as stored (so a transposed A is stored [K, M] with lda >= M).
-// float and double go to the in-house packed kernels (blas_kernels.hpp,
+// float and double go to the in-house packed kernels (blas_kernels.h,
 // one instruction-set unit chosen at run time) split across the nn thread
 // pool, or to a CBLAS when the library was built with DATAMUNGE_USE_BLAS.
 
 #include <cstdint>
+#include <datamunge/nn/blas.h>
+
+struct datamunge_nn_BlasMemory;
 
 namespace datamunge::nn::detail {
+
+/// @brief Borrow the native allocator for this thread's reusable GEMM panels.
+const datamunge_nn_BlasMemory* gemm_workspace() noexcept;
+
+/// Synchronous executor shared by the C++ GEMM and BLAS vector entry points.
+datamunge_status blas_executor_run(std::int64_t count, std::int64_t grain, datamunge_nn_BlasRange task,
+                                   void* data, void* userdata);
+
 
 void gemm(bool trans_a, bool trans_b, std::int64_t m, std::int64_t n, std::int64_t k, float alpha, const float* a,
           std::int64_t lda, const float* b, std::int64_t ldb, float beta, float* c, std::int64_t ldc);

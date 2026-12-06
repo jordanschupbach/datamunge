@@ -51,7 +51,7 @@ def main():
     executable = args.out/'examples'
     library = args.library_dir.resolve()
     subprocess.run([args.compiler,'-std=c++23','-O0','-pthread','-I'+str(ROOT/'include'),str(cpp),
-                    '-L'+str(library),'-ldatamunge','-Wl,-rpath,'+str(library),'-o',str(executable)],check=True)
+                    '-L'+str(library),'-ldatamunge_cpp','-ldatamunge_c','-Wl,-rpath,'+str(library),'-o',str(executable)],check=True)
     results = []
     for i, snippet in enumerate(snippets):
         run = subprocess.run([str(executable.resolve()),str(i)],capture_output=True,text=True,timeout=20)

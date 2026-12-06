@@ -1,76 +1,100 @@
 /// @file differential_privacy.cpp
-/// @brief dense_per_example_grad_norms(), clip_factors(), rdp_subsampled_gaussian() and dp_sgd_epsilon().
+/// @brief Tensor and status adapters for the native differential privacy kernels.
 
-#include "datamunge/nn/differential_privacy.hpp"
-
-#include "datamunge/nn/ops.hpp"
-
-#include <algorithm>
-#include <cmath>
-#include <limits>
-#include <stdexcept>
-#include <vector>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/differential_privacy.hpp>
+#include <datamunge/nn/ops.hpp>
 
 namespace datamunge::nn {
+/// @brief Tensor adapters for packed host kernels and existing device dispatch.
+namespace {
+
+/// @brief Borrow the first logical byte, including the offset of a packed slice.
+const std::uint8_t* host_values(const Tensor& packed) {
+  const auto* bytes = packed.impl()->storage->bytes.host_data();
+  return packed.offset() ? bytes + std::size_t(packed.offset()) * dtype_size(packed.dtype())
+                         : bytes;
+}
+
+/// @brief Preserve device dispatch and diagnostics through the original tensor operations.
+Tensor device_norms(
+    const Tensor&                         x,
+    const Tensor&                         dy,
+    const datamunge_nn_DenseGradNormPlan& plan,
+    bool                                  bias) {
+  const Tensor X = reshape(x, {plan.batch, plan.positions, plan.inputs});
+  const Tensor D = reshape(dy, {plan.batch, plan.positions, plan.outputs});
+  Tensor       sq;
+  switch (plan.route) {
+    case DATAMUNGE_NN_DENSE_GRAD_OUTER:
+      sq = sum(square(X), {1, 2}) * sum(square(D), {1, 2});
+      break;
+    case DATAMUNGE_NN_DENSE_GRAD_GRAM:
+      sq = sum(matmul(X, X, false, true) * matmul(D, D, false, true), {1, 2});
+      break;
+    case DATAMUNGE_NN_DENSE_GRAD_DIRECT:
+      sq = sum(square(matmul(X, D, true, false)), {1, 2});
+      break;
+  }
+  if (bias)
+    sq = sq + sum(square(sum(D, {1})), {1});
+  return sqrt(sq);
+}
+} // namespace
 
 Tensor dense_per_example_grad_norms(const Tensor& x, const Tensor& dy, bool bias) {
-    if (x.dim() < 2 || dy.dim() < 2) throw std::invalid_argument("dense_per_example_grad_norms: inputs need rank >= 2");
-    if (x.dim() != dy.dim()) throw std::invalid_argument("dense_per_example_grad_norms: x and dy ranks differ");
-    for (std::int64_t a = 0; a + 1 < x.dim(); ++a)
-        if (x.size(a) != dy.size(a)) throw std::invalid_argument("dense_per_example_grad_norms: leading axes differ");
-    const std::int64_t n = x.size(0), in = x.shape().back(), out = dy.shape().back();
-    const std::int64_t t  = n == 0 ? 0 : x.numel() / (n * in);
-    const Tensor       X  = reshape(cast(x.detach(), DType::Float64), {n, t, in});
-    const Tensor       D  = reshape(cast(dy.detach(), DType::Float64), {n, t, out});
-    Tensor             sq;
-    if (t == 1) {
-        sq = sum(square(X), {1, 2}) * sum(square(D), {1, 2});
-    } else if (t * t <= in * out) {
-        sq = sum(matmul(X, X, false, true) * matmul(D, D, false, true), {1, 2});
-    } else {
-        sq = sum(square(matmul(X, D, true, false)), {1, 2});
-    }
-    if (bias) sq = sq + sum(square(sum(D, {1})), {1});
-    return sqrt(sq);
+  const auto&                    xs = x.shape();
+  const auto*                    ds = xs.size() < 2 ? nullptr : &dy.shape();
+  datamunge_nn_DenseGradNormPlan plan;
+  base::check(datamunge_nn_dense_grad_norm_plan(
+      xs.data(), xs.size(), ds ? ds->data() : nullptr, ds ? ds->size() : 0, &plan));
+  const Tensor X = cast(x.detach(), DType::Float64);
+  const Tensor D = cast(dy.detach(), DType::Float64);
+  if (X.device().backend != compute::Backend::CPU || D.device().backend != compute::Backend::CPU)
+    return device_norms(X, D, plan, bias);
+  const Tensor px = X.contiguous(), pd = D.contiguous();
+  Tensor       out = empty({plan.batch}, DType::Float64);
+  base::check(datamunge_nn_dense_per_example_grad_norms(
+      &plan,
+      reinterpret_cast<const double*>(host_values(px)),
+      reinterpret_cast<const double*>(host_values(pd)),
+      bias,
+      out.data_ptr<double>()));
+  return out;
 }
 
 Tensor clip_factors(const Tensor& norms, double max_norm) {
-    if (!(max_norm > 0)) throw std::invalid_argument("clip_factors: max_norm must be positive");
-    // max(norm, C) never divides by zero and gives exactly 1 below the threshold.
+  const auto status = datamunge_nn_clip_norm_validate(max_norm);
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+  if (norms.device().backend != compute::Backend::CPU)
     return max_norm / maximum(norms.detach(), full_like(norms.detach(), max_norm));
+  const Tensor packed = norms.detach().contiguous();
+  Tensor       out    = empty(norms.shape(), to_floating(norms.dtype()));
+  base::check(datamunge_nn_clip_factors(
+      host_values(packed),
+      packed.numel(),
+      int(packed.dtype()),
+      max_norm,
+      out.impl()->storage->bytes.host_data()));
+  return out;
 }
 
 double rdp_subsampled_gaussian(double q, double noise_multiplier, std::int64_t order) {
-    if (!(q >= 0 && q <= 1)) throw std::invalid_argument("rdp_subsampled_gaussian: q must be in [0, 1]");
-    if (!(noise_multiplier > 0)) throw std::invalid_argument("rdp_subsampled_gaussian: noise multiplier must be positive");
-    if (order < 2) throw std::invalid_argument("rdp_subsampled_gaussian: order must be at least 2");
-    const double a = static_cast<double>(order), s2 = noise_multiplier * noise_multiplier;
-    if (q == 0) return 0.0;
-    if (q == 1) return a / (2 * s2);
-    // log of each binomial term, then log-sum-exp.
-    std::vector<double> terms;
-    terms.reserve(static_cast<std::size_t>(order + 1));
-    for (std::int64_t k = 0; k <= order; ++k) {
-        const double kd = static_cast<double>(k);
-        terms.push_back(std::lgamma(a + 1) - std::lgamma(kd + 1) - std::lgamma(a - kd + 1) + (a - kd) * std::log1p(-q) + kd * std::log(q) +
-                        (kd * kd - kd) / (2 * s2));
-    }
-    const double m = *std::max_element(terms.begin(), terms.end());
-    double       s = 0;
-    for (double v : terms) s += std::exp(v - m);
-    return std::max(0.0, (m + std::log(s)) / (a - 1));
+  double out;
+  base::check(datamunge_nn_rdp_subsampled_gaussian(q, noise_multiplier, order, &out));
+  return out;
 }
 
-DpEpsilon dp_sgd_epsilon(double q, double noise_multiplier, std::int64_t steps, double delta, std::int64_t max_order) {
-    if (steps < 0) throw std::invalid_argument("dp_sgd_epsilon: steps must be non-negative");
-    if (!(delta > 0 && delta < 1)) throw std::invalid_argument("dp_sgd_epsilon: delta must be in (0, 1)");
-    if (max_order < 2) throw std::invalid_argument("dp_sgd_epsilon: max_order must be at least 2");
-    DpEpsilon best{std::numeric_limits<double>::infinity(), 0};
-    for (std::int64_t a = 2; a <= max_order; ++a) {
-        const double eps = static_cast<double>(steps) * rdp_subsampled_gaussian(q, noise_multiplier, a) - std::log(delta) / static_cast<double>(a - 1);
-        if (eps < best.epsilon) best = {eps, a};
-    }
-    return best;
+DpEpsilon dp_sgd_epsilon(
+    double       q,
+    double       noise_multiplier,
+    std::int64_t steps,
+    double       delta,
+    std::int64_t max_order) {
+  datamunge_nn_DpEpsilon out;
+  base::check(datamunge_nn_dp_sgd_epsilon(q, noise_multiplier, steps, delta, max_order, &out));
+  return {out.epsilon, out.order};
 }
 
-}  // namespace datamunge::nn
+} // namespace datamunge::nn

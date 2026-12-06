@@ -3,10 +3,9 @@
 /// @file channel_pruning.hpp
 /// @brief L1 filter selection and channel compaction for adjacent convolutions.
 
-#include <datamunge/nn/ops.hpp>
-
 #include <algorithm>
 #include <cstdint>
+#include <datamunge/nn/ops.hpp>
 #include <numeric>
 #include <stdexcept>
 
@@ -22,10 +21,10 @@ namespace datamunge::nn {
 /// @endcode
 /// @see prune_conv_channels()
 struct PrunedConvChannels {
-  Tensor first; ///< First kernel with only retained output channels.
-  Tensor bias; ///< First-layer bias restricted to retained channels.
+  Tensor first;  ///< First kernel with only retained output channels.
+  Tensor bias;   ///< First-layer bias restricted to retained channels.
   Tensor second; ///< Second kernel with only retained input channels.
-  Tensor kept; ///< Int32 original channel indices, ordered by decreasing score.
+  Tensor kept;   ///< Int32 original channel indices, ordered by decreasing score.
 };
 
 /// @brief Select intermediate channels by first-kernel L1 norm and compact both kernels.
@@ -48,27 +47,10 @@ struct PrunedConvChannels {
 /// @par References
 /// - Li et al. (2017), Pruning Filters for Efficient ConvNets, https://arxiv.org/abs/1608.08710
 /// @see gather(), conv2d()
-[[nodiscard]] inline PrunedConvChannels prune_conv_channels(
-    const Tensor& first, const Tensor& bias, const Tensor& second, std::int64_t keep) {
-  if (!first.defined() || !bias.defined() || !second.defined() ||
-      first.dim() != 4 || second.dim() != 4 || first.numel() == 0 || second.numel() == 0 ||
-      first.size(3) != second.size(2) || bias.shape() != Shape{first.size(3)} ||
-      keep < 1 || keep > first.size(3) || first.size(3) > INT32_MAX ||
-      (first.dtype() != DType::Float32 && first.dtype() != DType::Float64) ||
-      bias.dtype() != first.dtype() || second.dtype() != first.dtype() ||
-      first.device().backend != compute::Backend::CPU || bias.device().backend != compute::Backend::CPU ||
-      second.device().backend != compute::Backend::CPU ||
-      !all(is_finite(first)).item<bool>() || !all(is_finite(bias)).item<bool>() ||
-      !all(is_finite(second)).item<bool>())
-    throw std::invalid_argument("prune_conv_channels: expected compatible finite CPU kernels and bias");
-
-  const auto score = sum(abs(first.detach().to(DType::Float64)), {0, 1, 2}).to_vector<double>();
-  std::vector<std::int32_t> order(score.size());
-  std::iota(order.begin(), order.end(), 0);
-  std::stable_sort(order.begin(), order.end(), [&](auto a, auto b) { return score[a] > score[b]; });
-  order.resize(keep);
-  const auto kept = from_vector(order);
-  return {gather(first, kept, 3), gather(bias, kept), gather(second, kept, 2), kept};
-}
+[[nodiscard]] PrunedConvChannels prune_conv_channels(
+    const Tensor& first,
+    const Tensor& bias,
+    const Tensor& second,
+    std::int64_t  keep);
 
 } // namespace datamunge::nn

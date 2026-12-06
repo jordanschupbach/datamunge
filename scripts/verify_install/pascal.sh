@@ -56,8 +56,8 @@ PAS
     { cat "$SCRATCH/consumer.log" >&2; die "consumer compile failed"; }
   expect_smoke "$(./consumer)"
   if [[ "$VERIFY_MODE" == bundled ]]; then
-    if ldd "$units/libdatamunge_pascal.so" | grep -q "libdatamunge\.so"; then die "bundled library still links libdatamunge.so"; fi
-    log "bundled C++ part has no libdatamunge.so dependency"
+    if ldd "$units/libdatamunge_pascal.so" | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled library still links a datamunge shared library"; fi
+    log "bundled C++ part has no datamunge shared library dependency"
   fi
 }
 

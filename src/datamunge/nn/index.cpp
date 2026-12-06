@@ -1,12 +1,13 @@
 // Index ops: gather/scatter families, one_hot, top_k, argsort.
 
-#include <numeric>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/index.h>
+#include <datamunge/nn/shape.h>
 
 #include "detail.hpp"
 
 namespace datamunge::nn {
 
-using detail::dispatch;
 using detail::nograd;
 
 namespace {
@@ -18,33 +19,42 @@ using Grads = std::vector<Tensor>;
 /// gathers read 0 there (TF UnsortedSegmentSum).
 enum class IndexMode { Strict, Drop };
 
-std::vector<std::int64_t> index_values(const Tensor& indices, const char* what) {
+/// Read CPU indices in the exact signed representation consumed by the C kernels.
+Tensor index_values(const Tensor& indices, const char* what) {
   if (!is_integral(indices.dtype()))
     throw std::invalid_argument(std::string(what) + ": indices must be int32 or int64, got " +
                                 dtype_name(indices.dtype()));
-  return indices.to_vector<std::int64_t>();
+  if (indices.device().backend != compute::Backend::CPU)
+    throw std::logic_error("to_vector: transfer GPU tensors to an explicit CPU context first");
+  return detail::cast_raw(indices, DType::Int64).contiguous();
 }
 
-/// Resolves an index against an axis of size n; -1 means "skip".
-std::int64_t resolve(std::int64_t i, std::int64_t n, IndexMode mode, const char* what) {
-  if (mode == IndexMode::Drop) return (i < 0 || i >= n) ? -1 : i;
-  const std::int64_t r = i < 0 ? i + n : i;
-  if (r < 0 || r >= n)
-    throw std::out_of_range(std::string(what) + ": index " + std::to_string(i) + " out of range for axis of size " +
-                            std::to_string(n));
-  return r;
+/// Translate one batch of indices while retaining the operation's error text.
+std::vector<std::int64_t> resolve(const Tensor& indices, std::int64_t extent, IndexMode mode, const char* what) {
+  std::vector<std::int64_t> resolved(static_cast<std::size_t>(indices.numel()));
+  const auto status = datamunge_nn_resolve_indices(
+      indices.data_ptr<std::int64_t>(), resolved.data(), resolved.size(), extent, mode == IndexMode::Drop, what);
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+  return resolved;
+}
+
+/// Compute the product of a contiguous range of dimensions.
+std::size_t extent_product(const std::int64_t* dims, std::size_t rank) {
+  std::int64_t count;
+  const auto status = datamunge_nn_shape_numel(dims, rank, &count);
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+  return static_cast<std::size_t>(count);
 }
 
 struct AxisSplit {
-  std::int64_t outer{1}, n{1}, inner{1};
+  std::size_t outer, extent, inner;
 };
 
-AxisSplit split_at(const Shape& shape, std::int64_t axis) {
-  AxisSplit s;
-  for (std::int64_t i = 0; i < axis; ++i) s.outer *= shape[static_cast<std::size_t>(i)];
-  s.n = shape[static_cast<std::size_t>(axis)];
-  for (std::size_t i = static_cast<std::size_t>(axis) + 1; i < shape.size(); ++i) s.inner *= shape[i];
-  return s;
+AxisSplit split_at(const Shape& shape, std::size_t axis, std::size_t removed, std::size_t extent) {
+  return {extent_product(shape.data(), axis), extent,
+          extent_product(axis + removed ? shape.data() + axis + removed : shape.data(), shape.size() - axis - removed)};
 }
 
 Tensor scatter_add_axis(const Tensor& updates, const Tensor& indices, std::int64_t axis, std::int64_t n,
@@ -52,31 +62,26 @@ Tensor scatter_add_axis(const Tensor& updates, const Tensor& indices, std::int64
 
 /// out = x.shape[:axis] + indices.shape + x.shape[axis+1:]
 Tensor gather_axis(const Tensor& x, const Tensor& indices, std::int64_t axis, IndexMode mode) {
-  const auto      idx = index_values(indices, "gather");
-  const AxisSplit s   = split_at(x.shape(), axis);
-  Shape           shape(x.shape().begin(), x.shape().begin() + axis);
+  const auto idx = index_values(indices, "gather");
+  const auto n = x.shape()[static_cast<std::size_t>(axis)];
+  const auto split = split_at(x.shape(), static_cast<std::size_t>(axis), 1, static_cast<std::size_t>(n));
+  Shape shape(x.shape().begin(), x.shape().begin() + axis);
   shape.insert(shape.end(), indices.shape().begin(), indices.shape().end());
   shape.insert(shape.end(), x.shape().begin() + axis + 1, x.shape().end());
-  std::vector<std::int64_t> resolved(idx.size());
-  for (std::size_t k = 0; k < idx.size(); ++k) resolved[k] = resolve(idx[k], s.n, mode, "gather");
-  const auto K   = static_cast<std::int64_t>(idx.size());
-  Tensor     out = zeros(shape, x.dtype());
+  const auto resolved = resolve(idx, n, mode, "gather");
+  Tensor out = empty(shape, x.dtype());
   {
-    NoGradGuard  guard;
-    const Tensor xc = nograd(x).contiguous();
-    dispatch(x.dtype(), [&](auto tag) {
-      using T    = typename decltype(tag)::type;
-      const T* src = xc.data_ptr<T>();
-      T*       dst = out.data_ptr<T>();
-      for (std::int64_t o = 0; o < s.outer; ++o)
-        for (std::int64_t k = 0; k < K; ++k) {
-          const std::int64_t j = resolved[static_cast<std::size_t>(k)];
-          if (j < 0) continue;
-          std::copy(src + (o * s.n + j) * s.inner, src + (o * s.n + j + 1) * s.inner, dst + (o * K + k) * s.inner);
-        }
-    });
+    NoGradGuard guard;
+    const Tensor packed = nograd(x).contiguous();
+    const auto* input = packed.impl()->storage->bytes.host_data();
+    auto* output = out.impl()->storage->bytes.host_data();
+    const std::size_t width = dtype_size(x.dtype());
+    const auto status = datamunge_nn_gather_blocks(
+        input + static_cast<std::size_t>(packed.offset()) * width, output,
+        split.outer, split.extent, split.inner, resolved.data(), resolved.size(), width);
+    if (status != DATAMUNGE_OK)
+      base::check(status);
   }
-  const std::int64_t n = s.n;
   record("GatherV2", {x}, {out}, [indices, axis, n, mode](const Grads& g, const Grads&) {
     return Grads{scatter_add_axis(g[0], indices, axis, n, mode)};
   });
@@ -88,7 +93,6 @@ Tensor gather_axis(const Tensor& x, const Tensor& indices, std::int64_t axis, In
 Tensor scatter_add_axis(const Tensor& updates, const Tensor& indices, std::int64_t axis, std::int64_t n,
                         IndexMode mode) {
   const auto   idx  = index_values(indices, "scatter");
-  const auto   K    = static_cast<std::int64_t>(idx.size());
   const auto   irank = static_cast<std::int64_t>(indices.dim());
   const Shape& us   = updates.shape();
   if (static_cast<std::int64_t>(us.size()) < axis + irank)
@@ -101,33 +105,19 @@ Tensor scatter_add_axis(const Tensor& updates, const Tensor& indices, std::int64
   Shape shape(us.begin(), us.begin() + axis);
   shape.push_back(n);
   shape.insert(shape.end(), us.begin() + axis + irank, us.end());
-  std::int64_t outer = 1, inner = 1;
-  for (std::int64_t i = 0; i < axis; ++i) outer *= us[static_cast<std::size_t>(i)];
-  for (std::size_t i = static_cast<std::size_t>(axis + irank); i < us.size(); ++i) inner *= us[i];
-  std::vector<std::int64_t> resolved(idx.size());
-  for (std::size_t k = 0; k < idx.size(); ++k) resolved[k] = resolve(idx[k], n, mode, "scatter");
+  const auto resolved = resolve(idx, n, mode, "scatter");
   Tensor out = zeros(shape, updates.dtype());
+  const auto split = split_at(us, static_cast<std::size_t>(axis), static_cast<std::size_t>(irank), static_cast<std::size_t>(n));
   {
-    NoGradGuard  guard;
-    const Tensor uc = nograd(updates).contiguous();
-    dispatch(updates.dtype(), [&](auto tag) {
-      using T    = typename decltype(tag)::type;
-      const T* src = uc.data_ptr<T>();
-      T*       dst = out.data_ptr<T>();
-      for (std::int64_t o = 0; o < outer; ++o)
-        for (std::int64_t k = 0; k < K; ++k) {
-          const std::int64_t j = resolved[static_cast<std::size_t>(k)];
-          if (j < 0) continue;
-          const T* from = src + (o * K + k) * inner;
-          T*       to   = dst + (o * n + j) * inner;
-          for (std::int64_t i = 0; i < inner; ++i) {
-            if constexpr (std::is_same<T, bool>::value)
-              to[i] = to[i] || from[i];
-            else
-              to[i] += from[i];
-          }
-        }
-    });
+    NoGradGuard guard;
+    const Tensor packed = nograd(updates).contiguous();
+    const auto* input = packed.impl()->storage->bytes.host_data();
+    auto* output = out.impl()->storage->bytes.host_data();
+    const auto status = datamunge_nn_scatter_blocks(
+        input + static_cast<std::size_t>(packed.offset()) * dtype_size(updates.dtype()), output,
+        split.outer, split.extent, split.inner, resolved.data(), resolved.size(), static_cast<int>(updates.dtype()));
+    if (status != DATAMUNGE_OK)
+      base::check(status);
   }
   record("ScatterAdd", {updates}, {out}, [indices, axis, mode](const Grads& g, const Grads&) {
     return Grads{gather_axis(g[0], indices, axis, mode)};
@@ -143,23 +133,15 @@ Tensor flatten_nd_indices(const Tensor& indices, const Shape& shape, const char*
   if (k > static_cast<std::int64_t>(shape.size()))
     throw std::invalid_argument(std::string(what) + ": index depth " + std::to_string(k) + " exceeds rank of " +
                                 shape_str(shape));
-  const auto  idx = index_values(indices, what);
-  Shape       out_shape(indices.shape().begin(), indices.shape().end() - 1);
-  const auto  count = static_cast<std::int64_t>(idx.size()) / std::max<std::int64_t>(k, 1);
-  std::vector<std::int64_t> flat(static_cast<std::size_t>(k == 0 ? shape_numel(out_shape) : count), 0);
-  for (std::int64_t r = 0; r < count && k > 0; ++r) {
-    std::int64_t f = 0;
-    for (std::int64_t j = 0; j < k; ++j) {
-      const std::int64_t n = shape[static_cast<std::size_t>(j)];
-      const std::int64_t v = idx[static_cast<std::size_t>(r * k + j)];
-      if (v < 0 || v >= n)
-        throw std::out_of_range(std::string(what) + ": index " + std::to_string(v) + " out of range for axis " +
-                                std::to_string(j) + " of size " + std::to_string(n));
-      f = f * n + v;
-    }
-    flat[static_cast<std::size_t>(r)] = f;
-  }
-  return from_vector(flat, out_shape.empty() ? Shape{} : out_shape).reshape(out_shape);
+  const auto idx = index_values(indices, what);
+  Shape out_shape(indices.shape().begin(), indices.shape().end() - 1);
+  Tensor flat = empty(out_shape, DType::Int64);
+  const auto status = datamunge_nn_flatten_indices(
+      idx.data_ptr<std::int64_t>(), shape.data(), static_cast<std::size_t>(flat.numel()),
+      static_cast<std::size_t>(k), flat.data_ptr<std::int64_t>(), what);
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+  return flat;
 }
 
 }  // namespace
@@ -169,11 +151,11 @@ Tensor gather(const Tensor& x, const Tensor& indices, std::int64_t axis) {
 }
 
 Tensor gather_nd(const Tensor& x, const Tensor& indices) {
-  const std::int64_t k = indices.shape().empty() ? 0 : indices.shape().back();
+  const Tensor flat = flatten_nd_indices(indices, x.shape(), "gather_nd");
+  const std::int64_t k = indices.shape().back();
   Shape              lead(x.shape().begin(), x.shape().begin() + k);
   Shape              flat_shape{shape_numel(lead)};
   flat_shape.insert(flat_shape.end(), x.shape().begin() + k, x.shape().end());
-  const Tensor flat = flatten_nd_indices(indices, x.shape(), "gather_nd");
   return gather_axis(reshape(x, flat_shape), flat, 0, IndexMode::Strict);
 }
 
@@ -219,12 +201,11 @@ Tensor one_hot(const Tensor& indices, std::int64_t depth, double on, double off,
   Shape      shape = indices.shape();
   shape.push_back(depth);
   Tensor out = full(shape, off, dtype);
-  dispatch(dtype, [&](auto tag) {
-    using T = typename decltype(tag)::type;
-    T* p    = out.data_ptr<T>();
-    for (std::size_t i = 0; i < idx.size(); ++i)
-      if (idx[i] >= 0 && idx[i] < depth) p[static_cast<std::int64_t>(i) * depth + idx[i]] = static_cast<T>(on);
-  });
+  const auto status = datamunge_nn_write_one_hot(
+      idx.data_ptr<std::int64_t>(), static_cast<std::size_t>(idx.numel()), static_cast<std::size_t>(depth),
+      on, static_cast<int>(dtype), out.impl()->storage->bytes.host_data());
+  if (status != DATAMUNGE_OK)
+    base::check(status);
   return out;
 }
 
@@ -240,24 +221,13 @@ Tensor sort_indices(const Tensor& x, bool descending, std::int64_t keep) {
   Tensor out = empty(shape, DType::Int64);
   NoGradGuard  guard;
   const Tensor xc = nograd(x).contiguous();
-  dispatch(x.dtype(), [&](auto tag) {
-    using T                 = typename decltype(tag)::type;
-    const T*      src       = xc.data_ptr<T>();
-    std::int64_t* dst       = out.data_ptr<std::int64_t>();
-    std::vector<std::int64_t> order(static_cast<std::size_t>(n));
-    for (std::int64_t r = 0; r < rows; ++r) {
-      const T* row = src + r * n;
-      std::iota(order.begin(), order.end(), 0);
-      auto cmp = [&](std::int64_t a, std::int64_t b) { return descending ? row[a] > row[b] : row[a] < row[b]; };
-      if (keep < n)
-        std::partial_sort(order.begin(), order.begin() + keep, order.end(), [&](std::int64_t a, std::int64_t b) {
-          return cmp(a, b) || (!cmp(b, a) && a < b);
-        });
-      else
-        std::stable_sort(order.begin(), order.end(), cmp);
-      std::copy(order.begin(), order.begin() + keep, dst + r * keep);
-    }
-  });
+  const auto* input = xc.impl()->storage->bytes.host_data();
+  const auto status = datamunge_nn_sort_indices(
+      input + static_cast<std::size_t>(xc.offset()) * dtype_size(x.dtype()),
+      static_cast<std::size_t>(rows), static_cast<std::size_t>(n), static_cast<std::size_t>(keep),
+      static_cast<int>(x.dtype()), descending, out.data_ptr<std::int64_t>());
+  if (status != DATAMUNGE_OK)
+    base::check(status);
   return out;
 }
 
@@ -269,12 +239,14 @@ std::pair<Tensor, Tensor> top_k(const Tensor& x, std::int64_t k) {
   if (k < 0 || k > n) throw std::invalid_argument("top_k: k = " + std::to_string(k) + " for a last axis of " + std::to_string(n));
   Tensor indices = sort_indices(x, true, k);
   // Values via a differentiable gather on the flattened tensor.
-  const std::int64_t        rows = n ? x.numel() / n : 0;
-  std::vector<std::int64_t> flat(static_cast<std::size_t>(rows * k));
-  const std::int64_t*       ip = indices.data_ptr<std::int64_t>();
-  for (std::int64_t r = 0; r < rows; ++r)
-    for (std::int64_t j = 0; j < k; ++j) flat[static_cast<std::size_t>(r * k + j)] = r * n + ip[r * k + j];
-  Tensor values = reshape(gather(reshape(x, {-1}), from_vector(flat), 0), indices.shape());
+  const std::int64_t rows = n ? x.numel() / n : 0;
+  Tensor flat = empty({rows * k}, DType::Int64);
+  const auto status = datamunge_nn_rebase_indices(
+      indices.data_ptr<std::int64_t>(), static_cast<std::size_t>(rows), static_cast<std::size_t>(n),
+      static_cast<std::size_t>(k), flat.data_ptr<std::int64_t>());
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+  Tensor values = reshape(gather(reshape(x, {-1}), flat), indices.shape());
   return {values, indices};
 }
 

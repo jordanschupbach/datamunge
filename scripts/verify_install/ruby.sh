@@ -33,8 +33,8 @@ GC.start
   if [[ "$VERIFY_MODE" == bundled ]]; then
     local so
     so="$(find "$GEM_HOME" -name 'datamunge.so' | head -1)"
-    if ldd "$so" | grep -q "libdatamunge\.so"; then die "bundled extension still links libdatamunge.so"; fi
-    log "bundled extension has no libdatamunge.so dependency"
+    if ldd "$so" | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled extension still links a datamunge shared library"; fi
+    log "bundled extension has no datamunge shared library dependency"
   fi
 }
 

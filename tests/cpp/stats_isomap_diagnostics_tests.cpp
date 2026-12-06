@@ -118,8 +118,9 @@ TEST(IsomapDiagnostics, IncreasingKOnlyAddsEdgesAndShortensDistances) {
     for (std::size_t j = 0; j < 5; ++j) {
       EXPECT_LE(b.geodesic_distances()(i, j), a.geodesic_distances()(i, j) + 1e-12);
       EXPECT_GE(a.geodesic_distances()(i, j) + 1e-12, a.neighborhood_graph().distances(i, j));
-      if (std::isfinite(a.neighborhood_graph().adjacency(i, j)))
+      if (std::isfinite(a.neighborhood_graph().adjacency(i, j))) {
         EXPECT_TRUE(std::isfinite(b.neighborhood_graph().adjacency(i, j)));
+      }
     }
 }
 TEST(IsomapDiagnostics, UniformRescalingPreservesGraphAndScalesGeometry) {

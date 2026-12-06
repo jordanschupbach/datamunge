@@ -101,6 +101,12 @@ DATAMUNGE_C_API double* datamunge_linalg_Tensor_f64_data(datamunge_linalg_Tensor
 /** @brief The bool elements (0 or 1), or NULL for another dtype. Store only 0 or 1. */
 DATAMUNGE_C_API uint8_t* datamunge_linalg_Tensor_bool_data(datamunge_linalg_Tensor* t);
 
+/** @brief Borrow the packed numeric elements of a tensor.
+ *  @param t Tensor retaining the storage.
+ *  @return A read-only array of double or uint8_t elements according to the dtype,
+ *          or NULL for string tensors. Zero-size buffers may also return NULL. */
+DATAMUNGE_C_API const void* datamunge_linalg_Tensor_numeric_data(const datamunge_linalg_Tensor* t);
+
 /* ---- element access ---- */
 
 /** @brief Element at a multi-index as a number (bool as 0/1).

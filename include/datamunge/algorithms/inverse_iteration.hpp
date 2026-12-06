@@ -16,59 +16,18 @@ using EigMatrix = std::vector<std::vector<double>>;
 /// @param M Owned square matrix.
 /// @param b Owned matching right-hand side.
 /// @return Legacy solution, not used by the new fixed-shift inverse kernel.
-inline std::vector<double> eig_solve(EigMatrix M, std::vector<double> b) {
-  const int n = static_cast<int>(b.size());
-  for (int col = 0; col < n; ++col) {
-    int piv = col;
-    for (int r = col + 1; r < n; ++r)
-      if (std::fabs(M[r][col]) > std::fabs(M[piv][col]))
-        piv = r;
-    std::swap(M[col], M[piv]);
-    std::swap(b[col], b[piv]);
-    double d = M[col][col];
-    if (std::fabs(d) < 1e-300)
-      d = 1e-300; // near-singular: regularize
-    for (int r = 0; r < n; ++r) {
-      if (r == col)
-        continue;
-      const double f = M[r][col] / d;
-      for (int c = col; c < n; ++c)
-        M[r][c] -= f * M[col][c];
-      b[r] -= f * b[col];
-    }
-  }
-  std::vector<double> x(n);
-  for (int i = 0; i < n; ++i)
-    x[i] = M[i][i] != 0 ? b[i] / M[i][i] : 0.0;
-  return x;
-}
+std::vector<double> eig_solve(EigMatrix M, std::vector<double> b);
 
 /// @brief Legacy square matrix-vector product for Rayleigh iteration.
 /// @param A Borrowed square matrix.
 /// @param x Borrowed matching vector.
 /// @return Product.
-inline std::vector<double> eig_matvec(const EigMatrix& A, const std::vector<double>& x) {
-  const int           n = static_cast<int>(A.size());
-  std::vector<double> y(n, 0.0);
-  for (int i = 0; i < n; ++i)
-    for (int j = 0; j < n; ++j)
-      y[i] += A[i][j] * x[j];
-  return y;
-}
+std::vector<double> eig_matvec(const EigMatrix& A, const std::vector<double>& x);
 
 /// @brief Legacy in-place Euclidean normalization for Rayleigh iteration.
 /// @param v Mutable vector.
 /// @return Pre-normalization norm.
-inline double eig_normalize(std::vector<double>& v) {
-  double nrm = 0;
-  for (double x : v)
-    nrm += x * x;
-  nrm = std::sqrt(nrm);
-  if (nrm > 1e-300)
-    for (double& x : v)
-      x /= nrm;
-  return nrm;
-}
+double eig_normalize(std::vector<double>& v);
 
 } // namespace detail
 

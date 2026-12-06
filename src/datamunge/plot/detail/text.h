@@ -2,10 +2,9 @@
  *  @brief Private: text layout in the embedded Computer Modern font (UTF-8 decoding, glyph
  *         lookup, pair kerning, glyph positions and widths).
  *
- *  One implementation for every plot source that measures or draws plot text: table_figure.c,
- *  heatmap.c and the C++ backends in render.cpp. Diagram (diagram.cpp) has its own script-aware
- *  layout without kerning and only shares the font tables. Not installed; include with a path
- *  relative to src/datamunge/plot/.
+ *  Used by table_figure.c, heatmap.c, and the native SVG and raster renderers.
+ *  Diagram has its own script-aware layout without kerning and shares the font tables.
+ *  This private header is included with a path relative to src/datamunge/plot/.
  */
 #ifndef DATAMUNGE_PLOT_DETAIL_TEXT_H
 #define DATAMUNGE_PLOT_DETAIL_TEXT_H
@@ -18,7 +17,8 @@ extern "C" {
 #endif
 
 /** @brief Decodes the UTF-8 sequence at @p text[*i] and advances *i past it.
- *  A malformed or truncated sequence gives U+FFFD and advances one byte.
+ *  An invalid leading tag or a missing or invalid continuation byte gives U+FFFD and advances
+ *  one byte. Encodings with valid byte tags are decoded without further scalar validation.
  *  @param text UTF-8 bytes.
  *  @param n Their number (*i < n).
  *  @param i In: position of the sequence; out: position after it.

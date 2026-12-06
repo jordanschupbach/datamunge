@@ -1,19 +1,16 @@
 /// @file context.cpp
-/// @brief compute::Context, Buffer and Program as wrappers over compute/context.h. The CUDA and
-///        Vulkan executors are still C++ (gpu.hpp); they are handed to the C context through
-///        the private table in gpu.h.
+/// @brief C++ context, buffer and program wrappers over the native C core.
 #include <datamunge/compute/context.hpp>
 
 #include <datamunge/base/alloc.h>
 #include <datamunge/base/bridge.hpp>
 
-#include <cstring>
 #include <exception>
 #include <mutex>
 #include <stdexcept>
 
+#include "context_impl.hpp"
 #include "gpu.h"
-#include "gpu.hpp"
 
 namespace datamunge::compute {
 namespace {
@@ -31,91 +28,6 @@ datamunge_compute_Buffer view(datamunge_compute_Allocation* allocation, std::siz
   return {allocation, offset, size};
 }
 
-// ------------------------------------------------------------------ GPU executor trampolines
-
-using DevicePtr     = std::shared_ptr<detail::GpuDevice>;
-using AllocationPtr = std::shared_ptr<detail::GpuAllocation>;
-using ProgramPtr    = std::shared_ptr<detail::GpuProgram>;
-
-detail::GpuDevice& gpu(void* device) { return **static_cast<DevicePtr*>(device); }
-
-detail::GpuArgument arg(datamunge_compute_GpuArgument a) {
-  return {*static_cast<AllocationPtr*>(a.allocation), a.offset, a.size};
-}
-
-MatrixProduct product_of(const datamunge_compute_MatrixProduct& p) {
-  MatrixProduct out;
-  out.rows        = p.rows;
-  out.columns     = p.columns;
-  out.inner       = p.inner;
-  out.type        = static_cast<MatrixType>(p.type);
-  out.transpose_a = p.transpose_a != 0;
-  out.transpose_b = p.transpose_b != 0;
-  return out;
-}
-
-KernelSource source_of(const datamunge_compute_KernelSource& s) {
-  KernelSource out;
-  out.entry.assign(s.entry, s.entry_size);
-  if (s.spirv) out.spirv.assign(s.spirv, s.spirv + s.spirv_words);
-  if (s.ptx) out.ptx.assign(s.ptx, s.ptx_size);
-  out.buffers         = s.buffers;
-  out.parameter_bytes = s.parameter_bytes;
-  out.local_size      = {s.local_size[0], s.local_size[1], s.local_size[2]};
-  return out;
-}
-
-const datamunge_compute_GpuOps gpu_ops = {
-    [](void* device) { delete static_cast<DevicePtr*>(device); },
-    [](void* device, std::size_t bytes, void** out) {
-      return base::guard([&] { *out = new AllocationPtr(gpu(device).allocate(bytes)); });
-    },
-    [](void* allocation) { delete static_cast<AllocationPtr*>(allocation); },
-    [](void* device, datamunge_compute_GpuArgument destination, const void* source, std::size_t bytes) {
-      return base::guard([&] { gpu(device).upload(arg(destination), source, bytes); });
-    },
-    [](void* device, void* destination, datamunge_compute_GpuArgument source, std::size_t bytes) {
-      return base::guard([&] { gpu(device).download(destination, arg(source), bytes); });
-    },
-    [](void* device, datamunge_compute_GpuArgument destination, datamunge_compute_GpuArgument source,
-       std::size_t bytes) { return base::guard([&] { gpu(device).copy(arg(destination), arg(source), bytes); }); },
-    [](void* device, datamunge_compute_GpuArgument buffer, std::uint8_t value) {
-      return base::guard([&] { gpu(device).fill(arg(buffer), value); });
-    },
-    [](void* device) -> int { return gpu(device).supports_matmul(); },
-    [](void* device, datamunge_compute_GpuArgument destination, datamunge_compute_GpuArgument a,
-       datamunge_compute_GpuArgument b, const datamunge_compute_MatrixProduct* product) {
-      return base::guard([&] { gpu(device).matmul(arg(destination), arg(a), arg(b), product_of(*product)); });
-    },
-    [](void* device, const datamunge_compute_KernelSource* source, void** out) {
-      return base::guard([&] { *out = new ProgramPtr(gpu(device).program(source_of(*source))); });
-    },
-    [](void* program) { delete static_cast<ProgramPtr*>(program); },
-    [](void* device, void* program, const datamunge_compute_GpuArgument* arguments, std::size_t count,
-       const void* parameters, std::size_t parameter_bytes, const std::uint32_t groups[3]) {
-      return base::guard([&] {
-        std::vector<detail::GpuArgument> args;
-        args.reserve(count);
-        for (std::size_t i = 0; i < count; ++i) args.push_back(arg(arguments[i]));
-        gpu(device).dispatch(**static_cast<ProgramPtr*>(program), args, parameters, parameter_bytes,
-                             {groups[0], groups[1], groups[2]});
-      });
-    },
-    [](void* device) { return base::guard([&] { gpu(device).synchronize(); }); },
-};
-
-DevicePtr make_gpu(Device device) {
-  switch (device.backend) {
-    case Backend::CUDA:
-      return detail::make_cuda(device.index);
-    case Backend::Vulkan:
-      return detail::make_vulkan(device.index);
-    case Backend::CPU:
-      break;
-  }
-  throw std::invalid_argument("CPU has no native GPU backend");
-}
-
 } // namespace
 
 std::string backend_name(Backend backend) {
@@ -125,16 +37,13 @@ std::string backend_name(Backend backend) {
 }
 
 std::uint32_t device_count(Backend backend) {
-  switch (backend) {
-    case Backend::CUDA:
-      return detail::cuda_device_count();
-    case Backend::Vulkan:
-      return detail::vulkan_device_count();
-    case Backend::CPU:
-      break;
-  }
   std::uint32_t count = 0;
-  base::check(datamunge_compute_device_count(static_cast<datamunge_compute_Backend>(backend), &count));
+  if (backend == Backend::CUDA)
+    base::check(datamunge_compute_cuda_device_count(&count));
+  else if (backend == Backend::Vulkan)
+    base::check(datamunge_compute_vulkan_device_count(&count));
+  else
+    base::check(datamunge_compute_device_count(static_cast<datamunge_compute_Backend>(backend), &count));
   return count;
 }
 
@@ -145,8 +54,10 @@ DeviceInfo probe(Device device) {
   if (device.backend == Backend::CPU)
     return {device, false, {}, "CPU device index must be zero"};
   try {
-    auto native = make_gpu(device);
-    return {device, true, native->name(), {}};
+    char name[256]{};
+    base::check(device.backend == Backend::CUDA ? datamunge_compute_cuda_probe(device.index, name)
+                                               : datamunge_compute_vulkan_probe(device.index, name));
+    return {device, true, name, {}};
   } catch (const std::exception& e) {
     return {device, false, {}, e.what()};
   }
@@ -154,14 +65,12 @@ DeviceInfo probe(Device device) {
 
 Context::Context(Device device, std::size_t workers) {
   datamunge_compute_Context* context = nullptr;
-  if (device.backend == Backend::CPU || !workers) {
+  if (workers && device.backend == Backend::CUDA)
+    base::check(datamunge_compute_cuda_context_create(device.index, &context));
+  else if (workers && device.backend == Backend::Vulkan)
+    base::check(datamunge_compute_vulkan_context_create(device.index, &context));
+  else
     base::check(datamunge_compute_Context_create(to_c(device), workers, &context));
-  } else {
-    backend_name(device.backend);
-    auto native = std::make_unique<DevicePtr>(make_gpu(device));
-    // create_gpu takes over the executor, also when it fails.
-    base::check(datamunge_compute_Context_create_gpu(to_c(device), &gpu_ops, native.release(), &context));
-  }
   state_.reset(context, datamunge_compute_Context_release);
 }
 
@@ -188,13 +97,7 @@ bool Context::supports_matmul() const noexcept {
 Buffer Context::allocate(std::size_t bytes) const {
   datamunge_compute_Buffer c{};
   base::check(datamunge_compute_allocate(state_.get(), bytes, &c));
-  Buffer buffer;
-  buffer.allocation_.reset(c.allocation, [](datamunge_compute_Allocation* allocation) {
-    datamunge_compute_Buffer owner{allocation, 0, 0};
-    datamunge_compute_Buffer_release(&owner);
-  });
-  buffer.size_ = bytes;
-  return buffer;
+  return detail::ContextAccess::take_buffer(c);
 }
 
 Device Buffer::device() const {

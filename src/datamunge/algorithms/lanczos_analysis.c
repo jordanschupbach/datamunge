@@ -31,14 +31,14 @@ void datamunge_algorithms_lanczos_demo_matrix(double out[900]) {
 }
 
 /** @brief Requires a finite widened value. */
-static datamunge_status finite(long double x) {
+static datamunge_status check_finite(long double x) {
   if (!isfinite(x)) return datamunge_error(DATAMUNGE_OVERFLOW, "Ritz nonfinite diagnostic");
   return DATAMUNGE_OK;
 }
 
 /** @brief Rounds a finite widened coordinate to double. */
 static datamunge_status coordinate(long double x, double* out) {
-  DATAMUNGE_TRY(finite(x));
+  DATAMUNGE_TRY(check_finite(x));
   if (fabsl(x) > DBL_MAX) return datamunge_error(DATAMUNGE_OVERFLOW, "Ritz coordinate range");
   *out = (double)x;
   return DATAMUNGE_OK;
@@ -117,14 +117,14 @@ datamunge_status datamunge_algorithms_lanczos_ritz_analysis(const double* const*
     TRYG(datamunge_linalg_jacobi_eigen_f64(tv, 1e-13, 100, out->values, ev));
   }
   for (size_t mode = 0; mode < m; ++mode) {
-    TRYG(finite(out->values[mode]));
+    TRYG(check_finite(out->values[mode]));
     for (size_t j = 0; j < m; ++j) TRYG(coordinate(E[j * m + mode], &out->coefficients[j * m + mode]));
     long double eigres = 0;
     for (size_t i = 0; i < m; ++i) {
       long double v = 0;
       for (size_t j = 0; j < m; ++j) v += (long double)T[i * m + j] * E[j * m + mode];
       v -= (long double)out->values[mode] * E[i * m + mode];
-      TRYG(finite(v));
+      TRYG(check_finite(v));
       eigres = hypotl(eigres, v);
     }
     out->projected_eigen_residual = out->projected_eigen_residual < eigres ? eigres : out->projected_eigen_residual;
@@ -143,11 +143,11 @@ datamunge_status datamunge_algorithms_lanczos_ritz_analysis(const double* const*
       long double v = 0;
       for (size_t j = 0; j < n; ++j) v += (long double)A[i][j] * y[j];
       v -= (long double)out->values[mode] * y[i];
-      TRYG(finite(v));
+      TRYG(check_finite(v));
       out->residual_norms[mode] = hypotl(out->residual_norms[mode], v);
     }
-    TRYG(finite(out->vector_norms[mode]));
-    TRYG(finite(out->residual_norms[mode]));
+    TRYG(check_finite(out->vector_norms[mode]));
+    TRYG(check_finite(out->residual_norms[mode]));
   }
   if (out->projected_eigen_residual > 1e-9L * scale * sqrtl((long double)m)) {
     st = datamunge_error(DATAMUNGE_RUNTIME_ERROR, "Ritz projected eigensystem residual");
@@ -166,7 +166,7 @@ datamunge_status datamunge_algorithms_lanczos_ritz_analysis(const double* const*
     for (size_t i = 0; i < n; ++i) {
       long double v = 0;
       for (size_t k = 0; k < n; ++k) v += (long double)A[i][k] * V[j][k];
-      TRYG(finite(v));
+      TRYG(check_finite(v));
       AV[j * n + i] = v;
     }
   for (size_t i = 0; i < m; ++i)
@@ -176,10 +176,10 @@ datamunge_status datamunge_algorithms_lanczos_ritz_analysis(const double* const*
         gram += (long double)V[i][k] * V[j][k];
         projection += (long double)V[i][k] * AV[j * n + k];
       }
-      TRYG(finite(gram));
+      TRYG(check_finite(gram));
       const long double og = fabsl(gram - (i == j ? 1.L : 0.L));
       out->orthogonality_error = out->orthogonality_error < og ? og : out->orthogonality_error;
-      TRYG(finite(projection));
+      TRYG(check_finite(projection));
       const long double pe = fabsl(projection - T[i * m + j]);
       out->projection_error = out->projection_error < pe ? pe : out->projection_error;
     }

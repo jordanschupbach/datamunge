@@ -3,6 +3,8 @@
 #include <datamunge/algorithms/chinese_remainder.h>
 #include <datamunge/base/alloc.h>
 
+#include "../base/platform/wide_integer.h"
+
 #include <string.h>
 
 typedef datamunge_algorithms_crt_wide Wide;
@@ -26,9 +28,8 @@ static datamunge_status validate(size_t residue_count, const int64_t* moduli, si
 }
 
 static int64_t normalize(Wide value, int64_t modulus) {
-  value %= modulus;
-  if (value < 0) value += modulus;
-  return (int64_t)value;
+  const int64_t reduced = dm_i128_narrow(dm_i128_mod(value, dm_i128_word(modulus)));
+  return reduced < 0 ? reduced + modulus : reduced;
 }
 
 typedef struct Context {
@@ -49,17 +50,19 @@ static datamunge_status division(Context* c) {
 }
 
 static datamunge_status extended_gcd(int64_t a, int64_t b, Context* c, int64_t* gcd, Wide* first, Wide* second) {
-  Wide old_r = a, r = b, old_s = 1, s = 0, old_t = 0, t = 1;
+  int64_t old_r = a, r = b;
+  const Wide zero = dm_i128_word(0), one = dm_i128_word(1);
+  Wide old_s = one, s = zero, old_t = zero, t = one;
   while (r) {
     DATAMUNGE_TRY(division(c));
-    const Wide quotient = old_r / r;
-    Wide next = old_r - quotient * r;
+    const Wide quotient = dm_i128_word(old_r / r);
+    const int64_t remainder = old_r % r;
     old_r = r;
-    r = next;
-    next = old_s - quotient * s;
+    r = remainder;
+    Wide next = dm_i128_sub(old_s, dm_i128_mul(quotient, s));
     old_s = s;
     s = next;
-    next = old_t - quotient * t;
+    next = dm_i128_sub(old_t, dm_i128_mul(quotient, t));
     old_t = t;
     t = next;
   }
@@ -77,7 +80,7 @@ static datamunge_status merge(const datamunge_algorithms_CrtSolution* before, in
   step->before = *before;
   step->input_remainder = residue;
   step->input_modulus = modulus;
-  step->normalized_remainder = normalize(residue, modulus);
+  step->normalized_remainder = normalize(dm_i128_word(residue), modulus);
   step->difference = step->normalized_remainder - before->remainder;
   const size_t prior = c->work.euclidean_steps;
   DATAMUNGE_TRY(extended_gcd(before->modulus, modulus, c, &step->gcd, &step->bezout_first, &step->bezout_second));
@@ -88,15 +91,16 @@ static datamunge_status merge(const datamunge_algorithms_CrtSolution* before, in
     return DATAMUNGE_OK;
   }
   const int64_t reduced = step->reduced_modulus;
-  step->correction_product = ((Wide)(step->difference / step->gcd) % reduced) * (step->bezout_first % reduced);
+  step->correction_product = dm_i128_mul(dm_i128_word((step->difference / step->gcd) % reduced),
+                  dm_i128_mod(step->bezout_first, dm_i128_word(reduced)));
   DATAMUNGE_TRY(count(&c->work.correction_products));
   step->multiplier = normalize(step->correction_product, reduced);
-  step->candidate_modulus = (Wide)before->modulus * reduced;
+  step->candidate_modulus = dm_i128_mul(dm_i128_word(before->modulus), dm_i128_word(reduced));
   DATAMUNGE_TRY(count(&c->work.period_products));
-  const Wide displaced = (Wide)before->modulus * step->multiplier;
+  const Wide displaced = dm_i128_mul(dm_i128_word(before->modulus), dm_i128_word(step->multiplier));
   DATAMUNGE_TRY(count(&c->work.residue_products));
-  step->candidate_remainder = ((Wide)before->remainder + displaced) % step->candidate_modulus;
-  step->status = step->candidate_modulus > (Wide)INT64_MAX ? DATAMUNGE_ALGORITHMS_CRT_OVERFLOW
+  step->candidate_remainder = dm_i128_mod(dm_i128_add(dm_i128_word(before->remainder), displaced), step->candidate_modulus);
+  step->status = dm_i128_cmp(step->candidate_modulus, dm_i128_word(INT64_MAX)) > 0 ? DATAMUNGE_ALGORITHMS_CRT_OVERFLOW
                                                             : DATAMUNGE_ALGORITHMS_CRT_COMPLETE;
   return DATAMUNGE_OK;
 }
@@ -147,8 +151,8 @@ static datamunge_status run(const int64_t* residues, size_t residue_count, const
       return DATAMUNGE_OK;
     }
     accumulator.solvable = true;
-    accumulator.remainder = (int64_t)step.candidate_remainder;
-    accumulator.modulus = (int64_t)step.candidate_modulus;
+    accumulator.remainder = dm_i128_narrow(step.candidate_remainder);
+    accumulator.modulus = dm_i128_narrow(step.candidate_modulus);
     if ((status = count(&c.work.completed_merges)) != DATAMUNGE_OK) goto fail;
   }
   out->status = DATAMUNGE_ALGORITHMS_CRT_COMPLETE;
@@ -164,7 +168,7 @@ fail:
 
 datamunge_status datamunge_algorithms_crt_normalize(int64_t value, int64_t modulus, int64_t* out) {
   if (modulus <= 0) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "CRT: normalization modulus must be positive");
-  *out = normalize(value, modulus);
+  *out = normalize(dm_i128_word(value), modulus);
   return DATAMUNGE_OK;
 }
 
@@ -175,7 +179,7 @@ datamunge_status datamunge_algorithms_crt_residue_satisfies(int64_t candidate, c
   DATAMUNGE_TRY(validate(remainder_count, moduli, modulus_count, &checked));
   *out = true;
   for (size_t i = 0; i < modulus_count; ++i)
-    if (normalize(candidate, moduli[i]) != normalize(remainders[i], moduli[i])) {
+    if (normalize(dm_i128_word(candidate), moduli[i]) != normalize(dm_i128_word(remainders[i]), moduli[i])) {
       *out = false;
       break;
     }

@@ -99,7 +99,8 @@ Tensor mfccs_from_log_mel_spectrograms(const Tensor& log_mel_spectrograms);
 /// WaveNet / TF mu-law quantization with mu = quantization_channels - 1:
 /// x clamped to [-1, 1], y = sign(x) ln(1 + mu |x|) / ln(1 + mu), code =
 /// floor((y + 1) mu / 2 + 0.5) in [0, mu]. Returns int32 codes, same shape.
-/// Not differentiable (it quantizes). quantization_channels must be >= 2.
+/// Not differentiable (it quantizes).
+/// @throws std::invalid_argument For NaN input or quantization_channels outside [2, INT32_MAX + 1].
 Tensor mu_law_encode(const Tensor& audio, std::int64_t quantization_channels = 256);
 /// Inverse of mu_law_encode: y = 2 code / mu - 1, x = sign(y) ((1 + mu)^|y| - 1) / mu.
 /// Integer codes give `dtype` samples in [-1, 1]; floating input is
@@ -127,6 +128,7 @@ Wav decode_wav(const std::vector<unsigned char>& bytes, std::int64_t desired_cha
 Wav read_wav(const std::string& path, std::int64_t desired_channels = -1, std::int64_t desired_samples = -1);
 /// Encodes samples [frames, channels] (or [frames] for mono; values clamped
 /// to [-1, 1] for PCM) as a WAV byte buffer (TF EncodeWav for Pcm16).
+/// @throws std::invalid_argument For PCM NaNs or dimensions and rates outside the WAV header limits.
 std::vector<unsigned char> encode_wav(const Tensor& samples, std::int32_t sample_rate,
                                       WavFormat format = WavFormat::Pcm16);
 /// Encodes and writes a WAV file.

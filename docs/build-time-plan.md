@@ -1,6 +1,909 @@
 # Faster datamunge builds on Nix
 
-The default Nix workflow cut a fresh Release build from 4 min 35 s to 3 min 47 s on this host. An unchanged build takes 2.4 s. The measurements include both native libraries and the data preparation executable. The Debug suite and installed Nix package have separate timings because they use different flags, features and targets.
+## TinyCC development builds
+
+The C-only `just build` workflow uses Ninja and TinyCC's built-in linker
+when TinyCC is available and no compiler is explicitly selected. It skips
+ccache and unity builds, and tracks source and system headers through compiler
+dependency files. CMake configures the tree and regenerates it when source
+files are added or removed. The development recipe invokes Ninja directly
+for both the incremental build and the clean step.
+
+### Current C-only audit
+
+The December 5, 2026 audit measured 1,355 C translation units on a
+Ryzen 9 9955HX with TinyCC 0.9.27, Ninja 1.13.2, and CMake 4.1.2.
+Both layouts used ext4 for build output. The default used 12 jobs with
+NTFS sources and 28 with ext4 sources. Timings include the `just` recipe
+inside an active Nix tools shell. Repeated cases report five-run medians.
+
+| Operation | NTFS sources | ext4 sources |
+| --- | ---: | ---: |
+| First build including configure (one run) | 1.859 s | 0.908 s |
+| Clean rebuild | 1.752 s | 0.595 s |
+| No changes | 0.192 s | 0.049 s |
+| In-place edit to one C source | 0.355 s | 0.109 s |
+| Atomic replacement of one C source | 0.372 s | 0.124 s |
+| Common C header edit | 1.802 s | 0.698 s |
+| Relink only | 0.225 s | 0.105 s |
+
+Keeping both source and build output on NTFS took 3.780 s for a clean
+rebuild, 0.290 s for a no-op, and 0.304 s after a one-file edit, over
+three runs each. With NTFS sources and ext4 output, recursive CMake glob
+verification took 0.425 s on a no-op and 0.427 s after an atomic save
+over three runs each. Ninja's directory timestamp tracking was faster
+in both cases.
+
+Each clean rebuild compiled all 1,355 C files and linked once. The
+no-op built zero targets, each source edit compiled one object and
+linked once, and the common header edit rebuilt 1,329 objects. A native
+C probe checked the value returned by the library after every source edit.
+The generated cache selected TinyCC, Ninja, separate translation units,
+and an empty compiler launcher for the C-only build.
+
+| Toolchain with ext4 source and output | Clean rebuild | No changes | One C source edit |
+| --- | ---: | ---: | ---: |
+| TinyCC with Ninja | 0.595 s | 0.049 s | 0.109 s |
+| TinyCC with Unix Makefiles | 1.780 s | 0.245 s | 0.305 s |
+| Clang 21.1.8 with Ninja and mold | 3.674 s | 0.068 s | 0.284 s |
+| GCC 15.2.0 with Ninja and mold | 4.664 s | 0.068 s | 0.246 s |
+
+The alternatives ran three times each. The TinyCC Make trial used 24 jobs,
+and Clang and GCC used 32 jobs with `-O0 -DNDEBUG -Wno-cpp`.
+TinyCC used `-DNDEBUG`. A primed TinyCC cache took 0.516 s for
+`just rebuild` and 0.115 s for a one-file edit, over five runs each.
+The cached rebuild recorded 1,355 hits per run.
+
+The link execution trace showed a single TinyCC process. Over 11
+interleaved runs on the same object files, TinyCC linked in 45 ms and
+Clang driving mold linked in 162 ms. Both passed the native probe.
+GNU BFD rejected overlapping unwind entries, and LLD rejected relocations
+in TinyCC's position-independent objects. A two-source unity batch failed
+on duplicate file-local `no_memory` definitions in the statistics sources.
+Separate translation units also keep isolated source edits to one compile
+and one link.
+
+Seven interleaved clean rebuilds per setting on ext4 gave medians of
+1.052, 0.976, 0.917, 0.914, and 0.938 seconds at 16, 20, 24, 28, and
+32 jobs respectively. The 24- and 28-job timings overlapped. On NTFS
+with ext4 output, a five-run sweep favored 8 jobs, and a follow-up with
+nine paired runs favored 12 jobs in eight pairs. The follow-up medians
+were 1.553 s at 8 jobs and 1.519 s at 12. The build uses caps of 12 jobs
+for NTFS sources and 28 jobs for ext4 sources.
+
+The checkout's `just clean-build` rebuilt 1,355 objects in the build
+tree. The next `just build` had no work, and `just test-rebot-manifest`
+verified the DevArm revision and all 48 asset fingerprints. The shared
+library depended on C runtime libraries. An isolated source tree also
+picked up a new C file, compiled it after a rename, and removed its
+symbol after deleting the file.
+
+Run these commands inside `nix develop .#c-tools` from the NTFS checkout
+to benchmark both source layouts with local build output.
+
+```sh
+just bench-build-c --output build/c-audit --build-output /tmp/datamunge-c-audit \
+  --repeat-short 5 --cases clean noop c atomic-c header link
+just bench-build-c --output /tmp/datamunge-c-audit --repeat-short 5 \
+  --cases clean noop c atomic-c header link
+```
+
+### Earlier 1,353-source audit
+
+The December 5, 2026 refresh measured 1,353 C translation units on a
+Ryzen 9 9955HX running TinyCC 0.9.27, Ninja 1.13.2, and CMake 4.1.2.
+Both layouts wrote build output to ext4. The default used 12 jobs with
+NTFS sources and 28 with ext4 sources. Times include the `just` recipe,
+with the Nix tools shell already active. Repeated cases show the median
+of five runs with warm filesystem caches.
+
+| Operation | NTFS sources | ext4 sources |
+| --- | ---: | ---: |
+| First build including configure (one run) | 2.035 s | 0.869 s |
+| Clean rebuild | 1.896 s | 0.667 s |
+| No changes | 0.137 s | 0.051 s |
+| In-place edit to one C source | 0.197 s | 0.101 s |
+| Atomic replacement of one C source | 0.240 s | 0.130 s |
+| Common C header edit | 1.822 s | 0.695 s |
+| Relink only | 0.201 s | 0.101 s |
+
+Every clean build compiled 1,353 objects and linked once. Each source edit
+compiled one object and relinked once. A native C executable verified that
+the new library returned the edited value. The header edit rebuilt 1,327
+objects, and the no-op compiled and linked zero targets. The regular
+checkout also passed `just clean-build` followed by a no-op `just build`.
+Its build cache showed TinyCC, Ninja, C++ disabled, an empty compiler
+launcher, and unity disabled. The library's ELF dependencies were all C
+runtime libraries, and all objects were in the build tree. The native
+DevArm manifest check verified all 48 asset fingerprints.
+
+| Toolchain with ext4 source and output | Clean rebuild | No changes | One C source edit |
+| --- | ---: | ---: | ---: |
+| TinyCC with Ninja | 0.667 s | 0.051 s | 0.101 s |
+| TinyCC with Unix Makefiles | 1.573 s | 0.246 s | 0.331 s |
+| Clang 21.1.8 with Ninja and mold | 4.089 s | 0.070 s | 0.284 s |
+| GCC 15.2.0 with Ninja and mold | 6.689 s | 0.065 s | 0.275 s |
+
+The alternatives each used 28 jobs and three runs per case. Clang and
+GCC used `-O0 -DNDEBUG -Wno-cpp` to measure development build times.
+TinyCC used `-DNDEBUG`. With a primed TinyCC compiler cache, five runs
+gave a 0.729 s full rebuild and a 0.116 s one-file edit on ext4.
+
+The shared-library link trace showed a single TinyCC process. On the same
+objects, TinyCC linked in 48 ms and Clang driving mold linked in 172 ms
+over 11 interleaved runs each. Both passed the native probe. GNU BFD rejected
+overlapping unwind records, and LLD rejected relocations from TinyCC's
+position-independent objects. A two-source CMake unity batch failed on a
+duplicate file-local `no_memory` definition in the statistics code.
+
+On NTFS with ext4 output, five interleaved clean rebuilds per setting
+gave 2.011, 1.912, 1.940, and 2.088 seconds at 8, 12, 16, and 24 jobs.
+On ext4, the corresponding medians at 20, 24, 28, and 32 jobs were 0.694,
+0.651, 0.719, and 0.727 seconds. A follow-up of 11 interleaved runs each
+gave 0.636 seconds at 24 jobs and 0.650 at 28, with overlapping ranges.
+The development caps remain 12 on Linux FUSE block filesystems and 28
+elsewhere. On NTFS, using recursive glob verification instead of Ninja
+directory tracking took 0.360 seconds for a no-op and 0.439 seconds for
+an atomic edit, over three runs each.
+
+Inside `nix develop .#c-tools`, run both layouts from the NTFS checkout.
+
+```sh
+just bench-build-c --output build/c-audit --build-output /tmp/datamunge-c-audit \
+  --repeat-short 5 --cases clean noop c atomic-c header link
+just bench-build-c --output /tmp/datamunge-c-audit --repeat-short 5 \
+  --cases clean noop c atomic-c header link
+```
+
+### Earlier 1,348-source audit
+
+The earlier December 5, 2026 run measured 1,348 C translation units on a
+Ryzen 9 9955HX using TinyCC 0.9.27, Ninja 1.13.2, and CMake 4.1.2.
+Build output was on ext4 in both cases. The NTFS source snapshot used the
+12-job default and the ext4 snapshot used the 28-job default. Timings
+include the `just` recipe and exclude entering the Nix tools shell.
+Repeated cases are medians of five runs with warm filesystem caches.
+
+| Operation | NTFS sources | ext4 sources |
+| --- | ---: | ---: |
+| First build including configure (one run) | 1.972 s | 0.879 s |
+| Clean rebuild | 1.782 s | 0.752 s |
+| No changes | 0.133 s | 0.049 s |
+| In-place edit to one C source | 0.205 s | 0.112 s |
+| Atomic replacement of one C source | 0.226 s | 0.131 s |
+| Common C header edit | 1.767 s | 0.725 s |
+| Relink only | 0.268 s | 0.108 s |
+
+Every clean build compiled 1,348 objects and linked once. Each source edit
+compiled one object, linked once, and passed a native C probe that checks the
+edited value. The header edit recompiled 1,322 objects. The no-op compiled and
+linked zero targets.
+
+| Toolchain with ext4 source and output | Clean rebuild | No changes | One C source edit |
+| --- | ---: | ---: | ---: |
+| TinyCC with Ninja | 0.752 s | 0.049 s | 0.112 s |
+| TinyCC with Unix Makefiles | 1.867 s | 0.240 s | 0.331 s |
+| Clang 21.1.8 with Ninja and mold | 4.959 s | 0.072 s | 0.315 s |
+| GCC 15.2.0 with Ninja and mold | 7.425 s | 0.070 s | 0.283 s |
+
+Each alternative used 28 jobs and three runs per case. Clang and GCC used
+`-O0 -DNDEBUG -Wno-cpp` for the development timing comparison. TinyCC used
+`-DNDEBUG`. All clean rebuilds ran with ccache disabled.
+
+On ext4, a primed TinyCC compiler cache took 0.764 s for a full rebuild
+and 0.122 s after a one-file edit, over three runs each. With NTFS sources
+and ext4 output, the recursive CMake glob check took 0.398 s for a no-op
+and 0.438 s for an atomic save, over three runs each. The default Ninja
+directory timestamp check did the same work in 0.133 s and 0.226 s.
+
+Tracing the generated shared-library link command showed a single TinyCC
+process. Linking the same objects took 46 ms with TinyCC and 171 ms with
+Clang driving mold, using seven interleaved runs per linker. Both outputs
+passed a native C executable check. GNU BFD rejected overlapping unwind
+records. A CMake unity build with batches of two failed on duplicate
+file-local definitions, including `no_memory` in the statistics sources.
+
+The interleaved job sweep on ext4 gave clean rebuild medians of 0.808,
+0.761, 0.747, and 0.810 seconds at 20, 24, 28, and 32 jobs respectively.
+On the NTFS checkout with its usual ext4 build output, the medians were
+2.393, 2.113, 2.116, and 2.480 seconds at 8, 12, 16, and 24 jobs.
+Each setting ran seven times. The measurements support the 12-job cap
+for this NTFS checkout and the 28-job cap for ext4.
+
+The regular checkout also passed `just clean-build`, a no-op `just build`,
+and `just test-rebot-manifest`. The C build kept objects in the build tree
+and the resulting library had no C++ runtime dependency. On the ext4
+snapshot, adding a source in a new directory, renaming it, and removing
+that directory all updated the built library.
+
+Inside `nix develop .#c-tools`, these commands measure NTFS sources with
+ext4 build output and then both trees on ext4.
+
+```sh
+just bench-build-c --output build/c-audit --build-output /tmp/datamunge-c-audit \
+  --repeat-short 5 --cases clean noop c atomic-c header link
+just bench-build-c --output /tmp/datamunge-c-audit --repeat-short 5 \
+  --cases clean noop c atomic-c header link
+```
+
+### Earlier 1,342-source audit
+
+The December 5, 2026 refresh measured 1,342 C translation units on a Linux
+Ryzen 9 9955HX with TinyCC 0.9.27, Ninja 1.13.2 and CMake 4.1.2. Both
+columns use ext4 build output. The NTFS snapshot used 12 jobs and the ext4
+snapshot used 28. Timings include the `just` recipe and exclude entering the
+tools shell. Repeated cases report seven-run medians with warm OS page caches.
+
+| Operation | NTFS sources | ext4 sources |
+| --- | ---: | ---: |
+| First build including configure (one run) | 1.952 s | 0.891 s |
+| Clean rebuild | 1.766 s | 0.747 s |
+| No changes | 0.138 s | 0.050 s |
+| In-place edit to one C source | 0.201 s | 0.112 s |
+| Atomic replacement of one C source | 0.218 s | 0.130 s |
+| Common C header edit | 1.723 s | 0.726 s |
+| Relink only | 0.194 s | 0.111 s |
+
+Each clean build recompiled all 1,342 objects and linked once. A source
+edit recompiled one object, and a native C probe confirmed that the new
+library returned the edited value. The header edit rebuilt 1,316 objects.
+The no-op built zero objects and linked zero libraries. Objects were
+written to the build tree, and the shared library had no C++ runtime
+dependency. The source scanner detected a file added in a new
+directory, a rename, and the removal of that directory. With the same
+filesystem layout and recursive CMake glob verification enabled, five-run
+medians on NTFS sources with ext4 output were 0.395 s for a no-op and 0.480 s
+for an atomic save. Tracking source directory timestamps reduced those
+medians to 0.138 s and 0.218 s. An earlier trial of `exec python3 -S` found
+the same 48.5 ms no-op median as the existing Python invocation over 40
+paired ext4 runs.
+
+With both trees on NTFS, five-run medians were 3.954 s for a clean build,
+0.220 s for a no-op, and 0.333 s for a one-file edit. The local direnv
+configuration already places build output on ext4. An earlier tmpfs
+trial found similar build times to ext4 output.
+
+| Toolchain with ext4 source and output | Clean rebuild | No changes | One C source edit |
+| --- | ---: | ---: | ---: |
+| TinyCC with Ninja | 0.747 s | 0.050 s | 0.112 s |
+| TinyCC with Unix Makefiles | 1.879 s | 0.245 s | 0.315 s |
+| Clang 21.1.8 with Ninja and mold | 4.354 s | 0.069 s | 0.281 s |
+| GCC 15.2.0 with Ninja and mold | 5.221 s | 0.071 s | 0.265 s |
+
+The alternative toolchains ran three times each. TinyCC with Make used
+24 jobs. Clang and GCC used 32 jobs and
+`-O0 -DNDEBUG -Wno-cpp` with ccache disabled. TinyCC used `-DNDEBUG`
+and linked in its own process. These figures measure build time.
+
+Enabling ccache for TinyCC on ext4 gave a 0.727 s median for `just rebuild`
+with 1,342 hits per run. At 24 jobs, editing one file took 0.116 s with the
+cache and 0.109 s without it. Each edited file missed the cache. The opt-in
+cache trial used five runs per case.
+
+An execution trace of the linker showed a single TinyCC process. Relinking
+identical objects took 50 ms with TinyCC and 178 ms with Clang driving mold,
+reported as medians over 11 interleaved trials per linker. Both libraries
+passed the native probe. BFD rejected overlapping unwind entries, and
+LLD rejected TinyCC relocations. CMake unity batches of two failed on duplicate
+file-local definitions in the statistics sources, including `no_memory`.
+Keeping separate translation units also preserves one-object rebuilds
+after an isolated source edit.
+
+An interleaved sweep on the NTFS checkout with ext4 build output ran five
+full rebuilds per job count. The medians for 8, 12, 16, and 24 jobs were
+2.327, 2.105, 2.145, and 2.448 seconds. The cap on Linux FUSE block
+filesystems is 12 jobs. With ext4 sources and output, the seven-run medians
+for 20, 24, 28, and 32 jobs were 0.954, 0.907, 0.883, and 0.927 seconds.
+Two earlier sweeps also gave the lowest median at 28 jobs. The default cap
+outside Linux FUSE block filesystems is now 28 jobs, bounded by the CPU
+affinity mask. Set `JOBS` to tune a specific checkout.
+
+Run the measurements inside `nix develop .#c-tools`. The benchmark
+places its source snapshot under `--output` and accepts a separate build
+volume through `--build-output`.
+
+```sh
+just bench-build-c --output build/c-audit --build-output /tmp/datamunge-c-audit \
+  --repeat-short 7 --cases clean noop c atomic-c header link
+just bench-build-c --output /tmp/datamunge-c-audit --repeat-short 7 \
+  --cases clean noop c atomic-c header link
+```
+
+### Earlier 1,315-source audit
+
+The December 5, 2026 audit compiled 1,315 C objects with TinyCC 0.9.27,
+Ninja 1.13.2 and CMake 4.1.2 on a Linux Ryzen 9 9955HX. Both configurations
+used ext4 build output. The NTFS source snapshot used 12 jobs and the
+ext4 source snapshot used 24 jobs. Repeated cases show medians from
+seven runs with warm filesystem caches and the original source scanner.
+
+| Operation | NTFS sources | ext4 sources |
+| --- | ---: | ---: |
+| First build including configure (one run) | 1.943 s | 0.922 s |
+| Clean rebuild | 1.705 s | 0.754 s |
+| No changes | 0.132 s | 0.049 s |
+| In-place edit to one C source | 0.198 s | 0.113 s |
+| Atomic replacement of one C source | 0.220 s | 0.126 s |
+| Common C header edit | 1.676 s | 0.711 s |
+| Relink only | 0.254 s | 0.108 s |
+
+The no-change case performed zero compiles and zero links. Each source
+edit rebuilt one object and relinked, and a native C probe confirmed
+the edit reached the library. The header edit rebuilt 1,289 objects.
+Full clean rebuilds rebuilt all 1,315 objects and linked once.
+
+| Toolchain with ext4 source and output | Clean rebuild | One C source edit |
+| --- | ---: | ---: |
+| TinyCC with Ninja | 0.754 s | 0.113 s |
+| TinyCC with Unix Makefiles | 2.133 s | 0.334 s |
+| Clang 21.1.8 with Ninja and mold | 4.171 s | 0.319 s |
+| GCC 15.2.0 with Ninja and mold | 6.617 s | 0.276 s |
+
+The three alternative rows are three-run medians. Clang and GCC used
+`-O0 -DNDEBUG -Wno-cpp` and 32 jobs. Clean rebuilds disabled compiler
+cache hits. The Clang and GCC edit cases used the site's default ccache
+launcher. Make used the default 32-job cap. TinyCC uses `-DNDEBUG` and its
+integrated linker. With an
+opt-in TinyCC compiler cache, the ext4 single-source edit took 120 ms,
+and a fully cached rebuild took 709 ms across five runs.
+
+A process trace of the shared-library command showed one TinyCC
+process. In 11 interleaved trials using the same object files, the link
+alone took 48 ms with TinyCC and 176 ms with Clang driving mold and
+linking TinyCC's runtime archive. Both libraries passed the C probe.
+BFD failed on overlapping unwind records, and LLD rejected relocations
+emitted by TinyCC. A response file took 49 ms for the link and forcing
+response files for compilation as well took 0.897 s for a clean rebuild.
+CMake unity batches of two failed when two stats files defined the same
+file-local `no_memory` helper.
+
+Source discovery now collects the C files and their directories in one
+traversal with GNU find. In 23 interleaved atomic-save runs per scanner,
+the NTFS median dropped from 234 ms to 217 ms. The ext4 median was about
+125 ms with either scanner. Both source layouts passed add, rename and
+remove checks, and the fallback for find implementations without
+`-printf` emitted the same source list and dependencies.
+
+The job sweep used seven interleaved runs per job count. On NTFS,
+12 and 16 jobs traded places across runs, and 24 jobs took longer.
+On ext4, 24 and 28 jobs were within 30 ms of each other, with a slower
+median at 32 jobs. The defaults remain 12 jobs on Linux FUSE block
+filesystems and 24 elsewhere.
+
+Run the benchmark from the C tools shell. Choose an output directory
+on the volume whose source performance you want to measure. Add
+`--build-output` to place the build tree on a separate volume.
+
+```sh
+nix develop .#c-tools
+just bench-build-c --output build/build-audit --build-output /tmp/datamunge-build-audit \
+  --repeat-short 7 --cases clean noop c atomic-c header link
+just bench-build-c --output /tmp/datamunge-build-audit --repeat-short 7 \
+  --cases clean noop c atomic-c header link
+```
+
+### Earlier 1,305-source audit
+
+On December 5, 2026, `just clean-build` rebuilt all 1,305 C objects on a
+Ryzen 9 9955HX using TinyCC 0.9.27 and Ninja 1.13.2. The tests used the
+`c-tools` shell and warm filesystem caches. The NTFS checkout used
+12 jobs and the ext4 checkout used 24. The NTFS-output medians are from
+five runs, and the ext4-output medians are from seven. The working
+checkout uses ext4 for build output through `DATAMUNGE_BUILD_ROOT`.
+
+| Operation | NTFS source and output | NTFS source, ext4 output | ext4 source and output |
+| --- | ---: | ---: | ---: |
+| First build including configure | 3.848 s | 1.838 s | 0.885 s |
+| Clean rebuild | 3.518 s | 1.676 s | 0.726 s |
+| No changes | 0.202 s | 0.146 s | 0.048 s |
+| In-place edit to one C source | 0.372 s | 0.187 s | 0.109 s |
+| Atomic replacement of one C source | 0.350 s | 0.222 s | 0.125 s |
+| Common C header edit | 4.844 s | 1.658 s | 0.704 s |
+| Relink only | 0.313 s | 0.197 s | 0.104 s |
+
+The no-change case compiled and linked nothing. Each source edit rebuilt
+one object, and a native C executable verified the updated library. The
+header edit rebuilt 1,279 dependent objects. The working checkout passed
+`just test-rebot-manifest` for all 48 asset fingerprints. ELF dependencies
+were system C libraries, and object files stayed in the build tree.
+
+TinyCC's Ninja builds track source-directory timestamps on Linux.
+In a previous five-run interleaved ext4 test per mode, tracking timestamps
+reduced the no-change median from 66 to 53 ms and the in-place edit median
+from 120 to 107 ms. An atomic save took 125 ms with timestamp tracking and
+121 ms with the recursive scan. Clean rebuild medians were 0.872 s and
+0.870 s, respectively. Switching an existing build tree to the new default
+required configuration only. Adding a source in a new directory, renaming
+it through direct Ninja, and removing it all updated the library.
+
+The following medians compare the tools with both trees on ext4.
+TinyCC with Ninja ran at 24 jobs for seven runs. The alternatives ran
+at the driver-selected 32 jobs for three runs. Clang and
+GCC used mold, `-O0 -DNDEBUG -Wno-cpp`, and
+disabled compiler caching. TinyCC used the integrated linker and
+`-DNDEBUG`. These timings measure build latency.
+
+| Toolchain | Clean rebuild | One C source edit |
+| --- | ---: | ---: |
+| TinyCC 0.9.27 with Ninja | 0.726 s | 0.109 s |
+| TinyCC 0.9.27 with Make | 1.825 s | 0.314 s |
+| Clang 21.1.8 with Ninja | 4.233 s | 0.284 s |
+| GCC 15.2.0 with Ninja | 4.966 s | 0.259 s |
+
+An opt-in ccache trial with TinyCC and both trees on ext4 took 1.796 s
+to configure and build into an empty cache, compared with 0.885 s for
+direct compilation. A previously unseen single-source edit took 114 ms
+with ccache and 109 ms without it. With every object cached, seven
+`just rebuild` runs took 0.602 s median. The default favors fresh builds
+and ordinary edits. Use `CMAKE_C_COMPILER_LAUNCHER=ccache just rebuild` for
+the warm-cache case, or measure it in isolation with
+`just bench-build-c --cache --repeat-short 7 --cases rebuild`.
+
+The generated link command ran a single TinyCC process, as verified by
+tracing process execution. On the same objects across seven interleaved
+runs, the link alone took 47 ms with TinyCC and 171 ms with Clang driving
+mold and linking TinyCC's runtime archive. Both libraries passed a C
+load-and-call check. GNU BFD failed on overlapping unwind records and
+LLD rejected relocations in the TinyCC objects. CMake unity batches
+of two hit duplicate file-local definitions, including `no_memory` in
+the stats sources.
+
+Five interleaved `just clean-build` runs per job count on the working
+NTFS checkout reused the same ext4 output tree.
+
+| Jobs | 8 | 10 | 12 | 14 | 16 | 24 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Median | 1.525 s | 1.467 s | 1.455 s | 1.448 s | 1.492 s | 1.739 s |
+
+The 7 ms gap between 12 and 14 jobs falls within run-to-run variation.
+Earlier ext4 sweeps also put 24 and 28 jobs close together. The defaults
+are 12 jobs on Linux FUSE block filesystems and 24 elsewhere. Use
+`just JOBS=28 clean-build` to override the cap on a specific workstation.
+
+Run these commands from the C tools shell with `/tmp` on ext4 and the
+checkout on the filesystem being measured.
+
+```sh
+just bench-build-c --output build/build-audit --build-output /tmp/datamunge-build-audit \
+  --repeat-short 7 --cases clean noop c atomic-c header link
+just bench-build-c --output /tmp/datamunge-build-audit --repeat-short 7 \
+  --cases clean noop c atomic-c header link
+```
+
+### Earlier 1,281-source audit
+
+The C-only recipes built 1,281 sources on a Linux Ryzen 9 9955HX using
+TinyCC 0.9.27 and Ninja 1.13.2. The measurements run through `just` from
+an active `c-tools` shell with warm filesystem caches. The table shows
+seven-run medians with FUSE-mounted NTFS source at 12 jobs and five-run
+medians with ext4 source at 24 jobs. Both used ext4 for build output.
+
+| Operation | NTFS source | ext4 source |
+| --- | ---: | ---: |
+| Clean rebuild | 1.682 s | 0.725 s |
+| No changes | 0.142 s | 0.059 s |
+| In-place edit to one C source | 0.199 s | 0.118 s |
+| Atomic replacement of one C source | 0.364 s | 0.114 s |
+| Common C header edit | 1.592 s | 0.698 s |
+| Relink only | 0.189 s | 0.115 s |
+
+The no-change case compiled and linked nothing. Both leaf edit cases
+compiled one object, and the benchmark ran a C executable to verify each
+edited library. The header edit rebuilt 1,255 objects. The relink-only case
+compiled zero objects. Each build that changed the library linked once.
+On the working checkout, `just clean-build` compiled all 1,281 objects,
+`just test-rebot-manifest` verified all 48 asset fingerprints, and ELF
+dependency inspection confirmed that `libdatamunge_c.so` needs only system
+C libraries.
+
+Atomic saves on NTFS can trigger CMake regeneration. When CMake refreshes
+the timestamp on an identical compilation database, the build driver
+now preserves the published editor database. In 21 interleaved runs per
+version with a 3.3 MB database on this checkout, that step fell from 20.1 ms
+to 4.5 ms.
+
+With 24 jobs and both trees on ext4, the other compiler and generator
+configurations gave the following medians. The alternatives used three
+runs each. GCC and Clang used mold, disabled ccache, and compiled at
+`-O0 -DNDEBUG -Wno-cpp`.
+
+| Toolchain | Clean rebuild | One C source edit |
+| --- | ---: | ---: |
+| TinyCC 0.9.27 with Ninja | 0.725 s | 0.118 s |
+| TinyCC 0.9.27 with Make | 1.811 s | 0.313 s |
+| Clang 21.1.8 with Ninja | 4.847 s | 0.279 s |
+| GCC 15.2.0 with Ninja | 5.805 s | 0.251 s |
+
+A process trace of the generated link command showed TinyCC linking in its
+own process. The link command took 68 ms with TinyCC and 171 ms with Clang
+driving mold on the same objects, as measured over nine interleaved runs.
+Earlier attempts with GNU BFD and LLD failed on TinyCC unwind records and
+relocations, respectively. CMake unity batches of two failed on duplicate
+file-local definitions such as `no_memory` in the stats sources. Separate
+compilation limits a leaf edit to one object.
+
+On NTFS, seven interleaved runs through `just clean-build` gave medians
+of 1.741, 1.658, 1.666, and 1.862 s at 8, 12, 16, and 24 jobs. An
+earlier ext4 sweep timed Ninja directly in five interleaved rounds.
+At 16, 24, and 32 jobs the medians were 0.776, 0.687, and 0.716 s.
+Both build trees used ext4. A finer ext4 sweep put 28 jobs ahead
+of 24 in direct Ninja timings. In nine interleaved runs through
+`just clean-build`, 24, 28, 30, and 32 jobs took 0.720, 0.715, 0.717, and
+0.773 s. The 5 ms difference between 24 and 28 jobs fell within run-to-run
+variation, so the more conservative 24-job cap remains the default.
+
+An interleaved experiment combined the two NTFS source-discovery walks
+into one. Over 12 runs per version, Ninja regeneration took 223 ms with
+two walks and 222 ms with one. The default retains the existing scan.
+
+On NTFS with ext4 output, a separate five-run benchmark compared directory
+timestamps with the recursive source scan. An atomic replacement triggered
+CMake regeneration in directory timestamp mode. Both edit cases still
+compiled one object and linked once, and the C probe saw the newly built code.
+
+| Operation | Directory timestamps | Recursive scan |
+| --- | ---: | ---: |
+| No changes | 0.189 s | 0.372 s |
+| In-place edit to one C source | 0.186 s | 0.413 s |
+| Atomic replacement of one C source | 0.314 s | 0.479 s |
+
+Run the same cases from the C tools shell. Place the results directory on
+the source filesystem you want to measure and use an ext4 build directory
+for both runs.
+
+```sh
+just bench-build-c --output build/build-audit --build-output /tmp/datamunge-build-audit \
+  --repeat-short 5 --cases clean noop c atomic-c header link
+just bench-build-c --output /tmp/datamunge-build-audit --repeat-short 5 \
+  --cases clean noop c atomic-c header link
+```
+
+### Source discovery on NTFS
+
+The TinyCC/Ninja dev recipe uses source directory timestamps on Linux FUSE
+block filesystems. When an entry changes, Ninja reruns CMake, which uses
+`find` to discover the current C sources and directories. Compiler depfiles
+still select the objects to rebuild after source and header edits.
+
+The checkout built 1,260 C objects with TinyCC 0.9.27 and Ninja 1.13.2 on a
+Linux Ryzen 9 9955HX. With the source on FUSE-mounted NTFS and the build tree
+on ext4, these recipe medians used 12 jobs and four interleaved runs per mode.
+
+| Operation | Recursive scan | Directory timestamps |
+| --- | ---: | ---: |
+| Full recompile | 1.753 s | 1.673 s |
+| No changes | 0.348 s | 0.190 s |
+| In-place edit to one C source | 0.508 s | 0.239 s |
+| Atomic replacement of one C source | 0.404 s | 0.354 s |
+
+An atomic save changes the source directory timestamp and triggers CMake
+regeneration. It still builds just the edited object. Separate checks added
+a C file inside a new nested directory, renamed it, atomically replaced its
+contents, and removed the directory. They verified the build through both
+`just build` and direct Ninja invocations, including calling the changed
+function from a C executable.
+
+In a separate seven-run check of the default with NTFS sources and ext4
+output, clean builds took 1.631 s, no-op builds 0.130 s, and single-source
+edits 0.179 s. The common-header edit rebuilt all 1,234 dependent objects in
+1.562 s. Relinking without recompiling took 0.179 s. Each build that changed
+the library linked once.
+
+With both source and build trees on ext4 at 24 jobs, the clean-build medians
+were 0.714 s with TinyCC and Ninja, 1.729 s with TinyCC and Make, 4.747 s with
+Clang 21.1.8 and Ninja, and 5.818 s with GCC 15.2 and Ninja. The TinyCC/Ninja
+result used five runs. The others used three runs. Clang and GCC used mold,
+disabled ccache, and `-O0 -DNDEBUG -Wno-cpp`. A link-only process trace showed
+TinyCC running its integrated linker. Across nine interleaved runs on the
+same objects, that command took 42 ms versus 159 ms for Clang driving mold.
+Unity batches of two failed on duplicate file-local symbols, including
+`maxd`. The development recipe compiles C sources separately.
+
+The defaults led the four-run interleaved job sweeps. With NTFS sources
+and ext4 output, 8, 12, and 16 jobs gave medians of 1.700, 1.582, and
+1.638 s. With both trees on ext4, 16, 24, and 32 jobs gave 0.814,
+0.718, and 0.770 s.
+
+Use `just bench-build-c` in `nix develop .#c-tools` to reproduce the timings.
+On NTFS, run the command once with its defaults and again with
+`-- -DDATAMUNGE_C_TRACK_SOURCE_DIRECTORIES=OFF` to compare source tracking
+modes. Pass `--build-output /tmp/datamunge-bench` to place only the build
+output on ext4 when `/tmp` is on that filesystem.
+
+### Previous filesystem and toolchain audit
+
+TinyCC 0.9.27 and Ninja 1.13.2 compiled 1,253 C objects on a Linux Ryzen 9
+9955HX. The table reports end-to-end medians through `just` with warm
+filesystem caches. The default used 12 jobs for sources on FUSE-mounted
+NTFS and 24 jobs for sources on ext4 or tmpfs.
+
+| Operation | Source and output on NTFS | NTFS source, ext4 output | Source and output on ext4 | Source and output on tmpfs |
+| --- | ---: | ---: | ---: | ---: |
+| Full recompile | 3.765 s | 1.775 s | 0.704 s | 0.707 s |
+| No changes | 0.380 s | 0.323 s | 0.060 s | 0.061 s |
+| One C source edited | 0.498 s | 0.380 s | 0.114 s | 0.114 s |
+| Common C header edited | 4.898 s | 1.770 s | 0.680 s | 0.686 s |
+| Relink only | 0.478 s | 0.375 s | 0.111 s | 0.111 s |
+
+The NTFS source configurations used five runs per case. The other two used
+seven. Moving just the output from ext4 to tmpfs with the source on NTFS
+gave a 1.795 s clean-build median over seven runs. Keeping both the
+checkout and build output on ext4 gave nearly the same results as tmpfs
+and allows both to persist. The no-change case still scans the source tree
+for added and removed files and checks dependency timestamps.
+
+The benchmark confirmed that a leaf edit compiled one C object and a shared
+header edit compiled 1,227 dependent objects. Each edit linked once, and a
+native executable checked the library's changed return value after each leaf
+edit. The relink case compiled zero objects, and the no-change case ran zero
+compiles and links. The working checkout also passed `just test-rebot-manifest`
+after a full clean build. All objects stayed in the selected build tree.
+
+The generator and compiler comparisons used source and output on ext4 and
+24 jobs. The TinyCC and Ninja row is from the seven-run benchmark above.
+The other rows used three runs per case. Clang 21.1.8 and GCC 15.2.0 used
+mold, `-O0 -DNDEBUG`, and disabled ccache. TinyCC used `-DNDEBUG`.
+
+| Toolchain | Full recompile | One C source edited |
+| --- | ---: | ---: |
+| TinyCC and Ninja | 0.704 s | 0.114 s |
+| TinyCC and Make | 1.723 s | 0.294 s |
+| Clang and Ninja | 4.703 s | 0.273 s |
+| GCC and Ninja | 5.785 s | 0.248 s |
+
+Tracing the shared-library link confirmed that TinyCC invokes its integrated
+linker in the compiler process. The median link command took 41 ms with
+TinyCC and 159 ms with Clang driving mold on the same objects over nine
+interleaved runs. These times exclude Ninja's dependency checks.
+CMake unity batches of two failed on duplicate file-local names, including
+`compare_ld` and `no_memory`. Separate compilation also lets Ninja limit a
+single-source edit to one object.
+
+A shuffled sweep covered 8, 12, 16, 24, and 32 jobs, with five clean
+rebuilds per setting. With NTFS source and ext4 output, the sweep favored
+8 jobs, but a six-run alternating comparison favored 12 jobs (2.015 s
+versus 2.125 s). On ext4, the sweep favored 32 jobs, but six alternating
+runs at 24 and 32 jobs were within 4 ms (0.849 s and 0.845 s). The defaults
+remain 12 for NTFS source and 24 for ext4 source.
+
+Run the placement comparison from `nix develop .#c-tools` on the NTFS
+checkout. The first command puts only the build tree on ext4. The second
+puts both the disposable source snapshot and the build tree there.
+
+```sh
+just bench-build-c --output build/build-timing --build-output /tmp/datamunge-bench --repeat-short 5
+just bench-build-c --output /tmp/datamunge-bench --repeat-short 7
+```
+
+### Earlier default C-only measurements
+
+The checkout built 1,248 C objects. These are wall-clock medians
+of five runs per case on a Linux Ryzen 9 9955HX with warm filesystem
+caches. The recipe selected 12 jobs with the source on FUSE-mounted
+NTFS and 24 with the source on ext4. All runs used TinyCC 0.9.27 and Ninja
+1.13.2.
+
+| Operation | Source and build on NTFS | NTFS source, ext4 build | Source and build on ext4 |
+| --- | ---: | ---: | ---: |
+| Full recompile | 3.588 s | 1.943 s | 0.689 s |
+| No-op | 0.478 s | 0.327 s | 0.065 s |
+| One C source edit | 0.526 s | 0.399 s | 0.119 s |
+| Common header edit | 3.365 s | 1.934 s | 0.719 s |
+| Relink | 0.481 s | 0.446 s | 0.116 s |
+
+One source edit compiled one object and linked once. Editing the common
+header recompiled 1,222 dependent objects. The relink compiled zero
+objects, and the no-op had zero compiles and links. The benchmark checked
+the changed library with a native C executable after each source edit.
+A separate shuffled sweep of 8, 12, 16, 24, and 32 jobs put the lowest
+clean-build median at 12 jobs on NTFS and 24 on ext4 (five runs per setting).
+Unity batches of two failed on duplicate file-local definitions.
+
+With source and output on ext4 and 24 Ninja jobs, the same checkout took
+4.659 s to recompile with Clang 21.1.8 and 5.570 s with GCC 15.2.0. A
+single-source edit took 0.273 s and 0.246 s, respectively. These are medians
+of three runs with mold, caching disabled, and `-O0 -DNDEBUG`.
+The comparison passed `-Wno-cpp` to those two compilers to suppress the
+Nix toolchain's `_FORTIFY_SOURCE` warning at `-O0`.
+
+An execution trace of the shared-library link showed a single TinyCC
+process. On ext4 its median was 49 ms over seven runs. GCC driving mold
+linked the same TinyCC objects in 161 ms. GNU BFD failed on overlapping
+unwind records and LLD rejected relocations in those objects. These figures
+time the linker command alone.
+
+### Comparison at a fixed job count
+
+The checkout had 1,242 C sources. On a Linux Ryzen 9 9955HX, these are
+wall-clock medians of five runs per case through `just`, with warm filesystem
+caches. All three columns use TinyCC 0.9.27, Ninja 1.13.2, CMake 4.1.2 and
+24 jobs to isolate the effect of build placement. The NTFS volume uses FUSE.
+
+| Operation | Source and build on NTFS | NTFS source, ext4 build | Source and build on ext4 |
+| --- | ---: | ---: | ---: |
+| Full recompile (1,242 objects) | 4.178 s | 2.312 s | 0.593 s |
+| No-op (zero compiles or links) | 0.409 s | 0.423 s | 0.061 s |
+| One source edit (one compile and link) | 0.659 s | 0.459 s | 0.105 s |
+| Common header edit (1,216 objects) | 4.000 s | 2.132 s | 0.548 s |
+| Relink (zero compiles) | 0.565 s | 0.402 s | 0.104 s |
+
+The benchmark ran a C executable after each source edit to check that the
+new shared library contained the change. In a separate sweep, the same
+snapshots were rebuilt in shuffled order five times per job count and placement.
+
+| Ninja jobs | Source and build on NTFS | NTFS source, ext4 build | Source and build on ext4 |
+| ---: | ---: | ---: | ---: |
+| 12 | 3.260 s | 1.895 s | 0.628 s |
+| 16 | 3.462 s | 1.899 s | 0.577 s |
+| 24 | 3.354 s | 1.904 s | 0.547 s |
+| 32 | 3.464 s | 2.178 s | 0.667 s |
+
+The dev recipe now caps default Ninja parallelism at 12 for TinyCC when
+the source tree resides on a Linux FUSE block filesystem and 24 elsewhere.
+`just JOBS=16 clean-build` overrides the cap. At 16 jobs with source and
+output on ext4, Make took 1.385 s over three runs.
+With the same 1,242 objects on ext4, TinyCC's integrated linker took 37 ms
+versus 129 ms for GCC driving mold over seven runs. An execution trace
+showed a single TinyCC process. GNU BFD and LLD rejected those same objects.
+CMake unity batches of two failed when two C files defined the same private
+`no_memory` function.
+
+At 24 jobs on ext4 with compiler caching disabled, Clang 21.1.8 and GCC
+15.2.0 rebuilt the same 1,242 sources in 10.260 s and 19.206 s, respectively
+(three runs each). Both used `-O3 -DNDEBUG` and mold. TinyCC used
+`-DNDEBUG` and its integrated linker. These figures compare the actual
+development and Release configurations.
+
+### Earlier C-only measurements
+
+The checkout had 1,224 C sources on a Linux Ryzen 9 9955HX. The benchmark
+used TinyCC 0.9.27, Ninja 1.13.2 and CMake 4.1.2 at 16 jobs on this
+machine. The NTFS volume was mounted via FUSE. Times are end-to-end
+wall-clock medians of five runs per case with warm filesystem caches.
+
+| Operation | Source and build on NTFS | NTFS source, ext4 build | Source and build on ext4 |
+| --- | ---: | ---: | ---: |
+| Clean rebuild (1,224 compiles) | 3.262 s | 1.767 s | 0.785 s |
+| No-op (zero compiles or links) | 0.426 s | 0.370 s | 0.064 s |
+| One source edit (one compile and link) | 0.511 s | 0.394 s | 0.115 s |
+| Common header edit (1,198 compiles) | 3.206 s | 1.720 s | 0.755 s |
+| Relink (zero compiles) | 0.518 s | 0.364 s | 0.112 s |
+
+Moving the build directory to ext4 cut clean rebuild time by 46%. Moving
+the source snapshot there as well cut it by 76%. The benchmark verified the
+new shared library's return value with a native C executable after each source edit.
+
+At 16 Ninja jobs on ext4 with compiler caching disabled, the ordinary build
+settings gave the following wall-clock medians. GCC and Clang used CMake's
+`-O3 -DNDEBUG` Release flags and mold. TinyCC used CMake's `-DNDEBUG`
+Release flag and its built-in linker. These are build-time comparisons
+for the different compiler configurations.
+
+| Compiler | Clean rebuild | One source edit |
+| --- | ---: | ---: |
+| TinyCC 0.9.27 | 0.785 s | 0.115 s |
+| Clang 21.1.8 | 17.614 s | 0.291 s |
+| GCC 15.2.0 | 29.805 s | 0.264 s |
+
+The TinyCC figures use five runs per case. Clang and GCC each use three.
+To repeat the Release comparisons, run in the C tools shell and set
+`CC=clang` or `CC=gcc`:
+
+```sh
+CC=clang CMAKE_C_COMPILER_LAUNCHER= just bench-build-c \
+  --output /tmp/datamunge-build-timing --jobs 16 --repeat-short 3 --cases clean c
+```
+
+On ext4, Make at 16 jobs rebuilt the same sources in 1.881 s median over
+three runs. In the earlier five-run Ninja job sweep with 1,218 sources on
+ext4, 16 jobs took 0.790 s,
+24 jobs took 0.697 s and 32 jobs took 0.691 s. On NTFS, seven alternating
+pairs put the median at 2.871 s with 16 jobs and 2.937 s with 12 jobs.
+With the source on NTFS and build output on ext4, those medians were
+2.334 s and 2.395 s. That audit favored 16 jobs for the checkout volume.
+
+CMake unity batches of two hit duplicate private definitions. With individual
+translation units, an execution trace of the link command showed a single
+TinyCC process. Linking the 1,224 objects took 42 ms with TinyCC and 249 ms
+with GCC driving mold, each the median of seven runs on ext4. GNU BFD
+rejected overlapping unwind records. The earlier audit also found LLD
+rejected relocations in TinyCC objects.
+
+The editor compilation database scan now skips CMake's per-target object
+directories. Across ten alternating pairs in the populated NTFS build
+tree, the scan fell from 255 ms to 133 ms and found the same 16 databases.
+This measures just the scan and is separate from the end-to-end timings
+above.
+
+```sh
+just bench-build-c --output build/build-timing --repeat-short 5
+just bench-build-c --output build/build-timing \
+  --build-output "${XDG_CACHE_HOME:-$HOME/.cache}/datamunge/bench" --repeat-short 5
+```
+
+Run these commands in `nix develop .#c-tools`. To benchmark both source and
+build output on the faster volume, set `--output` there. For daily builds,
+set `DATAMUNGE_BUILD_ROOT` to a persistent directory on the faster volume.
+See [CONTRIBUTING](../CONTRIBUTING.md#native-builds).
+
+### Previous C-only audit
+
+On a Linux Ryzen 9 9955HX with 16 cores and 32 threads, the working tree
+contained 1,199 C sources. The table measures wall time through `just` with
+warm filesystem caches. Each clean or shared-header case is the median of
+three runs. Each no-op or one-source case is the median of five runs.
+
+| Operation | Ninja, 16 jobs, checkout filesystem | Ninja, 16 jobs, ext4 build directory |
+| --- | ---: | ---: |
+| Clean rebuild | 2.97 s | 1.76 s |
+| No-op build | 0.43 s | 0.32 s |
+| One C source changed | 0.50 s | 0.43 s |
+| Common header changed (1,175 objects) | 2.95 s | 1.69 s |
+
+The checkout was on a FUSE-mounted NTFS volume for both columns. On that
+volume, Ninja clean builds at 8, 12, 24 and 32 jobs took 3.17, 2.92, 2.93
+and 3.19 s respectively. Make at 16 jobs took 3.50 s. That version of the
+recipe capped the default at 16 jobs.
+In three additional runs per configuration, direct Ninja cleanup followed
+by the build took 2.69 s, compared with 2.85 s through CMake's
+`--clean-first`. The TinyCC/Ninja development recipe now runs the clean
+tool directly before rebuilding.
+
+An execution trace confirmed that TinyCC linked the shared library in its
+own process. Across five link-only trials with the same 1,199 objects, its
+median was 0.104 s. GCC driving mold took 0.629 s. GNU BFD rejected
+overlapping unwind records. Unity batches of two C files failed on a
+duplicate private `maxd` definition. Separate translation units also keep
+the one-source case to one object and one link.
+
+Run this in the default or `cpp-tools` Nix shell to exercise the C recipes
+in a disposable tree. The benchmark checks the edited shared library with
+a native C executable. The results include per-case logs, compiler
+configuration, and counts of compiled objects and link steps.
+
+```sh
+just bench-build-c --repeat-short 5 --cases clean noop c header link
+```
+
+For a checkout on a slow filesystem, `DATAMUNGE_BUILD_ROOT` can point to a
+persistent local build directory. See [CONTRIBUTING](../CONTRIBUTING.md#native-builds).
+
+### Earlier TinyCC measurements
+
+The paired clean builds used TinyCC 0.9.27 on a Linux Ryzen 9 9955HX with
+16 cores and 32 hardware threads. Each run rebuilt all 1,117 C sources
+and linked the shared library. These medians cover five runs per job count
+with warm filesystem caches and the case order rotated.
+
+| Ninja jobs | Median clean build |
+| --- | ---: |
+| 8 | 2.75 s |
+| 16 | 2.61 s |
+| 24 | 2.76 s |
+| 32 | 2.94 s |
+
+- TinyCC linked the same objects in 90 ms median across nine runs. GCC
+  driving mold took 536 ms median for the same objects. GNU BFD refused
+  these TinyCC objects because of overlapping unwind records.
+- Make at 32 jobs took 3.50 s median. Unity batches of two files produced
+  73 compile failures from private declarations colliding across source files.
+- At 16 jobs, a separate `ninja -t clean` followed by a build took 2.62 s
+  median, compared with 2.73 s through `cmake --build --clean-first`.
+- With full header tracking, a no-op Ninja build took 0.28 s median and a
+  one-source rebuild took about 0.40 s. Dropping system-header dependencies
+  did not improve the no-op result.
+- ccache took 7.29 s to build from an empty cache and 1.80 s on average
+  for two warm clean builds. One changed C file took about 0.39 s with ccache
+  and 0.40 s directly. A common header edit rebuilt 1,093 objects and took
+  6.96 s with ccache versus 2.57 s directly, using two runs per case.
+
+Use `CC=tcc DATAMUNGE_BUILD_TIMINGS=1 just JOBS=16 clean-build` to repeat
+the clean-build check with TinyCC on PATH. An isolated
+`DATAMUNGE_BUILD_ROOT` keeps its build tree separate from normal work.
+
+The rest of this report records earlier measurements for the combined Nix
+C and C++ workflow, which built both native libraries and the data
+preparation executable.
 
 ## End-to-end results
 
@@ -60,7 +963,7 @@ separate measurements below.
 
 </details>
 
-## What to run
+## Commands used in the earlier combined C and C++ study
 
 - `just build` reuses the Release tree. `just rebuild` rebuilds every target and keeps the compiler cache. The Nix development defaults on this Linux host are GCC, Ninja, ccache and mold.
 - `DATAMUNGE_BUILD_PROFILE=cold just build` uses a private precompiled C++ header and bypasses ccache for a one-off build. `DATAMUNGE_BUILD_PROFILE=baseline just build` selects Make, the stdenv toolchain and empty launchers.

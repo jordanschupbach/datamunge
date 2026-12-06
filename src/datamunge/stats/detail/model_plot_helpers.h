@@ -4,9 +4,9 @@
  *         row-label layers).
  *
  *  C++: src/datamunge/stats/model_plot_helpers.hpp (datamunge::stats::plot_detail) wraps this
- *  API; its DataFrame/formula helpers (present_values, predictor_columns, reference_grid) stay
- *  C++. Not installed; include with a path relative to src/datamunge/stats/. Matrices are arrays
- *  of row views (datamunge_cvec_f64) on input and row-major arrays on output.
+ *  API and adapts DataFrame and formula types to the C reference-grid API.
+ *  Include this private header with a path relative to src/datamunge/stats/.
+ *  Matrices are arrays of row views (datamunge_cvec_f64) on input and row-major arrays on output.
  */
 #ifndef DATAMUNGE_STATS_DETAIL_MODEL_PLOT_HELPERS_H
 #define DATAMUNGE_STATS_DETAIL_MODEL_PLOT_HELPERS_H

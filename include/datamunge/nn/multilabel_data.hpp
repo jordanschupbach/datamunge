@@ -1,15 +1,21 @@
 #pragma once
 /// @file multilabel_data.hpp
 /// @brief Tensor COCO category-presence ingress,fit-only class weights/priors and aligned image rows.
+#include "datamunge/base/bridge.hpp"
 #include "datamunge/image/read_image.hpp"
+#include "datamunge/nn/multilabel_data.h"
 #include "datamunge/nn/autograd.hpp"
 #include "datamunge/nn/checkpoint.hpp"
 #include "datamunge/nn/image_io.hpp"
 #include "datamunge/nn/image_ops.hpp"
 #include "datamunge/nn/ops.hpp"
+#include <algorithm>
+#include <cerrno>
 #include <filesystem>
 #include <iomanip>
+#include <ios>
 #include <map>
+#include <memory>
 #include <set>
 #include <sstream>
 namespace datamunge::nn::models {
@@ -56,28 +62,45 @@ struct MultilabelSplits {
 };
 /// @brief Internal binary-target and observed-image shape validation.
 namespace multilabel_data_detail {
+/// @brief Validate a binary target matrix and optionally compute detached class summaries.
+/// @param labels Numeric/bool[N,C], with C positive and N possibly zero.
+/// @param weights Optional disjoint output of C positive-class weights.
+/// @param prior Optional disjoint output of C Laplace-smoothed frequencies.
+/// @param multiple Optional flag indicating any row with multiple categories.
+/// @throws std::invalid_argument For invalid rank, width or nonbinary values.
+inline void Summarize(const nn::Tensor& labels, float* weights, float* prior, bool* multiple) {
+  if (labels.dim() != 2 || labels.shape()[1] < 1)
+    throw std::invalid_argument("binary multilabel target matrix required");
+  nn::NoGradGuard guard;
+  const auto packed = labels.contiguous();
+  const auto* bytes = packed.numel() ?
+      packed.impl()->storage->bytes.host_data() + packed.offset() * nn::dtype_size(packed.dtype()) : nullptr;
+  datamunge::base::check(datamunge_nn_multilabel_summary(bytes, static_cast<int>(packed.dtype()),
+      static_cast<std::size_t>(packed.shape()[0]), static_cast<std::size_t>(packed.shape()[1]),
+      weights, prior, multiple));
+}
 /// @brief Require a two-dimensional numeric binary matrix with positive class width.
 /// @param labels Numeric/bool[N,C],C positive,N may be zero.
 /// @throws std::invalid_argument For invalid rank,width or nonbinary values.
-inline void ValidateLabels(const nn::Tensor &labels) {
-  if (labels.dim() != 2 || labels.shape()[1] < 1 ||
-      !nn::all(nn::logical_or(nn::equal(labels, 0.), nn::equal(labels, 1.))).item<bool>())
-    throw std::invalid_argument("binary multilabel target matrix required");
+inline void ValidateLabels(const nn::Tensor& labels) {
+  Summarize(labels, nullptr, nullptr, nullptr);
 }
 /// @brief Require valid positive64px RGB images,80 binary bits and aligned source IDs.
 /// @param data Float32 RGB/targets and Int32 IDs.
 /// @throws std::invalid_argument For invalid shape,dtype or values.
-inline void ValidateData(const MultilabelData &data) {
+inline void ValidateData(const MultilabelData& data) {
   ValidateLabels(data.labels);
   if (data.rgb.dim() != 4 || data.rgb.shape()[0] < 1 || data.rgb.shape()[1] != 64 ||
       data.rgb.shape()[2] != 64 || data.rgb.shape()[3] != 3 ||
       data.rgb.dtype() != nn::DType::Float32 || data.labels.dtype() != nn::DType::Float32 ||
       data.labels.shape() != nn::Shape{data.rgb.shape()[0], 80} ||
       data.ids.dtype() != nn::DType::Int32 ||
-      data.ids.shape() != nn::Shape{data.rgb.shape()[0]} ||
-      !nn::all(nn::logical_and(nn::greater_equal(data.rgb, 0.), nn::less_equal(data.rgb, 1.)))
-           .item<bool>())
+      data.ids.shape() != nn::Shape{data.rgb.shape()[0]})
     throw std::invalid_argument("invalid multilabel image tensors");
+  nn::NoGradGuard guard;
+  const auto packed = data.rgb.contiguous();
+  datamunge::base::check(datamunge_nn_multilabel_validate_rgb(
+      packed.data_ptr<float>(), static_cast<std::size_t>(packed.numel())));
 }
 } // namespace multilabel_data_detail
 /// @brief Gather arbitrary batch rows while preserving logical image/target order.
@@ -99,15 +122,12 @@ inline void ValidateData(const MultilabelData &data) {
 /// @see MultilabelRows(const MultilabelData&, const std::vector<std::size_t>&)
 inline nn::Tensor MultilabelRows(const nn::Tensor &input,
                                  const std::vector<std::size_t> &rows) {
-  if (input.dim() < 1)
-    throw std::invalid_argument("multilabel tensor needs a batch axis");
-  std::vector<std::int64_t> indices;
-  for (const auto row : rows) {
-    if (row >= std::size_t(input.shape()[0]))
-      throw std::invalid_argument("multilabel row out of bounds");
-    indices.push_back(std::int64_t(row));
-  }
-  return nn::gather(input, nn::from_vector(indices)).contiguous();
+  const auto extent = input.dim() ? input.shape()[0] : -1;
+  if (extent < 0) datamunge::base::check(datamunge_nn_multilabel_resolve_rows(extent, nullptr, 0, nullptr));
+  auto indices = nn::empty({static_cast<std::int64_t>(rows.size())}, nn::DType::Int64);
+  datamunge::base::check(datamunge_nn_multilabel_resolve_rows(
+      extent, rows.data(), rows.size(), rows.empty() ? nullptr : indices.data_ptr<std::int64_t>()));
+  return nn::gather(input, indices).contiguous();
 }
 /// @brief Gather image,presence-label and source-ID rows together.
 ///
@@ -169,30 +189,28 @@ inline MultilabelData MultilabelRows(const MultilabelData &data,
 /// - Lin et al.(2014),Microsoft COCO:Common Objects in Context, https://arxiv.org/abs/1405.0312;COCO128 source https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/datasets/coco128.yaml. Custom80/24/24 annotation-presence teaching split and64px tensor resize,not official COCO evaluation.
 /// @see LoadMultilabel(), MultilabelWeights()
 inline MultilabelSplits LoadMultilabel(const std::filesystem::path &root) {
-  std::map<std::string, nn::Tensor> arrays;
-  for (auto &[name, value] : nn::load_npz((root / "multilabel.npz").string()))
-    arrays[name] = value;
-  std::set<std::int32_t> ids;
-  /// @brief Read a numeric split and update the shared source-ID registry.
-  /// @param split Required NPZ prefix.
-  /// @param count Exact expected split row count.
-  /// @return Valid observed-image/presence-bit tensor subset.
-  auto read = [&](const std::string &split, std::int64_t count) {
-    MultilabelData data{arrays.at(split + "_rgb"), arrays.at(split + "_labels"),
-                        arrays.at(split + "_ids")};
-    multilabel_data_detail::ValidateData(data);
-    if (data.rgb.shape()[0] != count ||
-        !nn::any(nn::greater(nn::count_nonzero(nn::equal(data.labels, 1.), {1}), 1.))
-             .item<bool>())
-      throw std::invalid_argument(
-          "expected split size and genuine multi-object images required");
-    for (const auto id : data.ids.to_vector<std::int32_t>())
-      if (!ids.insert(id).second)
-        throw std::invalid_argument("multilabel source IDs overlap");
+  const auto path = (root / "multilabel.npz").string();
+  const std::filesystem::path native(path);
+  datamunge_nn_MultilabelSplits splits{};
+  const std::unique_ptr<datamunge_nn_MultilabelSplits, decltype(&datamunge_nn_MultilabelSplits_free)>
+      release(&splits, datamunge_nn_MultilabelSplits_free);
+  datamunge::base::check(datamunge_nn_multilabel_load(
+      native.c_str(), datamunge_text_n(path.data(), path.size()), &splits));
+  /// @brief Copy one native split into independent C++ tensor storage.
+  /// @param split Borrowed checked result.
+  /// @return Owning tensor handles with the same shapes and values.
+  const auto wrap = [](const datamunge_nn_MultilabelData& split) {
+    const auto rows = static_cast<std::int64_t>(split.rows);
+    constexpr auto side = DATAMUNGE_NN_MULTILABEL_SIDE;
+    constexpr auto categories = DATAMUNGE_NN_MULTILABEL_CLASSES;
+    MultilabelData data{nn::empty({rows, side, side, 3}), nn::empty({rows, categories}),
+                        nn::empty({rows}, nn::DType::Int32)};
+    std::copy_n(split.rgb, split.rows * DATAMUNGE_NN_MULTILABEL_PIXELS, data.rgb.data_ptr<float>());
+    std::copy_n(split.labels, split.rows * categories, data.labels.data_ptr<float>());
+    std::copy_n(split.ids, split.rows, data.ids.data_ptr<std::int32_t>());
     return data;
   };
-  auto fit = read("fit", 80), validation = read("validation", 24), test = read("test", 24);
-  return {fit, validation, test};
+  return {wrap(splits.fit), wrap(splits.validation), wrap(splits.test)};
 }
 /// @brief Compute fit-only capped positive-class BCE weights from exact binary counts.
 ///
@@ -214,12 +232,12 @@ inline MultilabelSplits LoadMultilabel(const std::filesystem::path &root) {
 /// @see LoadMultilabel(), MultilabelWeights()
 inline nn::Tensor MultilabelWeights(const nn::Tensor &labels) {
   nn::NoGradGuard guard;
-  multilabel_data_detail::ValidateLabels(labels);
-  const auto positives = nn::count_nonzero(nn::equal(labels, 1.), {0});
-  const auto total = nn::from_scalar(labels.shape()[0]);
-  const auto numerator = (total - positives + nn::ones_like(positives)).to(nn::DType::Float32),
-             denominator = (positives + nn::ones_like(positives)).to(nn::DType::Float32);
-  return nn::clip(numerator / denominator, 1., 20.);
+  // Check rank and width before constructing the result tensor.
+  if (labels.dim() != 2 || labels.shape()[1] < 1)
+    throw std::invalid_argument("binary multilabel target matrix required");
+  auto weights = nn::empty({labels.shape()[1]});
+  multilabel_data_detail::Summarize(labels, weights.data_ptr<float>(), nullptr, nullptr);
+  return weights;
 }
 /// @brief Repeat a Laplace-smoothed fit-only category-presence prior.
 ///
@@ -242,22 +260,21 @@ inline nn::Tensor MultilabelWeights(const nn::Tensor &labels) {
 /// @see LoadMultilabel(), MultilabelWeights()
 inline nn::Tensor MultilabelPrior(const nn::Tensor &fitting, int count) {
   nn::NoGradGuard guard;
-  multilabel_data_detail::ValidateLabels(fitting);
-  if (count < 0)
+  if (count < 0) {
+    multilabel_data_detail::ValidateLabels(fitting);
     throw std::invalid_argument("nonnegative multilabel prior row count required");
-  const auto positives = nn::count_nonzero(nn::equal(fitting, 1.), {0});
-  const auto denominator =
-      (nn::from_scalar(fitting.shape()[0]) + nn::from_scalar(std::int64_t(2)))
-          .to(nn::DType::Float32);
-  const auto prior =
-      (positives + nn::ones_like(positives)).to(nn::DType::Float32) / denominator;
-  return nn::ones({count, fitting.shape()[1]}) * prior.reshape({1, fitting.shape()[1]});
+  }
+  if (fitting.dim() != 2 || fitting.shape()[1] < 1)
+    throw std::invalid_argument("binary multilabel target matrix required");
+  auto prior = nn::empty({1, fitting.shape()[1]});
+  multilabel_data_detail::Summarize(fitting, nullptr, prior.data_ptr<float>(), nullptr);
+  return nn::ones({count, fitting.shape()[1]}) * prior;
 }
 /// @brief Decode observed images and OR annotation-category IDs into independent presence bits.
 ///
-/// Byte decoding is ingress. Tensor operations replicate grayscale toRGB,
-/// divide by255,bilinearly stretch to64px without crop/antialias,and OR one-hot
-/// category metadata into labels. Category multiplicity never increases a bit
+/// Native ingress replicates grayscale to RGB, divides by 255, and bilinearly
+/// stretches to 64 pixels without cropping or antialiasing. Category metadata
+/// sets independent presence bits. Category multiplicity never increases a bit
 /// above1. Signature-based decoding permits PNG test fixtures under jpg names.
 /// No source box-coordinate arithmetic,fitting or label-based pixel changes.
 ///
@@ -285,28 +302,24 @@ inline MultilabelData ReadMultilabelImages(const std::filesystem::path &image_di
   nn::NoGradGuard guard;
   if (ids.empty() || ids.size() != categories.size())
     throw std::invalid_argument("aligned nonempty multilabel image metadata required");
-  std::vector<nn::Tensor> images, targets;
+  const auto count = static_cast<std::int64_t>(ids.size());
+  constexpr auto side = DATAMUNGE_NN_MULTILABEL_SIDE;
+  constexpr auto classes = DATAMUNGE_NN_MULTILABEL_CLASSES;
+  auto images = nn::empty({count, side, side, 3});
+  auto targets = nn::empty({count, classes});
+  auto* rgb = images.data_ptr<float>();
+  auto* labels = targets.data_ptr<float>();
+  const auto directory = image_directory.string();
   for (std::size_t i = 0; i < ids.size(); ++i) {
-    if (ids[i] < 0)
-      throw std::invalid_argument("nonnegative COCO image ID required");
-    std::ostringstream name;
-    name << std::setfill('0') << std::setw(12) << ids[i] << ".jpg";
-    auto pixels =
-        nn::from_image(datamunge::image::read_image((image_directory / name.str()).string()));
-    if (pixels.dim() != 3 || (pixels.shape()[2] != 1 && pixels.shape()[2] != 3))
-      throw std::invalid_argument("grayscale or RGB observed image required");
-    if (pixels.shape()[2] == 1)
-      pixels = pixels * nn::ones({1, 1, 3});
-    images.push_back(nn::resize_bilinear(nn::expand_dims(pixels / 255., 0), {64, 64}));
-    std::vector<std::int64_t> labels;
-    for (const auto category : categories[i]) {
-      if (category < 0 || category >= 80)
-        throw std::invalid_argument("COCO category outside0..79");
-      labels.push_back(category);
-    }
-    const auto bits = nn::one_hot(nn::from_vector(labels), 80);
-    targets.push_back(nn::greater(nn::sum(bits, {0}), 0.).to(nn::DType::Float32));
+    const std::vector<std::int32_t> category_ids(categories[i].begin(), categories[i].end());
+    const auto status = datamunge_nn_multilabel_read_row(
+        directory.c_str(), ids[i], category_ids.data(), category_ids.size(),
+        rgb + i * DATAMUNGE_NN_MULTILABEL_PIXELS, labels + i * classes);
+    if (status == DATAMUNGE_IO_ERROR)
+      throw std::ios_base::failure("basic_filebuf::underflow error reading the file",
+                                   std::error_code(errno, std::system_category()));
+    datamunge::base::check(status);
   }
-  return {nn::concat(images, 0), nn::stack(targets), nn::from_vector(ids)};
+  return {std::move(images), std::move(targets), nn::from_vector(ids)};
 }
 } // namespace datamunge::nn::models

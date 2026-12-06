@@ -138,6 +138,18 @@ DATAMUNGE_C_API int datamunge_text_vsnprintf(char* buffer, size_t size, const ch
  *  @return The value. */
 DATAMUNGE_C_API double datamunge_text_strtod(const char* text, char** end);
 
+/** @brief Parse a float directly using '.' regardless of the current locale.
+ *  Follows strtof() rounding and range behavior, including subnormal values.
+ *  @param text NUL-terminated input.
+ *  @param end Receives the first unparsed byte, or may be NULL.
+ *  @return The single-precision value.
+ *  @par Example
+ *  @code
+ *  const float value = datamunge_text_strtof("1.25", NULL); // 1.25f
+ *  @endcode
+ *  @see datamunge_text_strtod() */
+DATAMUNGE_C_API float datamunge_text_strtof(const char* text, char** end);
+
 /** @brief Shortest round-trip text of @p value ("NaN", "Inf", "-Inf" for non-finite values),
  *  choosing fixed or scientific notation like std::to_chars (fixed on a tie). Locale-independent
  *  ('.' as the decimal separator).

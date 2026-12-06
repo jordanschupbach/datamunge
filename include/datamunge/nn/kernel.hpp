@@ -11,6 +11,8 @@
 /// methods whose rounding error differs by orders of magnitude, and
 /// summation_error_bound() states the classical bound for each.
 
+#include "datamunge/base/bridge.hpp"
+#include "datamunge/nn/kernel.h"
 #include "datamunge/nn/parallel.hpp"
 #include "datamunge/nn/tensor.hpp"
 
@@ -94,35 +96,22 @@ enum class Summation {
 template <typename T>
 [[nodiscard]] T sum_with(const T* values, std::int64_t n, Summation method) {
   static_assert(std::is_floating_point_v<T>, "sum_with needs a floating type");
-  switch (method) {
-    case Summation::Naive: {
-      T s = 0;
-      for (std::int64_t i = 0; i < n; ++i) s += values[i];
-      return s;
-    }
-    case Summation::Pairwise: {
-      if (n <= 8) return sum_with(values, n, Summation::Naive);
-      const std::int64_t half = n / 2;
-      return sum_with(values, half, Summation::Pairwise) + sum_with(values + half, n - half, Summation::Pairwise);
-    }
-    case Summation::Kahan: {
-      // volatile keeps the compensation from being optimised away under reassociation.
-      T s = 0, c = 0;
-      for (std::int64_t i = 0; i < n; ++i) {
-        const T          y = values[i] - c;
-        const volatile T t = s + y;
-        c                  = (t - s) - y;
-        s                  = t;
-      }
-      return s;
-    }
-    case Summation::WideAccumulator: {
-      double s = 0;
-      for (std::int64_t i = 0; i < n; ++i) s += static_cast<double>(values[i]);
-      return static_cast<T>(s);
-    }
+  using Value = std::remove_cv_t<T>;
+  Value out;
+  const auto native = static_cast<int>(method);
+  datamunge_status status;
+  if constexpr (std::is_same_v<Value, float>) {
+    if constexpr (std::is_volatile_v<T>) status = datamunge_nn_sum_f32_volatile(values, n, native, &out);
+    else status = datamunge_nn_sum_f32(values, n, native, &out);
+  } else if constexpr (std::is_same_v<Value, double>) {
+    if constexpr (std::is_volatile_v<T>) status = datamunge_nn_sum_f64_volatile(values, n, native, &out);
+    else status = datamunge_nn_sum_f64(values, n, native, &out);
+  } else {
+    if constexpr (std::is_volatile_v<T>) status = datamunge_nn_sum_fld_volatile(values, n, native, &out);
+    else status = datamunge_nn_sum_fld(values, n, native, &out);
   }
-  throw std::invalid_argument("sum_with: unknown method");
+  base::check(status);
+  return out;
 }
 
 /// @brief The classical worst-case bound on \f$\lvert\hat s-s\rvert/\sum_i\lvert x_i\rvert\f$ for summing n values in `dtype`.

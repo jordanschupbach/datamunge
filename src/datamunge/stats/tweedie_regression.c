@@ -246,7 +246,10 @@ typedef struct DispersionState {
 } DispersionState;
 
 static double consider_dispersion_value(DispersionState* s, double log_phi) {
-  const long double value = likelihood(s->pr, s->result->eta, log_phi, s->result->power);
+  /* Promote both arguments before the call so TinyCC passes each value separately. */
+  const long double log_dispersion = log_phi;
+  const long double power = s->result->power;
+  const long double value = likelihood(s->pr, s->result->eta, log_dispersion, power);
   if (isfinite(value) && value > s->result->value) {
     s->result->value = value;
     s->result->log_phi = log_phi;
@@ -282,7 +285,11 @@ static datamunge_status at_power(Problem* pr, const long double* start, double p
   for (size_t i = 0; i < pr->n; ++i) {
     long double* eta = &result->eta[i];
     *eta += pr->offset[i];
-    const long double d = (pr->response[i] - expl(*eta)) * expl(-.5L * power * *eta);
+    const long double observed = pr->response[i];
+    const long double mean = expl(*eta);
+    const long double difference = observed - mean;
+    const long double scale = expl(-.5L * power * *eta);
+    const long double d = difference * scale;
     pearson += pr->weights[i] * d * d;
     reference += pr->weights[i] * expl((2 - power) * *eta);
   }
@@ -330,8 +337,9 @@ static datamunge_status at_power(Problem* pr, const long double* start, double p
       }
   }
   {
-    const long double ahead = likelihood(pr, result->eta, result->log_phi + .01L, power);
-    const long double behind = likelihood(pr, result->eta, result->log_phi - .01L, power);
+    const long double fixed_power = power;
+    const long double ahead = likelihood(pr, result->eta, result->log_phi + .01L, fixed_power);
+    const long double behind = likelihood(pr, result->eta, result->log_phi - .01L, fixed_power);
     result->bracketed = isfinite(ahead) && isfinite(behind) && result->value >= ahead && result->value >= behind;
   }
 done:
@@ -489,7 +497,11 @@ datamunge_status datamunge_stats_tweedie_regression_predict(const double* coeffi
   if (!ok) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "Tweedie regression: incompatible prediction inputs");
   for (size_t i = 0; i < design.rows; ++i) {
     long double eta = offset_size == 0 ? 0 : offset[i];
-    for (size_t j = 0; j < design.cols; ++j) eta = fmal((long double)AT(design, i, j), (long double)coefficients[j], eta);
+    for (size_t j = 0; j < design.cols; ++j) {
+      const long double predictor = AT(design, i, j);
+      const long double coefficient = coefficients[j];
+      eta = fmal(predictor, coefficient, eta);
+    }
     DATAMUNGE_TRY(output(expl(eta), &out[i]));
     if (!(out[i] > 0)) return datamunge_error(DATAMUNGE_OVERFLOW, "Tweedie regression: predicted mean rounds to zero");
   }

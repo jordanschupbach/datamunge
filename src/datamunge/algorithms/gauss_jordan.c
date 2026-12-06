@@ -162,7 +162,7 @@ static void swap_rows(double* m, size_t n, size_t r, size_t s) {
   }
 }
 
-static datamunge_status finite(double v) {
+static datamunge_status check_finite(double v) {
   if (!isfinite(v)) return datamunge_error(DATAMUNGE_OVERFLOW, "Gauss-Jordan nonfinite stored arithmetic");
   return DATAMUNGE_OK;
 }
@@ -203,14 +203,14 @@ static datamunge_status reduce(gj_run* out, double* inv, capture_buf* cb) {
     const double d = a[col * n + col];
     for (size_t k = 0; k < n; ++k) {
       a[col * n + k] /= d;
-      DATAMUNGE_TRY(finite(a[col * n + k]));
+      DATAMUNGE_TRY(check_finite(a[col * n + k]));
       ++out->work.a_divisions;
       inv[col * n + k] /= d;
-      DATAMUNGE_TRY(finite(inv[col * n + k]));
+      DATAMUNGE_TRY(check_finite(inv[col * n + k]));
       ++out->work.transform_divisions;
     }
     b[col] /= d;
-    DATAMUNGE_TRY(finite(b[col]));
+    DATAMUNGE_TRY(check_finite(b[col]));
     ++out->work.rhs_divisions;
     ++out->work.normalizations;
     DATAMUNGE_TRY(capture(cb, "normalize", col, col, d, n, a, inv, b, order));
@@ -220,14 +220,14 @@ static datamunge_status reduce(gj_run* out, double* inv, capture_buf* cb) {
       if (out->max_clear_factor < fabs(f)) out->max_clear_factor = fabs(f);
       for (size_t k = 0; k < n; ++k) {
         a[r * n + k] -= f * a[col * n + k];
-        DATAMUNGE_TRY(finite(a[r * n + k]));
+        DATAMUNGE_TRY(check_finite(a[r * n + k]));
         ++out->work.a_updates;
         inv[r * n + k] -= f * inv[col * n + k];
-        DATAMUNGE_TRY(finite(inv[r * n + k]));
+        DATAMUNGE_TRY(check_finite(inv[r * n + k]));
         ++out->work.transform_updates;
       }
       b[r] -= f * b[col];
-      DATAMUNGE_TRY(finite(b[r]));
+      DATAMUNGE_TRY(check_finite(b[r]));
       ++out->work.rhs_updates;
       ++out->work.eliminations;
       DATAMUNGE_TRY(capture(cb, "eliminate", col, r, f, n, a, inv, b, order));

@@ -39,8 +39,8 @@ D
   dub build $compiler >"$SCRATCH/build.log" 2>&1 || { tail -40 "$SCRATCH/build.log" >&2; die "dub build failed"; }
   expect_smoke "$(env -u LD_LIBRARY_PATH ./consumer)"
   if [[ "$VERIFY_MODE" == bundled ]]; then
-    if ldd "$D_STAGED"/lib/libdatamunge_wrap.so | grep -q "libdatamunge\.so"; then die "bundled wrapper still links libdatamunge.so"; fi
-    log "bundled wrapper has no libdatamunge.so dependency"
+    if ldd "$D_STAGED"/lib/libdatamunge_wrap.so | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled wrapper still links a datamunge shared library"; fi
+    log "bundled wrapper has no datamunge shared library dependency"
   fi
 }
 

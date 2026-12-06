@@ -1,21 +1,18 @@
 /// @file knn_classifier.cpp
-/// @brief KNNClassifier: fitting, exact leave-one-out evaluation, prediction and plots, and
-///        the large-sample k-NN risk.
+/// @brief Formula, DataFrame and plot adapters for native k-NN classification.
 
 #include <datamunge/stats/knn_classifier.hpp>
+#include <datamunge/stats/knn_classifier.h>
+
+#include "../plot/detail/builder.hpp"
 #include <datamunge/stats/classifier_plots.hpp>
 #include <datamunge/plot/diagnostic_panels.hpp>
-#include <datamunge/plot/palette.hpp>
 
-#include <datamunge/plot/class_regions.hpp>
 
 #include <algorithm>
 #include <cmath>
-#include <cstdint>
 #include <iomanip>
 #include <iostream>
-#include <limits>
-#include <numeric>
 #include <sstream>
 #include <stdexcept>
 
@@ -35,8 +32,49 @@ std::string format_stat(double v, int precision = 4) {
     return oss.str();
 }
 
-/// @brief Class colours, cycled.
-const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
+/// @brief Borrows the training matrix and class codes for a native call.
+datamunge_stats_KNNClassifier native_model(const linalg::DenseMatrix<double>& x, const std::vector<std::size_t>& classes,
+    std::size_t class_count, const KNNClassifierOptions& options) {
+    const auto metric = options.metric == DistanceMetric::Euclidean
+        ? DATAMUNGE_STATS_DISTANCE_METRIC_EUCLIDEAN : DATAMUNGE_STATS_DISTANCE_METRIC_MANHATTAN;
+    return {detail::knn_view(x), datamunge_cvec_sz_of(classes.data(), classes.size()), class_count,
+        {options.k, metric, options.weighted, options.standardize}};
+}
+
+/// @brief Looks up a label by sorted class name, returning classes.size() for an unseen label.
+std::size_t class_id(const std::vector<std::string>& classes, const std::string& label) {
+    const auto pos = std::lower_bound(classes.begin(), classes.end(), label);
+    return pos != classes.end() && *pos == label ? static_cast<std::size_t>(pos - classes.begin()) : classes.size();
+}
+
+/// @brief Translates fitted or observed string labels to class codes.
+std::vector<std::size_t> class_ids(const std::vector<std::string>& classes, const std::vector<std::string>& labels) {
+    std::vector<std::size_t> codes;
+    codes.reserve(labels.size());
+    for (const auto& label : labels) codes.push_back(class_id(classes, label));
+    return codes;
+}
+
+/// @brief Columns for the lazily read scatter-plot coordinates.
+struct CoordinateColumns {
+    const dstruct::DataFrame& data; ///< Borrowed frame.
+    const std::string& x;            ///< Horizontal feature.
+    const std::string& y;            ///< Vertical feature.
+};
+
+/// @brief Gets both coordinates using the original typed DataFrame accessors.
+datamunge_status scatter_point(std::size_t row, void* user, double* x, double* y, bool* present) noexcept {
+    const auto& columns = *static_cast<const CoordinateColumns*>(user);
+    return base::guard([&] {
+        const auto x_value = columns.data.optional_double_at(columns.x, row);
+        const auto y_value = columns.data.optional_double_at(columns.y, row);
+        *present = x_value.has_value() && y_value.has_value();
+        if (*present) {
+            *x = *x_value;
+            *y = *y_value;
+        }
+    });
+}
 
 } // namespace
 
@@ -48,122 +86,84 @@ KNNClassifier::KNNClassifier(const dstruct::DataFrame& data, const std::string& 
 void KNNClassifier::fit(const dstruct::DataFrame& data) {
     if (options_.k == 0) throw std::invalid_argument("KNNClassifier: k must be at least 1");
 
-    design_        = formula_.resolve(data, ResponseKind::Categorical);
-    const auto cd  = design_.build_classification_matrix(data);
-    const std::size_t n = cd.X.rows();
-    const std::size_t p = cd.X.cols();
-
+    design_ = formula_.resolve(data, ResponseKind::Categorical);
+    auto cd = design_.build_classification_matrix(data);
     predictor_names_ = design_.coefficient_names;
-    observations_    = n;
-    training_labels_ = cd.labels;
+    observations_ = cd.X.rows();
+    training_X_ = std::move(cd.X);
+    training_labels_ = std::move(cd.labels);
 
     classes_.clear();
-    for (const auto& label : cd.labels)
+    for (const auto& label : training_labels_)
         if (std::find(classes_.begin(), classes_.end(), label) == classes_.end()) classes_.push_back(label);
     std::sort(classes_.begin(), classes_.end());
-    if (classes_.size() < 2)
-        throw std::invalid_argument("KNNClassifier: response must have at least 2 distinct classes, found "
-                                    + std::to_string(classes_.size()));
+    training_class_index_ = class_ids(classes_, training_labels_);
 
-    feature_min_.assign(p, std::numeric_limits<double>::infinity());
-    feature_max_.assign(p, -std::numeric_limits<double>::infinity());
-    for (std::size_t i = 0; i < n; ++i)
-        for (std::size_t j = 0; j < p; ++j) {
-            feature_min_[j] = std::min(feature_min_[j], cd.X(i, j));
-            feature_max_[j] = std::max(feature_max_[j], cd.X(i, j));
-        }
-
-    scaling_        = detail::knn_scaling(cd.X, options_.standardize);
-    training_X_   = cd.X;
-    multipliers_  = detail::knn_multipliers(scaling_);
-
-    training_class_index_.resize(n);
-    for (std::size_t i = 0; i < n; ++i)
-        training_class_index_[i] = static_cast<std::size_t>(
-            std::lower_bound(classes_.begin(), classes_.end(), cd.labels[i]) - classes_.begin());
-
-    fitted_classes_.resize(n);
-    for (std::size_t i = 0; i < n; ++i) {
-        const auto mult   = detail::knn_loo_multipliers(scaling_, training_X_, i, options_.standardize);
-        const auto shares = vote_shares(row_of(training_X_, i), i, mult);
-        fitted_classes_[i] = classes_[static_cast<std::size_t>(std::max_element(shares.begin(), shares.end())
-                                                               - shares.begin())];
-    }
-}
-
-std::vector<double> KNNClassifier::row_of(const linalg::DenseMatrix<double>& X, std::size_t row) const {
-    std::vector<double> v(X.cols());
-    for (std::size_t j = 0; j < X.cols(); ++j) v[j] = X(row, j);
-    return v;
-}
-
-std::vector<double> KNNClassifier::vote_shares(const std::vector<double>& query, std::size_t exclude_row,
-                                               const std::vector<double>& mult) const {
-    const auto nearest = detail::knn_nearest(training_X_, query, options_.metric, options_.k,
-                                             mult.empty() ? multipliers_ : mult, exclude_row);
-    std::vector<double> votes(classes_.size(), 0.0);
-    for (const auto& [d, row] : nearest) votes[training_class_index_[row]] += detail::knn_weight(d, options_.weighted);
-    const double total = std::accumulate(votes.begin(), votes.end(), 0.0);
-    if (total > 0.0)
-        for (double& v : votes) v /= total;
-    return votes;
+    const auto model = native_model(training_X_, training_class_index_, classes_.size(), options_);
+    const std::size_t p = training_X_.cols();
+    scaling_.mean.resize(p);
+    scaling_.scale.resize(p);
+    scaling_.ss.resize(p);
+    multipliers_.resize(p);
+    feature_min_.resize(p);
+    feature_max_.resize(p);
+    const datamunge_stats_KNNClassifierScaling scaling{p, scaling_.mean.data(), scaling_.scale.data(), scaling_.ss.data(),
+        multipliers_.data(), feature_min_.data(), feature_max_.data()};
+    std::vector<std::size_t> fitted(observations_);
+    base::check(datamunge_stats_KNNClassifier_fit(&model, scaling, datamunge_vec_sz_of(fitted.data(), fitted.size())));
+    fitted_classes_.clear();
+    fitted_classes_.reserve(observations_);
+    for (const auto id : fitted) fitted_classes_.push_back(classes_[id]);
 }
 
 std::vector<double> KNNClassifier::loo_accuracy_path(std::size_t max_k) const {
-    if (max_k == 0) throw std::invalid_argument("KNNClassifier::loo_accuracy_path: max_k must be at least 1");
-    const std::size_t n = training_X_.rows();
-    max_k = std::min(max_k, n - 1);
-    std::vector<double> correct(max_k, 0.0);
-    for (std::size_t i = 0; i < n; ++i) {
-        const auto nearest = detail::knn_nearest(training_X_, row_of(training_X_, i), options_.metric, max_k,
-                                                 detail::knn_loo_multipliers(scaling_, training_X_, i,
-                                                                             options_.standardize),
-                                                 i);
-        std::vector<double> votes(classes_.size(), 0.0);
-        for (std::size_t k = 0; k < nearest.size(); ++k) {
-            votes[training_class_index_[nearest[k].second]] += detail::knn_weight(nearest[k].first, options_.weighted);
-            const auto best = static_cast<std::size_t>(std::max_element(votes.begin(), votes.end()) - votes.begin());
-            if (best == training_class_index_[i]) correct[k] += 1.0;
-        }
-    }
-    for (double& c : correct) c /= static_cast<double>(n);
-    return correct;
+    const auto model = native_model(training_X_, training_class_index_, classes_.size(), options_);
+    const datamunge_stats_KNNClassifierLooScaling scaling{
+        training_X_.cols(), scaling_.mean.data(), scaling_.scale.data(), scaling_.ss.data()};
+    std::vector<double> result(std::min(max_k, observations_ - 1));
+    base::check(datamunge_stats_KNNClassifier_loo_accuracy_path(&model, scaling, max_k,
+        datamunge_vec_f64_of(result.data(), result.size())));
+    return result;
 }
 
 KNNNeighbors KNNClassifier::kneighbors(const dstruct::DataFrame& newdata) const {
     design_.validate_categorical_levels(newdata, "KNNClassifier::kneighbors");
     const auto dm = design_.build_matrix(newdata, /*require_response=*/false);
     KNNNeighbors result;
-    result.index.assign(newdata.nrows(), {});
-    result.distance.assign(newdata.nrows(), {});
-    for (std::size_t i = 0; i < dm.used_row_indices.size(); ++i) {
-        std::vector<double> query(dm.X.cols());
-        for (std::size_t j = 0; j < dm.X.cols(); ++j) query[j] = dm.X(i, j);
-        const auto row = dm.used_row_indices[i];
-        for (const auto& [d, r] : detail::knn_nearest(training_X_, query, options_.metric, options_.k, multipliers_)) {
-            result.index[row].push_back(r);
-            result.distance[row].push_back(d);
-        }
+    result.index.resize(newdata.nrows());
+    result.distance.resize(newdata.nrows());
+    const std::size_t k = std::min(options_.k, observations_);
+    std::vector<datamunge_stats_KNNNeighborOutput> out;
+    out.reserve(dm.used_row_indices.size());
+    for (const auto row : dm.used_row_indices) {
+        auto& index = result.index[row];
+        auto& distance = result.distance[row];
+        index.resize(k);
+        distance.resize(k);
+        out.push_back({datamunge_vec_sz_of(index.data(), k), datamunge_vec_f64_of(distance.data(), k)});
     }
+    const auto model = native_model(training_X_, training_class_index_, classes_.size(), options_);
+    base::check(datamunge_stats_KNNClassifier_kneighbors(&model, base::cview(multipliers_), detail::knn_view(dm.X),
+        out.data(), out.size()));
     return result;
 }
 
 double KNNClassifier::training_accuracy() const {
-    std::size_t correct = 0;
-    for (std::size_t i = 0; i < fitted_classes_.size(); ++i)
-        if (fitted_classes_[i] == training_labels_[i]) ++correct;
-    return static_cast<double>(correct) / static_cast<double>(fitted_classes_.size());
+    const auto fitted = class_ids(classes_, fitted_classes_);
+    double result;
+    base::check(datamunge_stats_KNNClassifier_training_accuracy(
+        datamunge_cvec_sz_of(training_class_index_.data(), training_class_index_.size()),
+        datamunge_cvec_sz_of(fitted.data(), fitted.size()), &result));
+    return result;
 }
 
 linalg::DenseMatrix<double> KNNClassifier::confusion_matrix() const {
+    const auto fitted = class_ids(classes_, fitted_classes_);
     const std::size_t k = classes_.size();
-    linalg::DenseMatrix<double> matrix(k, k, 0.0);
-    for (std::size_t i = 0; i < training_labels_.size(); ++i) {
-        const auto actual_it    = std::lower_bound(classes_.begin(), classes_.end(), training_labels_[i]);
-        const auto predicted_it = std::lower_bound(classes_.begin(), classes_.end(), fitted_classes_[i]);
-        matrix(static_cast<std::size_t>(actual_it - classes_.begin()),
-               static_cast<std::size_t>(predicted_it - classes_.begin())) += 1.0;
-    }
+    linalg::DenseMatrix<double> matrix(k, k);
+    base::check(datamunge_stats_KNNClassifier_confusion_matrix(
+        datamunge_cvec_sz_of(training_class_index_.data(), training_class_index_.size()),
+        datamunge_cvec_sz_of(fitted.data(), fitted.size()), datamunge_mat_f64_of(matrix.data().data(), k, k)));
     return matrix;
 }
 
@@ -189,137 +189,85 @@ void KNNClassifier::print_summary(std::ostream& os) const { os << summary(); }
 void KNNClassifier::print_summary() const { print_summary(std::cout); }
 
 std::vector<std::string> KNNClassifier::predict(const dstruct::DataFrame& newdata) const {
-    return predict_detail(newdata).class_label;
+    return predict_impl(newdata, false).class_label;
 }
 
 KNNClassifierPrediction KNNClassifier::predict_detail(const dstruct::DataFrame& newdata) const {
+    return predict_impl(newdata, true);
+}
+
+KNNClassifierPrediction KNNClassifier::predict_impl(const dstruct::DataFrame& newdata, bool include_shares) const {
     design_.validate_categorical_levels(newdata, "KNNClassifier::predict");
     const auto dm = design_.build_matrix(newdata, /*require_response=*/false);
-
     KNNClassifierPrediction result;
-    result.class_label.assign(newdata.nrows(), "");
-    result.vote_share.assign(newdata.nrows(), {});
-    for (std::size_t i = 0; i < dm.used_row_indices.size(); ++i) {
-        std::vector<double> query(dm.X.cols());
-        for (std::size_t j = 0; j < dm.X.cols(); ++j) query[j] = dm.X(i, j);
-
-        const auto shares = vote_shares(query);
-        const auto best =
-            static_cast<std::size_t>(std::max_element(shares.begin(), shares.end()) - shares.begin());
-
-        const auto original_row          = dm.used_row_indices[i];
-        result.class_label[original_row] = classes_[best];
-        result.vote_share[original_row]  = shares;
+    result.class_label.resize(newdata.nrows());
+    std::vector<datamunge_vec_f64> shares;
+    if (include_shares) {
+        result.vote_share.resize(newdata.nrows());
+        shares.reserve(dm.used_row_indices.size());
+        for (const auto row : dm.used_row_indices) {
+            auto& share = result.vote_share[row];
+            share.resize(classes_.size());
+            shares.push_back(datamunge_vec_f64_of(share.data(), share.size()));
+        }
     }
+    const auto model = native_model(training_X_, training_class_index_, classes_.size(), options_);
+    std::vector<std::size_t> predictions(dm.used_row_indices.size());
+    base::check(datamunge_stats_KNNClassifier_predict(&model, base::cview(multipliers_), detail::knn_view(dm.X),
+        datamunge_vec_sz_of(predictions.data(), predictions.size()), shares.data(), shares.size()));
+    for (std::size_t i = 0; i < predictions.size(); ++i)
+        result.class_label[dm.used_row_indices[i]] = classes_[predictions[i]];
     return result;
 }
 
 graphics::RPlot KNNClassifier::plot_classification(const dstruct::DataFrame& data, const std::string& x_feature,
-                                                      const std::string& y_feature) const {
-    const auto  predictions = predict(data);
-    const auto& response    = design_.response_name;
-
+    const std::string& y_feature) const {
+    const auto predictions = predict(data);
+    const std::size_t n = data.nrows();
+    std::vector<std::size_t> actual(n), predicted(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const auto observed = data.optional_string_at(design_.response_name, i);
+        actual[i] = observed ? class_id(classes_, *observed) : SIZE_MAX;
+        predicted[i] = predictions[i].empty() ? SIZE_MAX : class_id(classes_, predictions[i]);
+    }
+    CoordinateColumns columns{data, x_feature, y_feature};
+    const graphics::detail::TextArray labels(classes_);
+    const datamunge_stats_KNNClassificationPlot input{datamunge_cvec_sz_of(actual.data(), n),
+        datamunge_cvec_sz_of(predicted.data(), n), labels.data(), labels.size(), scatter_point, &columns,
+        base::text(x_feature), base::text(y_feature)};
     auto plot = graphics::RPlot::create();
-    for (std::size_t c = 0; c < classes_.size(); ++c) {
-        std::vector<double> xs, ys;
-        for (std::size_t i = 0; i < data.nrows(); ++i) {
-            const auto actual = data.optional_string_at(response, i);
-            if (!actual || *actual != classes_[c]) continue;
-            const auto x = data.optional_double_at(x_feature, i);
-            const auto y = data.optional_double_at(y_feature, i);
-            if (!x || !y) continue;
-            xs.push_back(*x);
-            ys.push_back(*y);
-        }
-        plot.points(xs, ys, classes_[c], graphics::class_color(c)).marker(graphics::class_marker(c));
-    }
-
-    std::vector<double> mis_x, mis_y;
-    for (std::size_t i = 0; i < data.nrows(); ++i) {
-        const auto actual = data.optional_string_at(response, i);
-        if (!actual || i >= predictions.size() || predictions[i].empty() || predictions[i] == *actual) continue;
-        const auto x = data.optional_double_at(x_feature, i);
-        const auto y = data.optional_double_at(y_feature, i);
-        if (!x || !y) continue;
-        mis_x.push_back(*x);
-        mis_y.push_back(*y);
-    }
-    if (!mis_x.empty()) plot.points(mis_x, mis_y, "misclassified", {15, 15, 15}, 9.0);
-
-    plot.title("KNN Classification").x_label(x_feature).y_label(y_feature);
+    graphics::detail::Builder builder(plot);
+    base::check(datamunge_stats_KNNClassifier_plot_classification(builder.c(), &input));
     return plot;
 }
 
 graphics::RPlot KNNClassifier::plot_decision_regions(const std::string& x_feature, const std::string& y_feature,
-                                                     std::size_t grid_resolution,
-                                                     std::optional<std::array<double, 4>> limits) const {
+    std::size_t grid_resolution, std::optional<std::array<double, 4>> limits) const {
     if (predictor_names_.size() != 2)
         throw std::invalid_argument("KNNClassifier::plot_decision_regions: model must have exactly 2 predictors");
-    std::size_t xi = 2, yi = 2;
-    for (std::size_t j = 0; j < predictor_names_.size(); ++j) {
-        if (predictor_names_[j] == x_feature) xi = j;
-        if (predictor_names_[j] == y_feature) yi = j;
-    }
+    const auto xi = static_cast<std::size_t>(
+        std::find(predictor_names_.begin(), predictor_names_.end(), x_feature) - predictor_names_.begin());
+    const auto yi = static_cast<std::size_t>(
+        std::find(predictor_names_.begin(), predictor_names_.end(), y_feature) - predictor_names_.begin());
     if (xi == 2 || yi == 2 || xi == yi)
         throw std::invalid_argument("KNNClassifier::plot_decision_regions: x_feature/y_feature must match the "
-                                    "model's two predictors (" + predictor_names_[0] + ", " + predictor_names_[1]
-                                    + ")");
-    grid_resolution = std::max<std::size_t>(grid_resolution, 2);
+                                    "model's two predictors (" + predictor_names_[0] + ", " + predictor_names_[1] + ")");
 
-    // Same box as RPlot's default padding: 5% in x, 10% in y.
-    const double x_pad = std::max(1e-6, (feature_max_[xi] - feature_min_[xi]) * 0.05);
-    const double y_pad = std::max(1e-6, (feature_max_[yi] - feature_min_[yi]) * 0.10);
-    const auto box = limits.value_or(std::array<double, 4>{feature_min_[xi] - x_pad, feature_max_[xi] + x_pad,
-                                                           feature_min_[yi] - y_pad, feature_max_[yi] + y_pad});
-    const double x_lo = box[0], x_hi = box[1], y_lo = box[2], y_hi = box[3];
-    if (!(x_hi > x_lo && y_hi > y_lo))
-        throw std::invalid_argument("KNNClassifier::plot_decision_regions: limits must be increasing");
-
+    const auto model = native_model(training_X_, training_class_index_, classes_.size(), options_);
+    const graphics::detail::TextArray labels(classes_);
+    const datamunge_stats_KNNDecisionPlot input{xi, yi, grid_resolution, limits ? limits->data() : nullptr,
+        base::cview(feature_min_), base::cview(feature_max_), labels.data(), labels.size(),
+        base::text(x_feature), base::text(y_feature)};
     auto plot = graphics::RPlot::create();
-    std::vector<graphics::RGB> fills;
-    for (std::size_t c = 0; c < classes_.size(); ++c)
-        fills.push_back(graphics::tint(graphics::class_color(c), 0.8));
-    std::vector<double> query(2);
-    graphics::add_class_regions(
-        plot,
-        [&](double x, double y) {
-            query[xi] = x;
-            query[yi] = y;
-            const auto shares = vote_shares(query);
-            return static_cast<std::size_t>(std::max_element(shares.begin(), shares.end()) - shares.begin());
-        },
-        {x_lo, x_hi, y_lo, y_hi}, grid_resolution, fills);
-
-    for (std::size_t c = 0; c < classes_.size(); ++c) {
-        std::vector<double> xs, ys;
-        for (std::size_t i = 0; i < training_X_.rows(); ++i) {
-            if (training_class_index_[i] != c) continue;
-            xs.push_back(training_X_(i, xi));
-            ys.push_back(training_X_(i, yi));
-        }
-        plot.points(xs, ys, classes_[c], graphics::class_color(c)).marker(graphics::class_marker(c));
-    }
-    plot.title("k-NN decision regions (k = " + std::to_string(options_.k) + ")").x_label(x_feature).y_label(y_feature);
+    graphics::detail::Builder builder(plot);
+    base::check(datamunge_stats_KNNClassifier_plot_decision_regions(builder.c(), &model, base::cview(multipliers_), &input));
     return plot;
 }
 
 double knn_asymptotic_risk(double eta, std::size_t k) {
-    if (!(eta >= 0.0 && eta <= 1.0)) throw std::invalid_argument("knn_asymptotic_risk: eta must be in [0, 1]");
-    if (k == 0) throw std::invalid_argument("knn_asymptotic_risk: k must be at least 1");
-    double risk = 0.0;
-    for (std::size_t b = 0; b <= k; ++b) {
-        // P(B = b) for B ~ Bin(k, eta), via logs to stay finite for large k.
-        const double log_choose = std::lgamma(static_cast<double>(k) + 1.0) - std::lgamma(static_cast<double>(b) + 1.0)
-                                  - std::lgamma(static_cast<double>(k - b) + 1.0);
-        double pb = 0.0;
-        if (eta == 0.0) pb = b == 0 ? 1.0 : 0.0;
-        else if (eta == 1.0) pb = b == k ? 1.0 : 0.0;
-        else pb = std::exp(log_choose + static_cast<double>(b) * std::log(eta) + static_cast<double>(k - b) * std::log1p(-eta));
-        if (2 * b < k) risk += eta * pb;
-        else if (2 * b > k) risk += (1.0 - eta) * pb;
-        else risk += 0.5 * pb;
-    }
-    return risk;
+    double result;
+    base::check(datamunge_stats_knn_asymptotic_risk(eta, k, &result));
+    return result;
 }
 
 } // namespace datamunge::stats

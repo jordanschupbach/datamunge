@@ -1,4 +1,5 @@
 #include <datamunge/stats/formula.hpp>
+#include "glm_impl.hpp"
 
 #include <datamunge/base/alloc.h>
 #include <datamunge/base/bridge.hpp>
@@ -535,6 +536,43 @@ DesignInfo Formula::resolve_with_contrasts(const dstruct::DataFrame& data,
     return resolve_impl(data, ResponseKind::Numeric, false, contrasts);
 }
 
+namespace {
+
+/// @brief Copies the native design metadata without retaining borrowed storage.
+/// @param c Owned or borrowed native design.
+/// @return An independent C++ design.
+DesignInfo copy_design(const datamunge_stats_DesignInfo& c) {
+    DesignInfo info;
+    info.response_name = str(c.response_name);
+    info.has_intercept = c.has_intercept != 0;
+    FromC from_c;
+    info.columns.reserve(c.column_count);
+    for (std::size_t i = 0; i < c.column_count; ++i) info.columns.push_back(from_c.column(c.columns[i]));
+    info.coefficient_names.reserve(c.coefficient_count);
+    for (std::size_t i = 0; i < c.coefficient_count; ++i) info.coefficient_names.push_back(str(c.coefficient_names[i]));
+    info.term_groups.reserve(c.term_group_count);
+    for (std::size_t g = 0; g < c.term_group_count; ++g) {
+        const auto& cg = c.term_groups[g];
+        TermGroup   group;
+        group.label = str(cg.label);
+        group.column_indices.assign(cg.column_indices, cg.column_indices + cg.column_index_count);
+        group.factors.reserve(cg.factor_count);
+        for (std::size_t i = 0; i < cg.factor_count; ++i) group.factors.push_back(str(cg.factors[i]));
+        info.term_groups.push_back(std::move(group));
+    }
+    // Same insertion sequence as the column-by-column resolution, so the map iterates alike.
+    for (std::size_t i = 0; i < c.categorical_count; ++i) {
+        const auto&              entry = c.categorical_levels[i];
+        std::vector<std::string> levels;
+        levels.reserve(entry.level_count);
+        for (std::size_t k = 0; k < entry.level_count; ++k) levels.push_back(str(entry.levels[k]));
+        info.categorical_levels[str(entry.column)] = std::move(levels);
+    }
+    return info;
+}
+
+} // namespace
+
 DesignInfo Formula::resolve_impl(const dstruct::DataFrame& data, ResponseKind response_kind,
     bool force_no_intercept, const std::unordered_map<std::string, FactorContrast>& contrasts) const {
     std::vector<datamunge_text> terms;
@@ -567,35 +605,88 @@ DesignInfo Formula::resolve_impl(const dstruct::DataFrame& data, ResponseKind re
     DesignOwner     owner;
     base::check(datamunge_stats_formula_resolve(&f, frame.get(), static_cast<int>(response_kind),
                                                 force_no_intercept ? 1 : 0, codings.data(), codings.size(), &owner.info));
-    const auto& c = owner.info;
-
-    DesignInfo info;
-    info.response_name = str(c.response_name);
-    info.has_intercept = c.has_intercept != 0;
-    FromC from_c;
-    info.columns.reserve(c.column_count);
-    for (std::size_t i = 0; i < c.column_count; ++i) info.columns.push_back(from_c.column(c.columns[i]));
-    info.coefficient_names.reserve(c.coefficient_count);
-    for (std::size_t i = 0; i < c.coefficient_count; ++i) info.coefficient_names.push_back(str(c.coefficient_names[i]));
-    info.term_groups.reserve(c.term_group_count);
-    for (std::size_t g = 0; g < c.term_group_count; ++g) {
-        const auto& cg = c.term_groups[g];
-        TermGroup   group;
-        group.label = str(cg.label);
-        group.column_indices.assign(cg.column_indices, cg.column_indices + cg.column_index_count);
-        group.factors.reserve(cg.factor_count);
-        for (std::size_t i = 0; i < cg.factor_count; ++i) group.factors.push_back(str(cg.factors[i]));
-        info.term_groups.push_back(std::move(group));
-    }
-    // Same insertion sequence as the column-by-column resolution, so the map iterates alike.
-    for (std::size_t i = 0; i < c.categorical_count; ++i) {
-        const auto&              entry = c.categorical_levels[i];
-        std::vector<std::string> levels;
-        levels.reserve(entry.level_count);
-        for (std::size_t k = 0; k < entry.level_count; ++k) levels.push_back(str(entry.levels[k]));
-        info.categorical_levels[str(entry.column)] = std::move(levels);
-    }
-    return info;
+    return copy_design(owner.info);
 }
+
+namespace detail {
+
+/// @brief Borrows numeric columns and only the string cells that the formula can use.
+static FrameView glm_frame(const dstruct::DataFrame& data, const datamunge_stats_Formula& f) {
+    bool dot = false;
+    for (std::size_t i = 0; i < f.term_count; ++i)
+        dot |= std::string_view(f.terms[i].data, f.terms[i].size) == ".";
+    return FrameView(data, [&](const std::string& name) {
+        if (dot) return true;
+        for (std::size_t i = 0; i < f.term_count; ++i)
+            if (std::string_view(f.terms[i].data, f.terms[i].size).find(name) != std::string_view::npos)
+                return true;
+        return false;
+    });
+}
+
+DesignInfo fit_glm_frame(const dstruct::DataFrame& data, datamunge_text formula,
+                         const datamunge_stats_GLMOptions& options, const datamunge_text* trials,
+                         const datamunge_text* weights, datamunge_stats_GLMFormulaFit* fitted) {
+    FormulaOwner parsed;
+    base::check(datamunge_stats_formula_parse(formula, &parsed.formula));
+    const auto& f = parsed.formula;
+    const auto frame = glm_frame(data, f);
+    base::check(datamunge_stats_glm_fit_formula(&f, frame.get(), &options, trials, weights, fitted));
+    return copy_design(fitted->design);
+}
+
+void refit_glm_envelope_frame(const dstruct::DataFrame& data, datamunge_text formula, datamunge_stats_GLMEnvelopeRefit refit,
+    const datamunge_stats_GLMResidualData& model, const double* residuals, std::size_t simulations,
+    datamunge_stats_GLMEnvelopeDraw draw, void* user, datamunge_stats_HalfNormalEnvelope* out) {
+    FormulaOwner parsed;
+    base::check(datamunge_stats_formula_parse(formula, &parsed.formula));
+    const auto frame = glm_frame(data, parsed.formula);
+    refit.formula = &parsed.formula;
+    refit.frame = frame.get();
+    base::check(datamunge_stats_glm_refit_half_normal(&model, residuals, &refit, simulations, .95, 0, draw, user, out));
+}
+
+void plot_glm_formula_frame(datamunge_plot_PlotBuilder* plot, const dstruct::DataFrame& data, const DesignInfo& design,
+    datamunge_stats_GLMFormulaPlotFit fit, datamunge_text x, const datamunge_text* y, std::size_t resolution,
+    double level) {
+    DesignView view(design);
+    const FrameView frame(data, [](const std::string&) { return false; });
+    std::vector<std::vector<datamunge_text>> level_text;
+    std::vector<datamunge_stats_CategoricalLevels> factors;
+    level_text.reserve(design.categorical_levels.size());
+    factors.reserve(design.categorical_levels.size());
+    for (const auto& [name, levels] : design.categorical_levels) {
+        auto& labels = level_text.emplace_back();
+        labels.reserve(levels.size());
+        for (const auto& level : levels) labels.push_back(base::text(level));
+        factors.push_back({base::text(name), labels.data(), labels.size()});
+    }
+    view.info.categorical_levels = factors.data();
+    view.info.categorical_count = factors.size();
+    fit.design = &view.info;
+    base::check(y ? datamunge_stats_plot_logistic_formula_surface(plot, &fit, frame.get(), x, *y, resolution)
+                  : datamunge_stats_plot_logistic_formula_curve(plot, &fit, frame.get(), x, level));
+}
+
+void predict_glm_frame(const DesignInfo& design, const dstruct::DataFrame& data, datamunge_cvec_f64 coefficients,
+                       datamunge_stats_GLMFamily family, datamunge_stats_GLMBinomialLink link,
+                       datamunge_vec_f64 means, const datamunge_stats_GLMMeanInterval* interval) {
+    const DesignView view(design);
+    const FrameView frame(data, view.to_c.names());
+    base::check(datamunge_stats_glm_predict_formula(&view.info, frame.get(), coefficients, family, link, means, interval));
+}
+
+std::size_t score_glm_frame(const DesignInfo& design, const dstruct::DataFrame& data,
+                             datamunge_cvec_f64 coefficients, datamunge_stats_GLMBinomialLink link,
+                             double threshold, double scores[3]) {
+    const DesignView view(design);
+    const FrameView frame(data, view.to_c.names());
+    std::size_t count;
+    base::check(datamunge_stats_glm_binomial_score_formula(&view.info, frame.get(), coefficients,
+        link, threshold, &count, scores));
+    return count;
+}
+
+} // namespace detail
 
 } // namespace datamunge::stats

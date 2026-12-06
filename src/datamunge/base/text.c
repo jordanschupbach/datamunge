@@ -5,6 +5,7 @@
 #include <datamunge/base/text.h>
 
 #include <errno.h>
+#include <stdbool.h>
 #include <limits.h>
 #include <stdint.h>
 #include <wchar.h>
@@ -12,6 +13,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include "text_impl.h"
 
 datamunge_status datamunge_text_dup(datamunge_text text, char** out) {
   *out = NULL;
@@ -120,28 +123,6 @@ void datamunge_text_buffer_free(datamunge_text_buffer* b) {
 
 /* ---- formatting ---- */
 
-/** @brief Whether @p c can appear in a floating conversion's output besides the radix. */
-static int plain_number_byte(char c) {
-  return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '+' || c == '-' ||
-         c == ' ' || c == '.';
-}
-
-/** @brief Rewrites the locale radix in the NUL-terminated conversion output @p s (length @p n)
- *  as '.'; returns the new length. */
-static size_t classic_radix(char* s, size_t n) {
-  size_t i = 0, j;
-  while (i < n && plain_number_byte(s[i])) ++i;
-  if (i == n) return n;
-  j = i + 1;
-  while (j < n && !plain_number_byte(s[j])) ++j;
-  s[i] = '.';
-  if (j > i + 1) {
-    memmove(s + i + 1, s + j, n - j + 1);
-    n -= j - i - 1;
-  }
-  return n;
-}
-
 /** @brief Output target of the formatter: a growable buffer, or a fixed array. */
 typedef struct sink {
   datamunge_text_buffer* buffer; /**< Growable target, or NULL. */
@@ -180,8 +161,27 @@ static void sink_fill(sink* s, char c, size_t n) {
 enum { F_MINUS = 1, F_PLUS = 2, F_SPACE = 4, F_HASH = 8, F_ZERO = 16 };
 enum { L_NONE, L_HH, L_H, L_L, L_LL, L_J, L_Z, L_T, L_BIG_L };
 
-/** @brief Writes "%<flags><width>.<precision><length><conversion>" (width/precision < 0:
- *         omitted) into @p spec (64 bytes). */
+/** @brief Writes an unsigned decimal field without a terminator.
+ *  @param out Writable destination.
+ *  @param value Field width or precision.
+ *  @return First unwritten byte. */
+static char* decimal_field(char* out, unsigned value) {
+  char digits[sizeof value * CHAR_BIT];
+  size_t count = 0;
+  do {
+    digits[count++] = (char)('0' + value % 10);
+    value /= 10;
+  } while (value);
+  while (count) *out++ = digits[--count];
+  return out;
+}
+
+/** @brief Builds a printf conversion from the parsed flags, width and precision.
+ *  @param spec Destination format buffer.
+ *  @param flags Validated formatting flags.
+ *  @param width,precision Decimal fields, negative when omitted.
+ *  @param length Parsed length-modifier index.
+ *  @param conversion Conversion character. */
 static void build_spec(char* spec, int flags, int width, int precision, int length, char conversion) {
   static const char* const lengths[] = {"", "hh", "h", "l", "ll", "j", "z", "t", "L"};
   char* p = spec;
@@ -191,29 +191,31 @@ static void build_spec(char* spec, int flags, int width, int precision, int leng
   if (flags & F_SPACE) *p++ = ' ';
   if (flags & F_HASH) *p++ = '#';
   if (flags & F_ZERO) *p++ = '0';
-  if (width >= 0) p += snprintf(p, 12, "%d", width);
-  if (precision >= 0) p += snprintf(p, 13, ".%d", precision);
+  if (width >= 0) p = decimal_field(p, (unsigned)width);
+  if (precision >= 0) {
+    *p++ = '.';
+    p = decimal_field(p, (unsigned)precision);
+  }
   strcpy(p, lengths[length]);
   p += strlen(p);
   *p++ = conversion;
   *p = '\0';
 }
 
-/* Formats one argument with `spec` into `piece` (stack or heap), leaving its length in `count`;
- * sets `count` to -1 on failure. */
+/** @brief Formats one argument into stack storage or an owned heap buffer.
+ *  @param value Argument of the type expected by the parsed conversion.
+ *  Leaves the formatted length in count, or -1 on failure. */
 #define FORMAT_PIECE(value)                                                                \
   do {                                                                                     \
-    count = snprintf(NULL, 0, spec, value);                                                \
-    if (count >= 0) {                                                                      \
-      if ((size_t)count >= sizeof stack) {                                                 \
-        heap = (char*)datamunge_alloc((size_t)count + 1);                                  \
-        if (!heap) {                                                                       \
-          count = -1;                                                                      \
-          break;                                                                           \
-        }                                                                                  \
-        piece = heap;                                                                      \
+    count = snprintf(stack, sizeof stack, spec, value);                                     \
+    if (count >= 0 && (size_t)count >= sizeof stack) {                                       \
+      heap = (char*)datamunge_alloc((size_t)count + 1);                                      \
+      if (!heap) {                                                                         \
+        count = -1;                                                                        \
+        break;                                                                             \
       }                                                                                    \
-      snprintf(piece, (size_t)count + 1, spec, value);                                     \
+      piece = heap;                                                                        \
+      snprintf(piece, (size_t)count + 1, spec, value);                                      \
     }                                                                                      \
   } while (0)
 
@@ -221,7 +223,7 @@ static void build_spec(char* spec, int flags, int width, int precision, int leng
  *         requested width. */
 static void put_floating(sink* s, char* piece, size_t n, int flags, int width, int finite, char conversion) {
   size_t pad;
-  n = classic_radix(piece, n);
+  n = datamunge_classic_radix(piece, n);
   pad = width > 0 && (size_t)width > n ? (size_t)width - n : 0;
   if (flags & F_MINUS) {
     sink_put(s, piece, n);
@@ -464,14 +466,14 @@ static size_t current_radix(char radix[16]) {
 
 static int c_space(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r'; }
 
-/** @brief Whether @p c can occur in a strtod subject sequence in the C locale. */
+/** @brief Whether @p c can occur in a floating-point subject sequence in the C locale. */
 static int subject_byte(char c) {
   return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '+' || c == '-' ||
          c == '.' || c == '_' || c == '(' || c == ')';
 }
 
-/** @brief strtod reading '.' as the radix, given the current locale radix. */
-static double c_strtod(const char* text, char** end, const char* radix, size_t radix_size) {
+/** @brief Parse directly at the chosen precision, with '.' as the input radix. */
+static double c_strto(const char* text, char** end, const char* radix, size_t radix_size, bool single) {
   char small[128];
   char* copy;
   char* stop = NULL;
@@ -479,7 +481,7 @@ static double c_strtod(const char* text, char** end, const char* radix, size_t r
   const char* dot;
   size_t n = 0, before, extra, used;
   double value;
-  if (radix_size == 1 && radix[0] == '.') return strtod(text, end);
+  if (radix_size == 1 && radix[0] == '.') return single ? strtof(text, end) : strtod(text, end);
   while (c_space(*p)) ++p;
   while (subject_byte(p[n])) ++n;
   dot = (const char*)memchr(p, '.', n);
@@ -499,7 +501,7 @@ static double c_strtod(const char* text, char** end, const char* radix, size_t r
     memcpy(copy + before + radix_size, dot + 1, n - before - 1);
   }
   copy[n + extra] = '\0';
-  value = strtod(copy, &stop);
+  value = single ? strtof(copy, &stop) : strtod(copy, &stop);
   used = (size_t)(stop - copy);
   if (copy != small) datamunge_free(copy);
   if (end) {
@@ -512,7 +514,13 @@ static double c_strtod(const char* text, char** end, const char* radix, size_t r
 double datamunge_text_strtod(const char* text, char** end) {
   char radix[16];
   const size_t radix_size = current_radix(radix);
-  return c_strtod(text, end, radix, radix_size);
+  return c_strto(text, end, radix, radix_size, false);
+}
+
+float datamunge_text_strtof(const char* text, char** end) {
+  char radix[16];
+  const size_t radix_size = current_radix(radix);
+  return (float)c_strto(text, end, radix, radix_size, true);
 }
 
 /* ---- shortest round trip ---- */
@@ -530,7 +538,7 @@ static size_t copy_out(const char* text, char* buffer, size_t size) {
 /** @brief snprintf of one double conversion with the classic radix. */
 static void format_classic(char* out, size_t size, const char* spec, int precision, double value) {
   const int n = snprintf(out, size, spec, precision, value);
-  if (n > 0 && (size_t)n < size) classic_radix(out, (size_t)n);
+  if (n > 0 && (size_t)n < size) datamunge_classic_radix(out, (size_t)n);
 }
 
 size_t datamunge_text_format_double(double value, char* buffer, size_t size) {
@@ -541,7 +549,7 @@ size_t datamunge_text_format_double(double value, char* buffer, size_t size) {
   int precision = 1;
   for (; precision < 17; ++precision) { /* fewest significant digits that round-trip */
     format_classic(sci, sizeof sci, "%.*e", precision - 1, value);
-    if (c_strtod(sci, NULL, radix, radix_size) == value) break;
+    if (c_strto(sci, NULL, radix, radix_size, false) == value) break;
   }
   format_classic(sci, sizeof sci, "%.*e", precision - 1, value);
   const char* e = strchr(sci, 'e');

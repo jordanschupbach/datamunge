@@ -4,17 +4,19 @@
 /// @file embedded_csv.hpp
 /// @brief Accessors for the CSV text compiled into the library (see data-raw/datasets).
 
-#include <cstddef>
-#include <iterator>
+#include "embedded_csv.h"
 #include <string>
 
 /// @brief Internal accessors for the CSV text compiled into the library.
 namespace datamunge::datasets::detail {
 
-/// @brief Concatenates @p count literal pieces into one string.
-inline std::string join_chunks(const char* const* chunks, std::size_t count) {
+/// @brief Copies an embedded CSV into an owning string.
+/// @param csv Borrowed slices of the CSV.
+/// @return The original CSV bytes in order.
+inline std::string copy_csv(datamunge_datasets_EmbeddedCsv csv) {
   std::string text;
-  for (std::size_t i = 0; i < count; ++i) text += chunks[i];
+  for (std::size_t i = 0; i < csv.count; ++i)
+    text.append(csv.chunks[i].data, csv.chunks[i].size);
   return text;
 }
 

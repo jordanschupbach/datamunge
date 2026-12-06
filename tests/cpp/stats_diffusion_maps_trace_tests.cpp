@@ -129,6 +129,6 @@ TEST(SwissRollEngine, RetainsOriginalMtDrawsAndExistingXoshiroOutput){
  const auto old=datasets::swiss_roll(40,.1,42),same=datasets::swiss_roll(40,.1,42,datasets::SwissRollEngine::Xoshiro);
  for(std::size_t i=0;i<40;++i)for(auto col:{"x","y","z","t","height","arc_length"})EXPECT_DOUBLE_EQ(old.double_at(col,i),same.double_at(col,i));
  EXPECT_EQ(datasets::swiss_roll(0,0,42,datasets::SwissRollEngine::Mt19937).nrows(),0u);
- EXPECT_THROW(datasets::swiss_roll(2,0,0,static_cast<datasets::SwissRollEngine>(9)),std::invalid_argument);
- EXPECT_THROW(datasets::swiss_roll(2,std::numeric_limits<double>::infinity(),0,datasets::SwissRollEngine::Mt19937),std::invalid_argument);
+ EXPECT_THROW((void)datasets::swiss_roll(2,0,0,static_cast<datasets::SwissRollEngine>(9)),std::invalid_argument);
+ EXPECT_THROW((void)datasets::swiss_roll(2,std::numeric_limits<double>::infinity(),0,datasets::SwissRollEngine::Mt19937),std::invalid_argument);
 }

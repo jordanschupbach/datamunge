@@ -7,6 +7,16 @@
 #include <datamunge/geometry/distance_transform.h>
 #include <math.h>
 
+/** @brief Exercise both label modes and allow a caller to stop label generation. */
+static datamunge_status format_distance(
+    double value, int precision, bool fixed, datamunge_text_buffer* label, void* user) {
+  if (!user)
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "formatter declined label");
+  ++*(size_t*)user;
+  datamunge_text_appendf(label, "%s-%d-%d", fixed ? "cell" : "legend", precision, (int)value);
+  return DATAMUNGE_OK;
+}
+
 int main(void) {
   /* One site at index 2: squared distances (q-2)^2. */
   const double f[5] = {INFINITY, INFINITY, 0, INFINITY, INFINITY};
@@ -77,6 +87,25 @@ int main(void) {
     CHECK(v.n_series == 7 && v.n_legend == 3 && v.n_y_tick_labels == 2 && !v.settings->show_grid);
     CHECK(v.series[2].label.size == 3 && v.series[2].label.data[0] == '1');
     CHECK(v.series[5].color.r == 220);
+    datamunge_plot_RPlot_free(rp);
+  }
+  {
+    const double distances[] = {1, -1, 0};
+    const datamunge_cvec_f64 row = {distances + 2, 2, -2};
+    datamunge_plot_RPlot* rp = NULL;
+    CHECK_OK(datamunge_plot_RPlot_create(&rp));
+    datamunge_plot_PlotBuilder b = datamunge_plot_RPlot_builder(rp);
+    size_t calls = 0;
+    CHECK_OK(datamunge_geometry_plot_distance_field_with_formatter(
+        &b, &row, 1, true, 0, format_distance, &calls));
+    CHECK(calls == 2);
+    datamunge_plot_PlotView view;
+    datamunge_plot_RPlot_view(rp, &view);
+    CHECK(view.series[2].label.size == 8);
+    CHECK_STR(view.series[2].label.data, "cell-1-1");
+    CHECK_STATUS(datamunge_geometry_plot_distance_field_with_formatter(
+        &b, &row, 1, true, 0, format_distance, NULL), DATAMUNGE_INVALID_ARGUMENT);
+    CHECK_STR(datamunge_last_error(), "formatter declined label");
     datamunge_plot_RPlot_free(rp);
   }
   return check_finish();

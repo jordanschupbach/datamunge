@@ -294,7 +294,12 @@ datamunge_status datamunge_stats_fit_mean_shift(datamunge_cmat_f64 observations,
     goto done;
   }
   {
-    const ld normalizer = logl((ld)n) + d * (logl((ld)bandwidth) + .5L * logl(2 * kPiL));
+    /* Stage the three libm calls before combining their extended-precision values. */
+    const ld sample_count = n, width = bandwidth;
+    const ld log_count = logl(sample_count);
+    const ld log_width = logl(width);
+    const ld log_circle = logl(2 * kPiL);
+    const ld normalizer = log_count + d * (log_width + .5L * log_circle);
     for (size_t i = 0; i < count; ++i) {
       const size_t r = representatives[i];
       for (size_t j = 0; j < d; ++j)

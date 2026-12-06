@@ -9,7 +9,7 @@
 #include <math.h>
 #include <string.h>
 
-static datamunge_status finite(double x) {
+static datamunge_status check_finite(double x) {
   return isfinite(x) ? DATAMUNGE_OK : datamunge_error(DATAMUNGE_OVERFLOW, "Poisson arithmetic is nonfinite");
 }
 
@@ -32,9 +32,9 @@ static datamunge_status solve(datamunge_algorithms_poisson_source_fn f, void* us
   const double h = 1.0 / (n + 1), h2 = h * h;
   const double diagonal = 2.0 / h2, off = -1.0 / h2;
   const double left = alpha / h2;
-  DATAMUNGE_TRY(finite(left));
+  DATAMUNGE_TRY(check_finite(left));
   const double right = beta / h2;
-  DATAMUNGE_TRY(finite(right));
+  DATAMUNGE_TRY(check_finite(right));
   for (size_t i = 0; i < count; ++i) {
     a[i] = off;
     b[i] = diagonal;
@@ -51,16 +51,16 @@ static datamunge_status solve(datamunge_algorithms_poisson_source_fn f, void* us
     memcpy(r->source, d, count * sizeof(double));
   }
   d[0] = d[0] + left;
-  DATAMUNGE_TRY(finite(d[0]));
+  DATAMUNGE_TRY(check_finite(d[0]));
   d[count - 1] = d[count - 1] + right;
-  DATAMUNGE_TRY(finite(d[count - 1]));
+  DATAMUNGE_TRY(check_finite(d[count - 1]));
   if (diagnostics) memcpy(r->rhs, d, count * sizeof(double));
   DATAMUNGE_TRY(datamunge_algorithms_thomas_run(a, b, c, d, count, NULL, run));
   const double* u = run->x;
   r->u[0] = alpha;
   r->u[count + 1] = beta;
   for (size_t i = 0; i < count; ++i) {
-    DATAMUNGE_TRY(finite(u[i]));
+    DATAMUNGE_TRY(check_finite(u[i]));
     r->u[i + 1] = u[i];
   }
   if (diagnostics) {

@@ -1,9 +1,8 @@
 /** @file knn_common.c
  *  @brief k-NN scaling and neighbour ranking (knn_common.h). */
 #include <datamunge/base/alloc.h>
-#include <datamunge/stats/detail/knn_common.h>
+#include "knn_search.h"
 #include <math.h>
-#include <string.h>
 
 void datamunge_stats_detail_knn_scaling(datamunge_cmat_f64 X, int standardize, double* mean, double* scale,
                                         double* ss) {
@@ -55,57 +54,104 @@ static int knn_less(const double* d, size_t a, size_t b) {
   return d[a] < d[b] || (!(d[b] < d[a]) && a < b);
 }
 
-datamunge_status datamunge_stats_detail_knn_nearest(datamunge_cmat_f64 X, const double* query,
-                                                    datamunge_stats_DistanceMetric metric, size_t kk,
-                                                    const double* mult, size_t exclude, double* distance,
-                                                    size_t* index, size_t* count) {
-  const size_t n = X.rows, p = X.cols;
-  double*      d   = NULL;
-  size_t *     idx = NULL, *tmp = NULL, m = 0, r, j, width;
-  *count           = 0;
-  if (n == 0) return DATAMUNGE_OK;
-  d   = (double*)datamunge_alloc(n * sizeof(double));
-  idx = (size_t*)datamunge_alloc(n * sizeof(size_t));
-  tmp = (size_t*)datamunge_alloc(n * sizeof(size_t));
-  if (!d || !idx || !tmp) {
-    datamunge_free(d);
-    datamunge_free(idx);
-    datamunge_free(tmp);
+void datamunge_stats_knn_search_clear(datamunge_stats_KnnSearch* search) {
+  datamunge_free(search->order);
+  datamunge_free(search->distance);
+  *search = (datamunge_stats_KnnSearch){0};
+}
+
+datamunge_status datamunge_stats_knn_search_init(size_t n, datamunge_stats_KnnSearch* search) {
+  *search = (datamunge_stats_KnnSearch){0};
+  if (!n) return DATAMUNGE_OK;
+  if (n > SIZE_MAX / sizeof(*search->distance) || n > SIZE_MAX / sizeof(*search->order) / 2)
+    return datamunge_error(DATAMUNGE_NO_MEMORY, "knn_nearest: out of memory");
+  search->distance = datamunge_alloc(n * sizeof(*search->distance));
+  search->order = datamunge_alloc(2 * n * sizeof(*search->order));
+  if (!search->distance || !search->order) {
+    datamunge_stats_knn_search_clear(search);
     return datamunge_error(DATAMUNGE_NO_MEMORY, "knn_nearest: out of memory");
   }
-  for (r = 0; r < n; ++r) {
-    double s = 0.0;
-    if (r == exclude) {
-      d[r] = 0.0;
-      continue;
+  search->rows = n;
+  return DATAMUNGE_OK;
+}
+
+datamunge_stats_KnnRanked datamunge_stats_knn_search(datamunge_stats_KnnSearch* search, datamunge_cmat_f64 X,
+    datamunge_cvec_f64 query, datamunge_stats_DistanceMetric metric, size_t k, datamunge_cvec_f64 mult, size_t exclude) {
+  if (!X.rows || !k) return (datamunge_stats_KnnRanked){0};
+  const size_t n = X.rows, p = X.cols;
+  const int euclidean = metric == DATAMUNGE_STATS_DISTANCE_METRIC_EUCLIDEAN;
+  double* d = search->distance;
+  size_t* a = search->order;
+  size_t* b = a + search->rows;
+  size_t m = 0;
+  for (size_t row = 0; row < n; ++row) {
+    if (row == exclude) continue;
+    double squared = 0;
+    if (p) {
+      const double* values = X.data + (ptrdiff_t)row * X.row_stride;
+      for (size_t j = 0; j < p; ++j) {
+        const double diff = fabs(values[(ptrdiff_t)j * X.col_stride] - query.data[(ptrdiff_t)j * query.stride]) * mult.data[(ptrdiff_t)j * mult.stride];
+        squared += euclidean ? diff * diff : diff;
+      }
     }
-    for (j = 0; j < p; ++j) {
-      const double diff = fabs(datamunge_cmat_f64_get(X, r, j) - query[j]) * mult[j];
-      s += metric == DATAMUNGE_STATS_DISTANCE_METRIC_EUCLIDEAN ? diff * diff : diff;
-    }
-    d[r]     = metric == DATAMUNGE_STATS_DISTANCE_METRIC_EUCLIDEAN ? sqrt(s) : s;
-    idx[m++] = r;
+    d[row] = euclidean ? sqrt(squared) : squared;
+    a[m++] = row;
   }
-  for (width = 1; width < m; width *= 2) { /* bottom-up merge sort of the candidate rows */
-    size_t lo;
-    for (lo = 0; lo < m; lo += 2 * width) {
+  for (size_t width = 1; width < m; width *= 2) {
+    for (size_t lo = 0; lo < m; lo += 2 * width) {
       const size_t mid = lo + width < m ? lo + width : m, hi = lo + 2 * width < m ? lo + 2 * width : m;
-      size_t       a = lo, b = mid, k = lo;
-      while (a < mid && b < hi) tmp[k++] = knn_less(d, idx[b], idx[a]) ? idx[b++] : idx[a++];
-      while (a < mid) tmp[k++] = idx[a++];
-      while (b < hi) tmp[k++] = idx[b++];
+      size_t l = lo, r = mid, j = lo;
+      while (l < mid && r < hi) b[j++] = knn_less(d, a[r], a[l]) ? a[r++] : a[l++];
+      while (l < mid) b[j++] = a[l++];
+      while (r < hi) b[j++] = a[r++];
     }
-    memcpy(idx, tmp, m * sizeof(size_t));
+    size_t* swap = a;
+    a = b;
+    b = swap;
   }
-  if (kk > m) kk = m;
-  for (r = 0; r < kk; ++r) {
-    distance[r] = d[idx[r]];
-    index[r]    = idx[r];
+  return (datamunge_stats_KnnRanked){d, a, k < m ? k : m};
+}
+
+datamunge_status datamunge_stats_detail_knn_nearest(datamunge_cmat_f64 X, const double* query,
+    datamunge_stats_DistanceMetric metric, size_t kk, const double* mult, size_t exclude, double* distance,
+    size_t* index, size_t* count) {
+  *count = 0;
+  if (!X.rows || !kk) return DATAMUNGE_OK;
+  datamunge_stats_KnnSearch search;
+  DATAMUNGE_TRY(datamunge_stats_knn_search_init(X.rows, &search));
+  const datamunge_stats_KnnRanked ranked = datamunge_stats_knn_search(&search, X, datamunge_cvec_f64_of(query, X.cols),
+      metric, kk, datamunge_cvec_f64_of(mult, X.cols), exclude);
+  for (size_t i = 0; i < ranked.count; ++i) {
+    index[i] = ranked.rows[i];
+    distance[i] = ranked.distance[index[i]];
   }
-  *count = kk;
-  datamunge_free(d);
-  datamunge_free(idx);
-  datamunge_free(tmp);
+  *count = ranked.count;
+  datamunge_stats_knn_search_clear(&search);
+  return DATAMUNGE_OK;
+}
+
+datamunge_status datamunge_stats_knn_neighbors(datamunge_cmat_f64 X, datamunge_cmat_f64 query,
+    datamunge_stats_DistanceMetric metric, size_t k, datamunge_cvec_f64 multipliers,
+    const datamunge_stats_KNNNeighborOutput* out, size_t output_count, const char* who) {
+  if (output_count < query.rows || (query.rows && !out))
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "%s: one output record per query required", who);
+  if (!query.rows) return DATAMUNGE_OK;
+  if (k > X.rows) k = X.rows;
+  for (size_t i = 0; i < query.rows; ++i)
+    if (!out[i].index.data || !out[i].distance.data || out[i].index.size < k || out[i].distance.size < k)
+      return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "%s: insufficient neighbour buffers", who);
+  datamunge_stats_KnnSearch search;
+  DATAMUNGE_TRY(datamunge_stats_knn_search_init(X.rows, &search));
+  for (size_t i = 0; i < query.rows; ++i) {
+    const datamunge_stats_KnnRanked ranked = datamunge_stats_knn_search(&search, X,
+        datamunge_stats_knn_row_view(query, i), metric, k, multipliers, SIZE_MAX);
+    for (size_t j = 0; j < k; ++j) {
+      const size_t row = ranked.rows[j];
+      *datamunge_vec_sz_at(out[i].index, j) = row;
+      *datamunge_vec_f64_at(out[i].distance, j) = ranked.distance[row];
+    }
+  }
+  datamunge_stats_knn_search_clear(&search);
   return DATAMUNGE_OK;
 }
 

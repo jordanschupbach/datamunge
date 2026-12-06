@@ -1,135 +1,150 @@
 /// @file arnoldi_iteration.cpp
-/// @brief Arnoldi iteration (dense and matrix-free), Ritz pairs and diagnostics.
-
-#include <datamunge/algorithms/arnoldi_iteration.hpp>
-
-#include <datamunge/nn/linalg.hpp>
+/// @brief C++ adapters for the native Arnoldi and Ritz kernels.
+#include <datamunge/algorithms/arnoldi_iteration.h>
 
 #include <algorithm>
-#include <cmath>
-#include <stdexcept>
+#include <datamunge/algorithms/arnoldi_iteration.hpp>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/linalg.hpp>
 
 namespace datamunge::algorithms {
-
-/// @brief Small vector helpers for the Arnoldi loop.
 namespace {
-
-/// @brief Euclidean dot product.
-double dot(const std::vector<double>& a, const std::vector<double>& b) {
-    double s = 0.0;
-    for (std::size_t k = 0; k < a.size(); ++k) s += a[k] * b[k];
-    return s;
+/// @brief Adapt the existing vector-valued callback without copying its function object.
+datamunge_status
+multiply(void* context, const double* x, std::size_t n, double* y, std::size_t* written) noexcept {
+  return base::guard([&] {
+    const auto& matvec = **static_cast<const MatVec**>(context);
+    const auto  result = matvec(std::vector<double>(x, x + n));
+    *written           = result.size();
+    if (result.size() <= n)
+      std::copy(result.begin(), result.end(), y);
+  });
 }
 
-/// @brief Euclidean norm.
-double norm(const std::vector<double>& a) { return std::sqrt(dot(a, a)); }
-
-}  // namespace
-
-ArnoldiResult arnoldi_iteration(const std::vector<std::vector<double>>& A, const std::vector<double>& b, int m) {
-    const std::size_t n = A.size();
-    if (b.size() != n) throw std::invalid_argument("arnoldi_iteration: b must have one entry per row of A");
-    MatVec matvec = [&A, n](const std::vector<double>& x) {
-        std::vector<double> y(n, 0.0);
-        for (std::size_t i = 0; i < n; ++i) y[i] = dot(A[i], x);
-        return y;
-    };
-    return arnoldi_iteration(matvec, b, m, false);
+/// @brief Use the existing C++ backend dispatch, including configured LAPACK acceleration.
+datamunge_status projected_eigen(
+    void*,
+    const double* h,
+    std::size_t   n,
+    double*       er,
+    double*       ei,
+    double*       vr,
+    double*       vi) noexcept {
+  return base::guard([&] {
+    const auto dim    = static_cast<std::int64_t>(n);
+    const auto result = nn::eig(nn::from_vector<double>({h, h + n * n}, {dim, dim}), true);
+    const auto a = result.e.real.to_vector<double>(), b = result.e.imag.to_vector<double>();
+    const auto c = result.v.real.to_vector<double>(), d = result.v.imag.to_vector<double>();
+    std::copy(a.begin(), a.end(), er);
+    std::copy(b.begin(), b.end(), ei);
+    std::copy(c.begin(), c.end(), vr);
+    std::copy(d.begin(), d.end(), vi);
+  });
 }
 
-ArnoldiResult arnoldi_iteration(const MatVec& matvec, const std::vector<double>& b, int m, bool reorthogonalize) {
-    if (m <= 0) throw std::invalid_argument("arnoldi_iteration: m must be positive");
-    ArnoldiResult res;
-    std::vector<double> v0 = b;
-    const double        b0 = norm(v0);
-    if (b0 < 1e-300) return res;
-    for (double& x : v0) x /= b0;
-    res.V.push_back(std::move(v0));
-    res.H.assign(static_cast<std::size_t>(m) + 1, std::vector<double>(static_cast<std::size_t>(m), 0.0));
-
-    for (int j = 0; j < m; ++j) {
-        std::vector<double> w = matvec(res.V[j]);
-        if (w.size() != b.size()) throw std::invalid_argument("arnoldi_iteration: matvec returned the wrong length");
-        const double scale = norm(w);
-        for (int pass = 0; pass < (reorthogonalize ? 2 : 1); ++pass) {
-            for (int i = 0; i <= j; ++i) {
-                const double h = dot(res.V[i], w);
-                res.H[i][j] += h;
-                for (std::size_t k = 0; k < w.size(); ++k) w[k] -= h * res.V[i][k];
-            }
-        }
-        const double hn = norm(w);
-        res.H[j + 1][j] = hn;
-        if (hn <= 1e-12 * std::max(scale, 1e-300)) {  // invariant subspace: stop with a shorter H
-            res.H[j + 1][j] = 0.0;
-            res.H.resize(static_cast<std::size_t>(j) + 2);
-            break;
-        }
-        for (double& x : w) x /= hn;
-        res.V.push_back(std::move(w));
-    }
-    return res;
+/// @brief Borrow a nested vector as individual rows.
+std::vector<datamunge_cvec_f64> rows(const std::vector<std::vector<double>>& values) {
+  std::vector<datamunge_cvec_f64> result;
+  result.reserve(values.size());
+  for (const auto& row : values)
+    result.push_back(datamunge_cvec_f64_of(row.data(), row.size()));
+  return result;
 }
 
-std::vector<RitzPair> ritz_pairs(const ArnoldiResult& r, bool vectors) {
-    if (r.H.empty() || r.H[0].empty()) throw std::invalid_argument("ritz_pairs: empty Arnoldi result");
-    const std::size_t m = std::min(r.H.size() - 1, r.H[0].size());
-    if (m == 0) throw std::invalid_argument("ritz_pairs: need at least one Arnoldi step");
-    std::vector<double> flat;
-    flat.reserve(m * m);
-    for (std::size_t i = 0; i < m; ++i)
-        for (std::size_t j = 0; j < m; ++j) flat.push_back(r.H[i][j]);
-    const auto eig = nn::eig(nn::from_vector<double>(flat, {static_cast<std::int64_t>(m), static_cast<std::int64_t>(m)}),
-                             true);
-    const auto er = eig.e.real.to_vector<double>(), ei = eig.e.imag.to_vector<double>();
-    const auto vr = eig.v.real.to_vector<double>(), vi = eig.v.imag.to_vector<double>();
-    const double beta = r.H[m][m - 1];
+/// @brief Keep the borrowed row descriptors alive for a native diagnostic call.
+struct RunView {
+  std::vector<datamunge_cvec_f64> basis, h;
 
-    std::vector<RitzPair> out;
-    out.reserve(m);
-    for (std::size_t c = 0; c < m; ++c) {
-        RitzPair p;
-        p.value = {er[c], ei[c]};
-        std::vector<std::complex<double>> y(m);
-        double                             ny = 0.0;
-        for (std::size_t i = 0; i < m; ++i) {
-            y[i] = {vr[i * m + c], vi[i * m + c]};
-            ny += std::norm(y[i]);
-        }
-        ny = std::sqrt(ny);
-        for (auto& z : y) z /= ny;
-        p.residual = std::abs(beta) * std::abs(y[m - 1]);
-        if (vectors) {
-            p.vector.assign(r.V[0].size(), {0.0, 0.0});
-            for (std::size_t i = 0; i < m; ++i)
-                for (std::size_t k = 0; k < p.vector.size(); ++k) p.vector[k] += r.V[i][k] * y[i];
-        }
-        out.push_back(std::move(p));
-    }
-    std::stable_sort(out.begin(), out.end(),
-                     [](const RitzPair& a, const RitzPair& b) { return std::abs(a.value) > std::abs(b.value); });
-    return out;
+  explicit RunView(const ArnoldiResult& result) : basis(rows(result.V)), h(rows(result.H)) {}
+  datamunge_algorithms_ArnoldiView view() const {
+    return {basis.data(), basis.size(), h.data(), h.size()};
+  }
+};
+
+/// @brief Convert and release an owned native result.
+ArnoldiResult take(datamunge_algorithms_ArnoldiResult& native) {
+  const base::Handle<datamunge_algorithms_ArnoldiResult, datamunge_algorithms_ArnoldiResult_free>
+                owner(&native);
+  ArnoldiResult result;
+  result.V.reserve(native.basis_size);
+  for (std::size_t i = 0; i < native.basis_size; ++i) {
+    const auto* row = native.basis + i * native.dimension;
+    result.V.emplace_back(row, row + native.dimension);
+  }
+  result.H.reserve(native.h_rows);
+  for (std::size_t i = 0; i < native.h_rows; ++i) {
+    const auto* row = native.h + i * native.h_cols;
+    result.H.emplace_back(row, row + native.h_cols);
+  }
+  return result;
+}
+} // namespace
+
+ArnoldiResult arnoldi_iteration(
+    const std::vector<std::vector<double>>& matrix,
+    const std::vector<double>&              start,
+    int                                     steps) {
+  const auto                         matrix_rows = rows(matrix);
+  datamunge_algorithms_ArnoldiResult native{};
+  base::check(datamunge_algorithms_arnoldi_dense(
+      matrix_rows.data(),
+      matrix_rows.size(),
+      datamunge_cvec_f64_of(start.data(), start.size()),
+      steps,
+      &native));
+  return take(native);
 }
 
-double arnoldi_orthogonality_loss(const ArnoldiResult& r) {
-    double worst = 0.0;
-    for (std::size_t a = 0; a < r.V.size(); ++a)
-        for (std::size_t c = a; c < r.V.size(); ++c)
-            worst = std::max(worst, std::fabs(dot(r.V[a], r.V[c]) - (a == c ? 1.0 : 0.0)));
-    return worst;
+ArnoldiResult arnoldi_iteration(
+    const MatVec&              matvec,
+    const std::vector<double>& start,
+    int                        steps,
+    bool                       reorthogonalize) {
+  const MatVec*                      callback = &matvec;
+  datamunge_algorithms_ArnoldiResult native{};
+  base::check(datamunge_algorithms_arnoldi_iteration(
+      multiply,
+      &callback,
+      datamunge_cvec_f64_of(start.data(), start.size()),
+      steps,
+      reorthogonalize,
+      &native));
+  return take(native);
 }
 
-double arnoldi_relation_residual(const MatVec& matvec, const ArnoldiResult& r) {
-    if (r.H.empty()) return 0.0;
-    const std::size_t cols = std::min(r.H[0].size(), r.V.size());
-    double            worst = 0.0;
-    for (std::size_t j = 0; j < cols; ++j) {
-        std::vector<double> w = matvec(r.V[j]);
-        for (std::size_t i = 0; i < r.V.size() && i <= j + 1 && i < r.H.size(); ++i)
-            for (std::size_t k = 0; k < w.size(); ++k) w[k] -= r.H[i][j] * r.V[i][k];
-        worst = std::max(worst, norm(w));
-    }
-    return worst;
+std::vector<RitzPair> ritz_pairs(const ArnoldiResult& result, bool vectors) {
+  const RunView                  run(result);
+  datamunge_algorithms_RitzPairs native{};
+  base::check(
+      datamunge_algorithms_ritz_pairs(run.view(), vectors, projected_eigen, nullptr, &native));
+  const base::Handle<datamunge_algorithms_RitzPairs, datamunge_algorithms_RitzPairs_free> owner(
+      &native);
+  std::vector<RitzPair> pairs;
+  pairs.reserve(native.count);
+  for (std::size_t i = 0; i < native.count; ++i) {
+    const auto& p = native.pairs[i];
+    RitzPair    pair{{p.value.real, p.value.imag}, {}, p.residual};
+    pair.vector.reserve(native.dimension);
+    for (std::size_t j = 0; j < native.dimension; ++j)
+      pair.vector.emplace_back(p.vector[j].real, p.vector[j].imag);
+    pairs.push_back(std::move(pair));
+  }
+  return pairs;
 }
 
-}  // namespace datamunge::algorithms
+double arnoldi_orthogonality_loss(const ArnoldiResult& result) {
+  const RunView run(result);
+  double        loss{};
+  base::check(datamunge_algorithms_arnoldi_orthogonality_loss(run.view(), &loss));
+  return loss;
+}
+
+double arnoldi_relation_residual(const MatVec& matvec, const ArnoldiResult& result) {
+  const RunView run(result);
+  const MatVec* callback = &matvec;
+  double        residual{};
+  base::check(
+      datamunge_algorithms_arnoldi_relation_residual(multiply, &callback, run.view(), &residual));
+  return residual;
+}
+} // namespace datamunge::algorithms

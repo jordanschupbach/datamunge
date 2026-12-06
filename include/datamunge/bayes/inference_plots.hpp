@@ -30,7 +30,7 @@ namespace datamunge::bayes {
 /// @param eval_every Iterations between ELBO evaluations (AdviOptions::eval_every).
 /// @return A layout with the trace and one panel per parameter.
 /// @throws std::invalid_argument If the names do not match the parameters, the fit has fewer
-///         than 2 draws, or a reference row has the wrong length.
+///         than 2 draws, or a draw or reference row has the wrong length.
 /// @par Example
 /// @code
 /// dm::bayes::AdviResult fit;
@@ -59,7 +59,8 @@ namespace datamunge::bayes {
 /// @param result SMC result.
 /// @param resample_threshold ESS fraction that triggers resampling (SmcOptions::resample_threshold).
 /// @return A 2 × 2 layout.
-/// @throws std::invalid_argument If there are no stages or no particles.
+/// @throws std::invalid_argument If there are no stages or particles, or a recorded ancestor index
+///         is outside the particle population.
 /// @par Example
 /// @code
 /// dm::bayes::SmcResult r;
@@ -87,8 +88,8 @@ namespace datamunge::bayes {
 /// @param log_ratios Log importance ratios (log target − log proposal, any additive constant).
 /// @param relative_efficiency Relative efficiency of the draws (1 for independent draws).
 /// @return A 1 × 2 layout.
-/// @throws std::invalid_argument For fewer than 2 ratios, non-finite ratios, or a tail too short
-///         to fit (fewer than 25 draws).
+/// @throws std::invalid_argument For fewer than 25 ratios, nonfinite ratios, or nonpositive or
+///         nonfinite relative efficiency.
 /// @par Example
 /// @code
 /// std::vector<double> lr;
@@ -115,7 +116,8 @@ namespace datamunge::bayes {
 /// @param mass Mass of the marginal highest-density regions.
 /// @return A layout with one panel per coordinate plus the joint panel when there are two or
 ///         more coordinates.
-/// @throws std::invalid_argument If the names do not match or mass is not in (0, 1).
+/// @throws std::invalid_argument If the names do not match, mass is not in (0, 1), or a grid and
+///         its density have incompatible dimensions.
 /// @par Example
 /// @code
 /// dm::bayes::GridPosterior g;
@@ -150,8 +152,8 @@ namespace datamunge::bayes {
 /// @param level Credible level of the latent intervals.
 /// @return A layout with one panel per hyperparameter, the integration points and the latent
 ///         intervals.
-/// @throws std::invalid_argument If there are no grid points, names do not match, an index is out
-///         of range or level is not in (0, 1).
+/// @throws std::invalid_argument If there are no grid points, the conditional fits are malformed,
+///         names do not match, an index is out of range, or level is not in (0, 1).
 /// @par Example
 /// @code
 /// dm::bayes::INLAResult r;

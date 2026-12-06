@@ -8,6 +8,9 @@
 #include <random>
 #include <stdexcept>
 #include <vector>
+
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/rl/bandit_selection.h>
 namespace datamunge::rl::foundations {
 /// @brief Internal validation for explicit native RL mathematical components.
 namespace selection_detail {
@@ -22,11 +25,8 @@ namespace selection_detail {
 /// - Sutton and Barto (2018), Reinforcement Learning, second edition,
 /// http://incompleteideas.net/book/the-book-2nd.html .
 inline void Values(const std::vector<float>& values, bool nonnegative = false) {
-  if (values.empty())
-    throw std::invalid_argument("nonempty arm statistics required");
-  for (float v : values)
-    if (!std::isfinite(v) || (nonnegative && v < 0))
-      throw std::invalid_argument("finite arm statistics required");
+  if (const auto* error = datamunge_rl_bandit_values_error(base::cview(values), nonnegative))
+    throw std::invalid_argument(error);
 }
 
 /// @brief Validate aligned, incrementable arm counts.
@@ -39,11 +39,8 @@ inline void Values(const std::vector<float>& values, bool nonnegative = false) {
 /// - Sutton and Barto (2018), Reinforcement Learning, second edition,
 /// http://incompleteideas.net/book/the-book-2nd.html .
 inline void Counts(const std::vector<int>& counts, size_t size) {
-  if (counts.size() != size)
-    throw std::invalid_argument("aligned arm counts required");
-  for (int n : counts)
-    if (n < 0 || n == std::numeric_limits<int>::max())
-      throw std::invalid_argument("valid nonnegative arm count required");
+  if (const auto* error = datamunge_rl_bandit_counts_error(base::cview(counts), size))
+    throw std::invalid_argument(error);
 }
 } // namespace selection_detail
 
@@ -67,15 +64,12 @@ inline void Counts(const std::vector<int>& counts, size_t size) {
 /// @see UcbArm()
 inline int BanditEpsilonGreedy(const std::vector<float>& q, float eps, std::mt19937_64& rng) {
   selection_detail::Values(q);
-  if (!std::isfinite(eps) || eps < 0 || eps > 1)
-    throw std::invalid_argument("epsilon outside[0,1]");
-  if (std::uniform_real_distribution<float>(0, 1)(rng) < eps)
-    return static_cast<int>(rng() % q.size());
-  int best = 0;
-  for (size_t a = 1; a < q.size(); ++a)
-    if (q[a] > q[best])
-      best = static_cast<int>(a);
-  return best;
+  if (!(eps >= 0 && eps <= 1))
+    throw std::invalid_argument(DATAMUNGE_RL_BANDIT_EPSILON_ERROR);
+  const auto draw = std::uniform_real_distribution<float>(0, 1)(rng);
+  if (datamunge_rl_bandit_explores(draw, eps))
+    return datamunge_rl_bandit_exploration_arm(rng(), q.size());
+  return datamunge_rl_bandit_greedy_arm(base::cview(q));
 }
 
 /// @brief Select an upper-confidence-bound arm without updating statistics.
@@ -99,21 +93,15 @@ inline int BanditEpsilonGreedy(const std::vector<float>& q, float eps, std::mt19
 /// - Sutton and Barto, Reinforcement Learning, second edition, Chapter2
 /// (http://incompleteideas.net/book/the-book-2nd.html).
 /// @see BanditEpsilonGreedy()
+#if defined(__GNUC__) || defined(__clang__)
+[[gnu::always_inline]]
+#endif
 inline int UcbArm(const std::vector<int>& n, const std::vector<float>& q, int t, float c) {
   selection_detail::Values(q);
   selection_detail::Counts(n, q.size());
-  if (t < 0 || t == std::numeric_limits<int>::max() || !std::isfinite(c) || c < 0)
-    throw std::invalid_argument("UCB time/scale");
-  int   best       = 0;
-  float best_score = -std::numeric_limits<float>::infinity();
-  for (size_t a = 0; a < q.size(); ++a) {
-    const float score = n[a] == 0
-                            ? std::numeric_limits<float>::infinity()
-                            : q[a] + c * std::sqrt(std::log(static_cast<float>(t + 1)) / n[a]);
-    if (score > best_score)
-      best_score = score, best = static_cast<int>(a);
-  }
-  return best;
+  if (!datamunge_rl_bandit_ucb_valid(t, c))
+    throw std::invalid_argument(DATAMUNGE_RL_BANDIT_UCB_ERROR);
+  return datamunge_rl_bandit_ucb_arm(base::cview(n), base::cview(q), t, c);
 }
 
 /// @brief Sample independent unit-variance Gaussian arm posteriors.
@@ -139,17 +127,15 @@ inline int ThompsonGaussianArm(
     const std::vector<int>&   n,
     const std::vector<float>& sum,
     std::mt19937_64&          rng) {
-  selection_detail::Values(sum);
-  selection_detail::Counts(n, sum.size());
-  int   best      = 0;
-  float best_draw = -std::numeric_limits<float>::infinity();
-  for (size_t a = 0; a < n.size(); ++a) {
-    const float mean = sum[a] / (n[a] + 1), sd = 1.f / std::sqrt(n[a] + 1.f);
-    const float draw = std::normal_distribution<float>(mean, sd)(rng);
-    if (draw > best_draw)
-      best_draw = draw, best = static_cast<int>(a);
-  }
-  return best;
+  const auto visits = base::cview(n);
+  const auto sums = base::cview(sum);
+  if (const auto* error = datamunge_rl_bandit_statistics_error(visits, sums))
+    throw std::invalid_argument(error);
+  const auto normal = +[](void* user, float mean, float sd) {
+    return std::normal_distribution<float>(mean, sd)(*static_cast<std::mt19937_64*>(user));
+  };
+  const datamunge_rl_BanditDraws draws{&rng, nullptr, nullptr, normal, nullptr};
+  return datamunge_rl_bandit_gaussian_arm(visits, sums, &draws);
 }
 
 /// @brief Sample independent Bernoulli Beta posteriors through Gamma draws.
@@ -176,20 +162,15 @@ inline int ThompsonBetaArm(
     const std::vector<float>& wins,
     const std::vector<float>& losses,
     std::mt19937_64&          rng) {
-  selection_detail::Values(wins, true);
-  selection_detail::Values(losses, true);
-  if (wins.size() != losses.size())
-    throw std::invalid_argument("aligned beta counts required");
-  int   best      = 0;
-  float best_draw = -1.f;
-  for (size_t a = 0; a < wins.size(); ++a) {
-    std::gamma_distribution<float> ga(wins[a] + 1, 1.f), gb(losses[a] + 1, 1.f);
-    const float                    x = ga(rng), y = gb(rng);
-    const float                    draw = x / (x + y); // Beta(wins+1, losses+1) sample
-    if (draw > best_draw)
-      best_draw = draw, best = static_cast<int>(a);
-  }
-  return best;
+  const auto beta_wins = base::cview(wins);
+  const auto beta_losses = base::cview(losses);
+  if (const auto* error = datamunge_rl_bandit_beta_error(beta_wins, beta_losses))
+    throw std::invalid_argument(error);
+  const auto gamma = +[](void* user, float shape) {
+    return std::gamma_distribution<float>(shape, 1.f)(*static_cast<std::mt19937_64*>(user));
+  };
+  const datamunge_rl_BanditDraws draws{&rng, nullptr, nullptr, nullptr, gamma};
+  return datamunge_rl_bandit_beta_arm(beta_wins, beta_losses, &draws);
 }
 
 } // namespace datamunge::rl::foundations

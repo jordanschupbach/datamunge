@@ -184,10 +184,10 @@ TEST(FactorAnalysis, PlotsAndAccessorsGuardRanges) {
   const auto               scores_plot = fa.plot_scores(labels);
   EXPECT_EQ(scores_plot.series().size(), 1u);
 
-  EXPECT_THROW(fa.plot_scores(std::vector<std::string>{"too-few"}), std::invalid_argument);
-  EXPECT_THROW(fa.plot_loadings(0, 9), std::out_of_range);
-  EXPECT_THROW(fa.factor_loadings(9), std::out_of_range);
-  EXPECT_THROW(fa.factor_scores(9), std::out_of_range);
+  EXPECT_THROW((void)fa.plot_scores(std::vector<std::string>{"too-few"}), std::invalid_argument);
+  EXPECT_THROW((void)fa.plot_loadings(0, 9), std::out_of_range);
+  EXPECT_THROW((void)fa.factor_loadings(9), std::out_of_range);
+  EXPECT_THROW((void)fa.factor_scores(9), std::out_of_range);
 }
 
 namespace {

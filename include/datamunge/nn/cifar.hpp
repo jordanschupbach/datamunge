@@ -13,6 +13,7 @@
 /// @file cifar.hpp
 /// @brief Strict CIFAR binary decoding into raw NHWC tensors.
 
+#include <datamunge/nn/cifar.h>
 #include <datamunge/nn/ops.hpp>
 #include <filesystem>
 #include <limits>
@@ -51,6 +52,24 @@ struct CifarDataset {
   std::int64_t size() const { return labels.defined() ? labels.numel() : 0; }
 };
 
+namespace detail {
+
+/// @brief Allocate the final C++ tensor buffers for the validated native record count.
+inline datamunge_status cifar_tensors(
+    void* context, size_t count, datamunge_nn_Cifar kind, datamunge_nn_CifarDataset* out) noexcept {
+  return base::guard([&] {
+    auto& result = *static_cast<CifarDataset*>(context);
+    const auto rows = static_cast<std::int64_t>(count);
+    result.images = empty({rows, 32, 32, 3}, DType::Int32);
+    result.labels = empty({rows}, DType::Int32);
+    if (kind == DATAMUNGE_NN_CIFAR_100) result.coarse_labels = empty({rows}, DType::Int32);
+    *out = {result.images.data_ptr<std::int32_t>(), result.labels.data_ptr<std::int32_t>(),
+            result.coarse_labels.defined() ? result.coarse_labels.data_ptr<std::int32_t>() : nullptr};
+  });
+}
+
+} // namespace detail
+
 /// @brief Decode validated CIFAR records in caller-supplied file order.
 ///
 /// Checks labels and sizes before allocating output. No normalisation or autograd history.
@@ -70,42 +89,12 @@ struct CifarDataset {
 /// - Krizhevsky, Nair and Hinton, https://www.cs.toronto.edu/~kriz/cifar.html
 /// @see LoadCifar()
 inline CifarDataset ParseCifar(const std::vector<Bytes>& files, Cifar kind) {
-  namespace nn = datamunge::nn;
-  if (files.empty() || (kind != Cifar::k10 && kind != Cifar::k100))
-    throw std::invalid_argument("need CIFAR files and valid format");
-  const std::size_t labels = kind == Cifar::k100 ? 2 : 1, record = 3072 + labels;
-  std::size_t       count = 0;
-  for (const auto& file : files) {
-    if (file.empty() || file.size() % record)
-      throw std::invalid_argument("incomplete or empty CIFAR records");
-    if (file.size() / record > std::numeric_limits<std::size_t>::max() - count)
-      throw std::invalid_argument("CIFAR record count overflow");
-    count += file.size() / record;
-    for (std::size_t start = 0; start < file.size(); start += record) {
-      if (file[start] >= (labels == 2 ? 20 : 10) || (labels == 2 && file[start + 1] >= 100))
-        throw std::invalid_argument("CIFAR label out of range");
-    }
-  }
-  const auto pixels = Product(count, 3072);
-  if (pixels > std::size_t(std::numeric_limits<std::int32_t>::max()))
-    throw std::invalid_argument("CIFAR tensor too large");
-  std::vector<std::int32_t> image(pixels), fine(count), coarse(labels == 2 ? count : 0);
-  std::size_t               row = 0;
-  for (const auto& file : files)
-    for (std::size_t start = 0; start < file.size(); start += record, ++row) {
-      fine[row] = file[start + labels - 1];
-      if (labels == 2)
-        coarse[row] = file[start];
-      for (std::size_t pixel = 0; pixel < 1024; ++pixel)
-        for (std::size_t channel = 0; channel < 3; ++channel)
-          image[row * 3072 + pixel * 3 + channel] = file[start + labels + channel * 1024 + pixel];
-    }
-  const auto   n = static_cast<std::int64_t>(count);
+  std::vector<datamunge_nn_CifarFile> batches;
+  batches.reserve(files.size());
+  for (const auto& file : files) batches.push_back({file.data(), file.size()});
   CifarDataset result;
-  result.images = nn::from_vector(image, {n, 32, 32, 3});
-  result.labels = nn::from_vector(fine, {n});
-  if (labels == 2)
-    result.coarse_labels = nn::from_vector(coarse, {n});
+  base::check(datamunge_nn_cifar_parse(batches.data(), batches.size(), static_cast<int>(kind),
+                                       detail::cifar_tensors, &result));
   return result;
 }
 
@@ -122,10 +111,17 @@ inline CifarDataset ParseCifar(const std::vector<Bytes>& files, Cifar kind) {
 /// @endcode
 /// @see ParseCifar()
 inline CifarDataset LoadCifar(const std::vector<std::filesystem::path>& paths, Cifar kind) {
-  std::vector<Bytes> files;
-  for (const auto& path : paths)
-    files.push_back(ReadBinary(path));
-  return ParseCifar(files, kind);
+  std::vector<const datamunge_nn_PathChar*> names;
+  names.reserve(paths.size());
+  for (const auto& path : paths) names.push_back(path.c_str());
+  CifarDataset result;
+  size_t failed_path = SIZE_MAX;
+  const auto status = datamunge_nn_cifar_load(names.data(), names.size(), static_cast<int>(kind),
+                                             detail::cifar_tensors, &result, &failed_path);
+  if (status == DATAMUNGE_IO_ERROR && failed_path < paths.size())
+    throw std::runtime_error(std::string(datamunge_last_error()) + " " + paths[failed_path].string());
+  base::check(status);
+  return result;
 }
 
 } // namespace datamunge::nn::data

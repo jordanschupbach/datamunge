@@ -32,8 +32,8 @@ undef $p;
   if [[ "$VERIFY_MODE" == bundled ]]; then
     local so
     so="$(find "$SCRATCH/perl5" -name 'libdatamunge_perl.*' | head -1)"
-    if ldd "$so" | grep -q "libdatamunge\.so"; then die "bundled module still links libdatamunge.so"; fi
-    log "bundled native library has no libdatamunge.so dependency"
+    if ldd "$so" | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled module still links a datamunge shared library"; fi
+    log "bundled native library has no datamunge shared library dependency"
   fi
 }
 

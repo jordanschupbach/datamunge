@@ -7,7 +7,12 @@
 
 enum { MESSAGE_CAPACITY = 4096 };
 
-static DATAMUNGE_THREAD_LOCAL char last_message[MESSAGE_CAPACITY];
+/** @brief The current thread's most recent error message. */
+typedef struct StatusMessage {
+  char text[MESSAGE_CAPACITY]; /**< NUL-terminated diagnostic text. */
+} StatusMessage;
+
+DATAMUNGE_THREAD_STORAGE(StatusMessage, status_message, {0})
 
 const char* datamunge_status_name(datamunge_status status) {
   switch (status) {
@@ -27,15 +32,23 @@ const char* datamunge_status_name(datamunge_status status) {
   return "unknown";
 }
 
-const char* datamunge_last_error(void) { return last_message; }
+const char* datamunge_last_error(void) {
+  const StatusMessage* message = status_message();
+  return message ? message->text : "";
+}
 
-void datamunge_clear_error(void) { last_message[0] = '\0'; }
+void datamunge_clear_error(void) {
+  StatusMessage* message = status_message();
+  if (message) message->text[0] = '\0';
+}
 
 datamunge_status datamunge_verror(datamunge_status status, const char* format, va_list args) {
   if (status == DATAMUNGE_OK) return status;
   if (!format) format = "";
   /* numbers as in the C locale, whatever LC_NUMERIC says */
-  if (datamunge_text_vsnprintf(last_message, sizeof last_message, format, args) < 0) last_message[0] = '\0';
+  StatusMessage* message = status_message();
+  if (message && datamunge_text_vsnprintf(message->text, sizeof message->text, format, args) < 0)
+    message->text[0] = '\0';
   return status;
 }
 

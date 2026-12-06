@@ -3,6 +3,9 @@
 /// @file tex.hpp
 /// @brief Owned TeX fragments, fluent mathematical composition and document delimiters.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/tex.h>
+
 #include <ostream>
 #include <string>
 #include <string_view>
@@ -90,7 +93,7 @@ class Tex {
   /// std::print("{}\n", dm::Tex("x+y").find("y")); // 2
   /// @endcode
   std::size_t find(std::string_view needle, std::size_t pos = 0) const noexcept {
-    return source_.find(needle, pos);
+    return datamunge_tex_find(base::text(source_), base::text(needle), pos);
   }
 
   /// @brief Place a raw math label below the entire fragment.
@@ -101,7 +104,7 @@ class Tex {
   /// std::print("{}\n", dm::Tex("x").underset("i"));
   /// @endcode
   Tex underset(std::string_view label) const {
-    return Tex("\\underset{" + std::string(label) + "}{" + source_ + "}");
+    return compose(datamunge_tex_underset, source_, label);
   }
 
   /// @brief Place a raw math label above the entire fragment.
@@ -112,7 +115,7 @@ class Tex {
   /// std::print("{}\n", dm::Tex("x").overset("n"));
   /// @endcode
   Tex overset(std::string_view label) const {
-    return Tex("\\overset{" + std::string(label) + "}{" + source_ + "}");
+    return compose(datamunge_tex_overset, source_, label);
   }
 
   /// @brief Place a brace and raw math label below the entire fragment.
@@ -123,7 +126,7 @@ class Tex {
   /// std::print("{}\n", dm::Tex("x").underbrace("n"));
   /// @endcode
   Tex underbrace(std::string_view label) const {
-    return Tex("\\underbrace{" + source_ + "}_{" + std::string(label) + "}");
+    return compose(datamunge_tex_underbrace, source_, label);
   }
 
   /// @brief Place a brace and raw math label above the entire fragment.
@@ -134,7 +137,7 @@ class Tex {
   /// std::print("{}\n", dm::Tex("x").overbrace("n"));
   /// @endcode
   Tex overbrace(std::string_view label) const {
-    return Tex("\\overbrace{" + source_ + "}^{" + std::string(label) + "}");
+    return compose(datamunge_tex_overbrace, source_, label);
   }
 
   /// @brief Attach a raw subscript to the entire grouped fragment.
@@ -145,7 +148,7 @@ class Tex {
   /// std::print("{}\n", dm::Tex("x").subscript("i"));
   /// @endcode
   Tex subscript(std::string_view label) const {
-    return Tex("{" + source_ + "}_{" + std::string(label) + "}");
+    return compose(datamunge_tex_subscript, source_, label);
   }
 
   /// @brief Attach a raw superscript to the entire grouped fragment.
@@ -156,7 +159,7 @@ class Tex {
   /// std::print("{}\n", dm::Tex("x").superscript("2"));
   /// @endcode
   Tex superscript(std::string_view label) const {
-    return Tex("{" + source_ + "}^{" + std::string(label) + "}");
+    return compose(datamunge_tex_superscript, source_, label);
   }
 
   /// @brief Use this entire fragment as the numerator of a fraction.
@@ -167,7 +170,7 @@ class Tex {
   /// std::print("{}\n", dm::Tex("a+b").frac("c+d"));
   /// @endcode
   Tex frac(std::string_view denominator) const {
-    return Tex("\\frac{" + source_ + "}{" + std::string(denominator) + "}");
+    return compose(datamunge_tex_frac, source_, denominator);
   }
 
   /// @brief Enclose the entire fragment in a square root.
@@ -176,7 +179,7 @@ class Tex {
   /// @code
   /// std::print("{}\n", dm::Tex("x+y").sqrt());
   /// @endcode
-  Tex sqrt() const { return Tex("\\sqrt{" + source_ + "}"); }
+  Tex sqrt() const { return compose(datamunge_tex_sqrt, source_); }
 
   /// @brief Enclose the fragment in automatically sized paired delimiters.
   /// @param left Raw TeX left delimiter, default "("; e.g. "[", "\\langle" or ".".
@@ -188,7 +191,7 @@ class Tex {
   /// std::print("{}\n", dm::Tex("x+y").delimit().superscript("-1"));
   /// @endcode
   Tex delimit(std::string_view left = "(", std::string_view right = ")") const {
-    return Tex("\\left" + std::string(left) + " " + source_ + " \\right" + std::string(right));
+    return compose(datamunge_tex_delimit, source_, left, right);
   }
 
   /// @brief Wrap the completed fragment for Markdown/MEPML display mathematics.
@@ -198,7 +201,7 @@ class Tex {
   /// @code
   /// std::print("{}\n", dm::Tex("x=1").display());
   /// @endcode
-  std::string display() const { return "$$\n" + source_ + "\n$$"; }
+  std::string display() const { return compose(datamunge_tex_display, source_).source_; }
 
   /// @brief Wrap the completed fragment for Markdown/MEPML inline mathematics.
   /// @return Independent string with single-dollar delimiters; call once after composition.
@@ -207,7 +210,7 @@ class Tex {
   /// @code
   /// std::print("{}\n", dm::Tex("x").inline_math()); // $x$
   /// @endcode
-  std::string inline_math() const { return "$" + source_ + "$"; }
+  std::string inline_math() const { return compose(datamunge_tex_inline_math, source_).source_; }
 
   /// @brief Escape literal text and enclose it in an amsmath text command.
   /// Escapes backslash, braces, dollar, ampersand, hash, percent, underscore,
@@ -220,38 +223,7 @@ class Tex {
   /// std::print("{}\n", dm::Tex::text("fit_1 (95%)"));
   /// @endcode
   static Tex text(std::string_view literal) {
-    std::string escaped;
-    for (const char c : literal) {
-      switch (c) {
-        case '\\':
-          escaped += "\\textbackslash{}";
-          break;
-        case '{':
-        case '}':
-        case '$':
-        case '&':
-        case '#':
-        case '%':
-        case '_':
-          escaped += '\\';
-          escaped += c;
-          break;
-        case '^':
-          escaped += "\\textasciicircum{}";
-          break;
-        case '~':
-          escaped += "\\textasciitilde{}";
-          break;
-        case '\n':
-        case '\r':
-        case '\t':
-          escaped += ' ';
-          break;
-        default:
-          escaped += c;
-      }
-    }
-    return Tex("\\text{" + escaped + "}");
+    return compose(datamunge_tex_text, literal);
   }
 
   /// @brief Concatenate raw TeX fragments without adding whitespace or grouping.
@@ -263,20 +235,24 @@ class Tex {
   /// std::print("{}\n", dm::Tex("x") + " = " + dm::Tex("y")); // x = y
   /// @endcode
   friend Tex operator+(const Tex& left, const Tex& right) {
-    return Tex(left.source_ + right.source_);
+    return compose(datamunge_tex_concat, left.source_, right.source_);
   }
 
   /// @brief Append raw TeX bytes; see the fragment-concatenation example.
   /// @param left First fragment.
   /// @param right Raw bytes to append, copied into the result.
   /// @return Independent concatenation, without added whitespace or grouping.
-  friend Tex operator+(const Tex& left, std::string_view right) { return left + Tex(right); }
+  friend Tex operator+(const Tex& left, std::string_view right) {
+    return compose(datamunge_tex_concat, left.source_, right);
+  }
 
   /// @brief Prepend raw TeX bytes; see the fragment-concatenation example.
   /// @param left Raw bytes to prepend, copied into the result.
   /// @param right Second fragment.
   /// @return Independent concatenation, without added whitespace or grouping.
-  friend Tex operator+(std::string_view left, const Tex& right) { return Tex(left) + right; }
+  friend Tex operator+(std::string_view left, const Tex& right) {
+    return compose(datamunge_tex_concat, left, right.source_);
+  }
 
   /// @brief Compare raw TeX bytes, without mathematical equivalence checking.
   /// @param left First fragment.
@@ -287,7 +263,7 @@ class Tex {
   /// std::print("{}\n", dm::Tex("x") == dm::Tex("x")); // true
   /// @endcode
   friend bool operator==(const Tex& left, const Tex& right) noexcept {
-    return left.source_ == right.source_;
+    return datamunge_tex_equal(base::text(left.source_), base::text(right.source_)) != 0;
   }
 
   /// @brief Compare a fragment to raw text; see the fragment-equality example.
@@ -295,7 +271,7 @@ class Tex {
   /// @param right Raw bytes to compare.
   /// @return True if the stored bytes equal right.
   friend bool operator==(const Tex& left, std::string_view right) noexcept {
-    return left.source_ == right;
+    return datamunge_tex_equal(base::text(left.source_), base::text(right)) != 0;
   }
 
   /// @brief Compare raw text to a fragment; see the fragment-equality example.
@@ -303,7 +279,7 @@ class Tex {
   /// @param right Fragment.
   /// @return True if left equals the stored bytes.
   friend bool operator==(std::string_view left, const Tex& right) noexcept {
-    return left == right.source_;
+    return datamunge_tex_equal(base::text(left), base::text(right.source_)) != 0;
   }
 
   /// @brief Write raw TeX bytes to a stream, without delimiters or escaping.
@@ -319,6 +295,21 @@ class Tex {
   }
 
  private:
+  /// @brief Calls the C composer and copies its owned, length-delimited result into a Tex value.
+  /// @tparam Operation C composition function type.
+  /// @tparam Inputs Types convertible to byte views.
+  /// @param operation C composition function.
+  /// @param inputs Input fragments in the order expected by the C API.
+  /// @return Independent TeX value.
+  template<class Operation, class... Inputs>
+  static Tex compose(Operation operation, const Inputs&... inputs) {
+    char* data = nullptr;
+    std::size_t size = 0;
+    base::check(operation(base::text(inputs)..., &data, &size));
+    const base::CBuffer<char> owned(data);
+    return Tex(std::string_view(data, size));
+  }
+
   std::string source_; ///< Owned raw bytes; no borrowed TeX or matrix storage.
 };
 

@@ -3,14 +3,17 @@
 
 #include "datamunge/nn/params.hpp"
 
-#include <algorithm>
-#include <cmath>
+#include <datamunge/nn/host_storage.h>
+
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
 
-#include "datamunge/linalg/qr.hpp"
 #include "datamunge/nn/autograd.hpp"
 #include "datamunge/nn/io.hpp"
 #include "datamunge/nn/ops.hpp"
+#include "params_impl.h"
+#include "random_impl.hpp"
+#include "tensor_impl.h"
 
 namespace datamunge::nn {
 
@@ -19,11 +22,10 @@ namespace datamunge::nn {
 namespace init {
 
 std::pair<double, double> fans(const Shape& shape) {
-  if (shape.empty()) return {1.0, 1.0};
-  if (shape.size() == 1) return {static_cast<double>(shape[0]), static_cast<double>(shape[0])};
-  double receptive = 1;
-  for (std::size_t i = 0; i + 2 < shape.size(); ++i) receptive *= static_cast<double>(shape[i]);
-  return {receptive * static_cast<double>(shape[shape.size() - 2]), receptive * static_cast<double>(shape.back())};
+  std::pair<double, double> result{};
+  base::check(
+      datamunge_nn_initializer_fans({shape.data(), shape.size()}, &result.first, &result.second));
+  return result;
 }
 
 Initializer zeros() {
@@ -35,82 +37,88 @@ Initializer ones() {
 Initializer constant(double value) {
   return [value](const Shape& s, DType d, Generator&) { return nn::full(s, value, d); };
 }
-Initializer uniform(double low, double high) {
-  return [low, high](const Shape& s, DType d, Generator& g) { return nn::uniform(s, low, high, g, d); };
+
+namespace {
+
+/// @brief Allocate a Tensor and sample a native initializer using the caller's stream.
+Tensor sample(
+    datamunge_nn_InitializerKind kind,
+    const Shape&                 shape,
+    DType                        dtype,
+    Generator&                   generator,
+    double                       first,
+    double                       second) {
+  Tensor out = empty(shape, dtype);
+  base::check(datamunge_nn_initializer_fill(
+      kind,
+      {shape.data(), shape.size()},
+      static_cast<int>(dtype),
+      first,
+      second,
+      detail::GeneratorAccess::get(generator),
+      out.impl()->storage->bytes.host_data()));
+  return out;
 }
-Initializer uniform(double limit) { return uniform(-limit, limit); }
+
+/// @brief Keep the configurable bounds in the initializer's inline callable storage.
+template<datamunge_nn_InitializerKind Kind>
+Initializer sampled(double first, double second) {
+  return [first, second](const Shape& shape, DType dtype, Generator& generator) {
+    return sample(Kind, shape, dtype, generator, first, second);
+  };
+}
+
+/// @brief Construct a stateless callable for computed fan scaling.
+template<datamunge_nn_InitializerKind Kind>
+Initializer sampled() {
+  return [](const Shape& shape, DType dtype, Generator& generator) {
+    return sample(Kind, shape, dtype, generator, 0, 0);
+  };
+}
+
+} // namespace
+
+Initializer uniform(double low, double high) {
+  return sampled<DATAMUNGE_NN_INIT_UNIFORM>(low, high);
+}
+Initializer uniform(double limit) {
+  return uniform(-limit, limit);
+}
 Initializer normal(double stddev, double mean) {
-  return [stddev, mean](const Shape& s, DType d, Generator& g) { return nn::normal(s, mean, stddev, g, d); };
+  return sampled<DATAMUNGE_NN_INIT_NORMAL>(mean, stddev);
 }
 Initializer truncated_normal(double stddev, double mean) {
-  return [stddev, mean](const Shape& s, DType d, Generator& g) { return nn::truncated_normal(s, mean, stddev, g, d); };
+  return sampled<DATAMUNGE_NN_INIT_TRUNCATED_NORMAL>(mean, stddev);
 }
-
-/// @brief Fan-dependent random scale adapters shared by standard initializer families.
-namespace {
-/// An initializer whose scale depends on the fans.
-template <typename Scale>
-Initializer scaled_uniform(Scale scale) {
-  return [scale](const Shape& s, DType d, Generator& g) {
-    const auto   f     = fans(s);
-    const double limit = scale(f.first, f.second);
-    return nn::uniform(s, -limit, limit, g, d);
-  };
-}
-/// @brief Builds a zero-mean normal initializer whose deviation is computed from input/output fans.
-template <typename Scale>
-Initializer scaled_normal(Scale scale) {
-  return [scale](const Shape& s, DType d, Generator& g) {
-    const auto f = fans(s);
-    return nn::normal(s, 0.0, scale(f.first, f.second), g, d);
-  };
-}
-}  // namespace
 
 Initializer glorot_uniform() {
-  return scaled_uniform([](double in, double out) { return std::sqrt(6.0 / (in + out)); });
+  return sampled<DATAMUNGE_NN_INIT_GLOROT_UNIFORM>();
 }
 Initializer glorot_normal() {
-  return scaled_normal([](double in, double out) { return std::sqrt(2.0 / (in + out)); });
+  return sampled<DATAMUNGE_NN_INIT_GLOROT_NORMAL>();
 }
 Initializer he_uniform() {
-  return scaled_uniform([](double in, double) { return std::sqrt(6.0 / in); });
+  return sampled<DATAMUNGE_NN_INIT_HE_UNIFORM>();
 }
 Initializer he_normal() {
-  return scaled_normal([](double in, double) { return std::sqrt(2.0 / in); });
+  return sampled<DATAMUNGE_NN_INIT_HE_NORMAL>();
 }
 Initializer lecun_uniform() {
-  return scaled_uniform([](double in, double) { return std::sqrt(3.0 / in); });
+  return sampled<DATAMUNGE_NN_INIT_LECUN_UNIFORM>();
 }
 Initializer lecun_normal() {
-  return scaled_normal([](double in, double) { return std::sqrt(1.0 / in); });
+  return sampled<DATAMUNGE_NN_INIT_LECUN_NORMAL>();
 }
 
 Initializer orthogonal(double gain) {
-  return [gain](const Shape& s, DType d, Generator& g) {
-    if (s.size() < 2) throw std::invalid_argument("orthogonal initializer needs rank >= 2, got " + shape_str(s));
-    const std::int64_t cols = s.back();
-    const std::int64_t rows = shape_numel(s) / std::max<std::int64_t>(cols, 1);
-    // QR of the taller orientation, then keep the leading columns.
-    const bool         tall = rows >= cols;
-    const std::int64_t m = tall ? rows : cols, n = tall ? cols : rows;
-    linalg::DenseMatrix<double> a(static_cast<std::size_t>(m), static_cast<std::size_t>(n));
-    for (std::int64_t i = 0; i < m; ++i)
-      for (std::int64_t j = 0; j < n; ++j) a(static_cast<std::size_t>(i), static_cast<std::size_t>(j)) = g.normal();
-    const auto          qr = linalg::qr(a);
-    std::vector<double> q(static_cast<std::size_t>(rows * cols));
-    for (std::int64_t j = 0; j < n; ++j) {
-      // Sign fix makes the result uniformly distributed (Mezzadri 2007).
-      const double sign = qr.R(static_cast<std::size_t>(j), static_cast<std::size_t>(j)) < 0 ? -1.0 : 1.0;
-      for (std::int64_t i = 0; i < m; ++i) {
-        const double v = gain * sign * qr.Q(static_cast<std::size_t>(i), static_cast<std::size_t>(j));
-        if (tall)
-          q[static_cast<std::size_t>(i * cols + j)] = v;
-        else
-          q[static_cast<std::size_t>(j * cols + i)] = v;
-      }
-    }
-    return cast(from_vector(q, s), d);
+  return [gain](const Shape& shape, DType dtype, Generator& generator) {
+    const datamunge_nn_ShapeSpan dims{shape.data(), shape.size()};
+    std::int64_t                 count;
+    base::check(datamunge_nn_initializer_orthogonal_size(dims, &count));
+    Tensor out = empty(shape, DType::Float64);
+    base::check(datamunge_nn_initializer_orthogonal(
+        dims, gain, detail::GeneratorAccess::get(generator), out.data_ptr<double>()));
+    return cast(out, dtype);
   };
 }
 
@@ -118,42 +126,166 @@ Initializer orthogonal(double gain) {
 
 // ---- ParameterStore ----------------------------------------------------------------------
 
-ParameterStore::ParameterStore(std::uint64_t seed, DType dtype) : gen_(seed * 1000 + 1), dtype_(dtype) {
-  if (!is_floating(dtype)) throw std::invalid_argument("ParameterStore: parameters must be float");
+namespace {
+
+/// @brief Borrow the bytes of a parameter name by its creation-order index.
+datamunge_text parameter_name_at(const void* user, std::size_t index) noexcept {
+  const auto& name = (*static_cast<const std::vector<std::string>*>(user))[index];
+  return datamunge_text_n(name.data(), name.size());
 }
 
-Tensor ParameterStore::get(const std::string& name, const Shape& shape, const Initializer& initializer) {
-  const auto found = find_index(name);
-  if (found != values_.size()) {
-    const Tensor& existing = values_[found];
-    if (existing.shape() != shape)
-      throw std::invalid_argument("ParameterStore: parameter '" + name + "' has shape " + shape_str(existing.shape()) +
-                                  ", requested " + shape_str(shape));
-    return existing;
+/// @brief View the ordered names and their current native name index.
+datamunge_nn_ParameterNames parameter_names(
+    const std::vector<std::string>& names,
+    const std::vector<std::size_t>& buckets) {
+  return {buckets.data(), buckets.size(), names.size(), parameter_name_at, &names};
+}
+
+/// @brief Borrow shape dimensions for validation in the C store core.
+datamunge_nn_ShapeSpan parameter_shape(const Tensor& value) noexcept {
+  const auto* impl = value.impl();
+  return impl ? datamunge_nn_ShapeSpan{impl->shape.data(), impl->shape.size()}
+              : datamunge_nn_ShapeSpan{nullptr, 1};
+}
+
+/// @brief Borrow one shape from the ordered vector of owned Tensor handles.
+datamunge_nn_ShapeSpan parameter_shape_at(const void* user, std::size_t index) noexcept {
+  return parameter_shape((*static_cast<const std::vector<Tensor>*>(user))[index]);
+}
+
+/// @brief Supply native algorithms with the wrapper's live parameter metadata.
+datamunge_nn_ParameterView parameter_view(
+    const std::vector<std::string>& names,
+    const std::vector<std::size_t>& buckets,
+    const std::vector<Tensor>&      values) {
+  return {parameter_names(names, buckets), parameter_shape_at, &values};
+}
+
+/// @brief Expose one loaded archive member's name.
+datamunge_text archive_name_at(const void* user, std::size_t index) noexcept {
+  const auto& name = (*static_cast<const NamedTensors*>(user))[index].first;
+  return datamunge_text_n(name.data(), name.size());
+}
+
+/// @brief Expose one loaded archive member's shape.
+datamunge_nn_ShapeSpan archive_shape_at(const void* user, std::size_t index) noexcept {
+  return parameter_shape((*static_cast<const NamedTensors*>(user))[index].second);
+}
+
+/// @brief Validate a matched shape using the native operation's diagnostic.
+Tensor checked_parameter(const std::string& name, const Shape& shape, const Tensor& existing) {
+  if (existing.shape() != shape)
+    base::check(datamunge_nn_parameter_shape_error(
+        DATAMUNGE_NN_PARAM_LOOKUP,
+        datamunge_text_n(name.data(), name.size()),
+        parameter_shape(existing),
+        {shape.data(), shape.size()}));
+  return existing;
+}
+
+/// @brief Validate the store dtype and choose its independent initializer stream.
+std::uint64_t parameter_seed(std::uint64_t seed, DType dtype) {
+  std::uint64_t derived;
+  base::check(datamunge_nn_parameter_seed(seed, static_cast<int>(dtype), &derived));
+  return derived;
+}
+
+/// @brief Bridge a synchronous parameter-order visitor without unwinding through C.
+template<typename Visitor>
+void visit_parameters(const datamunge_nn_ParameterNames& names, Visitor visit) {
+  base::check(datamunge_nn_parameter_visit(
+      &names,
+      [](void* user, std::size_t index, datamunge_text) {
+        return base::guard([&] { (*static_cast<Visitor*>(user))(index); });
+      },
+      &visit));
+}
+
+/// @brief Borrow a Tensor's native layout for copying a flat block.
+datamunge_nn_TensorLayout parameter_layout(const TensorImpl& tensor) {
+  return {
+      tensor.shape.data(),
+      tensor.strides.data(),
+      tensor.shape.size(),
+      tensor.offset,
+      tensor.storage->nbytes,
+      static_cast<datamunge_nn_DType>(tensor.dtype)};
+}
+
+/// @brief Read or update ordered tensor blocks using the existing native storage primitives.
+struct ParameterFlatBuffer {
+  /// @brief Convert a host tensor directly to its output interval.
+  static void read(const Tensor& tensor, double* output, std::size_t count) {
+    if (tensor.device().backend != compute::Backend::CPU)
+      throw std::logic_error("to_vector: transfer GPU tensors to an explicit CPU context first");
+    const auto& impl = *tensor.impl();
+    base::check(datamunge_nn_host_cast(
+        impl.storage->bytes.host_data(),
+        {impl.storage->nbytes, impl.strides.data(), impl.offset},
+        static_cast<int>(impl.dtype),
+        output,
+        count * sizeof(double),
+        DATAMUNGE_NN_FLOAT64,
+        impl.shape.data(),
+        impl.shape.size()));
   }
+
+  /// @brief Write an exact-shape Float64 slice and advance the shared Tensor version.
+  static void write(Tensor& tensor, const double* source, std::size_t count) {
+    auto&                           impl = *tensor.impl();
+    const datamunge_nn_TensorLayout flat{
+        impl.shape.data(),
+        nullptr,
+        impl.shape.size(),
+        0,
+        count * sizeof(double),
+        DATAMUNGE_NN_FLOAT64};
+    base::check(datamunge_nn_tensor_copy_host(
+        impl.storage->bytes.host_data(),
+        parameter_layout(impl),
+        source,
+        flat,
+        false,
+        &impl.storage->version));
+  }
+};
+
+} // namespace
+
+ParameterStore::ParameterStore(std::uint64_t seed, DType dtype)
+    : gen_(parameter_seed(seed, dtype)), dtype_(dtype) {}
+
+Tensor ParameterStore::get(const std::string& name, const Shape& shape, const Initializer& initializer) {
+  const auto  names = parameter_names(names_, index_);
+  const auto  key   = datamunge_text_n(name.data(), name.size());
+  std::size_t found, bucket;
+  datamunge_nn_parameter_probe(names, key, &found, &bucket, false);
+  if (found != names.size)
+    return checked_parameter(name, shape, values_[found]);
   Tensor value;
   {
     NoGradGuard guard;
     value = cast(initializer(shape, dtype_, gen_), dtype_).detach().contiguous().clone();
   }
   if (value.shape() != shape)
-    throw std::logic_error("ParameterStore: initializer for '" + name + "' returned shape " +
-                           shape_str(value.shape()) + ", expected " + shape_str(shape));
+    base::check(datamunge_nn_parameter_shape_error(
+        DATAMUNGE_NN_PARAM_INITIALIZE, key, parameter_shape(value), {shape.data(), shape.size()}));
   value.requires_grad_(true);
-  // Rehash compact integer buckets at <= 50% occupancy. Unlike sorted-vector
-  // insertion, creation remains amortized O(1) even for very large stores.
-  const auto hash = std::hash<std::string>{};
-  if (index_.empty() || names_.size() + 1 > index_.size() / 2) {
-    std::vector<std::size_t> buckets(index_.empty() ? 32 : index_.size() * 2, 0);
-    for (std::size_t i = 0; i < names_.size(); ++i) {
-      auto bucket = hash(names_[i]) & (buckets.size() - 1);
-      while (buckets[bucket] != 0) bucket = (bucket + 1) & (buckets.size() - 1);
-      buckets[bucket] = i + 1;
-    }
+  std::size_t capacity;
+  base::check(datamunge_nn_parameter_index_capacity(index_.size(), names_.size() + 1, &capacity));
+  if (capacity != index_.size()) {
+    std::vector<std::size_t> buckets(capacity);
+    base::check(datamunge_nn_parameter_index_rebuild(
+        buckets.data(), buckets.size(), names_.size(), parameter_name_at, &names_));
     index_.swap(buckets);
   }
-  auto bucket = hash(name) & (index_.size() - 1);
-  while (index_[bucket] != 0) bucket = (bucket + 1) & (index_.size() - 1);
+  // Initializer callbacks may create other entries before this one is inserted.
+  if (names.size != names_.size() || names.capacity != index_.size()) {
+    const auto updated = parameter_names(names_, index_);
+    datamunge_nn_parameter_probe(updated, key, &found, &bucket, false);
+    if (found != updated.size)
+      return checked_parameter(name, shape, values_[found]);
+  }
   // Owning strings and tensors stay in creation order, without key copies.
   names_.push_back(name);
   try {
@@ -167,19 +299,17 @@ Tensor ParameterStore::get(const std::string& name, const Shape& shape, const In
 }
 
 std::size_t ParameterStore::find_index(const std::string& name) const {
-  if (index_.empty()) return values_.size();
-  auto bucket = std::hash<std::string>{}(name) & (index_.size() - 1);
-  while (index_[bucket] != 0) {
-    const auto index = index_[bucket] - 1;
-    if (names_[index] == name) return index;
-    bucket = (bucket + 1) & (index_.size() - 1);
-  }
-  return values_.size();
+  const auto  names = parameter_names(names_, index_);
+  std::size_t index;
+  datamunge_nn_parameter_probe(
+      names, datamunge_text_n(name.data(), name.size()), &index, nullptr, false);
+  return index;
 }
 
 Tensor ParameterStore::at(const std::string& name) const {
   const auto index = find_index(name);
-  if (index == values_.size()) throw std::out_of_range("ParameterStore: no parameter named '" + name + "'");
+  if (index == values_.size())
+    base::check(datamunge_nn_parameter_missing(datamunge_text_n(name.data(), name.size())));
   return values_[index];
 }
 
@@ -193,8 +323,11 @@ void ParameterStore::set(const std::string& name, const Tensor& value) {
   }
   Tensor& existing = values_[index];
   if (existing.shape() != value.shape())
-    throw std::invalid_argument("ParameterStore::set: '" + name + "' has shape " + shape_str(existing.shape()) +
-                                ", value has " + shape_str(value.shape()));
+    base::check(datamunge_nn_parameter_shape_error(
+        DATAMUNGE_NN_PARAM_SET,
+        datamunge_text_n(name.data(), name.size()),
+        parameter_shape(existing),
+        parameter_shape(value)));
   NoGradGuard guard;
   existing.copy_(value.detach());
 }
@@ -202,33 +335,46 @@ void ParameterStore::set(const std::string& name, const Tensor& value) {
 std::vector<Tensor> ParameterStore::parameters() const { return values_; }
 
 std::int64_t ParameterStore::count() const {
-  std::int64_t n = 0;
-  for (const auto& v : values_) n += v.numel();
-  return n;
+  const auto  view = parameter_view(names_, index_, values_);
+  std::size_t count;
+  const auto status = datamunge_nn_parameter_count_inline(&view, &count, false);
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+  return static_cast<std::int64_t>(count);
 }
 
 void ParameterStore::copy_from(const ParameterStore& src, double tau) {
-  if (!(tau >= 0 && tau <= 1)) throw std::invalid_argument("copy_from: tau must be in [0, 1]");
+  const auto target = parameter_view(names_, index_, values_);
+  const auto source = parameter_view(src.names_, src.index_, src.values_);
+  struct CopyContext {
+    std::vector<Tensor>&       destination;
+    const std::vector<Tensor>& source;
+  } context{values_, src.values_};
   NoGradGuard guard;
-  for (std::size_t i = 0; i < src.names_.size(); ++i) {
-    const std::string& name = src.names_[i];
-    const auto index = find_index(name);
-    if (index == values_.size()) throw std::invalid_argument("copy_from: parameter '" + name + "' is missing here");
-    Tensor&       mine   = values_[index];
-    const Tensor& theirs = src.values_[i];
-    if (mine.shape() != theirs.shape())
-      throw std::invalid_argument("copy_from: parameter '" + name + "' shapes differ");
-    if (tau == 1.0)
-      mine.copy_(theirs.detach());
-    else
-      mine.copy_(add(mul(theirs.detach(), tau), mul(mine.detach(), 1.0 - tau)));
-  }
+  base::check(datamunge_nn_parameter_copy(
+      &target,
+      &source,
+      tau,
+      [](void* user, std::size_t dst, std::size_t src, double weight, double remainder) {
+        return base::guard([&] {
+          auto&       ctx    = *static_cast<CopyContext*>(user);
+          auto&       mine   = ctx.destination[dst];
+          const auto& theirs = ctx.source[src];
+          if (weight == 1.0)
+            mine.copy_(theirs);
+          else
+            mine.copy_(add(mul(theirs.detach(), weight), mul(mine.detach(), remainder)));
+        });
+      },
+      &context));
 }
 
 ParameterStore ParameterStore::clone() const {
   ParameterStore out(0, dtype_);
   out.gen_ = gen_;
-  for (std::size_t i = 0; i < names_.size(); ++i) out.set(names_[i], values_[i]);
+  visit_parameters(parameter_names(names_, index_), [&](std::size_t index) {
+    out.set(names_[index], values_[index]);
+  });
   return out;
 }
 
@@ -236,58 +382,96 @@ ParameterStore ParameterStore::to(const compute::Context& context) const {
   ParameterStore out(0, dtype_);
   out.gen_ = gen_;
   NoGradGuard guard;
-  for (std::size_t i = 0; i < names_.size(); ++i) {
-    const Tensor moved = values_[i].detach().to(context);
-    out.get(names_[i], moved.shape(), [moved](const Shape&, DType, Generator&) { return moved; });
-  }
+  visit_parameters(parameter_names(names_, index_), [&](std::size_t index) {
+    const Tensor moved = values_[index].detach().to(context);
+    out.get(
+        names_[index], moved.shape(), [moved](const Shape&, DType, Generator&) { return moved; });
+  });
   return out;
 }
 
 std::vector<double> ParameterStore::flatten() const {
   std::vector<double> out;
-  out.reserve(static_cast<std::size_t>(count()));
-  for (const auto& v : values_) {
-    const auto x = v.to_vector<double>();
-    out.insert(out.end(), x.begin(), x.end());
-  }
+  const auto          view = parameter_view(names_, index_, values_);
+  struct ReadContext {
+    const std::vector<Tensor>& tensors;
+    std::vector<double>&       result;
+  } context{values_, out};
+  base::check(datamunge_nn_parameter_flat(
+      &view,
+      [](void* user, std::size_t count) {
+        return base::guard([&] { static_cast<ReadContext*>(user)->result.resize(count); });
+      },
+      [](void* user, std::size_t index, std::size_t offset, std::size_t count) {
+        return base::guard([&] {
+          auto& ctx = *static_cast<ReadContext*>(user);
+          ParameterFlatBuffer::read(
+              ctx.tensors[index], count ? ctx.result.data() + offset : nullptr, count);
+        });
+      },
+      &context));
   return out;
 }
 
 void ParameterStore::unflatten(const std::vector<double>& values) {
-  if (static_cast<std::int64_t>(values.size()) != count())
-    throw std::invalid_argument("unflatten: got " + std::to_string(values.size()) + " values for " +
-                                std::to_string(count()) + " parameters");
+  const auto view = parameter_view(names_, index_, values_);
+  struct WriteContext {
+    std::vector<Tensor>&       tensors;
+    const std::vector<double>& input;
+  } context{values_, values};
   NoGradGuard guard;
-  std::size_t at = 0;
-  for (auto& v : values_) {
-    const auto         n = static_cast<std::size_t>(v.numel());
-    std::vector<double> part(values.begin() + static_cast<std::ptrdiff_t>(at),
-                             values.begin() + static_cast<std::ptrdiff_t>(at + n));
-    v.copy_(from_vector(part, v.shape().empty() ? Shape{1} : v.shape()).reshape(v.shape()));
-    at += n;
-  }
+  base::check(datamunge_nn_parameter_flat(
+      &view,
+      [](void* user, std::size_t count) {
+        return datamunge_nn_parameter_check_flat(
+            static_cast<WriteContext*>(user)->input.size(), count);
+      },
+      [](void* user, std::size_t index, std::size_t offset, std::size_t count) {
+        return base::guard([&] {
+          auto& ctx = *static_cast<WriteContext*>(user);
+          ParameterFlatBuffer::write(
+              ctx.tensors[index], count ? ctx.input.data() + offset : nullptr, count);
+        });
+      },
+      &context));
 }
 
 void ParameterStore::zero_grad() {
-  for (auto& v : values_) v.zero_grad();
+  visit_parameters(
+      parameter_names(names_, index_), [&](std::size_t index) { values_[index].zero_grad(); });
 }
 
 void ParameterStore::save(const std::string& path) const {
   NamedTensors arrays;
-  for (std::size_t i = 0; i < names_.size(); ++i) arrays.emplace_back(names_[i], values_[i].detach());
+  arrays.reserve(names_.size());
+  visit_parameters(parameter_names(names_, index_), [&](std::size_t index) {
+    arrays.emplace_back(names_[index], values_[index].detach());
+  });
   save_npz(path, arrays);
 }
 
 void ParameterStore::load(const std::string& path, bool strict) {
   const NamedTensors arrays = load_npz(path);
-  if (strict) {
-    if (arrays.size() != names_.size())
-      throw std::invalid_argument("ParameterStore::load: '" + path + "' has " + std::to_string(arrays.size()) +
-                                  " arrays, the store has " + std::to_string(names_.size()) + " parameters");
-    for (const auto& [name, value] : arrays)
-      if (!contains(name)) throw std::invalid_argument("ParameterStore::load: unexpected array '" + name + "'");
-  }
-  for (const auto& [name, value] : arrays) set(name, value);
+  const auto                       store  = parameter_view(names_, index_, values_);
+  const datamunge_nn_ParameterView archive{
+      {nullptr, 0, arrays.size(), archive_name_at, &arrays}, archive_shape_at, &arrays};
+  struct LoadContext {
+    ParameterStore&     store;
+    const NamedTensors& arrays;
+  } context{*this, arrays};
+  base::check(datamunge_nn_parameter_load(
+      &store,
+      &archive,
+      datamunge_text_n(path.data(), path.size()),
+      strict,
+      [](void* user, std::size_t index, datamunge_text) {
+        return base::guard([&] {
+          auto& ctx                 = *static_cast<LoadContext*>(user);
+          const auto& [name, value] = ctx.arrays[index];
+          ctx.store.set(name, value);
+        });
+      },
+      &context));
 }
 
 }  // namespace datamunge::nn

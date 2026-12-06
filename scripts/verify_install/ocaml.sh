@@ -33,8 +33,8 @@ ML
   OCAMLPATH="$prefix/lib${OCAMLPATH:+:$OCAMLPATH}" dune build ./main.exe >"$SCRATCH/build.log" 2>&1 || { tail -30 "$SCRATCH/build.log" >&2; die "consumer build failed"; }
   expect_smoke "$(./_build/default/main.exe)"
   if [[ "$VERIFY_MODE" == bundled ]]; then
-    if ldd ./_build/default/main.exe | grep -q "libdatamunge\.so"; then die "bundled program still links libdatamunge.so"; fi
-    log "bundled program has no libdatamunge.so dependency"
+    if ldd ./_build/default/main.exe | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled program still links a datamunge shared library"; fi
+    log "bundled program has no datamunge shared library dependency"
   fi
 }
 

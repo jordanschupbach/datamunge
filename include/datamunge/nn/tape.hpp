@@ -9,6 +9,7 @@
 /// each node comes before the nodes it depends on, so the graph can be printed, counted,
 /// tabulated or drawn (plot_tape()).
 
+#include "datamunge/nn/tape.h"
 #include "datamunge/nn/tensor.hpp"
 #include "datamunge/plot/plot.hpp"
 

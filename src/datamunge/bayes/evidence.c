@@ -182,10 +182,17 @@ datamunge_status datamunge_bayes_thermodynamic_integration(const datamunge_bayes
       return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "thermodynamic_integration: invalid log-likelihood moments");
     if (i == 0) continue;
     const datamunge_bayes_PowerPosteriorRung* previous = &ladder[i - 1];
-    const long double step = (long double)rung->inverse_temperature - previous->inverse_temperature;
+    const long double previous_temperature = previous->inverse_temperature;
+    const long double temperature = rung->inverse_temperature;
+    const long double step = temperature - previous_temperature;
     if (!(step > 0))
       return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "thermodynamic_integration: temperatures must strictly increase");
-    trapezoidal += step * midpointl((long double)previous->mean_log_likelihood, (long double)rung->mean_log_likelihood);
+    /* Materialize the promoted arguments before the call for TinyCC. */
+    const long double previous_mean = previous->mean_log_likelihood;
+    const long double mean = rung->mean_log_likelihood;
+    const long double average = midpointl(previous_mean, mean);
+    const long double area = step * average;
+    trapezoidal += area;
     correction += (step * step / 12.0L) * ((long double)rung->variance_log_likelihood - previous->variance_log_likelihood);
   }
   datamunge_bayes_ThermodynamicIntegrationResult r;

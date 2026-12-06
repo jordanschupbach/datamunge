@@ -1,6 +1,7 @@
 /* C tests for stats/spatial_plots.h. */
 #include <datamunge/stats/spatial_plots.h>
 
+#include <fenv.h>
 #include <math.h>
 #include <string.h>
 
@@ -98,8 +99,14 @@ int main(void) {
       for (j = 0; j < 9; ++j) w[i * 9 + j] = fabs(xy[2 * i] - xy[2 * j]) + fabs(xy[2 * i + 1] - xy[2 * j + 1]) == 1;
     o.conditional = true, o.alternative = DATAMUNGE_STATS_SPATIAL_TWO_SIDED, o.permutations = 0, o.seed = 1;
     plots_open(&P);
+    const int rounding = fegetround();
+    const int upward = rounding >= 0 && fesetround(FE_UPWARD) == 0;
     CHECK_OK(datamunge_stats_plot_lisa(&P.b[0], &P.b[1], datamunge_cmat_f64_of(xy, 9, 2), vals, 9,
                                        datamunge_cmat_f64_of(w, 9, 9), &o, 0.05, 1));
+    if (upward) {
+      CHECK(fegetround() == FE_UPWARD);
+      CHECK(fesetround(rounding) == 0);
+    }
     datamunge_plot_RPlot_view(P.rp[1], &v);
     CHECK(text_is(v.title, "LISA cluster map"));
     CHECK(text_is(v.subtitle, "local Moran p < 0.05 (normal), unadjusted"));

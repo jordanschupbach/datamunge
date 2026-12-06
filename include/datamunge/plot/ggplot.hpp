@@ -123,10 +123,11 @@ class GGPlot final {
     std::string ymax_col;
   };
 
+  /// @brief Builds a standalone panel by borrowing the entire frame.
   RPlot build_panel(const dstruct::DataFrame& panel_data, const std::string& panel_title) const;
+  class Replay; ///< Private native panel adapter.
   /// @brief Builds the facet_wrap grid; requires a facet column.
   RLayout facet_layout() const;
-  void  apply_theme(Plot& panel) const;
 
   dstruct::DataFrame data_;
   Aes                mapping_;

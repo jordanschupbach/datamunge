@@ -1,4 +1,4 @@
-// datamunge::nn port of tflow_examples src/common/ml/validation.h (host-only, unchanged).
+// Originally ported from tflow_examples src/common/ml/validation.h.
 // Deterministic k-fold/stratified splits and sample-weighted cross-validation.
 // Every row is held out exactly once. Stratification requires at least k rows
 // per class and distributes each class round-robin after seeded shuffling.
@@ -12,6 +12,9 @@
 /// @file validation.hpp
 /// @brief Balanced folds and sample-weighted cross-validation.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/validation.h>
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -19,6 +22,7 @@
 #include <numeric>
 #include <random>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace datamunge::nn::ml {
@@ -35,6 +39,41 @@ struct Fold {
   std::vector<size_t> training;   ///< Complementary fitting rows, zero-based.
   std::vector<size_t> validation; ///< Held-out rows for this fold, zero-based.
 };
+
+/// @brief Adapters between native partition views and the C++ value types.
+namespace validation_detail {
+/// @brief Owns native folds until the C++ result has been constructed.
+struct NativeFolds {
+  datamunge_nn_Folds value{}; ///< Native partition storage.
+
+  /// @brief Releases the native partition storage.
+  ~NativeFolds() { datamunge_nn_Folds_clear(&value); }
+};
+
+/// @brief Copies each borrowed partition into its C++ result vectors.
+/// @param native Native row indices.
+/// @return Independent C++ partitions.
+inline std::vector<Fold> copy_folds(const datamunge_nn_Folds& native) {
+  std::vector<Fold> result;
+  result.reserve(native.size);
+  for (size_t i = 0; i < native.size; ++i) {
+    const auto& [training, validation] = native.data[i];
+    result.push_back({{training.data, training.data + training.size},
+                      {validation.data, validation.data + validation.size}});
+  }
+  return result;
+}
+
+/// @brief Preserves the seeded permutation of the calling C++ standard library.
+/// @param rows Contiguous mutable row indices.
+/// @param count Number of indices.
+/// @param context Borrowed std::mt19937_64 engine.
+/// @return DATAMUNGE_OK or the status of a captured exception.
+inline datamunge_status shuffle(size_t* rows, size_t count, void* context) noexcept {
+  return base::guard([&] { std::shuffle(rows, rows + count, *static_cast<std::mt19937_64*>(context)); });
+}
+} // namespace validation_detail
+
 /// @brief Validate exact hold-out coverage and construct training complements.
 /// @param rows Number of source rows.
 /// @param validation Nonempty validation lists; each source index must occur once overall.
@@ -49,30 +88,18 @@ struct Fold {
 /// @endcode
 /// @see KFold()
 inline std::vector<Fold> CompleteFolds(size_t rows, std::vector<std::vector<size_t>> validation) {
+  std::vector<datamunge_cvec_sz> views;
+  views.reserve(validation.size());
+  for (const auto& ids : validation)
+    views.push_back(datamunge_cvec_sz_of(ids.data(), ids.size()));
+  validation_detail::NativeFolds native;
+  base::check(datamunge_nn_complete_folds(rows, views.data(), views.size(), &native.value));
   std::vector<Fold> result;
-  std::vector<int>  held_out(rows);
-  for (auto& ids : validation) {
-    if (ids.empty())
-      throw std::invalid_argument("validation fold must be nonempty");
-    std::vector<bool> used(rows);
-    for (auto id : ids) {
-      if (id >= rows || used[id])
-        throw std::invalid_argument("invalid validation index");
-      used[id] = true;
-      ++held_out[id];
-    }
-    Fold fold;
-    fold.validation = std::move(ids);
-    for (size_t row = 0; row < rows; ++row)
-      if (!used[row])
-        fold.training.push_back(row);
-    if (fold.training.empty())
-      throw std::invalid_argument("training fold must be nonempty");
-    result.push_back(std::move(fold));
+  result.reserve(validation.size());
+  for (size_t i = 0; i < validation.size(); ++i) {
+    const auto training = native.value.data[i].training;
+    result.push_back({{training.data, training.data + training.size}, std::move(validation[i])});
   }
-  for (int count : held_out)
-    if (count != 1)
-      throw std::invalid_argument("each row must be held out exactly once");
   return result;
 }
 
@@ -98,21 +125,10 @@ inline std::vector<Fold> CompleteFolds(size_t rows, std::vector<std::vector<size
 /// https://hastie.su.domains/ElemStatLearn/
 /// @see StratifiedKFold()
 inline std::vector<Fold> KFold(size_t rows, int k, uint64_t seed, bool shuffle = true) {
-  if (k < 2 || size_t(k) > rows)
-    throw std::invalid_argument("k must be in [2, rows]");
-  std::vector<size_t> indices(rows);
-  std::iota(indices.begin(), indices.end(), 0);
-  std::mt19937_64 rng(seed);
-  if (shuffle)
-    std::shuffle(indices.begin(), indices.end(), rng);
-  std::vector<std::vector<size_t>> validation(k);
-  size_t                           cursor = 0;
-  for (int fold = 0; fold < k; ++fold) {
-    const size_t count = rows / k + (size_t(fold) < rows % k);
-    validation[fold].assign(indices.begin() + cursor, indices.begin() + cursor + count);
-    cursor += count;
-  }
-  return CompleteFolds(rows, std::move(validation));
+  std::mt19937_64 engine(seed);
+  validation_detail::NativeFolds native;
+  base::check(datamunge_nn_kfold(rows, k, seed, shuffle, validation_detail::shuffle, &engine, &native.value));
+  return validation_detail::copy_folds(native.value);
 }
 
 /// @brief Shuffle each class and distribute its rows round-robin across folds.
@@ -129,24 +145,11 @@ inline std::vector<Fold> KFold(size_t rows, int k, uint64_t seed, bool shuffle =
 /// @endcode
 /// @see KFold()
 inline std::vector<Fold> StratifiedKFold(const std::vector<int>& labels, int k, uint64_t seed) {
-  if (k < 2 || labels.empty())
-    throw std::invalid_argument("stratification needs labels and k >= 2");
-  std::map<int, std::vector<size_t>> by_class;
-  for (size_t i = 0; i < labels.size(); ++i)
-    by_class[labels[i]].push_back(i);
-  std::mt19937_64                  rng(seed);
-  std::vector<std::vector<size_t>> validation(k);
-  size_t                           offset = 0;
-  for (auto& [label, rows] : by_class) {
-    (void)label;
-    if (rows.size() < size_t(k))
-      throw std::invalid_argument("each class needs at least k rows");
-    std::shuffle(rows.begin(), rows.end(), rng);
-    for (size_t i = 0; i < rows.size(); ++i)
-      validation[(offset + i) % k].push_back(rows[i]);
-    offset = (offset + rows.size()) % k;
-  }
-  return CompleteFolds(labels.size(), std::move(validation));
+  std::mt19937_64 engine(seed);
+  validation_detail::NativeFolds native;
+  base::check(datamunge_nn_stratified_kfold(labels.data(), labels.size(), k, seed,
+      validation_detail::shuffle, &engine, &native.value));
+  return validation_detail::copy_folds(native.value);
 }
 
 /// @brief Sample-weighted validation mean and individual fold means.
@@ -181,21 +184,25 @@ struct CrossValidationScore {
 /// @see KFold()
 template<class Evaluate>
 CrossValidationScore CrossValidate(const std::vector<Fold>& folds, Evaluate evaluate) {
-  if (folds.empty())
-    throw std::invalid_argument("cross-validation needs folds");
-  CrossValidationScore result;
-  size_t               samples = 0;
-  for (const auto& fold : folds) {
-    if (fold.training.empty() || fold.validation.empty())
-      throw std::invalid_argument("fold partitions must be nonempty");
-    const double loss = evaluate(fold.training, fold.validation);
-    if (!std::isfinite(loss))
-      throw std::runtime_error("nonfinite validation loss");
-    result.fold_losses.push_back(loss);
-    result.mean += loss * fold.validation.size();
-    samples += fold.validation.size();
-  }
-  result.mean /= samples;
+  struct Context {
+    const std::vector<Fold>& partitions;
+    Evaluate& callback;
+  } context{folds, evaluate};
+  const auto call = +[](size_t fold, datamunge_nn_Fold, double* loss, void* state) noexcept {
+    return base::guard([&] {
+      auto& callback_state = *static_cast<Context*>(state);
+      const auto& [training, validation] = callback_state.partitions[fold];
+      *loss = callback_state.callback(training, validation);
+    });
+  };
+  std::vector<datamunge_nn_Fold> views;
+  views.reserve(folds.size());
+  for (const auto& [training, validation] : folds)
+    views.push_back({datamunge_cvec_sz_of(training.data(), training.size()),
+                     datamunge_cvec_sz_of(validation.data(), validation.size())});
+  CrossValidationScore result{.fold_losses = std::vector<double>(folds.size())};
+  base::check(datamunge_nn_cross_validate(views.data(), views.size(), call, &context,
+      datamunge_vec_f64_of(result.fold_losses.data(), result.fold_losses.size()), &result.mean));
   return result;
 }
 } // namespace datamunge::nn::ml

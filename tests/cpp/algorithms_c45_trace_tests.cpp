@@ -95,7 +95,11 @@ void verify(const Matrix& x,const std::vector<int>& y,a::C45Options options={}) 
       EXPECT_EQ(node.reason,a::C45StopReason::split);
       for (auto row:node.rows) memberships[x[row][model.feature]<=model.threshold?model.left:model.right].push_back(row);
       EXPECT_EQ(trace.nodes[model.left].depth,node.depth+1);EXPECT_EQ(trace.nodes[model.right].depth,node.depth+1);
-      for (std::size_t j=node.candidate_begin;j<cursor;++j) if(trace.candidates[j].selected) EXPECT_EQ(trace.candidates[j].ratio,maximum);
+      for (std::size_t j = node.candidate_begin; j < cursor; ++j) {
+        if (trace.candidates[j].selected) {
+          EXPECT_EQ(trace.candidates[j].ratio, maximum);
+        }
+      }
     }
   }
   EXPECT_EQ(cursor,trace.candidates.size());EXPECT_EQ(tests,trace.candidate_row_tests);

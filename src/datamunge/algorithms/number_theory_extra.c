@@ -3,6 +3,8 @@
 #include <datamunge/algorithms/number_theory_extra.h>
 #include <datamunge/base/alloc.h>
 
+#include "../base/platform/wide_integer.h"
+
 #include <stdint.h>
 #include <string.h>
 
@@ -27,7 +29,7 @@ static datamunge_status fermat_kernel(uint64_t n, size_t max_trials, datamunge_a
     return DATAMUNGE_OK;
   }
   uint64_t a = datamunge_algorithms_integer_sqrt_u64(n);
-  if ((u128)a * a < n) ++a;
+  if (a * a < n) ++a;
   out.start_a = a;
   size_t capacity = 0;
   for (;;) {
@@ -43,9 +45,9 @@ static datamunge_status fermat_kernel(uint64_t n, size_t max_trials, datamunge_a
         capacity = grown;
       }
     }
-    const u128 difference = (u128)a * a - n;
+    const u128 difference = dm_u128_sub(dm_u128_product(a, a), dm_u128_word(n));
     const uint64_t b = datamunge_algorithms_integer_sqrt_u128(difference);
-    const bool square = (u128)b * b == difference;
+    const bool square = dm_u128_cmp(dm_u128_product(b, b), difference) == 0;
     if (trace) {
       datamunge_algorithms_FermatStep* row = &trace->rows[trace->row_count++];
       row->a = a;

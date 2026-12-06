@@ -1,11 +1,27 @@
 #pragma once
 /// @file closest_pair_search.hpp
 /// @brief Indexed all-pairs proximity search, actual strict improvements and reproducible rectangle sampling.
+#include <datamunge/geometry/closest_pair.h>
 #include <datamunge/geometry/point2d.hpp>
 #include <cstddef>
 #include <cstdint>
+#include <type_traits>
 #include <vector>
 namespace datamunge::geometry {
+/// @brief Adapt C++ storage for the native closest-pair functions.
+namespace closest_pair_detail {
+/// @brief Borrow the C++ point records in the native layout without a copy.
+/// @param points Original planar coordinates.
+/// @return Borrowed native point view valid for the lifetime of the vector's storage.
+inline datamunge_geometry_ClosestPairPoints borrow(const std::vector<Point2D>& points) {
+  static_assert(std::is_standard_layout_v<Point2D>);
+  static_assert(sizeof(Point2D) == sizeof(datamunge_geometry_Point2D));
+  static_assert(offsetof(Point2D, x) == offsetof(datamunge_geometry_Point2D, x));
+  static_assert(offsetof(Point2D, y) == offsetof(datamunge_geometry_Point2D, y));
+  return {points.data(), points.size(), sizeof(Point2D)};
+}
+} // namespace closest_pair_detail
+
 /// @brief Owned closest input identities, copied coordinates and widened measured distance.
 /// first<second refer to original input positions, including distinct records with
 /// identical coordinates. Distances are rounded long-double hypot evaluations,
@@ -140,13 +156,11 @@ ClosestPairSelection closest_pair_indexed(const std::vector<Point2D>& points,Clo
 /// @see ClosestPairTrace, ClosestPairOptions
 ClosestPairTrace closest_pair_trace(const std::vector<Point2D>& points,ClosestPairOptions options={});
 /// @brief Generate owned reproducible finite points in an axis-aligned rectangle.
-/// A local std::mt19937 seeded by seed draws x then y using separate
-/// std::uniform_real_distribution<double> objects. Each coordinate lies in its
-/// half-open interval; an upper-rounded draw is clamped to the adjacent interior
-/// value. Bounds are finite/strictly ordered with interval widths fitting finite
-/// double. Count zero returns empty after validating bounds. The engine is standard,
-/// but distribution-to-floating mapping can differ across standard libraries;
-/// reproducibility is within the selected implementation, not a portable bitstream.
+/// A local MT19937 engine seeded by seed draws x then y using the reference
+/// libstdc++ word-to-double mapping. Each coordinate lies in its half-open
+/// interval. An upper-rounded draw is clamped to the adjacent interior value.
+/// Bounds are finite and strictly ordered with widths fitting finite double.
+/// Count zero returns empty after validating the bounds.
 /// These are rounded pseudorandom samples, not exact continuous/cryptographic draws.
 /// O(count) work/storage; local state only, no global RNG mutation.
 /// @param count Number of points, including zero.

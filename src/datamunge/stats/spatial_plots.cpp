@@ -16,25 +16,32 @@ namespace datamunge::stats {
 using graphics::RLayout;
 using graphics::RPlot;
 
+/// @brief Converts model inputs and assembles the spatial plot panels.
 namespace {
 
+/// @brief Creates a borrowed row-major view.
 datamunge_cmat_f64 cmat(const linalg::DenseMatrix<double>& m) {
   return datamunge_cmat_f64_of(m.data().data(), m.rows(), m.cols());
 }
 
+/// @brief Converts local Moran inference options to their native representation.
 datamunge_stats_LocalStatisticOptions to_c(const LocalStatisticOptions& o) {
   return {o.conditional, static_cast<datamunge_stats_SpatialAlternative>(o.alternative), o.permutations, o.seed};
 }
 
 /// @brief Several plots and their builders.
 struct Panels {
-  std::vector<RPlot> plots;
-  std::vector<std::unique_ptr<graphics::detail::Builder>> builders;
+  std::vector<RPlot> plots; ///< Panel plots in layout order.
+  std::vector<std::unique_ptr<graphics::detail::Builder>> builders; ///< Active native builders.
+
+  /// @brief Opens a builder for each of n empty plots.
+  /// @param n Number of panels.
   explicit Panels(std::size_t n) {
     plots.reserve(n);
     for (std::size_t i = 0; i < n; ++i) plots.push_back(RPlot::create());
     for (auto& p : plots) builders.push_back(std::make_unique<graphics::detail::Builder>(p));
   }
+  /// @brief Returns the borrowed builder for panel i.
   datamunge_plot_PlotBuilder* operator[](std::size_t i) { return builders[i]->c(); }
   /// @brief Ends the builders and lays the plots out.
   RLayout layout(std::size_t rows, std::size_t cols, std::size_t w, std::size_t h) {

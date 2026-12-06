@@ -335,7 +335,11 @@ datamunge_status datamunge_stats_ordinal_regression_predict(const double* cutpoi
   }
   for (size_t i = 0; i < design.rows; ++i) {
     long double eta = 0;
-    for (size_t j = 0; j < design.cols; ++j) eta = fmal((long double)AT(design, i, j), (long double)coefficients[j], eta);
+    for (size_t j = 0; j < design.cols; ++j) {
+      /* Materialize both conversions before TinyCC passes long double arguments. */
+      const long double predictor = AT(design, i, j), coefficient = coefficients[j];
+      eta = fmal(predictor, coefficient, eta);
+    }
     if (!isfinite(eta)) {
       st = datamunge_error(DATAMUNGE_OVERFLOW, "ordinal_regression: nonfinite query predictor");
       goto done;

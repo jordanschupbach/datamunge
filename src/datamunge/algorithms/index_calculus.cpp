@@ -3,6 +3,9 @@
 #include <datamunge/algorithms/index_calculus.h>
 #include <datamunge/algorithms/index_calculus.hpp>
 #include <datamunge/base/bridge.hpp>
+
+#include "index_calculus_impl.hpp"
+
 namespace datamunge::algorithms {
 namespace {
 /// @brief C options of the C++ options.
@@ -28,22 +31,6 @@ IndexCalculusTable table_of(const datamunge_algorithms_IndexCalculusTable& c) {
   t.work = {c.work.relation_attempts, c.work.accepted_relations, c.work.divisibility_tests, c.work.field_pivots,
             c.work.row_eliminations};
   return t;
-}
-/// @brief Borrowed C view of a C++ table.
-datamunge_algorithms_IndexCalculusTable view_of(const IndexCalculusTable& t) {
-  datamunge_algorithms_IndexCalculusTable c{};
-  c.p                  = t.p;
-  c.g                  = t.g;
-  c.bound              = t.bound;
-  c.order_factors      = const_cast<std::uint64_t*>(t.order_factors.data());
-  c.order_factor_count = t.order_factors.size();
-  c.factor_base        = const_cast<std::uint64_t*>(t.factor_base.data());
-  c.factor_base_count  = t.factor_base.size();
-  c.logarithms         = const_cast<std::uint64_t*>(t.logarithms.data());
-  c.logarithm_count    = t.logarithms.size();
-  c.query_state        = t.query_state;
-  c.status             = static_cast<int>(t.status);
-  return c;
 }
 } // namespace
 IndexCalculusTable index_calculus_prepare(
@@ -85,7 +72,7 @@ IndexCalculusPreparationTrace index_calculus_prepare_trace(
 }
 IndexCalculusQuery
 index_calculus_query(const IndexCalculusTable& table, std::uint64_t h, std::size_t max_attempts) {
-  const auto                              view = view_of(table);
+  const auto                              view = index_calculus_detail::table_view(table);
   datamunge_algorithms_IndexCalculusQuery c{};
   base::check(datamunge_algorithms_index_calculus_query(&view, h, max_attempts, &c));
   base::Handle<datamunge_algorithms_IndexCalculusQuery, datamunge_algorithms_IndexCalculusQuery_free> owned(&c);

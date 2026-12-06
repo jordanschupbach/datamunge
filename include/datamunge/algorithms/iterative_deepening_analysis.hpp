@@ -42,40 +42,8 @@ struct DeepeningTree {
 /// std::print("{} {}\n",t.n,r.result.expanded); // 15 26
 /// @endcode
 /// @see DeepeningTree, iterative_deepening_dfs_run()
-inline DeepeningTree
-deepening_tree(std::size_t branching, std::size_t depth, std::size_t max_vertices = 1000000) {
-  if (!branching)
-    throw std::invalid_argument("IDDFS positive branching required");
-  const auto  max   = std::numeric_limits<std::size_t>::max();
-  std::size_t count = 1;
-  if (branching == 1) {
-    if (depth == max)
-      throw std::length_error("IDDFS tree count");
-    count = depth + 1;
-  } else {
-    std::size_t level = 1;
-    for (std::size_t d = 0; d < depth; ++d) {
-      if (level > max / branching)
-        throw std::length_error("IDDFS tree level count");
-      level *= branching;
-      if (count > max - level)
-        throw std::length_error("IDDFS tree total count");
-      count += level;
-      if (max_vertices && count > max_vertices)
-        throw std::length_error("IDDFS complete tree cap");
-    }
-  }
-  if (max_vertices && count > max_vertices)
-    throw std::length_error("IDDFS complete tree cap");
-  DeepeningTree out;
-  out.n     = count;
-  out.goal  = count - 1;
-  out.depth = depth;
-  out.edges.reserve(count - 1);
-  for (std::size_t child = 1; child < count; ++child)
-    out.edges.push_back({(child - 1) / branching, child});
-  return out;
-}
+DeepeningTree
+deepening_tree(std::size_t branching, std::size_t depth, std::size_t max_vertices = 1000000);
 /// @brief Draw actual pass summaries without rerunning depth-limited searches.
 /// One box per supplied pass shows limit, entries, cutoffs and found status.
 /// Checks consecutive limits, basic scalar consistency, terminal-found placement
@@ -94,42 +62,7 @@ deepening_tree(std::size_t branching, std::size_t depth, std::size_t max_vertice
 /// std::print("{}\n",dm::algorithms::deepening_pass_diagram(r).to_svg().empty()); // false
 /// @endcode
 /// @see DeepeningRun, iterative_deepening_dfs_trace()
-inline graphics::Diagram deepening_pass_diagram(
+graphics::Diagram deepening_pass_diagram(
     const DeepeningRun& run,
-    std::size_t         max_passes = 12) {
-  if (run.passes.empty())
-    throw std::invalid_argument("IDDFS empty pass diagram");
-  if (max_passes && run.passes.size() > max_passes)
-    throw std::length_error("IDDFS complete pass display cap");
-  std::size_t total = 0;
-  const auto  max   = std::numeric_limits<std::size_t>::max();
-  for (std::size_t i = 0; i < run.passes.size(); ++i) {
-    const auto& p = run.passes[i];
-    if (p.limit != i || !p.entered || !p.maximum_stack || p.cutoffs > p.entered ||
-        p.cycle_skips > p.edges_examined || (p.found && i + 1 != run.passes.size()))
-      throw std::invalid_argument("IDDFS inconsistent pass diagram");
-    if (total > max - p.entered)
-      throw std::length_error("IDDFS diagram entry count");
-    total += p.entered;
-  }
-  if (total != run.result.expanded || run.passes.back().found != run.result.found ||
-      (run.result.found ? run.result.path.empty() : !run.result.path.empty()))
-    throw std::invalid_argument("IDDFS inconsistent result diagram");
-  graphics::Diagram d;
-  for (std::size_t i = 0; i < run.passes.size(); ++i) {
-    const auto& p = run.passes[i];
-    d.node(
-        std::to_string(i),
-        {6. * static_cast<double>(i), 0},
-        std::format(
-            "limit {}\nentries {}\ncutoffs {}\n{}",
-            p.limit,
-            p.entered,
-            p.cutoffs,
-            p.found ? "goal found" : "no goal"));
-    if (i)
-      d.edge(std::to_string(i - 1), std::to_string(i));
-  }
-  return d;
-}
+    std::size_t         max_passes = 12);
 } // namespace datamunge::algorithms

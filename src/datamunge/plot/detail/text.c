@@ -30,7 +30,7 @@ uint32_t datamunge_plot_detail_utf8_next(const char* text, size_t n, size_t* i) 
   return cp;
 }
 
-/* First glyph whose code point is not below cp (the table is sorted and its keys are unique). */
+/** @brief First glyph whose code point is at least @p cp, or the end of the sorted table. */
 static size_t lower_glyph(uint32_t cp) {
   size_t lo = 0, len = DATAMUNGE_PLOT_CMU_SERIF_GLYPH_COUNT;
   while (len > 0) {

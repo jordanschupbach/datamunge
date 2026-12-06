@@ -4,8 +4,10 @@
 #include <datamunge/gis/shape_layer.hpp>
 
 #include "../plot/detail/builder.hpp"
+#include "shapefile_bridge.hpp"
 #include <datamunge/base/bridge.hpp>
 
+#include <memory>
 #include <stdexcept>
 #include <type_traits>
 
@@ -13,12 +15,13 @@ namespace datamunge::gis {
 static_assert(sizeof(Point2D) == sizeof(datamunge_geometry_Point2D) && std::is_standard_layout_v<Point2D>);
 
 ShapeLayer ShapeLayer::read(const std::string& path) {
-  const auto        view = datamunge_text_n(path.data(), path.size());
-  const std::string base = path.substr(0, datamunge_gis_shape_layer_base_length(view));
-  auto              shp        = read_shp(base);
-  auto              attributes = read_dbf(base);
-  base::check(datamunge_gis_shape_layer_check_counts(shp.shapes.size(), attributes.nrows(), view));
-  return ShapeLayer(std::move(shp.shapes), shp.shape_type, shp.bounds, std::move(attributes));
+  datamunge_gis_ShapeLayer native{};
+  const std::unique_ptr<datamunge_gis_ShapeLayer, decltype(&datamunge_gis_ShapeLayer_free)>
+      release(&native, datamunge_gis_ShapeLayer_free);
+  base::check(datamunge_gis_ShapeLayer_read(base::text(path), &native));
+  auto geometry = shapefile_detail::copy_geometry(native.geometry);
+  auto attributes = shapefile_detail::copy_attributes(native.attributes);
+  return ShapeLayer(std::move(geometry.shapes), geometry.shape_type, geometry.bounds, std::move(attributes));
 }
 
 const Shape& ShapeLayer::shape(const std::size_t index) const {

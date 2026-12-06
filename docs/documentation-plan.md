@@ -17686,3 +17686,35 @@ outputs and Q, K and V gradients for all three shared-head layouts.
 - [x] Audit all eight definitions in `nn/cuda_pixel_q.hpp`.
   The CUDA pixel-DQN report compares both Q networks' forward scores,
   replay loss, gradients and post-update scores with the CPU graphs.
+
+- [x] Document the native squared-error regression tree and its C++ adapter
+  in `stats/decision_tree_regressor.h` and `stats/decision_tree_regressor.hpp`.
+  Doxygen found descriptions for all 139 definitions across both interfaces
+  and both implementations. The C examples exercised the borrowed node view,
+  prediction, feature importance, training diagnostics, and the owned diagram.
+
+- [x] Document the native squared-error gradient boosting regressor and its
+  C++ adapter in `stats/gbm_regressor.h` and `stats/gbm_regressor.hpp`.
+  The scoped Doxygen audit included the decision tree response accessor and
+  found descriptions for all 256 definitions in both units. The compiled
+  C and C++ examples checked full and staged predictions, borrowed residual
+  trees, feature importance, training errors, and diagnostics plots.
+
+- [x] Document the native regression forest, its bag-specific design adapters,
+  and the C++ formula interface in `stats/random_forest_regressor.h` and
+  `stats/random_forest_regressor.hpp`. The scoped Doxygen audit covered all
+  217 definitions, including the decision tree wrapper used by the forest.
+  The C and C++ examples passed for borrowed trees, out-of-bag errors,
+  quantiles, individual predictions, and ensemble diagnostics.
+
+- [x] Document the native classification tree and its C++ formula adapter in
+  `stats/decision_tree_classifier.h` and `stats/decision_tree_classifier.hpp`.
+  The scoped Doxygen audit covered all 169 definitions across both interfaces
+  and implementations. The native and C++ examples verified class predictions,
+  the decision diagram, and the bindings facade.
+
+- [x] Document the native classification forest and its C++ formula interface
+  in `stats/random_forest_classifier.h` and `stats/random_forest_classifier.hpp`.
+  The scoped Doxygen audit includes the underlying classification tree and
+  shared bag sampler. Compiled examples verified an unbootstrapped native fit,
+  seeded out-of-bag accuracy, tree votes, region plots, and the bindings facade.

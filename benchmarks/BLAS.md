@@ -9,7 +9,7 @@ to benchmark them and where they stand.
 
 | What | Default (in-house) | Opt-in comparison |
 | :--- | :--- | :--- |
-| CPU GEMM, GEMV, DOT, AXPY, SCAL (`float`, `double`) | `src/datamunge/nn/blas_kernels.hpp`, public API `include/datamunge/nn/blas.hpp` | `-DDATAMUNGE_USE_BLAS=ON` (Accelerate, OpenBLAS or another CBLAS for the nn GEMM) |
+| CPU GEMM, GEMV, DOT, AXPY, SCAL (`float`, `double`) | `src/datamunge/nn/blas_kernels.h`, public API `include/datamunge/nn/blas.hpp` | `-DDATAMUNGE_USE_BLAS=ON` (Accelerate, OpenBLAS or another CBLAS for the nn GEMM) |
 | Cholesky, LU (solve, det, inverse), triangular solve, QR, SVD, eigh, eig | built-in kernels in `src/datamunge/nn/linalg.cpp`; Cholesky, LU and the triangular solve blocked around the GEMM; QR, SVD and eigh as blocked Householder reductions and divide and conquer (`linalg_householder.cpp`) | `-DDATAMUNGE_USE_LAPACK=ON`, then `set_linalg_backend` (Auto / Builtin / Lapack); the triangular solve uses the library's `dtrsm`; CMake detects an OpenBLAS with 64-bit integers (nixpkgs' default) |
 | CUDA matrix product (`compute::Context::matmul`, float and double) | `shaders/compute/blas.cu`, compiled to PTX and embedded (`src/datamunge/compute/cuda_blas_ptx.hpp`); the library needs no nvcc and no CUDA toolkit at run time | `-DDATAMUNGE_ENABLE_CUBLAS=ON` and `DATAMUNGE_CUDA_GEMM=cublas` |
 
@@ -47,14 +47,14 @@ to benchmark them and where they stand.
   unchanged. A taller tile for these shapes (24 or 28 x 16, the first idea)
   was slower: 150 GFLOP/s against 270.
 - **One source, three instruction sets.** The kernels are written with GCC/Clang
-  vector extensions and compiled three times (`blas_avx512.cpp`, `blas_avx2.cpp`,
-  `blas_generic.cpp`) under `#pragma GCC target` / `#pragma clang attribute`
+  vector extensions and compiled three times (`blas_avx512.c`, `blas_avx2.c`,
+  `blas_generic.c`) under `#pragma GCC target` / `#pragma clang attribute`
   with fused multiply-add contraction, so the library itself stays buildable
-  for the baseline ISA and still ships AVX-512 code. `blas.cpp` picks the best
+  for the baseline ISA and still ships AVX-512 code. The C dispatcher picks the best
   set the CPU supports at first use; `DATAMUNGE_BLAS_ISA=avx2` or
-  `blas::set_isa("generic")` forces another. Everything in the units has
+  `blas::set_isa("generic")` forces another. The kernels have
   internal linkage so an AVX-512 inline can never be merged into the baseline path.
-- **Threading** (`src/datamunge/nn/gemm.cpp`, on the nn pool):
+- **Threading** (`src/datamunge/nn/gemm.c`, using the nn pool through the C++ adapter):
   - short and wide outputs with a long depth (a convolution's filter gradient)
     split K into a fixed number of partial products, summed in order;
   - when op(B) is larger than 16 K elements, the kernels' threaded driver

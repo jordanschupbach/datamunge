@@ -3,6 +3,9 @@
 /// @file beam_search.hpp
 /// @brief Bounded autoregressive decoding with independent hypothesis states.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/beam_search.h>
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -47,48 +50,58 @@ std::vector<BeamHypothesis<State>> BeamSearch(
     throw std::invalid_argument("beam width, step cap or EOS");
   }
   using Hypothesis = BeamHypothesis<State>;
-  const auto better = [](const Hypothesis& a, const Hypothesis& b) {
-    return a.log_probability == b.log_probability ? a.tokens < b.tokens
-                                                   : a.log_probability > b.log_probability;
-  };
-  std::vector<Hypothesis> beam{{{}, 0.0, std::move(initial)}};
-  for (int depth = 0; depth < max_steps; ++depth) {
+  struct Context {
+    std::remove_reference_t<Decode>* decoder;
+    std::vector<Hypothesis> beam;
     std::vector<Hypothesis> candidates;
-    bool expanded = false;
-    for (const auto& parent : beam) {
-      const int last = parent.tokens.empty() ? bos : parent.tokens.back();
-      if (!parent.tokens.empty() && last == eos) {
-        candidates.push_back(parent);
-        continue;
-      }
+  } context{std::addressof(decode), {{{}, 0.0, std::move(initial)}}, {}};
 
-      expanded = true;
-      auto [state, logits] = decode(last, parent);
-      if (std::size_t(eos) >= logits.size() || logits.size() > std::size_t(std::numeric_limits<int>::max()) ||
-          !std::all_of(logits.begin(), logits.end(), [](double v) { return std::isfinite(v); })) {
-        throw std::invalid_argument("invalid beam decoder logits");
-      }
-      const double largest = *std::max_element(logits.begin(), logits.end());
-      double sum = 0.0;
-      for (const double value : logits) {
-        sum += std::exp(value - largest);
-      }
-      const double log_sum = std::log(sum);
-      for (std::size_t token = 0; token < logits.size(); ++token) {
+  const auto read = [](void* user, std::size_t parent, datamunge_nn_BeamPrefix* out) noexcept {
+    const auto& hypothesis = static_cast<Context*>(user)->beam[parent];
+    *out = {hypothesis.tokens.data(), hypothesis.tokens.size(), hypothesis.log_probability};
+    return DATAMUNGE_OK;
+  };
+  const auto expand = [](void* user, std::size_t index, int last,
+                         datamunge_nn_BeamEmit emit, void* expansion) noexcept {
+    return base::guard([&] {
+      auto& ctx = *static_cast<Context*>(user);
+      const auto& parent = ctx.beam[index];
+      auto [state, logits] = (*ctx.decoder)(last, parent);
+      auto add = [&](int token, double score) {
         auto prefix = parent.tokens;
-        prefix.push_back(static_cast<int>(token));
-        const double contribution = (double(logits[token]) - largest) - log_sum;
-        candidates.push_back({std::move(prefix), parent.log_probability + contribution, state});
+        prefix.push_back(token);
+        ctx.candidates.push_back({std::move(prefix), score, state});
+      };
+      const auto append = [](void* payload, int token, double score) noexcept {
+        return base::guard([&] { (*static_cast<decltype(add)*>(payload))(token, score); });
+      };
+      if constexpr (std::is_convertible_v<decltype(logits.data()), const double*>) {
+        return emit(expansion, logits.data(), logits.size(), append, &add);
+      } else {
+        const std::vector<double> converted(logits.begin(), logits.end());
+        return emit(expansion, converted.data(), converted.size(), append, &add);
       }
-    }
-    if (!expanded) break;
-    const auto keep = std::min(candidates.size(), std::size_t(width));
-    auto end = candidates.begin() + keep;
-    std::partial_sort(candidates.begin(), end, candidates.end(), better);
-    candidates.erase(end, candidates.end());
-    beam = std::move(candidates);
-  }
-  return beam;
+    });
+  };
+  const auto carry = [](void* user, std::size_t parent) noexcept {
+    return base::guard([&] {
+      auto& ctx = *static_cast<Context*>(user);
+      ctx.candidates.push_back(ctx.beam[parent]);
+    });
+  };
+  const auto select = [](void* user, const std::size_t* indices, std::size_t count) noexcept {
+    return base::guard([&] {
+      auto& ctx = *static_cast<Context*>(user);
+      std::vector<Hypothesis> next;
+      next.reserve(count);
+      for (std::size_t i = 0; i < count; ++i)
+        next.push_back(std::move(ctx.candidates[indices[i]]));
+      ctx.candidates.clear();
+      ctx.beam = std::move(next);
+    });
+  };
+  base::check(datamunge_nn_beam_search(bos, eos, width, max_steps, read, expand, carry, select, &context));
+  return std::move(context.beam);
 }
 
 }  // namespace datamunge::nn

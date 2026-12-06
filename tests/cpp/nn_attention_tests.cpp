@@ -457,6 +457,33 @@ TEST(NnAttention, KvCacheGradientsFlowThroughConcat) {
   EXPECT_FALSE(cache.keys().defined());
 }
 
+TEST(NnAttention, KvCacheFailedValueAppendPreservesTheVisiblePrefix) {
+  nn::KvCache cache;
+  const Tensor first = nn::ones({1, 1, 2, 3});
+  const auto saved = cache.append(first, first);
+  const Tensor key = nn::zeros({1, 1, 1, 3});
+  const Tensor incompatible = nn::zeros({2, 1, 1, 3});
+  EXPECT_THROW(cache.append(key, incompatible), std::invalid_argument);
+  EXPECT_EQ(cache.length(), 2);
+  EXPECT_TRUE(cache.keys().is_same(saved.first));
+  EXPECT_TRUE(cache.values().is_same(saved.second));
+  EXPECT_EQ(cache.append(key, key).first.size(2), 3);
+}
+
+TEST(NnAttention, MultiHeadRetainsStatefulProjectionInitializer) {
+  nn::ParameterStore store;
+  nn::MultiHeadOptions options;
+  options.init = [value = 0.0](const nn::Shape& shape, DType dtype, nn::Generator&) mutable {
+    return nn::full(shape, ++value, dtype);
+  };
+  const Tensor input = nn::ones({1, 2, 4});
+  nn::multi_head_attention(store, "stateful", input, input, 2, options);
+  EXPECT_EQ(nn::mean(store.at("stateful/Wq")).item(), 1.0);
+  EXPECT_EQ(nn::mean(store.at("stateful/Wk")).item(), 2.0);
+  EXPECT_EQ(nn::mean(store.at("stateful/Wv")).item(), 3.0);
+  EXPECT_EQ(nn::mean(store.at("stateful/Wo")).item(), 4.0);
+}
+
 TEST(NnAttention, AdditiveAttentionMatchesHand) {
   nn::ParameterStore store(3, DType::Float64);
   const Tensor       q = randn({2, 5}, 80), k = randn({2, 6, 3}, 81), v = randn({2, 6, 2}, 82);

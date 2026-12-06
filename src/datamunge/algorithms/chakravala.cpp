@@ -1,13 +1,15 @@
 /// @file chakravala.cpp
 /// @brief C++ wrapper over the C chakravala solver (chakravala.h).
+#include "int128_bridge.hpp"
+
 #include <datamunge/algorithms/chakravala.hpp>
 #include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
 namespace {
 /// @brief Converts a C state.
-ChakravalaState convert(const datamunge_algorithms_ChakravalaState& s) { return {s.a, s.b, s.k}; }
+ChakravalaState convert(const datamunge_algorithms_ChakravalaState& s) { return {wide_bridge::to_signed(s.a), wide_bridge::to_signed(s.b), wide_bridge::to_signed(s.k)}; }
 /// @brief Converts a C solution.
-PellSolution convert(const datamunge_algorithms_PellSolution& s) { return {s.x, s.y, s.found}; }
+PellSolution convert(const datamunge_algorithms_PellSolution& s) { return {wide_bridge::to_signed(s.x), wide_bridge::to_signed(s.y), s.found}; }
 } // namespace
 PellSolution chakravala(std::uint64_t N) {
   datamunge_algorithms_PellSolution s{};
@@ -26,14 +28,14 @@ ChakravalaTrace chakravala_trace(std::uint64_t N,std::size_t max_steps) {
     const auto& s = t.steps[i];
     const auto& c = s.choice;
     out.steps.push_back({convert(s.before),
-                         {c.modulus, c.residue, c.below, c.above, c.below_error, c.above_error, c.chosen},
+                         {c.modulus, c.residue, c.below, c.above, wide_bridge::to_unsigned(c.below_error), wide_bridge::to_unsigned(c.above_error), c.chosen},
                          convert(s.after)});
   }
   out.solution = convert(t.solution);
   return out;
 }
 bool pell_is_solution(std::uint64_t N,const PellSolution& solution) noexcept {
-  const datamunge_algorithms_PellSolution s{solution.x, solution.y, solution.found};
+  const datamunge_algorithms_PellSolution s{wide_bridge::from_signed(solution.x), wide_bridge::from_signed(solution.y), solution.found};
   return datamunge_algorithms_pell_is_solution(N, &s);
 }
 } // namespace datamunge::algorithms

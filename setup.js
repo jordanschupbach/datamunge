@@ -64,7 +64,7 @@ const config = {
   // src/ resolves the wrappers' "datamungejs/rosetta/bindings.hpp".
   include_dirs: () => [useSystemLib ? pkgConfig("--variable=includedir") : "include", "src"],
   // advapi32: the C core's OS entropy (RtlGenRandom) on Windows.
-  libraries: () => (useSystemLib ? ["-ldatamunge"] : process.platform === "win32" ? ["advapi32.lib"] : []),
+  libraries: () => (useSystemLib ? ["-ldatamunge_cpp", "-ldatamunge_c"] : process.platform === "win32" ? ["advapi32.lib"] : []),
   library_dirs: () => (useSystemLib ? [pkgConfig("--variable=libdir")] : []),
   ldflags: () => (useSystemLib && process.platform !== "win32" ? [`-Wl,-rpath,${pkgConfig("--variable=libdir")}`] : []),
   // The CAD kernel needs individually rounded floating-point operations (as in CMake).

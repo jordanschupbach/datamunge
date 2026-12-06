@@ -43,6 +43,10 @@ int main(void) {
   CHECK_OK(datamunge_stats_ordinal_regression_predict(r.cutpoints, 2, 3, r.coefficients, 1, datamunge_cmat_f64_of(&q, 1, 1),
                                                       probs));
   CHECK(probs[0] == r.fitted_probabilities[18] && probs[2] == r.fitted_probabilities[20]);
+  const double cuts[2] = {1.25, 2.5}, coefficient = 2.5, at_cut = .5;
+  CHECK_OK(datamunge_stats_ordinal_regression_predict(cuts, 2, 3, &coefficient, 1,
+                                                      datamunge_cmat_f64_of(&at_cut, 1, 1), probs));
+  CHECK_NEAR(probs[0], .5, 1e-15);
   const double backwards[2] = {1, 0};
   CHECK_STATUS(datamunge_stats_ordinal_regression_predict(backwards, 2, 3, r.coefficients, 1,
                                                           datamunge_cmat_f64_of(&q, 1, 1), probs),

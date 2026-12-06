@@ -78,7 +78,7 @@ jobs:
           for f in $(find build/debug/tests -type f \( -name 'libdatamunge*.so*' -o -name run_tests \)); do
             echo "== $f"
             extra=$(readelf -d "$f" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' \
-              | grep -vE '^(libstdc\+\+|libm|libgcc_s|libc|ld-linux[^ ]*|libpthread|libdl|libgtest[^ ]*|libgmock[^ ]*)\.so' || true)
+              | grep -vE '^(libdatamunge_(c|cpp)|libstdc\+\+|libm|libgcc_s|libc|ld-linux[^ ]*|libpthread|libdl|libgtest[^ ]*|libgmock[^ ]*)\.so' || true)
             if [ -n "$extra" ]; then echo "unexpected runtime dependencies: $extra"; status=1; fi
           done
           exit $status
@@ -89,7 +89,7 @@ jobs:
           [ -n "$libs" ] || { echo "libdatamunge_c not built"; exit 1; }
           for f in $libs; do
             echo "== $f"; readelf -d "$f" | grep NEEDED
-            if readelf -d "$f" | grep -qE 'NEEDED.*(libstdc\+\+|libc\+\+|libgcc_s)'; then
+            if readelf -d "$f" | grep -qE 'NEEDED.*(libdatamunge_cpp|libstdc\+\+|libc\+\+|libgcc_s)'; then
               echo "libdatamunge_c must not need the C++ runtime"; exit 1
             fi
           done

@@ -31,6 +31,48 @@ datamunge_status datamunge_gis_shape_layer_check_counts(size_t shapes, size_t ro
   return DATAMUNGE_OK;
 }
 
+/** @brief Reject empty or repeated names before checking the number of layer rows. */
+static datamunge_status validate_attribute_names(const datamunge_gis_DbfTable* table) {
+  for (size_t i = 0; i < table->column_count; ++i) {
+    const datamunge_gis_DbfColumn* column = &table->columns[i];
+    if (!column->name_size)
+      return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "DataFrame column names must be non-empty");
+    for (size_t j = 0; j < i; ++j) {
+      const datamunge_gis_DbfColumn* prior = &table->columns[j];
+      if (column->name_size == prior->name_size &&
+          memcmp(column->name, prior->name, column->name_size) == 0)
+        return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "DataFrame::add_column duplicate column: %s", column->name);
+    }
+  }
+  return DATAMUNGE_OK;
+}
+
+datamunge_status datamunge_gis_ShapeLayer_read(datamunge_text path, datamunge_gis_ShapeLayer* out) {
+  if (!out || (path.size && !path.data))
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "ShapeLayer::read: missing path or output");
+  if (!path.data) path = datamunge_text_of("");
+  char* base = NULL;
+  DATAMUNGE_TRY(datamunge_text_dup(datamunge_text_n(path.data, datamunge_gis_shape_layer_base_length(path)), &base));
+  datamunge_gis_ShapeLayer layer = {0};
+  datamunge_status status = datamunge_gis_read_shp(base, &layer.geometry);
+  if (status == DATAMUNGE_OK) status = datamunge_gis_read_dbf(base, &layer.attributes);
+  datamunge_free(base);
+  if (status == DATAMUNGE_OK) status = validate_attribute_names(&layer.attributes);
+  if (status == DATAMUNGE_OK) {
+    if (!layer.attributes.column_count) layer.attributes.rows = 0;
+    status = datamunge_gis_shape_layer_check_counts(layer.geometry.shape_count, layer.attributes.rows, path);
+  }
+  if (status == DATAMUNGE_OK) *out = layer;
+  else datamunge_gis_ShapeLayer_free(&layer);
+  return status;
+}
+
+void datamunge_gis_ShapeLayer_free(datamunge_gis_ShapeLayer* layer) {
+  if (!layer) return;
+  datamunge_gis_ShapefileData_free(&layer->geometry);
+  datamunge_gis_DbfTable_free(&layer->attributes);
+}
+
 /** @brief A ring: first point and length. */
 typedef struct Ring {
   const datamunge_geometry_Point2D* points; /**< First point. */

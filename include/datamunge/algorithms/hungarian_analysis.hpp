@@ -17,9 +17,7 @@ namespace datamunge::algorithms {
 /// std::print("{}\n",dm::algorithms::hungarian(dm::algorithms::assignment_example_costs()).cost); // 9
 /// @endcode
 /// @see hungarian_trace()
-inline std::vector<std::vector<double>> assignment_example_costs() {
-  return {{9, 2, 7}, {6, 4, 3}, {5, 8, 1}};
-}
+std::vector<std::vector<double>> assignment_example_costs();
 /// @brief Construct a deterministic diagonal or all-tied square work-control matrix.
 /// Diagonal costs zero and off-diagonal one give a strict diagonal optimum;
 /// all-tied costs are zero everywhere. These are controlled workloads, not random
@@ -37,17 +35,8 @@ inline std::vector<std::vector<double>> assignment_example_costs() {
 /// std::print("{} {}\n",c[0][0],c[0][1]); // 0 1
 /// @endcode
 /// @see hungarian_run()
-inline std::vector<std::vector<double>>
-assignment_work_costs(std::size_t n, bool all_tied = false, std::size_t max_cells = 1000000) {
-  if (!n)
-    throw std::invalid_argument("assignment work positive size");
-  if (n > std::numeric_limits<std::size_t>::max() / n || (max_cells && n * n > max_cells))
-    throw std::length_error("assignment work complete cell cap");
-  std::vector<std::vector<double>> out(n, std::vector<double>(n, all_tied ? 0. : 1.));
-  for (std::size_t i = 0; i < n; ++i)
-    out[i][i] = 0;
-  return out;
-}
+std::vector<std::vector<double>>
+assignment_work_costs(std::size_t n, bool all_tied = false, std::size_t max_cells = 1000000);
 /// @brief Numerical final-state diagnostics, not an exact optimality certificate.
 /// Long-double accumulation is converted to finite doubles. Negative minimum
 /// slack or nonzero tightness/gap can reflect rounding or an invalid candidate.
@@ -86,50 +75,9 @@ struct AssignmentDiagnostics {
 /// - H. W. Kuhn (1955), The Hungarian method for the assignment problem,
 ///   doi:10.1002/nav.3800020109. Primal-dual diagnostics specialize assignment duality.
 /// @see AssignmentDiagnostics, hungarian_run()
-inline AssignmentDiagnostics assignment_diagnostics(
+AssignmentDiagnostics assignment_diagnostics(
     const std::vector<std::vector<double>>& costs,
-    const AssignmentRun&                    run) {
-  const auto n = costs.size();
-  if (!n || run.row_potentials.size() != n || run.column_potentials.size() != n ||
-      run.result.assignment.size() != n || !std::isfinite(run.result.cost))
-    throw std::invalid_argument("assignment diagnostic shape/domain");
-  std::vector<unsigned char> seen(n, 0);
-  for (std::size_t i = 0; i < n; ++i) {
-    if (costs[i].size() != n || !std::isfinite(run.row_potentials[i]) ||
-        !std::isfinite(run.column_potentials[i]))
-      throw std::invalid_argument("assignment diagnostic shape/domain");
-    const auto j = run.result.assignment[i];
-    if (j >= n || seen[j])
-      throw std::invalid_argument("assignment diagnostic permutation");
-    seen[j] = 1;
-    for (double c : costs[i])
-      if (!std::isfinite(c))
-        throw std::invalid_argument("assignment diagnostic finite costs");
-  }
-  long double primal = 0, dual = 0, minimum = std::numeric_limits<long double>::infinity(),
-              residual = 0;
-  for (std::size_t i = 0; i < n; ++i) {
-    primal += static_cast<long double>(costs[i][run.result.assignment[i]]);
-    dual += static_cast<long double>(run.row_potentials[i]) + run.column_potentials[i];
-    for (std::size_t j = 0; j < n; ++j) {
-      const long double slack =
-          static_cast<long double>(costs[i][j]) - run.row_potentials[i] - run.column_potentials[j];
-      minimum = std::min(minimum, slack);
-      if (j == run.result.assignment[i])
-        residual = std::max(residual, std::abs(slack));
-    }
-  }
-  AssignmentDiagnostics out{
-      static_cast<double>(primal),
-      static_cast<double>(dual),
-      static_cast<double>(primal - dual),
-      static_cast<double>(minimum),
-      static_cast<double>(residual)};
-  for (double x : {out.primal, out.dual, out.gap, out.minimum_slack, out.maximum_matched_residual})
-    if (!std::isfinite(x))
-      throw std::overflow_error("assignment diagnostic range");
-  return out;
-}
+    const AssignmentRun&                    run);
 /// @brief Draw the supplied final matching with selected costs and computed potentials.
 /// Native boxes/edges use actual supplied costs and computed row/column potentials;
 /// Task boxes are reordered to align matched pairs; no matching is recomputed. Complete validation precedes layout. Edges are
@@ -149,26 +97,8 @@ inline AssignmentDiagnostics assignment_diagnostics(
 /// std::print("{}\n",d.to_svg().empty()); // false
 /// @endcode
 /// @see assignment_diagnostics(), hungarian_trace()
-inline graphics::Diagram assignment_diagram(
+graphics::Diagram assignment_diagram(
     const std::vector<std::vector<double>>& costs,
     const AssignmentRun&                    run,
-    std::size_t                             max_rows = 8) {
-  if (max_rows && costs.size() > max_rows)
-    throw std::length_error("assignment display row cap");
-  (void)assignment_diagnostics(costs, run);
-  graphics::Diagram d;
-  const auto        n = costs.size();
-
-  for (std::size_t i = 0; i < n; ++i) {
-    const double y = -4. * static_cast<double>(i);
-    d.node(std::format("w{}", i), {0, y}, std::format("W{}\nu={:g}", i, run.row_potentials[i]));
-    const auto j = run.result.assignment[i];
-    d.node(std::format("t{}", j), {12, y}, std::format("T{}\nv={:g}", j, run.column_potentials[j]));
-  }
-  for (std::size_t i = 0; i < n; ++i) {
-    const auto j = run.result.assignment[i];
-    d.edge(std::format("w{}", i), std::format("t{}", j), std::format("cost {:g}", costs[i][j]));
-  }
-  return d;
-}
+    std::size_t                             max_rows = 8);
 } // namespace datamunge::algorithms

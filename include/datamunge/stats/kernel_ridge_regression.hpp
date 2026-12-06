@@ -8,8 +8,11 @@
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/stats/formula.hpp>
 #include <iosfwd>
+#include <memory>
 #include <string>
 #include <vector>
+struct datamunge_stats_KernelRidgeRegression;
+
 namespace datamunge::stats {
 /// @brief Kernel, penalty, training metric and finite candidate grids for KRR.
 /// Lambda multiplies the RKHS penalty beside a sum of squared errors, not their
@@ -555,31 +558,18 @@ class KernelRidgeRegression {
   /// @throws std::invalid_argument Invalid options/design/finite values.
   /// @throws std::runtime_error No eligible candidate or numerical failure.
   void fit(const dstruct::DataFrame& data);
-  /// @brief Evaluate the configured PSD kernel in standardized design coordinates.
-  /// @param a First coordinate vector.
-  /// @param b Equal-width second coordinate vector.
-  /// @param gamma Positive kernel scale, ignored by linear.
-  /// @return Finite kernel value.
-  /// @throws std::runtime_error Kernel arithmetic overflows.
-  double kernel_scalar(const std::vector<double>& a, const std::vector<double>& b, double gamma)
-      const;
-  /// @brief Evaluate and optionally center kernels against every fitting row.
-  /// @param query_std Standardized query coordinates.
-  /// @return Owned kernel row on the fitted centered/raw convention.
-  /// @throws std::runtime_error Unrepresentable kernel value.
-  std::vector<double> kernel_vector(const std::vector<double>& query_std) const;
-  /// @brief Evaluate query rows on the frozen Formula design.
+  /// @brief Evaluates query rows in the frozen formula's raw design units.
   /// @param newdata Matching frame, possibly empty or with null/nonfinite rows.
-  /// @return Owned m-by-p standardized design, with NaN rows when invalid.
-  linalg::DenseMatrix<double>  query_design(const dstruct::DataFrame& newdata) const;
+  /// @return Owned query design with NaN rows for invalid queries.
+  linalg::DenseMatrix<double> query_design(const dstruct::DataFrame& newdata) const;
+
+  std::shared_ptr<const datamunge_stats_KernelRidgeRegression> model_; ///< Immutable native fit, shared by copies.
   Formula                      formula_;         ///< Frozen formula text.
   DesignInfo                   design_;          ///< Fitted predictor levels and expanded schema.
   KernelRidgeRegressionOptions options_;         ///< Validated fitting controls.
   std::vector<std::string>     predictor_names_; ///< Expanded predictor labels.
   std::vector<double>          feature_mean_;    ///< Training design offsets.
   std::vector<double>          feature_scale_;   ///< Training population-SD divisors.
-  std::vector<double>          feature_min_;     ///< Retained raw design minima.
-  std::vector<double>          feature_max_;     ///< Retained raw design maxima.
   linalg::DenseMatrix<double>  training_X_std_;  ///< Frozen standardized fitting design.
   std::vector<double>          training_y_;      ///< Retained responses.
   std::vector<std::size_t>     kept_rows_;       ///< Original complete-row indices.
@@ -594,19 +584,10 @@ class KernelRidgeRegression {
   std::vector<double>         cv_mse_;                     ///< Associated conditional-LOO losses.
   std::vector<double>         fitted_;                     ///< Fixed-metric deletion predictions.
   std::vector<double>         training_predictions_;       ///< Full-fit resubstitution predictions.
-  std::vector<double>         leverage_;                   ///< Full smoother diagonal.
   std::size_t                 observations_{0};            ///< Complete row count.
   linalg::DenseMatrix<double> gram_;                       ///< Selected raw kernel Gram.
   linalg::DenseMatrix<double> centered_gram_;              ///< Optional doubly centered Gram.
-  linalg::DenseMatrix<double> vectors_;      ///< Center-projected orthogonal kernel eigenvectors.
-  std::vector<double>         eigenvalues_;  ///< Nonnegative numerical kernel spectrum.
-  std::vector<double>         projections_;  ///< Response projections on selected eigenvectors.
-  std::vector<double>         kernel_means_; ///< Raw Gram column means (zero without intercept).
-  double             kernel_grand_mean_{0};  ///< Raw Gram grand mean (zero without intercept).
   double             intercept_{0};          ///< Equivalent raw-kernel intercept.
-  std::size_t        rank_{0};           ///< Relative-threshold kernel rank, excluding intercept.
-  double             rank_tolerance_{0}; ///< Relative numerical spectral cutoff.
-  dstruct::DataFrame candidates_;        ///< Every internal grid evaluation.
 };
 /// @brief Complete-case, fold-refitted validation for explicitly fixed KRR candidates.
 /// Each fold fits its own Formula schema, predictor offsets/scales, response offset

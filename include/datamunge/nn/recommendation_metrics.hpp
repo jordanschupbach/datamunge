@@ -12,6 +12,8 @@
 #include <stdexcept>
 #include <vector>
 
+#include "datamunge/base/bridge.hpp"
+#include "datamunge/nn/recommendation_metrics.h"
 #include "datamunge/nn/tensor.hpp"
 
 namespace datamunge::nn {
@@ -66,10 +68,11 @@ inline RecommendationMetrics recommendation_metrics(
   if (!scores.defined() || !relevance.defined() || !seen.defined() ||
       (scores.dtype() != DType::Float32 && scores.dtype() != DType::Float64) ||
       scores.shape().size() != 2 || scores.size(0) <= 0 || scores.size(1) <= 0 ||
-      scores.shape() != relevance.shape() || scores.shape() != seen.shape() ||
-      cutoffs.empty() || *std::min_element(cutoffs.begin(), cutoffs.end()) <= 0) {
+      scores.shape() != relevance.shape() || scores.shape() != seen.shape()) {
     throw std::invalid_argument("recommendation_metrics: invalid shapes or cutoffs");
   }
+  std::int64_t max_k;
+  base::check(datamunge_nn_recommendation_max_cutoff(cutoffs.data(), cutoffs.size(), &max_k));
   for (const auto* input : {&scores, &relevance, &seen}) {
     if (input->device().backend != compute::Backend::CPU) {
       throw std::invalid_argument("recommendation_metrics: expected CPU tensors");
@@ -77,72 +80,18 @@ inline RecommendationMetrics recommendation_metrics(
   }
 
   const auto users = scores.size(0), items = scores.size(1);
-  const std::int64_t max_k = *std::max_element(cutoffs.begin(), cutoffs.end());
   const auto cutoff_count = static_cast<std::int64_t>(cutoffs.size());
-  const auto score = scores.to_vector<double>();
-  const auto grade = relevance.to_vector<double>();
-  const auto mask = seen.to_vector<double>();
-  auto ranked = full({users, max_k}, -1, DType::Int64);
-  auto per_user = full({users, cutoff_count, 3}, std::numeric_limits<double>::quiet_NaN(), DType::Float64);
-  auto averages = zeros({cutoff_count, 3}, DType::Float64);
-  auto* ranked_ids = ranked.data_ptr<std::int64_t>();
-  auto* metric = per_user.data_ptr<double>();
-  auto* average = averages.data_ptr<double>();
-  std::int64_t eligible_users = 0;
-
-  for (std::int64_t user = 0; user < users; ++user) {
-    const auto offset = user * items;
-    std::vector<std::int64_t> order;
-    std::vector<double> ideal;
-    for (std::int64_t item = 0; item < items; ++item) {
-      const auto i = offset + item;
-      if (!std::isfinite(score[i]) || !std::isfinite(mask[i]) ||
-          !(grade[i] >= 0 && grade[i] <= 30 && grade[i] == std::floor(grade[i]))) {
-        throw std::invalid_argument("recommendation_metrics: invalid score, grade or mask");
-      }
-      if (mask[i] == 0) {
-        order.push_back(item);
-        ideal.push_back(grade[i]);
-      }
-    }
-    const auto depth = std::min<std::int64_t>(max_k, order.size());
-    std::partial_sort(order.begin(), order.begin() + depth, order.end(), [&](auto a, auto b) {
-      return score[offset + a] == score[offset + b] ? a < b : score[offset + a] > score[offset + b];
-    });
-    std::copy_n(order.begin(), depth, ranked_ids + user * max_k);
-    if (ideal.empty() || *std::max_element(ideal.begin(), ideal.end()) == 0) {
-      continue;
-    }
-    ++eligible_users;
-    std::partial_sort(ideal.begin(), ideal.begin() + depth, ideal.end(), std::greater<>());
-    double dcg = 0.0, idcg = 0.0, reciprocal = 0.0;
-    std::vector<std::array<double, 3>> prefix;
-    prefix.reserve(depth);
-    for (std::int64_t rank = 0; rank < depth; ++rank) {
-      const double g = grade[offset + order[rank]];
-      const double discount = std::log2(rank + 2.0);
-      if (g > 0 && reciprocal == 0) {
-        reciprocal = 1.0 / (rank + 1.0);
-      }
-      dcg += (std::exp2(g) - 1.0) / discount;
-      idcg += (std::exp2(ideal[rank]) - 1.0) / discount;
-      prefix.push_back({reciprocal > 0 ? 1.0 : 0.0, dcg / idcg, reciprocal});
-    }
-    for (std::int64_t k = 0; k < cutoff_count; ++k) {
-      const auto& at_k = prefix[std::min<std::int64_t>(depth, cutoffs[k]) - 1];
-      for (std::int64_t m = 0; m < 3; ++m) {
-        metric[(user * cutoff_count + k) * 3 + m] = at_k[m];
-        average[k * 3 + m] += at_k[m];
-      }
-    }
-  }
-  if (eligible_users == 0) {
-    throw std::invalid_argument("recommendation_metrics: no eligible user has a positive grade");
-  }
-  for (std::int64_t i = 0; i < cutoff_count * 3; ++i) {
-    average[i] /= eligible_users;
-  }
-  return {ranked, per_user, averages, eligible_users};
+  const Tensor score = scores.detach().to(DType::Float64).contiguous();
+  const Tensor grade = relevance.detach().to(DType::Float64).contiguous();
+  const Tensor mask = seen.detach().to(DType::Float64).contiguous();
+  RecommendationMetrics out{
+      empty({users, max_k}, DType::Int64), empty({users, cutoff_count, 3}, DType::Float64),
+      empty({cutoff_count, 3}, DType::Float64), 0};
+  base::check(datamunge_nn_recommendation_metrics(
+      score.data_ptr<double>(), grade.data_ptr<double>(), mask.data_ptr<double>(), users, items,
+      cutoffs.data(), cutoffs.size(), out.ranked.data_ptr<std::int64_t>(), out.per_user.data_ptr<double>(),
+      out.averages.data_ptr<double>(), &out.eligible_users));
+  return out;
 }
 
 } // namespace datamunge::nn

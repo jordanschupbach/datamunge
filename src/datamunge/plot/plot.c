@@ -2,6 +2,8 @@
  *  @brief Plot scenes in C: settings, colour parsing, the C-owned plot and its builder/view,
  *         the R-style verbs and the palettes (plot.h).
  */
+#include "../base/order_statistic.h"
+
 #include <datamunge/plot/plot.h>
 
 #include <datamunge/base/alloc.h>
@@ -568,31 +570,6 @@ static void* alloc_n(size_t n, size_t size) {
   return datamunge_alloc(n * size);
 }
 
-/* Ascending stable merge sort of doubles by `<` (ties keep their order). */
-static void merge_sort_rec(double* a, double* tmp, size_t n) {
-  if (n < 2) return;
-  if (n <= 16) {
-    for (size_t i = 1; i < n; ++i) {
-      const double v = a[i];
-      size_t j = i;
-      while (j > 0 && v < a[j - 1]) {
-        a[j] = a[j - 1];
-        --j;
-      }
-      a[j] = v;
-    }
-    return;
-  }
-  const size_t h = n / 2;
-  merge_sort_rec(a, tmp, h);
-  merge_sort_rec(a + h, tmp, n - h);
-  size_t i = 0, j = h, k = 0;
-  while (i < h && j < n) tmp[k++] = a[j] < a[i] ? a[j++] : a[i++];
-  while (i < h) tmp[k++] = a[i++];
-  while (j < n) tmp[k++] = a[j++];
-  memcpy(a, tmp, n * sizeof *a);
-}
-
 static datamunge_status sorted_copy(const double* data, ptrdiff_t stride, size_t n, double** out) {
   double* a = (double*)alloc_n(n, sizeof *a);
   double* tmp = (double*)alloc_n(n, sizeof *tmp);
@@ -602,7 +579,7 @@ static datamunge_status sorted_copy(const double* data, ptrdiff_t stride, size_t
     return no_memory();
   }
   for (size_t i = 0; i < n; ++i) a[i] = data[(ptrdiff_t)i * stride];
-  merge_sort_rec(a, tmp, n);
+  datamunge_sort_ordered_f64(a, tmp, n);
   datamunge_free(tmp);
   *out = a;
   return DATAMUNGE_OK;
@@ -987,18 +964,19 @@ datamunge_status datamunge_plot_plot(datamunge_plot_PlotBuilder* p, const double
   return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "RPlot::plot: type must be one of \"p\", \"l\", \"b\"");
 }
 
-datamunge_status datamunge_plot_hist(datamunge_plot_PlotBuilder* p, const double* data, size_t n, size_t bins,
-                                     datamunge_text label, datamunge_plot_RGB color) {
+datamunge_status datamunge_plot_hist_layer(datamunge_plot_PlotBuilder* p, const double* data, size_t n, size_t bins,
+    datamunge_text label, datamunge_plot_RGB color) {
   if (n == 0) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "RPlot::hist: data must not be empty");
   if (bins == 0) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "RPlot::hist: bins must be positive");
-  for (size_t i = 0; i < n; ++i) {
-    if (!isfinite(data[i])) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "RPlot::hist: data must be finite");
-  }
+  if (!p || !data) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "RPlot::hist: missing plot or data");
   /* std::min_element / std::max_element: the first extreme element. */
   double lo = data[0], hi = data[0];
+  if (!isfinite(lo)) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "RPlot::hist: data must be finite");
   for (size_t i = 1; i < n; ++i) {
-    if (data[i] < lo) lo = data[i];
-    if (hi < data[i]) hi = data[i];
+    const double value = data[i];
+    if (!isfinite(value)) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "RPlot::hist: data must be finite");
+    if (value < lo) lo = value;
+    if (hi < value) hi = value;
   }
   if (hi <= lo) hi = lo + 1.0;
   const double bin_width = (hi - lo) / (double)bins;
@@ -1028,13 +1006,18 @@ datamunge_status datamunge_plot_hist(datamunge_plot_PlotBuilder* p, const double
   s.label = label;
   s.color = color;
   s.bar_width = bin_width;
-  datamunge_status st = add(p, &s);
+  const datamunge_status st = add(p, &s);
   datamunge_free(counts);
   datamunge_free(centers);
-  if (st == DATAMUNGE_OK) st = datamunge_plot_set_text(p, DATAMUNGE_PLOT_TITLE, datamunge_text_of("Histogram"));
-  if (st == DATAMUNGE_OK) st = datamunge_plot_set_text(p, DATAMUNGE_PLOT_X_LABEL, datamunge_text_of("x"));
-  if (st == DATAMUNGE_OK) st = datamunge_plot_set_text(p, DATAMUNGE_PLOT_Y_LABEL, datamunge_text_of("Frequency"));
   return st;
+}
+
+datamunge_status datamunge_plot_hist(datamunge_plot_PlotBuilder* p, const double* data, size_t n, size_t bins,
+    datamunge_text label, datamunge_plot_RGB color) {
+  DATAMUNGE_TRY(datamunge_plot_hist_layer(p, data, n, bins, label, color));
+  DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_TITLE, datamunge_text_of("Histogram")));
+  DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_X_LABEL, datamunge_text_of("x")));
+  return datamunge_plot_set_text(p, DATAMUNGE_PLOT_Y_LABEL, datamunge_text_of("Frequency"));
 }
 
 datamunge_status datamunge_plot_barplot(datamunge_plot_PlotBuilder* p, const double* heights, size_t n,

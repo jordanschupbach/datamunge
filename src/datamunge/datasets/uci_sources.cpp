@@ -5,41 +5,23 @@
 
 #include <datamunge/datasets/datasets.hpp>
 
-#include <algorithm>
-#include <array>
-#include <charconv>
 #include <vector>
 
 namespace datamunge::datasets::detail {
-namespace {
 
-/// @brief Pinned and licensed snapshots from data-raw/datasets/uci_catalog.tsv.
-constexpr auto kSources = std::to_array<UciSource>({
-#include "uci_catalog.inc"
-});
-
-} // namespace
-
-std::span<const UciSource> uci_sources() { return kSources; }
+std::span<const UciSource> uci_sources() {
+  std::size_t count;
+  const auto* sources = datamunge_datasets_uci_sources(&count);
+  return {sources, count};
+}
 
 const UciSource* find_uci(std::string_view name) {
-  if (!name.starts_with("uci_")) return nullptr;
-  name.remove_prefix(4);
-  unsigned id{};
-  const auto [end, error] = std::from_chars(name.data(), name.data() + name.size(), id);
-  if (error == std::errc{} && end == name.data() + name.size()) {
-    const auto found = std::ranges::lower_bound(kSources, id, {}, &UciSource::id);
-    return found != kSources.end() && found->id == id ? &*found : nullptr;
-  }
-  const auto found = std::ranges::find(kSources, name, &UciSource::slug);
-  return found == kSources.end() ? nullptr : &*found;
+  return datamunge_datasets_find_uci(datamunge_text_n(name.data(), name.size()));
 }
 
-std::string uci_name(const UciSource& source) { return "uci_" + std::to_string(source.id); }
+std::string uci_name(const UciSource& source) { return source.name; }
 
-std::string uci_url(const UciSource& source) {
-  return "https://archive.ics.uci.edu/static/public/" + std::to_string(source.id) + "/data.csv";
-}
+std::string uci_url(const UciSource& source) { return source.url; }
 
 } // namespace datamunge::datasets::detail
 
@@ -50,7 +32,7 @@ dstruct::DataFrame uci_catalog() {
   std::vector<double> rows, columns, bytes;
   for (const auto& source : detail::uci_sources()) {
     names.push_back(detail::uci_name(source));
-    aliases.push_back("uci_" + std::string(source.slug));
+    aliases.emplace_back(source.alias);
     titles.emplace_back(source.title);
     rows.push_back(static_cast<double>(source.rows));
     columns.push_back(static_cast<double>(source.columns));

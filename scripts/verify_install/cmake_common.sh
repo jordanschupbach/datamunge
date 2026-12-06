@@ -19,8 +19,8 @@ cmake_source_install() {
 
 expect_unbundled() { # expect_unbundled <installed library>
   [[ "$VERIFY_MODE" == bundled ]] || return 0
-  if ldd "$1" | grep -q "libdatamunge\.so"; then die "bundled library still links libdatamunge.so"; fi
-  log "bundled library has no libdatamunge.so dependency"
+  if ldd "$1" | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled library still links a datamunge shared library"; fi
+  log "bundled library has no datamunge shared library dependency"
 }
 
 registry_check() {

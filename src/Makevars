@@ -1,35 +1,49 @@
 # R's normal build rules compile the core library and the generated rosetta wrapper parts.
 CXX_STD = CXX23
 ifeq ($(DATAMUNGE_USE_SYSTEM_LIB),1)
-SOURCES = $(wildcard datamunge_r_wrap*.cpp)
 PKG_CPPFLAGS = $(shell pkg-config --cflags datamunge)
 PKG_LIBS = $(shell pkg-config --libs datamunge) -Wl,-rpath,$(shell pkg-config --variable=libdir datamunge)
 else
 # Same core source set as the Python extension (every file under src/datamunge).
 # The dataset preparation adapters need the optional native data assets (nlohmann_json; HDF5 for depth/style).
-SOURCES = $(sort $(shell find datamunge -name '*.cpp' -not -path '*/datasets/preparation/*')) $(wildcard datamunge_r_wrap*.cpp)
+CORE_SOURCES = $(sort $(shell find datamunge -name '*.cpp' -not -path '*/datasets/preparation/*'))
 # The C core (plans/c-port.md), compiled with R's C compiler and flags. Its objects are
 # named x_c.o: a ported unit has both x.c and x.cpp, which R's default rules would both
 # compile to x.o.
 C_SOURCES = $(sort $(shell find datamunge -name '*.c'))
 PKG_CPPFLAGS = -Iinclude -I../include
-PKG_LIBS = -pthread
+PKG_LIBS = @datamunge-core.rsp -pthread
 ifeq ($(shell uname -s),Darwin)
 PKG_CPPFLAGS += -DDATAMUNGE_HAVE_CBLAS=1 -DDATAMUNGE_HAVE_LAPACK=1 -DACCELERATE_NEW_LAPACK=1
 PKG_LIBS += -framework Accelerate
 endif
 endif
-OBJECTS = $(SOURCES:.cpp=.o) $(C_SOURCES:.c=_c.o)
+WRAPPER_SOURCES = $(wildcard datamunge_r_wrap*.cpp)
+OBJECTS = $(WRAPPER_SOURCES:.cpp=.o)
+CORE_OBJECTS = $(CORE_SOURCES:.cpp=.o) $(C_SOURCES:.c=_c.o)
 # Keep the source-built R kernel's predicate arithmetic identical to CMake.
-$(filter datamunge/cad/%.o,$(OBJECTS)): PKG_CXXFLAGS += -ffp-contract=off
+$(filter datamunge/cad/%.o,$(CORE_OBJECTS)): PKG_CXXFLAGS += -ffp-contract=off
 all: $(SHLIB)
+
+ifneq ($(DATAMUNGE_USE_SYSTEM_LIB),1)
+# R's default link recipe repeats OBJECTS three times in one shell command.
+# List the core objects once in a response file to keep that command short.
+$(SHLIB): datamunge-core.rsp
+datamunge-core.rsp: $(CORE_OBJECTS) Makevars
+	printf '%s\n' $(CORE_OBJECTS) > $@
+
+.PHONY: clean-datamunge-core
+shlib-clean: clean-datamunge-core
+clean-datamunge-core:
+	$(RM) $(CORE_OBJECTS) datamunge-core.rsp
+endif
 
 # Headers can affect every translation unit, including the generated wrapper.
 HEADERS := $(shell find $(wildcard include ../include) datamunge -type f \( -name '*.hpp' -o -name '*.h' \))
-$(OBJECTS): $(HEADERS)
+$(OBJECTS) $(CORE_OBJECTS): $(HEADERS)
 
 # Explicit rules: make's implicit .c rule would otherwise also match x.o when x.c exists.
-$(SOURCES:.cpp=.o): %.o: %.cpp
+$(OBJECTS) $(CORE_SOURCES:.cpp=.o): %.o: %.cpp
 	$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -c $< -o $@
 %_c.o: %.c
 	$(CC) $(ALL_CPPFLAGS) $(ALL_CFLAGS) -c $< -o $@

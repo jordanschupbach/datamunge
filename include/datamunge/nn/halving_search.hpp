@@ -3,6 +3,9 @@
 /// @file halving_search.hpp
 /// @brief Resource allocation for synchronous and asynchronous model search.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/halving_search.h>
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -12,6 +15,30 @@
 #include <vector>
 
 namespace datamunge::nn {
+
+namespace detail {
+
+/// @brief Holds the C++ callbacks during one synchronous native search.
+struct HalvingSearchCallbacks {
+  const std::function<int(int)>& start;
+  const std::function<double(int,int,int,double)>& advance;
+  const std::function<double(int,int)>* duration;
+
+  static datamunge_status start_trial(void* user, int position, int* id) noexcept {
+    return base::guard([&] { *id = static_cast<HalvingSearchCallbacks*>(user)->start(position); });
+  }
+
+  static datamunge_status advance_trial(void* user, int id, int resource, int bracket,
+                                        double time, double* loss) noexcept {
+    return base::guard([&] { *loss = static_cast<HalvingSearchCallbacks*>(user)->advance(id, resource, bracket, time); });
+  }
+
+  static datamunge_status trial_duration(void* user, int id, int additional, double* elapsed) noexcept {
+    return base::guard([&] { *elapsed = (*static_cast<HalvingSearchCallbacks*>(user)->duration)(id, additional); });
+  }
+};
+
+}  // namespace detail
 
 /// @brief Allocate resources across three Hyperband brackets with budgets 1, 2 and 4.
 /// @param start Callback taking a zero-based candidate position and returning a unique trial ID.
@@ -27,24 +54,9 @@ namespace datamunge::nn {
 /// @see asha_search()
 inline void hyperband_search(const std::function<int(int)>& start,
                              const std::function<double(int,int,int,double)>& advance) {
-  int cursor=0;
-  for (int bracket=2;bracket>=0;--bracket) {
-    const int count=(3*(1<<bracket)+bracket)/(bracket+1);
-    std::vector<int> active;
-    for (int i=0;i<count;++i) active.push_back(start(cursor++));
-    for (int rung=0;rung<=bracket;++rung) {
-      std::vector<std::pair<double,int>> ranked;
-      const int resource=4>>(bracket-rung);
-      for (int id:active) {
-        const auto loss=advance(id,resource,bracket,-1);
-        if (!std::isfinite(loss)) throw std::invalid_argument("Nonfinite trial score");
-        ranked.emplace_back(loss,id);
-      }
-      std::sort(ranked.begin(),ranked.end());
-      active.clear();
-      for (std::size_t i=0;i<ranked.size()/2;++i) active.push_back(ranked[i].second);
-    }
-  }
+  using Callbacks = detail::HalvingSearchCallbacks;
+  Callbacks callbacks{start, advance, nullptr};
+  base::check(datamunge_nn_hyperband_search(Callbacks::start_trial, Callbacks::advance_trial, &callbacks));
 }
 
 /// @brief Simulate asynchronous successive halving with two logical workers.
@@ -67,54 +79,10 @@ inline void hyperband_search(const std::function<int(int)>& start,
 inline void asha_search(int starts,const std::function<int(int)>& start,
     const std::function<double(int,int,int,double)>& advance,
     const std::function<double(int,int)>& duration) {
-  if (starts<0) throw std::invalid_argument("Negative ASHA trial budget");
-  /// @brief A dispatched tranche on one logical worker.
-  struct Job {
-    int id=-1; ///< Trial ID or -1 for idle.
-    int resource=0; ///< Cumulative resource upon completion.
-    double finish=0; ///< Virtual completion timestamp.
-  };
-  std::array<Job,2> workers;
-  std::array<std::vector<std::pair<double,int>>,2> rungs;
-  std::array<std::vector<int>,2> promoted;
-  double time=0;
-  int cursor=0;
-  /// Schedule a tranche on one worker at the current virtual time.
-  const auto schedule=[&](Job& worker,int id,int resource,int additional) {
-    const auto elapsed=duration(id,additional);
-    if (!(elapsed>0) || !std::isfinite(time+elapsed))
-      throw std::invalid_argument("Invalid ASHA duration");
-    worker={id,resource,time+elapsed};
-  };
-  /// Choose an available promotion or dispatch a fresh trial.
-  const auto dispatch=[&](Job& worker) {
-    for (int rung=1;rung>=0;--rung) {
-      auto ranked=rungs[rung];
-      std::sort(ranked.begin(),ranked.end());
-      for (std::size_t i=0;i<ranked.size()/2;++i) {
-        const int id=ranked[i].second;
-        if (std::find(promoted[rung].begin(),promoted[rung].end(),id)!=promoted[rung].end()) continue;
-        promoted[rung].push_back(id);
-        schedule(worker,id,2<<rung,1<<rung);
-        return;
-      }
-    }
-    if (cursor<starts) schedule(worker,start(cursor++),1,1);
-  };
-  for (auto& worker:workers) dispatch(worker);
-  while (true) {
-    int next=-1;
-    for (int i=0;i<2;++i)
-      if (workers[i].id>=0 && (next<0 || workers[i].finish<workers[next].finish)) next=i;
-    if (next<0) break;
-    const auto job=workers[next];
-    workers[next]={};
-    time=job.finish;
-    const auto loss=advance(job.id,job.resource,0,time);
-    if (!std::isfinite(loss)) throw std::invalid_argument("Nonfinite trial score");
-    if (job.resource<4) rungs[job.resource-1].emplace_back(loss,job.id);
-    for (auto& worker:workers) if (worker.id<0) dispatch(worker);
-  }
+  using Callbacks = detail::HalvingSearchCallbacks;
+  Callbacks callbacks{start, advance, &duration};
+  base::check(datamunge_nn_asha_search(starts, Callbacks::start_trial, Callbacks::advance_trial,
+                                     Callbacks::trial_duration, &callbacks));
 }
 
 }  // namespace datamunge::nn

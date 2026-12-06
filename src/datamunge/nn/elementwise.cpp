@@ -1,21 +1,18 @@
 // Elementwise ops: arithmetic, unary math, activations, comparisons, where.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/elementwise.h>
+
 #include <algorithm>
 #include <cmath>
-#include <limits>
 #include <vector>
 
 #include "detail.hpp"
 #include "device_ops.hpp"
-#include "vector_math.hpp"
 
 namespace datamunge::nn {
 
 using detail::as_dtype;
-using detail::dispatch;
-using detail::dispatch_float;
-using detail::nograd;
-using detail::Tag;
 
 namespace {
 
@@ -29,128 +26,107 @@ DType arithmetic_dtype(DType a, DType b) {
   return t == DType::Bool ? DType::Int64 : t;
 }
 
-/// Runs `f(Tag<T>)` with recording off.
-template <typename F>
-Tensor compute(DType dtype, F&& f) {
+/// @brief Whether one address supplies every value of a nonempty input.
+bool scalar_storage(const Tensor& tensor) {
+  return tensor.numel() == 1 ||
+      std::all_of(tensor.strides().begin(), tensor.strides().end(), [](auto stride) { return stride == 0; });
+}
+
+/// @brief Borrow the geometry needed to broadcast a host operand.
+datamunge_nn_TensorLayout operand_layout(const Tensor& tensor) {
+  return {tensor.shape().data(), tensor.strides().data(), tensor.shape().size(),
+          tensor.offset(), tensor.impl()->storage->bytes.size(),
+          static_cast<datamunge_nn_DType>(tensor.dtype())};
+}
+
+/// @brief Allocate the result and dispatch arithmetic over its broadcast shape.
+Tensor binary_kernel(const Tensor& a, const Tensor& b, DType dtype, datamunge_nn_BinaryOp operation) {
   NoGradGuard guard;
-  return dispatch(dtype, std::forward<F>(f));
+  const Shape shape = broadcast_shapes(a.shape(), b.shape());
+  Tensor out = empty(shape, operation >= DATAMUNGE_NN_EQUAL ? DType::Bool : dtype);
+  const auto* left = a.impl()->storage->bytes.host_data();
+  const auto* right = b.impl()->storage->bytes.host_data();
+  auto& storage = *out.impl()->storage;
+  auto* target = storage.bytes.host_data();
+  const auto count = out.numel();
+  if (!count)
+    return out;
+  const bool dense_a = a.shape() == shape && a.is_contiguous();
+  const bool dense_b = b.shape() == shape && b.is_contiguous();
+  if ((dense_a && (dense_b || scalar_storage(b))) || (dense_b && scalar_storage(a))) {
+    const auto width = dtype_size(dtype);
+    const auto status = datamunge_nn_binary_packed(
+        left + a.offset() * width, right + b.offset() * width, target, count, static_cast<int>(dtype),
+        !dense_a, !dense_b, operation);
+    if (status != DATAMUNGE_OK)
+      base::check(status);
+  } else {
+    const auto status = datamunge_nn_binary_view(
+        left, operand_layout(a), right, operand_layout(b), target, storage.nbytes,
+        shape.data(), shape.size(), operation);
+    if (status != DATAMUNGE_OK)
+      base::check(status);
+  }
+  return out;
 }
 
-template <typename F>
-Tensor compute_float(DType dtype, const char* what, F&& f) {
+/// @brief Allocate a result and dispatch a native unary kernel.
+Tensor unary_kernel(const Tensor& x, DType dtype, datamunge_nn_UnaryOp operation) {
   NoGradGuard guard;
-  return dispatch_float(dtype, what, std::forward<F>(f));
-}
-
-/// Elementwise binary map of two tensors already converted to dtype T.
-/// map_* only reads input storage and creates a fresh output under compute's
-/// NoGradGuard; detached TensorImpl copies serve no purpose in these kernels.
-template <typename Op>
-Tensor binary_kernel(const Tensor& a, const Tensor& b, DType dtype, Op op) {
-  return compute(dtype, [&](auto tag) -> Tensor {
-    using T = typename decltype(tag)::type;
-    if constexpr (std::is_same<T, bool>::value) {
-      throw std::logic_error("nn: bool arithmetic kernel");
-    } else {
-      return detail::map_binary<T, T>(a, b, dtype, [&](T x, T y) { return static_cast<T>(op(x, y)); });
-    }
-  });
-}
-
-/// Elementwise unary map; x already has dtype `dtype`.
-template <typename Op>
-Tensor unary_kernel(const Tensor& x, DType dtype, Op op) {
-  return compute(dtype, [&](auto tag) -> Tensor {
-    using T = typename decltype(tag)::type;
-    return detail::map_unary<T, T>(x, dtype, [&](T v) { return static_cast<T>(op(v)); });
-  });
-}
-
-/// Float-only unary map: converts x to float first (recorded).
-template <typename Op>
-std::pair<Tensor, Tensor> float_unary(const Tensor& x, const char* what, Op op) {
-  Tensor xf  = as_dtype(x, to_floating(x.dtype()));
-  Tensor out = compute_float(xf.dtype(), what, [&](auto tag) -> Tensor {
-    using T = typename decltype(tag)::type;
-    return detail::map_unary<T, T>(xf, xf.dtype(), [&](T v) { return static_cast<T>(op(v)); });
-  });
-  return {xf, out};
-}
-
-// Keep generic strided/tiny inputs on the scalar map. Packed larger inputs
-// can use a platform vector function without allocating an extra tensor.
-template<typename Scalar, typename Vector>
-std::pair<Tensor, Tensor>
-vector_float_unary(const Tensor& x, const char* what, Scalar scalar_fn, Vector vector_fn) {
-  Tensor xf  = as_dtype(x, to_floating(x.dtype()));
-  Tensor out = compute_float(xf.dtype(), what, [&](auto tag) -> Tensor {
-    using T = typename decltype(tag)::type;
-    if (!xf.is_contiguous() || xf.numel() < 32)
-      return detail::map_unary<T, T>(xf, xf.dtype(), scalar_fn);
-    Tensor   result = empty(xf.shape(), xf.dtype());
-    const T* source = xf.data_ptr<T>();
-    T*       dest   = result.data_ptr<T>();
-    parallel_for(0, xf.numel(), detail::kParallelGrain, [&](std::int64_t lo, std::int64_t hi) {
-      vector_fn(source + lo, dest + lo, hi - lo);
-    });
-    return result;
-  });
-  return {xf, out};
-}
-
-// ---- special functions -------------------------------------------------------------
-
-double digamma_scalar(double x) {
-  if (std::isnan(x)) return x;
-  if (x <= 0 && std::floor(x) == x) return std::numeric_limits<double>::quiet_NaN();
-  if (x < 0) return digamma_scalar(1 - x) - kPi / std::tan(kPi * x);
-  double result = 0;
-  while (x < 6) {
-    result -= 1 / x;
-    x += 1;
+  Tensor out = empty(x.shape(), operation >= DATAMUNGE_NN_LOGICAL_NOT ? DType::Bool : dtype);
+  const auto* input = x.impl()->storage->bytes.host_data();
+  auto& storage = *out.impl()->storage;
+  auto* target = storage.bytes.host_data();
+  const auto count = x.numel();
+  if (!count)
+    return out;
+  if (x.is_contiguous()) {
+    const auto status = datamunge_nn_unary_packed(
+        input + x.offset() * dtype_size(dtype), target, count, static_cast<int>(dtype), operation);
+    if (status != DATAMUNGE_OK)
+      base::check(status);
+  } else {
+    const auto status = datamunge_nn_unary_view(input, operand_layout(x), target, storage.nbytes, operation);
+    if (status != DATAMUNGE_OK)
+      base::check(status);
   }
-  const double f = 1 / (x * x);
-  return result + std::log(x) - 0.5 / x -
-         f * (1.0 / 12 - f * (1.0 / 120 - f * (1.0 / 252 - f * (1.0 / 240 - f * (1.0 / 132)))));
+  return out;
 }
 
-double trigamma_scalar(double x) {
-  if (std::isnan(x)) return x;
-  if (x <= 0 && std::floor(x) == x) return std::numeric_limits<double>::infinity();
-  if (x < 0) {
-    const double s = std::sin(kPi * x);
-    return kPi * kPi / (s * s) - trigamma_scalar(1 - x);
+/// @brief Borrow the first logical element of a nonempty host tensor.
+const unsigned char* host_origin(const Tensor& tensor) {
+  return tensor.impl()->storage->bytes.host_data() + tensor.offset() * dtype_size(tensor.dtype());
+}
+
+/// @brief Allocate a result and forward a scalar-parameterized or fused activation to C.
+Tensor activation_kernel(const Tensor& x, datamunge_nn_ActivationOp operation,
+                         double first = 0.0, double second = 0.0, const Tensor* seed = nullptr) {
+  NoGradGuard guard;
+  Tensor out = empty(x.shape(), x.dtype());
+  auto& storage = *out.impl()->storage;
+  const auto* input = x.impl()->storage->bytes.host_data();
+  const auto* seed_storage = seed ? seed->impl()->storage->bytes.host_data() : nullptr;
+  const auto count = out.numel();
+  if (!count)
+    return out;
+  auto* target = storage.bytes.host_data();
+  if (x.is_contiguous() && (!seed || seed->is_contiguous())) {
+    const auto width = dtype_size(x.dtype());
+    base::check(datamunge_nn_activation_packed(
+        input + x.offset() * width, seed ? seed_storage + seed->offset() * width : nullptr,
+        target, count, static_cast<int>(x.dtype()), operation, first, second));
+  } else {
+    base::check(datamunge_nn_activation_view(
+        input, operand_layout(x), seed_storage, seed ? operand_layout(*seed) : datamunge_nn_TensorLayout{},
+        target, storage.nbytes, operation, first, second));
   }
-  double result = 0;
-  while (x < 6) {
-    result += 1 / (x * x);
-    x += 1;
-  }
-  const double f = 1 / (x * x);
-  return result + 1 / x + f / 2 + (f / x) * (1.0 / 6 - f * (1.0 / 30 - f * (1.0 / 42 - f * (1.0 / 30))));
+  return out;
 }
 
-template <typename T>
-T round_half_even(T v) {
-  if constexpr (std::is_floating_point<T>::value)
-    return std::nearbyint(v);  // the default rounding mode is to-nearest-even
-  else
-    return v;
-}
-
-template <typename T>
-T stable_sigmoid(T v) {
-  if (v >= 0) {
-    const T e = std::exp(-v);
-    return T(1) / (T(1) + e);
-  }
-  const T e = std::exp(v);
-  return e / (T(1) + e);
-}
-
-template <typename T>
-T stable_softplus(T v) {
-  return std::max(v, T(0)) + std::log1p(std::exp(-std::abs(v)));
+/// @brief Convert the operand under autograd and dispatch its native float kernel.
+std::pair<Tensor, Tensor> float_unary(const Tensor& x, datamunge_nn_UnaryOp operation) {
+  Tensor converted = as_dtype(x, to_floating(x.dtype()));
+  return {converted, unary_kernel(converted, converted.dtype(), operation)};
 }
 
 }  // namespace
@@ -175,7 +151,7 @@ Tensor add(const Tensor& a, const Tensor& b) {
     return detail::device_add(a, b);
   const DType dt  = arithmetic_dtype(a.dtype(), b.dtype());
   Tensor      ac  = as_dtype(a, dt), bc = as_dtype(b, dt);
-  Tensor      out = binary_kernel(ac, bc, dt, [](auto x, auto y) { return x + y; });
+  Tensor      out = binary_kernel(ac, bc, dt, DATAMUNGE_NN_ADD);
   const Shape sa = a.shape(), sb = b.shape();
   record("Add", {ac, bc}, {out}, [sa, sb](const Grads& g, const Grads&) {
     return Grads{sum_to(g[0], sa), sum_to(g[0], sb)};
@@ -186,7 +162,7 @@ Tensor add(const Tensor& a, const Tensor& b) {
 Tensor sub(const Tensor& a, const Tensor& b) {
   const DType dt  = arithmetic_dtype(a.dtype(), b.dtype());
   Tensor      ac  = as_dtype(a, dt), bc = as_dtype(b, dt);
-  Tensor      out = binary_kernel(ac, bc, dt, [](auto x, auto y) { return x - y; });
+  Tensor      out = binary_kernel(ac, bc, dt, DATAMUNGE_NN_SUBTRACT);
   const Shape sa = a.shape(), sb = b.shape();
   record("Sub", {ac, bc}, {out}, [sa, sb](const Grads& g, const Grads&) {
     return Grads{sum_to(g[0], sa), sum_to(neg(g[0]), sb)};
@@ -197,7 +173,7 @@ Tensor sub(const Tensor& a, const Tensor& b) {
 Tensor mul(const Tensor& a, const Tensor& b) {
   const DType dt  = arithmetic_dtype(a.dtype(), b.dtype());
   Tensor      ac = as_dtype(a, dt), bc = as_dtype(b, dt);
-  Tensor      out = binary_kernel(ac, bc, dt, [](auto x, auto y) { return x * y; });
+  Tensor      out = binary_kernel(ac, bc, dt, DATAMUNGE_NN_MULTIPLY);
   if (ac.is_same(bc)) {
     SavedTensor sx(ac);
     // One edge and one contribution instead of two identical gradient buffers
@@ -205,10 +181,7 @@ Tensor mul(const Tensor& a, const Tensor& b) {
     record("Mul", {ac}, {out}, [sx](const Grads& g, const Grads&) {
       const Tensor& value = sx.get();
       if (!is_grad_enabled() && g[0].dtype() == value.dtype())
-        return Grads{binary_kernel(g[0], value, value.dtype(), [](auto seed, auto v) {
-          const auto product = seed * v;
-          return product + product;
-        })};
+        return Grads{binary_kernel(g[0], value, value.dtype(), DATAMUNGE_NN_MUL_ADD_SELF)};
       return Grads{mul(mul(g[0], sx.get()), 2.0)};
     });
     return out;
@@ -227,7 +200,7 @@ Tensor mul(const Tensor& a, const Tensor& b) {
 Tensor div(const Tensor& a, const Tensor& b) {
   const DType dt  = to_floating(promote_types(a.dtype(), b.dtype()));
   Tensor      ac  = as_dtype(a, dt), bc = as_dtype(b, dt);
-  Tensor      out = binary_kernel(ac, bc, dt, [](auto x, auto y) { return x / y; });
+  Tensor      out = binary_kernel(ac, bc, dt, DATAMUNGE_NN_DIVIDE);
   SavedTensor sb(bc);
   const Shape sa     = a.shape();
   const bool  need_b = bc.requires_grad();
@@ -244,7 +217,7 @@ Tensor div(const Tensor& a, const Tensor& b) {
 Tensor pow(const Tensor& a, const Tensor& b) {
   const DType dt  = to_floating(promote_types(a.dtype(), b.dtype()));
   Tensor      ac  = as_dtype(a, dt), bc = as_dtype(b, dt);
-  Tensor      out = binary_kernel(ac, bc, dt, [](auto x, auto y) { return std::pow(x, y); });
+  Tensor      out = binary_kernel(ac, bc, dt, DATAMUNGE_NN_POWER);
   SavedTensor sa(ac), sb(bc);
   const bool  need_a = ac.requires_grad(), need_b = bc.requires_grad();
   record(
@@ -267,7 +240,7 @@ Tensor pow(const Tensor& a, const Tensor& b) {
 
 Tensor pow(const Tensor& a, double exponent) {
   Tensor      ac  = as_dtype(a, to_floating(a.dtype()));
-  Tensor      out = unary_kernel(ac, ac.dtype(), [exponent](auto v) { return std::pow(v, static_cast<decltype(v)>(exponent)); });
+  Tensor      out = activation_kernel(ac, DATAMUNGE_NN_POWER_SCALAR, exponent);
   SavedTensor sa(ac);
   record("PowScalar", {ac}, {out}, [sa, exponent](const Grads& g, const Grads&) {
     const Tensor& x = sa.get();
@@ -282,7 +255,7 @@ Tensor pow(const Tensor& a, double exponent) {
 Tensor maximum(const Tensor& a, const Tensor& b) {
   const DType dt  = arithmetic_dtype(a.dtype(), b.dtype());
   Tensor      ac  = as_dtype(a, dt), bc = as_dtype(b, dt);
-  Tensor      out = binary_kernel(ac, bc, dt, [](auto x, auto y) { return x >= y ? x : y; });
+  Tensor      out = binary_kernel(ac, bc, dt, DATAMUNGE_NN_ELEMENT_MAX);
   SavedTensor sa(ac), sb(bc);
   record("Maximum", {ac, bc}, {out}, [sa, sb](const Grads& g, const Grads&) {
     const Tensor mask = greater_equal(sa.get(), sb.get());  // ties go to a, as in TF
@@ -295,7 +268,7 @@ Tensor maximum(const Tensor& a, const Tensor& b) {
 Tensor minimum(const Tensor& a, const Tensor& b) {
   const DType dt  = arithmetic_dtype(a.dtype(), b.dtype());
   Tensor      ac  = as_dtype(a, dt), bc = as_dtype(b, dt);
-  Tensor      out = binary_kernel(ac, bc, dt, [](auto x, auto y) { return x <= y ? x : y; });
+  Tensor      out = binary_kernel(ac, bc, dt, DATAMUNGE_NN_ELEMENT_MIN);
   SavedTensor sa(ac), sb(bc);
   record("Minimum", {ac, bc}, {out}, [sa, sb](const Grads& g, const Grads&) {
     const Tensor mask = less_equal(sa.get(), sb.get());
@@ -307,7 +280,7 @@ Tensor minimum(const Tensor& a, const Tensor& b) {
 Tensor squared_difference(const Tensor& a, const Tensor& b) {
   const DType dt  = arithmetic_dtype(a.dtype(), b.dtype());
   Tensor      ac  = as_dtype(a, dt), bc = as_dtype(b, dt);
-  Tensor      out = binary_kernel(ac, bc, dt, [](auto x, auto y) { return (x - y) * (x - y); });
+  Tensor      out = binary_kernel(ac, bc, dt, DATAMUNGE_NN_SQUARED_DIFFERENCE);
   SavedTensor sa(ac), sb(bc);
   record("SquaredDifference", {ac, bc}, {out}, [sa, sb](const Grads& g, const Grads&) {
     const Tensor d = mul(mul(g[0], sub(sa.get(), sb.get())), 2.0);
@@ -319,7 +292,7 @@ Tensor squared_difference(const Tensor& a, const Tensor& b) {
 Tensor atan2(const Tensor& a, const Tensor& b) {
   const DType dt  = to_floating(promote_types(a.dtype(), b.dtype()));
   Tensor      ac  = as_dtype(a, dt), bc = as_dtype(b, dt);
-  Tensor      out = binary_kernel(ac, bc, dt, [](auto x, auto y) { return std::atan2(x, y); });
+  Tensor      out = binary_kernel(ac, bc, dt, DATAMUNGE_NN_ATAN2);
   SavedTensor sa(ac), sb(bc);
   record("Atan2", {ac, bc}, {out}, [sa, sb](const Grads& g, const Grads&) {
     const Tensor& x  = sa.get();
@@ -355,36 +328,34 @@ Tensor operator-(const Tensor& x) { return neg(x); }
 
 Tensor neg(const Tensor& x) {
   Tensor xc  = as_dtype(x, x.dtype() == DType::Bool ? DType::Int64 : x.dtype());
-  Tensor out = unary_kernel(xc, xc.dtype(), [](auto v) { return -v; });
+  Tensor out = unary_kernel(xc, xc.dtype(), DATAMUNGE_NN_NEGATE);
   record("Neg", {xc}, {out}, [](const Grads& g, const Grads&) { return Grads{neg(g[0])}; });
   return out;
 }
 
 Tensor square(const Tensor& x) {
   Tensor      xc  = as_dtype(x, x.dtype() == DType::Bool ? DType::Int64 : x.dtype());
-  Tensor      out = unary_kernel(xc, xc.dtype(), [](auto v) { return v * v; });
+  Tensor      out = unary_kernel(xc, xc.dtype(), DATAMUNGE_NN_SQUARE);
   SavedTensor sx(xc);
   record("Square", {xc}, {out}, [sx](const Grads& g, const Grads&) {
     const Tensor& value = sx.get();
+    // Retain Square's order: scale the saved value before multiplying by the seed.
     if (!is_grad_enabled() && g[0].dtype() == value.dtype())
-      return Grads{binary_kernel(g[0], value, value.dtype(), [](auto seed, auto v) {
-        // Retain Square's existing order: scale x before multiplying by g.
-        return seed * (v + v);
-      })};
+      return Grads{binary_kernel(g[0], value, value.dtype(), DATAMUNGE_NN_MUL_BY_DOUBLED)};
     return Grads{mul(g[0], mul(value, 2.0))};
   });
   return out;
 }
 
 Tensor sqrt(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "sqrt", [](auto v) { return std::sqrt(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_SQRT);
   record(
       "Sqrt", {xf}, {out}, [](const Grads& g, const Grads& o) { return Grads{div(mul(g[0], 0.5), o[0])}; }, true);
   return out;
 }
 
 Tensor rsqrt(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "rsqrt", [](auto v) { return decltype(v)(1) / std::sqrt(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_RSQRT);
   record(
       "Rsqrt", {xf}, {out},
       [](const Grads& g, const Grads& o) { return Grads{mul(g[0], mul(pow(o[0], 3.0), -0.5))}; }, true);
@@ -392,7 +363,7 @@ Tensor rsqrt(const Tensor& x) {
 }
 
 Tensor reciprocal(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "reciprocal", [](auto v) { return decltype(v)(1) / v; });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_RECIPROCAL);
   record(
       "Reciprocal", {xf}, {out}, [](const Grads& g, const Grads& o) { return Grads{neg(mul(g[0], square(o[0])))}; },
       true);
@@ -400,19 +371,7 @@ Tensor reciprocal(const Tensor& x) {
 }
 
 Tensor exp(const Tensor& x) {
-  Tensor xf  = as_dtype(x, to_floating(x.dtype()));
-  Tensor out = compute_float(xf.dtype(), "exp", [&](auto tag) -> Tensor {
-    using T = typename decltype(tag)::type;
-    if (!xf.is_contiguous())
-      return detail::map_unary<T, T>(xf, xf.dtype(), [](T v) { return std::exp(v); });
-    Tensor   result = empty(xf.shape(), xf.dtype());
-    const T* source = xf.data_ptr<T>();
-    T*       dest   = result.data_ptr<T>();
-    parallel_for(0, xf.numel(), detail::kParallelGrain, [&](std::int64_t lo, std::int64_t hi) {
-      detail::exp_values(source + lo, dest + lo, hi - lo);
-    });
-    return result;
-  });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_EXP);
   record(
       "Exp",
       {xf},
@@ -423,21 +382,21 @@ Tensor exp(const Tensor& x) {
 }
 
 Tensor log(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "log", [](auto v) { return std::log(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_LOG);
   SavedTensor sx(xf);
   record("Log", {xf}, {out}, [sx](const Grads& g, const Grads&) { return Grads{div(g[0], sx.get())}; });
   return out;
 }
 
 Tensor log1p(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "log1p", [](auto v) { return std::log1p(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_LOG1P);
   SavedTensor sx(xf);
   record("Log1p", {xf}, {out}, [sx](const Grads& g, const Grads&) { return Grads{div(g[0], add(sx.get(), 1.0))}; });
   return out;
 }
 
 Tensor expm1(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "expm1", [](auto v) { return std::expm1(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_EXPM1);
   record(
       "Expm1", {xf}, {out}, [](const Grads& g, const Grads& o) { return Grads{mul(g[0], add(o[0], 1.0))}; }, true);
   return out;
@@ -445,7 +404,7 @@ Tensor expm1(const Tensor& x) {
 
 Tensor abs(const Tensor& x) {
   if (x.dtype() == DType::Bool) return x;
-  Tensor      out = unary_kernel(x, x.dtype(), [](auto v) { return v < 0 ? -v : v; });
+  Tensor      out = unary_kernel(x, x.dtype(), DATAMUNGE_NN_ABSOLUTE);
   SavedTensor sx(x);
   record("Abs", {x}, {out}, [sx](const Grads& g, const Grads&) { return Grads{mul(g[0], sign(sx.get()))}; });
   return out;
@@ -453,40 +412,40 @@ Tensor abs(const Tensor& x) {
 
 Tensor sign(const Tensor& x) {
   if (x.dtype() == DType::Bool) return x;
-  return unary_kernel(x, x.dtype(), [](auto v) { return (v > 0) - (v < 0); });
+  return unary_kernel(x, x.dtype(), DATAMUNGE_NN_SIGN);
 }
 
 Tensor floor(const Tensor& x) {
   if (!is_floating(x.dtype())) return x;
-  return unary_kernel(x, x.dtype(), [](auto v) { return std::floor(v); });
+  return unary_kernel(x, x.dtype(), DATAMUNGE_NN_FLOOR);
 }
 
 Tensor ceil(const Tensor& x) {
   if (!is_floating(x.dtype())) return x;
-  return unary_kernel(x, x.dtype(), [](auto v) { return std::ceil(v); });
+  return unary_kernel(x, x.dtype(), DATAMUNGE_NN_CEIL);
 }
 
 Tensor round(const Tensor& x) {
   if (!is_floating(x.dtype())) return x;
-  return unary_kernel(x, x.dtype(), [](auto v) { return round_half_even(v); });
+  return unary_kernel(x, x.dtype(), DATAMUNGE_NN_ROUND);
 }
 
 Tensor sin(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "sin", [](auto v) { return std::sin(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_SIN);
   SavedTensor sx(xf);
   record("Sin", {xf}, {out}, [sx](const Grads& g, const Grads&) { return Grads{mul(g[0], cos(sx.get()))}; });
   return out;
 }
 
 Tensor cos(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "cos", [](auto v) { return std::cos(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_COS);
   SavedTensor sx(xf);
   record("Cos", {xf}, {out}, [sx](const Grads& g, const Grads&) { return Grads{neg(mul(g[0], sin(sx.get())))}; });
   return out;
 }
 
 Tensor tan(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "tan", [](auto v) { return std::tan(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_TAN);
   record(
       "Tan", {xf}, {out}, [](const Grads& g, const Grads& o) { return Grads{mul(g[0], add(square(o[0]), 1.0))}; },
       true);
@@ -494,7 +453,7 @@ Tensor tan(const Tensor& x) {
 }
 
 Tensor asin(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "asin", [](auto v) { return std::asin(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_ASIN);
   SavedTensor sx(xf);
   record("Asin", {xf}, {out}, [sx](const Grads& g, const Grads&) {
     return Grads{mul(g[0], rsqrt(sub(1.0, square(sx.get()))))};
@@ -503,7 +462,7 @@ Tensor asin(const Tensor& x) {
 }
 
 Tensor acos(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "acos", [](auto v) { return std::acos(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_ACOS);
   SavedTensor sx(xf);
   record("Acos", {xf}, {out}, [sx](const Grads& g, const Grads&) {
     return Grads{neg(mul(g[0], rsqrt(sub(1.0, square(sx.get())))))};
@@ -512,7 +471,7 @@ Tensor acos(const Tensor& x) {
 }
 
 Tensor atan(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "atan", [](auto v) { return std::atan(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_ATAN);
   SavedTensor sx(xf);
   record("Atan", {xf}, {out}, [sx](const Grads& g, const Grads&) {
     return Grads{div(g[0], add(square(sx.get()), 1.0))};
@@ -521,21 +480,21 @@ Tensor atan(const Tensor& x) {
 }
 
 Tensor sinh(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "sinh", [](auto v) { return std::sinh(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_SINH);
   SavedTensor sx(xf);
   record("Sinh", {xf}, {out}, [sx](const Grads& g, const Grads&) { return Grads{mul(g[0], cosh(sx.get()))}; });
   return out;
 }
 
 Tensor cosh(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "cosh", [](auto v) { return std::cosh(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_COSH);
   SavedTensor sx(xf);
   record("Cosh", {xf}, {out}, [sx](const Grads& g, const Grads&) { return Grads{mul(g[0], sinh(sx.get()))}; });
   return out;
 }
 
 Tensor erf(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "erf", [](auto v) { return std::erf(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_ERF);
   SavedTensor sx(xf);
   record("Erf", {xf}, {out}, [sx](const Grads& g, const Grads&) {
     return Grads{mul(g[0], mul(exp(neg(square(sx.get()))), 2.0 / std::sqrt(kPi)))};
@@ -544,7 +503,7 @@ Tensor erf(const Tensor& x) {
 }
 
 Tensor erfc(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "erfc", [](auto v) { return std::erfc(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_ERFC);
   SavedTensor sx(xf);
   record("Erfc", {xf}, {out}, [sx](const Grads& g, const Grads&) {
     return Grads{mul(g[0], mul(exp(neg(square(sx.get()))), -2.0 / std::sqrt(kPi)))};
@@ -553,14 +512,14 @@ Tensor erfc(const Tensor& x) {
 }
 
 Tensor lgamma(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "lgamma", [](auto v) { return std::lgamma(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_LGAMMA);
   SavedTensor sx(xf);
   record("Lgamma", {xf}, {out}, [sx](const Grads& g, const Grads&) { return Grads{mul(g[0], digamma(sx.get()))}; });
   return out;
 }
 
 Tensor digamma(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "digamma", [](auto v) { return digamma_scalar(static_cast<double>(v)); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_DIGAMMA);
   SavedTensor sx(xf);
   record("Digamma", {xf}, {out}, [sx](const Grads& g, const Grads&) { return Grads{mul(g[0], trigamma(sx.get()))}; });
   return out;
@@ -568,15 +527,12 @@ Tensor digamma(const Tensor& x) {
 
 Tensor trigamma(const Tensor& x) {
   NoGradGuard guard;
-  return float_unary(x, "trigamma", [](auto v) { return trigamma_scalar(static_cast<double>(v)); }).second;
+  return float_unary(x, DATAMUNGE_NN_TRIGAMMA).second;
 }
 
 Tensor clip(const Tensor& x, double low, double high) {
   if (low > high) throw std::invalid_argument("clip: low > high");
-  Tensor out = unary_kernel(x, x.dtype(), [low, high](auto v) {
-    using T = decltype(v);
-    return v < static_cast<T>(low) ? static_cast<T>(low) : (v > static_cast<T>(high) ? static_cast<T>(high) : v);
-  });
+  Tensor out = activation_kernel(x, DATAMUNGE_NN_CLIP, low, high);
   SavedTensor sx(x);
   record("ClipByValue", {x}, {out}, [sx, low, high](const Grads& g, const Grads&) {
     const Tensor inside = logical_and(greater_equal(sx.get(), low), less_equal(sx.get(), high));
@@ -594,19 +550,9 @@ Tensor clip(const Tensor& x, const Tensor& low, const Tensor& high) { return min
 Tensor leaky_relu_backward(const Tensor& x, const Tensor& g, double alpha) {
   if (x.dtype() != g.dtype() || g.shape() != x.shape())
     return where(greater(x, 0.0), g, alpha == 0.0 ? zeros({}, g.dtype()) : mul(g, alpha));
-  Tensor out = compute(g.dtype(), [&](auto tag) -> Tensor {
-    using T = typename decltype(tag)::type;
-    if constexpr (std::is_same<T, bool>::value) {
-      throw std::logic_error("leaky_relu_backward: bool");
-    } else {
-      const T a = static_cast<T>(alpha);
-      // Selecting the slope (a constant) and multiplying unconditionally lets the
-      // loop vectorise; selecting between gv and a * gv does not, because the
-      // compiler may not speculate a floating-point multiply (-ftrapping-math).
-      // The results are identical: gv * 1 is gv, and 0 * gv is a * gv.
-      return detail::map_binary<T, T>(x, g, g.dtype(), [a](T xv, T gv) { return gv * (xv > T(0) ? T(1) : a); });
-    }
-  });
+  if (g.dtype() == DType::Bool)
+    throw std::logic_error("leaky_relu_backward: bool");
+  Tensor out = activation_kernel(x, DATAMUNGE_NN_LEAKY_RELU_GRAD, alpha, 0.0, &g);
   SavedTensor sx(x);
   record("LeakyReluGrad", {g}, {out}, [sx, alpha](const Grads& gg, const Grads&) {
     return Grads{leaky_relu_backward(sx.get(), gg[0], alpha)};
@@ -624,76 +570,6 @@ Tensor leaky_relu_backward(const Tensor& x, const Tensor& g, double alpha) {
 
 namespace {
 
-using detail::uniform_row_stride;
-
-template <typename T>
-void bias_relu_forward(const T* x, const T* b, T* y, std::int64_t rows, std::int64_t c_) {
-  parallel_for(0, rows, std::max<std::int64_t>(1, detail::kParallelGrain / std::max<std::int64_t>(c_, 1)),
-               [=](std::int64_t lo, std::int64_t hi) {
-                 // Local copies: the closure lives behind a pointer inside
-                 // parallel_for, so a captured bound reloaded after a store
-                 // would make the loop uncountable (see bias_relu_backward).
-                 const std::int64_t  c  = c_;
-                 const T* __restrict xs = x;
-                 const T* __restrict bs = b;
-                 T* __restrict       ys = y;
-                 for (std::int64_t r = lo; r < hi; ++r) {
-                   const T* xr = xs + r * c;
-                   T*       yr = ys + r * c;
-                   for (std::int64_t j = 0; j < c; ++j) {
-                     const T v = xr[j] + bs[j];
-                     yr[j]     = v > T(0) ? v : T(0);
-                   }
-                 }
-               });
-}
-
-/// dx = g where y > 0 else 0, and db = the column sums of dx. Rows are reduced
-/// in fixed chunks (independent of the thread count), each in double, so db is
-/// deterministic. g's rows are `g_ld` apart (a split view needs no copy).
-template <typename T>
-void bias_relu_backward(const T* y, const T* g, std::int64_t g_ld_, T* dx, T* db, std::int64_t rows_,
-                        std::int64_t c_) {
-  const std::int64_t rows = rows_, c = c_;
-  const std::int64_t chunk_rows_ =
-      std::max<std::int64_t>((rows + 63) / 64, std::max<std::int64_t>(1, detail::kParallelGrain / std::max<std::int64_t>(c, 1)));
-  const std::int64_t  chunks = (rows + chunk_rows_ - 1) / chunk_rows_;
-  std::vector<double> partial(static_cast<std::size_t>(chunks * c), 0.0);
-  double*             parts_ = partial.data();
-  parallel_for(0, chunks, 1, [=](std::int64_t lo, std::int64_t hi) {
-    // The closure is reached through a pointer, so every captured scalar is
-    // copied to a local first: otherwise the stores below could alias the
-    // captured loop bounds, the compiler reloads them each iteration and the
-    // inner loop neither if-converts nor vectorises (14x slower).
-    const std::int64_t  c = c_, g_ld = g_ld_, rows = rows_, chunk_rows = chunk_rows_;
-    const T* __restrict ys  = y;
-    const T* __restrict gs  = g;
-    T* __restrict       dxs = dx;
-    double* __restrict  parts = parts_;
-    for (std::int64_t ch = lo; ch < hi; ++ch) {
-      double* __restrict acc = parts + ch * c;
-      const std::int64_t r0 = ch * chunk_rows, r1 = std::min(rows, r0 + chunk_rows);
-      for (std::int64_t r = r0; r < r1; ++r) {
-        const T* yr = ys + r * c;
-        const T* gr = gs + r * g_ld;
-        T*       dr = dxs + r * c;
-        for (std::int64_t j = 0; j < c; ++j) {
-          // Load unconditionally: a load behind the compare would not be if-converted.
-          const T gv = gr[j];
-          const T d  = yr[j] > T(0) ? gv : T(0);
-          dr[j]      = d;
-          acc[j] += static_cast<double>(d);
-        }
-      }
-    }
-  });
-  for (std::int64_t j = 0; j < c; ++j) {
-    double s = 0;
-    for (std::int64_t ch = 0; ch < chunks; ++ch) s += parts_[ch * c + j];
-    db[j] = static_cast<T>(s);
-  }
-}
-
 /// (dx, db) for the fused op with output y and seed g; recorded so that
 /// second-order gradients flow (both outputs are linear in g).
 std::vector<Tensor> bias_add_relu_backward(const Tensor& y, const Tensor& g) {
@@ -705,16 +581,14 @@ std::vector<Tensor> bias_add_relu_backward(const Tensor& y, const Tensor& g) {
   {
     NoGradGuard  guard;
     Tensor       gk = detail::cast_raw(detail::nograd(g), y.dtype());
-    std::int64_t ld = uniform_row_stride(gk);
+    std::int64_t ld = detail::uniform_row_stride(gk);
     if (ld < 0) {
       gk = gk.contiguous();
       ld = c;
     }
-    dispatch_float(y.dtype(), "bias_add_relu backward", [&](auto tag) {
-      using T = typename decltype(tag)::type;
-      bias_relu_backward<T>(y.data_ptr<T>(), gk.data_ptr<T>(), ld, dx.data_ptr<T>(), db.data_ptr<T>(),
-                            rows, c);
-    });
+    base::check(datamunge_nn_bias_relu_backward(
+        host_origin(y), host_origin(gk), ld, dx.impl()->storage->bytes.host_data(),
+        db.impl()->storage->bytes.host_data(), rows, c, static_cast<int>(y.dtype())));
   }
   const SavedTensor sy(y);
   record("BiasAddReluGrad", {g}, {dx, db}, [sy](const Grads& gg, const Grads&) {
@@ -738,10 +612,9 @@ Tensor bias_add_relu(const Tensor& x, const Tensor& bias) {
   Tensor             out = empty(xc.shape(), dt);
   {
     NoGradGuard guard;
-    dispatch_float(dt, "bias_add_relu", [&](auto tag) {
-      using T = typename decltype(tag)::type;
-      bias_relu_forward<T>(xc.data_ptr<T>(), bc.data_ptr<T>(), out.data_ptr<T>(), rows, c);
-    });
+    base::check(datamunge_nn_bias_relu_forward(
+        host_origin(xc), host_origin(bc), out.impl()->storage->bytes.host_data(), rows, c,
+        static_cast<int>(dt)));
   }
   // The mask out > 0 equals x + bias > 0, so only the output is kept.
   record(
@@ -754,7 +627,7 @@ Tensor bias_add_relu(const Tensor& x, const Tensor& bias) {
 Tensor relu(const Tensor& x) {
   if (detail::is_native(x))
     return detail::device_relu(x);
-  Tensor      out = unary_kernel(x, x.dtype(), [](auto v) { return v > 0 ? v : decltype(v)(0); });
+  Tensor      out = unary_kernel(x, x.dtype(), DATAMUNGE_NN_RELU);
   // The mask out > 0 equals x > 0, so keep the output (often kept alive by
   // the next op anyway) instead of the input.
   record(
@@ -764,10 +637,7 @@ Tensor relu(const Tensor& x) {
 }
 
 Tensor relu6(const Tensor& x) {
-  Tensor out = unary_kernel(x, x.dtype(), [](auto v) {
-    using T = decltype(v);
-    return v < T(0) ? T(0) : (v > T(6) ? T(6) : v);
-  });
+  Tensor out = unary_kernel(x, x.dtype(), DATAMUNGE_NN_RELU6);
   // 0 < out < 6 exactly where 0 < x < 6, so the output is enough.
   record(
       "Relu6", {x}, {out},
@@ -781,7 +651,7 @@ Tensor relu6(const Tensor& x) {
 
 Tensor leaky_relu(const Tensor& x, double alpha) {
   Tensor xf  = as_dtype(x, to_floating(x.dtype()));
-  Tensor out = unary_kernel(xf, xf.dtype(), [alpha](auto v) { return v > 0 ? v : static_cast<decltype(v)>(alpha) * v; });
+  Tensor out = activation_kernel(xf, DATAMUNGE_NN_LEAKY_RELU, alpha);
   SavedTensor sx(xf);
   record("LeakyRelu", {xf}, {out}, [sx, alpha](const Grads& g, const Grads&) {
     return Grads{leaky_relu_backward(sx.get(), g[0], alpha)};
@@ -791,10 +661,7 @@ Tensor leaky_relu(const Tensor& x, double alpha) {
 
 Tensor elu(const Tensor& x, double alpha) {
   Tensor xf  = as_dtype(x, to_floating(x.dtype()));
-  Tensor out = unary_kernel(xf, xf.dtype(), [alpha](auto v) {
-    using T = decltype(v);
-    return v > 0 ? v : static_cast<T>(alpha) * std::expm1(v);
-  });
+  Tensor out = activation_kernel(xf, DATAMUNGE_NN_ELU, alpha);
   SavedTensor sx(xf);
   record(
       "Elu", {xf}, {out},
@@ -810,10 +677,7 @@ Tensor selu(const Tensor& x) {
   constexpr double scale = 1.0507009873554804934193349852946;
   constexpr double alpha = 1.6732632423543772848170429916717;
   Tensor           xf    = as_dtype(x, to_floating(x.dtype()));
-  Tensor           out   = unary_kernel(xf, xf.dtype(), [](auto v) {
-    using T = decltype(v);
-    return static_cast<T>(scale) * (v > 0 ? v : static_cast<T>(alpha) * std::expm1(v));
-  });
+  Tensor           out   = activation_kernel(xf, DATAMUNGE_NN_SELU);
   SavedTensor sx(xf);
   record(
       "Selu", {xf}, {out},
@@ -826,13 +690,7 @@ Tensor selu(const Tensor& x) {
 }
 
 Tensor sigmoid(const Tensor& x) {
-  auto [xf, out] = vector_float_unary(
-      x,
-      "sigmoid",
-      [](auto v) { return stable_sigmoid(v); },
-      [](const auto* source, auto* dest, std::int64_t count) {
-        detail::sigmoid_values(source, dest, count);
-      });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_SIGMOID);
   record(
       "Sigmoid",
       {xf},
@@ -843,13 +701,7 @@ Tensor sigmoid(const Tensor& x) {
 }
 
 Tensor tanh(const Tensor& x) {
-  auto [xf, out] = vector_float_unary(
-      x,
-      "tanh",
-      [](auto v) { return std::tanh(v); },
-      [](const auto* source, auto* dest, std::int64_t count) {
-        detail::tanh_values(source, dest, count);
-      });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_TANH);
   record(
       "Tanh",
       {xf},
@@ -860,14 +712,14 @@ Tensor tanh(const Tensor& x) {
 }
 
 Tensor softplus(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "softplus", [](auto v) { return stable_softplus(v); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_SOFTPLUS);
   SavedTensor sx(xf);
   record("Softplus", {xf}, {out}, [sx](const Grads& g, const Grads&) { return Grads{mul(g[0], sigmoid(sx.get()))}; });
   return out;
 }
 
 Tensor softsign(const Tensor& x) {
-  auto [xf, out] = float_unary(x, "softsign", [](auto v) { return v / (decltype(v)(1) + std::abs(v)); });
+  auto [xf, out] = float_unary(x, DATAMUNGE_NN_SOFTSIGN);
   SavedTensor sx(xf);
   record("Softsign", {xf}, {out}, [sx](const Grads& g, const Grads&) {
     return Grads{div(g[0], square(add(abs(sx.get()), 1.0)))};
@@ -884,17 +736,8 @@ Tensor gelu(const Tensor& x, bool approximate) {
     Tensor       inner = mul(add(xf, mul(pow(xf, 3.0), 0.044715)), c);
     return mul(mul(xf, 0.5), add(tanh(inner), 1.0));
   }
-  if (!is_grad_enabled() || !xf.requires_grad()) {
-    return compute_float(xf.dtype(), "gelu", [&](auto tag) {
-      using T       = typename decltype(tag)::type;
-      const T scale = static_cast<T>(1.0 / std::sqrt(2.0));
-      return detail::map_unary<T, T>(xf, xf.dtype(), [scale](T v) {
-        const T left = v * T(0.5), scaled = v * scale;
-        const T factor = T(1) + std::erf(scaled);
-        return left * factor;
-      });
-    });
-  }
+  if (!is_grad_enabled() || !xf.requires_grad())
+    return activation_kernel(xf, DATAMUNGE_NN_GELU_ERF);
   return mul(mul(xf, 0.5), add(erf(mul(xf, 1.0 / std::sqrt(2.0))), 1.0));
 }
 
@@ -906,30 +749,23 @@ Tensor log_sigmoid(const Tensor& x) { return neg(softplus(neg(x))); }
 
 namespace {
 
-template <typename Op>
-Tensor compare(const Tensor& a, const Tensor& b, Op op) {
-  const DType dt = promote_types(a.dtype(), b.dtype());
-  NoGradGuard guard;
-  Tensor      ac = detail::cast_raw(nograd(a), dt), bc = detail::cast_raw(nograd(b), dt);
-  return dispatch(dt, [&](auto tag) {
-    using T = typename decltype(tag)::type;
-    return detail::map_binary<T, bool>(ac, bc, DType::Bool, [&](T x, T y) { return op(x, y); });
-  });
+Tensor compare(const Tensor& a, const Tensor& b, datamunge_nn_BinaryOp operation) {
+  const DType dtype = promote_types(a.dtype(), b.dtype());
+  return binary_kernel(detail::cast_raw(a, dtype), detail::cast_raw(b, dtype), dtype, operation);
 }
 
 Tensor as_bool(const Tensor& x) {
-  NoGradGuard guard;
-  return detail::cast_raw(nograd(x), DType::Bool);
+  return detail::cast_raw(x, DType::Bool);
 }
 
 }  // namespace
 
-Tensor equal(const Tensor& a, const Tensor& b) { return compare(a, b, [](auto x, auto y) { return x == y; }); }
-Tensor not_equal(const Tensor& a, const Tensor& b) { return compare(a, b, [](auto x, auto y) { return x != y; }); }
-Tensor less(const Tensor& a, const Tensor& b) { return compare(a, b, [](auto x, auto y) { return x < y; }); }
-Tensor less_equal(const Tensor& a, const Tensor& b) { return compare(a, b, [](auto x, auto y) { return x <= y; }); }
-Tensor greater(const Tensor& a, const Tensor& b) { return compare(a, b, [](auto x, auto y) { return x > y; }); }
-Tensor greater_equal(const Tensor& a, const Tensor& b) { return compare(a, b, [](auto x, auto y) { return x >= y; }); }
+Tensor equal(const Tensor& a, const Tensor& b) { return compare(a, b, DATAMUNGE_NN_EQUAL); }
+Tensor not_equal(const Tensor& a, const Tensor& b) { return compare(a, b, DATAMUNGE_NN_NOT_EQUAL); }
+Tensor less(const Tensor& a, const Tensor& b) { return compare(a, b, DATAMUNGE_NN_LESS); }
+Tensor less_equal(const Tensor& a, const Tensor& b) { return compare(a, b, DATAMUNGE_NN_LESS_EQUAL); }
+Tensor greater(const Tensor& a, const Tensor& b) { return compare(a, b, DATAMUNGE_NN_GREATER); }
+Tensor greater_equal(const Tensor& a, const Tensor& b) { return compare(a, b, DATAMUNGE_NN_GREATER_EQUAL); }
 
 namespace {
 /// A scalar for comparing against `like` without losing precision: a float
@@ -949,37 +785,28 @@ Tensor greater(const Tensor& a, double b) { return greater(a, compare_scalar(b, 
 Tensor greater_equal(const Tensor& a, double b) { return greater_equal(a, compare_scalar(b, a)); }
 
 Tensor logical_and(const Tensor& a, const Tensor& b) {
-  return compare(as_bool(a), as_bool(b), [](auto x, auto y) { return x && y; });
+  return compare(as_bool(a), as_bool(b), DATAMUNGE_NN_LOGICAL_AND);
 }
 Tensor logical_or(const Tensor& a, const Tensor& b) {
-  return compare(as_bool(a), as_bool(b), [](auto x, auto y) { return x || y; });
+  return compare(as_bool(a), as_bool(b), DATAMUNGE_NN_LOGICAL_OR);
 }
 Tensor logical_xor(const Tensor& a, const Tensor& b) {
-  return compare(as_bool(a), as_bool(b), [](auto x, auto y) { return x != y; });
+  return compare(as_bool(a), as_bool(b), DATAMUNGE_NN_NOT_EQUAL);
 }
 Tensor logical_not(const Tensor& x) {
-  NoGradGuard guard;
-  return detail::map_unary<bool, bool>(as_bool(x), DType::Bool, [](bool v) { return !v; });
+  return unary_kernel(as_bool(x), DType::Bool, DATAMUNGE_NN_LOGICAL_NOT);
 }
 
 Tensor is_finite(const Tensor& x) {
   detail::require_cpu(x,"is_finite");
   if (!is_floating(x.dtype())) return full(x.shape(), 1.0, DType::Bool);
-  NoGradGuard guard;
-  return dispatch_float(x.dtype(), "is_finite", [&](auto tag) {
-    using T = typename decltype(tag)::type;
-    return detail::map_unary<T, bool>(x, DType::Bool, [](T v) { return std::isfinite(v); });
-  });
+  return unary_kernel(x, x.dtype(), DATAMUNGE_NN_IS_FINITE);
 }
 
 Tensor is_nan(const Tensor& x) {
   detail::require_cpu(x,"is_nan");
   if (!is_floating(x.dtype())) return zeros(x.shape(), DType::Bool);
-  NoGradGuard guard;
-  return dispatch_float(x.dtype(), "is_nan", [&](auto tag) {
-    using T = typename decltype(tag)::type;
-    return detail::map_unary<T, bool>(x, DType::Bool, [](T v) { return std::isnan(v); });
-  });
+  return unary_kernel(x, x.dtype(), DATAMUNGE_NN_IS_NAN);
 }
 
 // ---- where ---------------------------------------------------------------------------------------
@@ -992,26 +819,16 @@ Tensor where(const Tensor& condition, const Tensor& a, const Tensor& b) {
   Tensor      out;
   {
     NoGradGuard guard;
-    out = dispatch(dt, [&](auto tag) {
-      using T          = typename decltype(tag)::type;
-      Tensor     o     = empty(shape, dt);
-      T*         dst   = o.data_ptr<T>();
-      const bool* pc   = detail::raw_data<bool>(cond);
-      const T*   pa    = detail::raw_data<T>(ac);
-      const T*   pb    = detail::raw_data<T>(bc);
-      const Shape so   = contiguous_strides(shape);
-      const Shape sc   = detail::broadcast_strides(cond, shape);
-      const Shape sa   = detail::broadcast_strides(ac, shape);
-      const Shape sb   = detail::broadcast_strides(bc, shape);
-      const std::array<const Shape*, 4> st{&so, &sc, &sa, &sb};
-      detail::parallel_strided_rows<4>(shape, st, {0, cond.offset(), ac.offset(), bc.offset()},
-                              [&](const auto& off, std::int64_t n, const auto& step) {
-                                for (std::int64_t j = 0; j < n; ++j)
-                                  dst[off[0] + j] = pc[off[1] + j * step[1]] ? pa[off[2] + j * step[2]]
-                                                                             : pb[off[3] + j * step[3]];
-                              });
-      return o;
-    });
+    out = empty(shape, dt);
+    const auto* mask = cond.impl()->storage->bytes.host_data();
+    const auto* left = ac.impl()->storage->bytes.host_data();
+    const auto* right = bc.impl()->storage->bytes.host_data();
+    auto& storage = *out.impl()->storage;
+    const auto status = datamunge_nn_where_view(
+        mask, operand_layout(cond), left, operand_layout(ac), right, operand_layout(b),
+        storage.bytes.host_data(), storage.nbytes, shape.data(), shape.size());
+    if (status != DATAMUNGE_OK)
+      base::check(status);
   }
   const Shape sa = a.shape(), sb = b.shape();
   record("SelectV2", {ac, bc}, {out}, [cond, sa, sb](const Grads& g, const Grads&) {

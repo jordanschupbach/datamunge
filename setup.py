@@ -214,12 +214,6 @@ else:
         c_core_flags = ["/std:c17", "/O2", "/experimental:c11atomics"]
     else:
         c_core_flags = ["-std=c17", "-O3", "-fPIC", "-g0"]
-    c_libraries = [("datamunge_c", {
-        "sources": c_core_sources,
-        "include_dirs": ["include"],
-        "macros": [("DATAMUNGE_C_BUILDING", "1")],
-        "cflags": c_core_flags,
-    })]
     if sys.platform == "darwin":
         macros += [
             ("DATAMUNGE_HAVE_CBLAS", "1"),
@@ -227,6 +221,12 @@ else:
             ("ACCELERATE_NEW_LAPACK", "1"),
         ]
         link_args += ["-framework", "Accelerate"]
+    c_libraries = [("datamunge_c", {
+        "sources": c_core_sources,
+        "include_dirs": ["include"],
+        "macros": [("DATAMUNGE_C_BUILDING", "1"), *macros],
+        "cflags": c_core_flags,
+    })]
 
 extensions = [
     Extension(
@@ -294,7 +294,7 @@ setup(
     long_description_content_type="text/markdown",
     author="Jordan Schupbach",
     license="MIT",
-    license_files=["LICENSE", "third_party_licenses/mep-cad-LICENSE"],
+    license_files=["LICENSE", "third_party_licenses/mep-cad-LICENSE", "third_party_licenses/ryu-LICENSE-Boost"],
     python_requires=">=3.9",
     packages=["pydatamunge"],
     package_dir={"": "src"},

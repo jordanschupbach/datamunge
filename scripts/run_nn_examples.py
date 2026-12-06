@@ -122,12 +122,14 @@ def file_digest(path, cache={}):
     return cache[path]
 
 
-def library_file():
-    for pattern in ("_deps/datamunge-build/libdatamunge*", "**/libdatamunge.*"):
-        hits = sorted(p for p in (ROOT / "build" / "nn-examples").glob(pattern) if p.is_file())
-        if hits:
-            return hits[0]
-    return None
+def library_files():
+    build = ROOT / "build" / "nn-examples"
+    for name in ("datamunge_cpp", "datamunge_c"):
+        for pattern in (f"_deps/datamunge-build/lib{name}.*", f"**/lib{name}.*"):
+            hits = sorted(p for p in build.glob(pattern) if p.is_file())
+            if hits:
+                yield hits[0]
+                break
 
 
 def source_key(source):
@@ -139,8 +141,10 @@ def source_key(source):
 
 
 def library_key():
-    lib = library_file()
-    return file_digest(lib) if lib is not None else "-"
+    libraries = list(library_files())
+    if not libraries:
+        return "-"
+    return hashlib.sha256("".join(file_digest(lib) for lib in libraries).encode()).hexdigest()
 
 
 def load_cache(path=None):

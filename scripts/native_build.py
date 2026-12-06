@@ -14,6 +14,10 @@ import tempfile
 import time
 
 
+# Disposable trees must not appear in the working tree's editor database.
+BENCHMARK_TREE_PREFIX = "datamunge-benchmark-"
+
+
 @contextmanager
 def timing(stage):
     start = time.monotonic()
@@ -45,8 +49,16 @@ def atomic_write(path, data):
 def merge_commands(root, active=None):
     """Publish one editor database, including databases added by other language recipes."""
     dest = Path("compile_commands.json")
-    # find traverses large language build trees without allocating a Path for every entry.
-    found = subprocess.check_output(["find", "-H", str(root), "-name", dest.name, "-print0"])
+    # CMake publishes its database beside the cache, outside CMakeFiles.
+    # Its internal directories contain objects and probes, which can be costly
+    # to scan on every incremental build.
+    # Prune nested benchmark trees, but still publish a database from inside
+    # a benchmark when the benchmark's build directory is itself the root.
+    found = subprocess.check_output([
+        "find", "-H", str(root), "-mindepth", "1", "-type", "d", "(",
+        "-name", "CMakeFiles", "-o", "-name", BENCHMARK_TREE_PREFIX + "*", ")", "-prune",
+        "-o", "-name", dest.name, "-print0",
+    ])
     paths = sorted((Path(os.fsdecode(p)) for p in found.split(b"\0") if p),
                    key=lambda p: (p.parent != active, p))
     inputs = []
@@ -55,16 +67,30 @@ def merge_commands(root, active=None):
         inputs.append((str(path), stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size))
     state = root / ".compile-commands-state"
 
-    def signature():
-        return json.dumps([inputs, dest.stat().st_mtime_ns, dest.stat().st_size]).encode()
+    def destination_signature():
+        if not dest.is_file():
+            return b""
+        stat = dest.stat()
+        return json.dumps([stat.st_ino, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size]).encode()
 
-    if dest.is_file() and state.is_file() and state.read_bytes() == signature():
+    input_signature = json.dumps(inputs).encode()
+    dest_signature = destination_signature()
+    previous = state.read_bytes().splitlines() if state.is_file() else []
+    if dest_signature and previous[:2] == [input_signature, dest_signature]:
         return
-    commands = []
-    for path in paths:
-        commands.extend(json.loads(path.read_bytes()))
-    atomic_write(dest, json.dumps(commands, indent=2).encode() + b"\n")
-    atomic_write(state, signature())
+
+    # CMake can rewrite unchanged databases during regeneration (e.g. an
+    # editor's atomic save). Avoid parsing, publishing and reloading them.
+    databases = [path.read_bytes() for path in paths]
+    digests = (hashlib.sha256(data).digest() for data in databases)
+    content = hashlib.sha256(b"".join(digests)).hexdigest().encode()
+    if not dest_signature or previous[1:] != [dest_signature, content]:
+        commands = []
+        for data in databases:
+            commands.extend(json.loads(data))
+        atomic_write(dest, json.dumps(commands, indent=2).encode() + b"\n")
+        dest_signature = destination_signature()
+    atomic_write(state, b"\n".join([input_signature, dest_signature, content]))
 
 
 def cached_options(directory):
@@ -77,6 +103,22 @@ def cached_options(directory):
             key, value = line.split("=", 1)
             result[key.split(":")[0]] = value
     return result
+
+
+def on_fuse_block_filesystem(source):
+    if not sys.platform.startswith("linux"):
+        return False
+    try:
+        device = source.stat().st_dev
+        mount_device = f"{os.major(device)}:{os.minor(device)}".encode("ascii")
+        mounts = Path("/proc/self/mountinfo").read_bytes()
+    except OSError:
+        return False
+    for line in mounts.splitlines():
+        mount, _, filesystem = line.partition(b" - ")
+        if filesystem.startswith(b"fuseblk ") and mount.split(b" ", 3)[2] == mount_device:
+            return True
+    return False
 
 
 def select_directory(directory, identity, environment, source):
@@ -114,7 +156,12 @@ def nix_environment(env):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tests", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--tests", action="store_true")
+    mode.add_argument("--c-only", action="store_true", help="build datamunge_c without a C++ compiler")
+    mode.add_argument("--cpp-only", action="store_true", help="build datamunge_cpp against an existing C build")
+    parser.add_argument("--cc", help="select the C compiler for this invocation")
+    parser.add_argument("--config", choices=("Debug", "Release"), help="build a C library for debugging or release")
     parser.add_argument("--jobs", type=int, default=os.environ.get("CMAKE_BUILD_PARALLEL_LEVEL") or None)
     parser.add_argument("--merge-only", action="store_true", help="refresh the editor compilation database")
     parser.add_argument("--target")
@@ -122,7 +169,7 @@ def main():
     filters.add_argument("--filter", help="CTest regular expression")
     filters.add_argument("--gtest-filter", help="run the selected GoogleTest binary once with this filter")
     parser.add_argument("--build-only", action="store_true")
-    parser.add_argument("--clean-first", action="store_true", help="rebuild every target in the selected tree")
+    parser.add_argument("--clean-first", action="store_true", help="clean the build outputs before recompiling")
     args = parser.parse_args()
     root = Path(os.environ.get("DATAMUNGE_BUILD_ROOT", "build"))
     root.mkdir(parents=True, exist_ok=True)
@@ -136,7 +183,14 @@ def main():
         parser.error("--gtest-filter requires --target")
     if args.jobs is not None and args.jobs < 1:
         parser.error("--jobs must be positive")
-    directory = root / "debug/tests" if args.tests else root
+    if args.config and not args.c_only:
+        parser.error("--config requires --c-only")
+    if args.tests:
+        directory = root / "debug/tests"
+    elif args.c_only:
+        directory = root / args.config.lower() / "c" if args.config else root / "c"
+    else:
+        directory = root
     directory.mkdir(parents=True, exist_ok=True)
     with locked(directory / ".native-build.lock"):
         build(args, root, directory, parser)
@@ -148,14 +202,24 @@ def build(args, root, directory, parser):
         parser.error("DATAMUNGE_BUILD_PROFILE must be fast, cold or baseline")
     fast = profile != "baseline"
     env = os.environ
+    build_type = args.config or ("Debug" if args.tests else "Release")
+    dev_c = args.c_only and args.config is None
+    if args.cc:
+        env["CC"] = args.cc
+    elif dev_c and env.get("CC") == env.get("DATAMUNGE_SHELL_CC"):
+        # The Nix shell supplies Clang for ordinary tools and CMake invocations.
+        # Let the C development recipe choose its compiler when CC came from that hook.
+        env.pop("CC", None)
     if not fast and env.get("NIX_CC"):
         env["PATH"] = str(Path(env["NIX_CC"]) / "bin") + os.pathsep + env["PATH"]
-    if args.jobs is None:
-        available = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
-        args.jobs = min(available, 20 if args.tests or not fast else 32)
     generator = env.get("CMAKE_GENERATOR") or ("Ninja" if fast and shutil.which("ninja") else "Unix Makefiles")
     identity = {"CMAKE_GENERATOR": generator}
-    for language, variable in (("C", "CC"), ("CXX", "CXX")):
+    compilers = []
+    if not args.cpp_only:
+        compilers.append(("C", "CC"))
+    if not args.c_only:
+        compilers.append(("CXX", "CXX"))
+    for language, variable in compilers:
         if env.get(variable):
             identity["CMAKE_" + language + "_COMPILER"] = shutil.which(env[variable]) or env[variable]
 
@@ -171,34 +235,68 @@ def build(args, root, directory, parser):
             identity[key] = shutil.which(definitions[key]) or definitions[key]
     if "CMAKE_TOOLCHAIN_FILE" in env and "CMAKE_TOOLCHAIN_FILE" not in identity:
         identity["CMAKE_TOOLCHAIN_FILE"] = env["CMAKE_TOOLCHAIN_FILE"]
+    preferred_c_compiler = None
+    if args.c_only and "CMAKE_C_COMPILER" not in identity and "CMAKE_TOOLCHAIN_FILE" not in identity:
+        preferred_c_compiler = (shutil.which("tcc") if dev_c else None) or shutil.which("clang")
+        if preferred_c_compiler:
+            identity["CMAKE_C_COMPILER"] = preferred_c_compiler
+    c_compiler = identity.get("CMAKE_C_COMPILER")
+    tinycc = c_compiler is not None and Path(c_compiler).resolve().name == "tcc"
+    source = Path("tests" if args.tests else ".").resolve()
+    tinycc_ninja_dev = dev_c and tinycc and fast and generator == "Ninja"
+    track_source_directories = tinycc_ninja_dev and sys.platform.startswith("linux")
+    fuse_source = track_source_directories and on_fuse_block_filesystem(source)
+    if args.jobs is None:
+        available = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
+        job_limit = 20 if build_type == "Debug" or not fast else 32
+        if tinycc_ninja_dev:
+            job_limit = 12 if fuse_source else 28
+        args.jobs = min(available, job_limit)
     environment = nix_environment(env)
     original = directory
-    source = Path("tests" if args.tests else ".").resolve()
     directory = select_directory(original, identity, environment, source)
     if environment:
-        compilers = {key: value for key, value in identity.items() if key != "CMAKE_GENERATOR"}
-        fingerprint = json.dumps([environment, compilers], sort_keys=True).encode()
+        compiler_paths = {key: value for key, value in identity.items() if key != "CMAKE_GENERATOR"}
+        fingerprint = json.dumps([environment, compiler_paths], sort_keys=True).encode()
         env["CCACHE_NAMESPACE"] = env.get("CCACHE_NAMESPACE", "") + hashlib.sha256(fingerprint).hexdigest()
-    build_type = "Debug" if args.tests else "Release"
     configure = ["cmake", "-S", str(source), "-B", str(directory), "-G", generator,
                  "-DCMAKE_BUILD_TYPE=" + build_type]
+    if preferred_c_compiler:
+        configure.append(f"-DCMAKE_C_COMPILER={preferred_c_compiler}")
     if directory != original:
         # Preserve the developer's feature choices when moving off an existing Make tree.
         for key, value in cached_options(original).items():
             if key.startswith("DATAMUNGE_") and "-" not in key:
                 configure.append(f"-D{key}={value}")
-    if args.tests:
+    if args.c_only:
+        configure.extend(["-DDATAMUNGE_BUILD_C=ON", "-DDATAMUNGE_BUILD_CPP=OFF"])
+        if dev_c:
+            configure.append("-DCMAKE_UNITY_BUILD=OFF")
+        configure.append("-DDATAMUNGE_C_TRACK_SOURCE_DIRECTORIES="
+                         + ("ON" if track_source_directories else "OFF"))
+    elif args.tests:
         configure.append("-DCMAKE_EXPORT_COMPILE_COMMANDS=ON")
     else:
         configure.extend(["-DDATAMUNGE_ENABLE_DATA_ASSETS=ON", "-DDATAMUNGE_ENABLE_HDF5=ON"])
-    for lang in ("C", "CXX"):
+    if args.cpp_only:
+        configure.extend(["-DDATAMUNGE_BUILD_C=OFF", "-DDATAMUNGE_BUILD_CPP=ON"])
+        if "datamunge_c_DIR" not in definitions:
+            c_tree = root / "c"
+            marker = c_tree / ".native-directory"
+            if marker.is_file():
+                c_tree /= marker.read_text()
+            configure.append(f"-Ddatamunge_c_DIR={c_tree.resolve()}")
+    elif not args.c_only:
+        configure.extend(["-DDATAMUNGE_BUILD_C=ON", "-DDATAMUNGE_BUILD_CPP=ON"])
+    for lang, _ in compilers:
         key = f"CMAKE_{lang}_COMPILER_LAUNCHER"
-        launcher = env.get(key, "ccache" if profile == "fast" and shutil.which("ccache") else "")
+        use_cache = profile == "fast" and not (lang == "C" and tinycc) and shutil.which("ccache")
+        launcher = env.get(key, "ccache" if use_cache else "")
         configure.append(f"-D{key}={launcher}")
         if lang == "CXX" and not args.tests:
             use_pch = fast and sys.platform.startswith("linux") and not definitions.get(key, launcher)
             configure.append("-DDATAMUNGE_PRECOMPILE_HEADERS=" + ("ON" if use_pch else "OFF"))
-    use_mold = fast and sys.platform.startswith("linux") and shutil.which("ld.mold")
+    use_mold = fast and not tinycc and sys.platform.startswith("linux") and shutil.which("ld.mold")
     linker = env.get("CMAKE_LINKER_TYPE", "MOLD" if use_mold else "DEFAULT")
     configure.append("-DCMAKE_LINKER_TYPE=" + linker)
     configure.extend(extra)
@@ -216,11 +314,27 @@ def build(args, root, directory, parser):
         with timing("configure"):
             subprocess.run([configure[0], *unset, *configure[1:]], check=True)
         atomic_write(stamp, signature)
-    command = ["cmake", "--build", str(directory), "--config", build_type, "--parallel", str(args.jobs)]
-    if args.clean_first:
-        command.append("--clean-first")
-    if args.target:
-        command.extend(["--target", args.target])
+    if tinycc_ninja_dev:
+        # CMake has already generated the single-config Ninja build. Use its
+        # pinned Ninja directly to avoid the CMake build wrapper on every edit.
+        ninja = [cached_options(directory)["CMAKE_MAKE_PROGRAM"], "-C", str(directory)]
+        if args.clean_first:
+            with timing("clean"):
+                # Keep Ninja's source list and recompile the library and any requested target.
+                subprocess.run([*ninja, "-t", "clean", args.target or "datamunge_c"], check=True)
+        command = [*ninja, "-j", str(args.jobs)]
+        if "VERBOSE" in env:
+            command.append("-v")
+        if args.target:
+            command.append(args.target)
+    else:
+        command = ["cmake", "--build", str(directory), "--config", build_type, "--parallel", str(args.jobs)]
+        if args.clean_first:
+            command.append("--clean-first")
+        if args.target:
+            command.extend(["--target", args.target])
+    if env.get("DATAMUNGE_BUILD_TIMINGS") == "1":
+        print(f"build jobs {args.jobs}", flush=True)
     with timing("build"):
         subprocess.run(command, check=True)
     marker = original / ".native-directory"

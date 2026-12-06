@@ -86,7 +86,7 @@ static datamunge_status control(double cutoff) {
 }
 
 /** @brief Stored double assignment must be finite. */
-static datamunge_status finite(double v) {
+static datamunge_status check_finite(double v) {
   if (!isfinite(v)) return datamunge_error(DATAMUNGE_OVERFLOW, "Gaussian nonfinite stored arithmetic");
   return DATAMUNGE_OK;
 }
@@ -194,18 +194,18 @@ static datamunge_status run(const double* const* rows, size_t n, const double* b
     DATAMUNGE_TRY(capture(trace, "pivot", col, pivot, a[col * n + col], a, b, NULL, 0, order, n));
     for (size_t r = col + 1; r < n; ++r) {
       const double factor = a[r * n + col] / a[col * n + col];
-      DATAMUNGE_TRY(finite(factor));
+      DATAMUNGE_TRY(check_finite(factor));
       const double ff = fabs(factor);
       out->max_multiplier = out->max_multiplier < ff ? ff : out->max_multiplier;
       for (size_t c = col; c < n; ++c) {
         a[r * n + c] -= factor * a[col * n + c];
-        DATAMUNGE_TRY(finite(a[r * n + c]));
+        DATAMUNGE_TRY(check_finite(a[r * n + c]));
         const double v = fabs(a[r * n + c]);
         out->max_coefficient = out->max_coefficient < v ? v : out->max_coefficient;
         ++w->coefficient_updates;
       }
       b[r] -= factor * b[col];
-      DATAMUNGE_TRY(finite(b[r]));
+      DATAMUNGE_TRY(check_finite(b[r]));
       ++w->rhs_updates;
       ++w->eliminations;
       DATAMUNGE_TRY(capture(trace, "eliminate", col, r, factor, a, b, NULL, 0, order, n));
@@ -222,11 +222,11 @@ static datamunge_status run(const double* const* rows, size_t n, const double* b
     double s = b[i];
     for (size_t j = i + 1; j < n; ++j) {
       s -= a[i * n + j] * x[j];
-      DATAMUNGE_TRY(finite(s));
+      DATAMUNGE_TRY(check_finite(s));
       ++w->back_products;
     }
     x[i] = s / a[i * n + i];
-    DATAMUNGE_TRY(finite(x[i]));
+    DATAMUNGE_TRY(check_finite(x[i]));
     ++w->back_divisions;
     DATAMUNGE_TRY(capture(trace, "back", i, i, x[i], a, b, x, n, order, n));
   }

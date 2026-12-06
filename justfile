@@ -114,7 +114,7 @@ OCTAVE := 'octave-cli --norc --no-history --quiet --eval "warning off Octave:sha
 
 run: run-cpp
 
-test: test-cpp
+test compiler="": (test-cpp compiler)
 
 format:
   {{ NIX_DEVELOP }} .#format --command bash -c './scripts/format.sh'
@@ -702,15 +702,35 @@ build-php: prebuild-php
   {{ NIX_DEVELOP }} .#php --command bash -c 'rm -rf build/php/prefix && cmake --install build/datamungephp --prefix build/php/prefix >/dev/null'
 
 
-build: build-cpp
+build: build-c
 
-# Rebuild the complete native Release core using the selected toolchain and compiler cache.
+# Build datamunge_c for local development with TinyCC when available.
+build-c:
+  python3 scripts/native_build.py --c-only {{ NATIVE_JOBS }}
+
+# Compare the compiled DevArm manifest with the checked-in JSON using a native C executable.
+test-rebot-manifest:
+  python3 scripts/native_build.py --c-only --target check-rebot-manifest {{ NATIVE_JOBS }}
+
+# Build datamunge_c with debug symbols using Clang or GCC.
+build-c-debug compiler="clang":
+  python3 scripts/native_build.py --c-only --config Debug --cc {{ quote(compiler) }} {{ NATIVE_JOBS }}
+
+# Build an optimized datamunge_c with Clang or GCC.
+build-c-release compiler="clang":
+  python3 scripts/native_build.py --c-only --config Release --cc {{ quote(compiler) }} {{ NATIVE_JOBS }}
+
+# Rebuild datamunge_c using the selected C compiler and compiler cache.
 rebuild:
-  {{ NATIVE_BUILD }} {{ NATIVE_JOBS }} --clean-first
+  python3 scripts/native_build.py --c-only {{ NATIVE_JOBS }} --clean-first
 
-# Clean the build outputs and recompile every native Release source with ccache disabled.
-clean-build: clean
-  CCACHE_DISABLE=1 {{ NATIVE_BUILD }} {{ NATIVE_JOBS }} --clean-first
+# Recompile all datamunge_c sources with ccache disabled.
+clean-build:
+  CCACHE_DISABLE=1 python3 scripts/native_build.py --c-only {{ NATIVE_JOBS }} --clean-first
+
+# Recompile both libraries with ccache disabled.
+clean-build-cpp: clean-build
+  CCACHE_DISABLE=1 {{ NATIVE_BUILD }} --cpp-only {{ NATIVE_JOBS }} --clean-first
 
 build-example-installed:
   {{ NIX_DEVELOP }} .#cpp --command bash -c 'cmake -S examples/cpp -B build/debug/examples-installed -DCMAKE_BUILD_TYPE=Debug -DCMAKE_MAKE_PROGRAM=$(command -v make) -DBUILD_W_INSTALLED=ON'
@@ -728,8 +748,13 @@ build-debug:
 bench-build *ARGS:
   {{ NATIVE_NIX }} .#cpp-tools --command python3 scripts/benchmark_build.py "$@"
 
-build-cpp:
-  {{ NATIVE_BUILD }} {{ NATIVE_JOBS }}
+# Time the C development recipes in an isolated tree using the current shell.
+[positional-arguments]
+bench-build-c *ARGS:
+  python3 scripts/benchmark_build.py --c-only "$@"
+
+build-cpp: build-c
+  {{ NATIVE_BUILD }} --cpp-only {{ NATIVE_JOBS }}
 
 
 # Installs the native library and the project into build/csharp/prefix/share/dotnet/Datamunge, and
@@ -817,7 +842,7 @@ package-r: prebuild-r
   {{ NIX_DEVELOP }} .#r --command python3 scripts/build_r_source.py
 
 build-r: prebuild-r
-  {{ NIX_DEVELOP }} .#r --command bash -c 'mkdir -p build/r/library && R CMD INSTALL -l build/r/library .'
+  {{ NIX_DEVELOP }} .#r --command python3 scripts/build_r_source.py --stage build/r/local/datamunger --install-library build/r/library
   # .Renviron lets R started here, and editors reading installed help (mep's K), find the package.
   if ! test -e .Renviron || head -1 .Renviron | grep -q '^# Written by just build-r'; then printf '# Written by just build-r\nR_LIBS_USER=%s/build/r/library\n' "$(pwd)" > .Renviron; fi
 
@@ -1162,8 +1187,8 @@ test-ocaml: build-ocaml
   {{ NIX_DEVELOP }} .#ocaml --command bash -c '{{ OCAML_ENV }} && {{ OCAML_BUILD }}; ocaml_build tests/ocaml/test_datamunge.ml build/ocaml/bin/test_datamunge && ./build/ocaml/bin/test_datamunge src/datamungeocaml/ocaml/datamunge/datamunge.mli'
 
 
-test-cpp:
-  {{ NATIVE_BUILD }} --tests {{ NATIVE_JOBS }}
+test-cpp compiler="":
+  {{ NATIVE_BUILD }} --tests {{ if compiler == "" { "" } else { "--cc " + quote(compiler) } }} {{ NATIVE_JOBS }}
 
 # Incrementally rebuild the C++ tests and run only the nn (tensor + autograd) suites.
 test-nn:
@@ -1624,7 +1649,7 @@ test-coverage: coverage
 
 
 debuggable:
-  {{ NIX_DEVELOP }} .#cpp --command bash -c 'clang++ -g -O0 debug.cpp -o debug $(pkg-config --cflags datamunge) $(pkg-config --libs-only-L datamunge) $(pkg-config --cflags libxml-2.0) $(pkg-config --libs-only-L libxml-2.0) -std=c++20 -ldatamunge -lxml2'
+  {{ NIX_DEVELOP }} .#cpp --command bash -c 'clang++ -g -O0 debug.cpp -o debug $(pkg-config --cflags datamunge) $(pkg-config --libs-only-L datamunge) $(pkg-config --cflags libxml-2.0) $(pkg-config --libs-only-L libxml-2.0) -std=c++23 $(pkg-config --libs datamunge_cpp) -lxml2'
 
 
 clean:
@@ -1798,7 +1823,7 @@ docs-hover *ARGS:
 # Opt-in SDK build; the host NVIDIA driver is discovered at runtime, including NixOS.
 build-cuda *CMAKE_ARGS:
     {{ NIX_DEVELOP }} .#cuda --command cmake -S . -B build/cuda -DCMAKE_BUILD_TYPE=Release -DDATAMUNGE_ENABLE_CUDA=ON {{ CMAKE_ARGS }}
-    {{ NIX_DEVELOP }} .#cuda --command cmake --build build/cuda --target datamunge -j{{ BUILD_JOBS }}
+    {{ NIX_DEVELOP }} .#cuda --command cmake --build build/cuda --target datamunge_cpp -j{{ BUILD_JOBS }}
 
 test-cuda *CMAKE_ARGS:
     {{ NIX_DEVELOP }} .#cuda --command cmake -S tests -B build/cuda-tests -DCMAKE_BUILD_TYPE=Release -DDATAMUNGE_ENABLE_CUDA=ON {{ CMAKE_ARGS }}

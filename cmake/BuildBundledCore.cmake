@@ -5,7 +5,7 @@
 #         [-DDATAMUNGE_CORE_BUILD_DIR=<dir>] [-DDATAMUNGE_CORE_JOBS=<n>] -P cmake/BuildBundledCore.cmake
 #
 # The result is <prefix>/lib/pkgconfig/datamunge.pc (and the CMake package) describing a static,
-# position-independent libdatamunge.a that the package links into its own native library, so the
+# position-independent libdatamunge_cpp.a and libdatamunge_c.a that the package links into its native library, so the
 # installed binding needs no separate core at run time. The optional native data assets and Arrow
 # are left out (they are also off by default) so the build needs only a C++23 compiler and CMake.
 # DATAMUNGE_CORE_BUILD_DIR (default <prefix>-build), or the environment variable of that name,
@@ -42,8 +42,9 @@ _datamunge_run(
   # datamunge.pc records the configure-time prefix, so configure for this one.
   "-DCMAKE_INSTALL_PREFIX=${DATAMUNGE_CORE_PREFIX}"
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DDATAMUNGE_BUILD_SHARED=OFF
+  -DDATAMUNGE_BUILD_C=ON -DDATAMUNGE_BUILD_CPP=ON
   -DDATAMUNGE_ENABLE_DATA_ASSETS=OFF -DDATAMUNGE_ENABLE_ARROW=OFF
 )
-_datamunge_run("${CMAKE_COMMAND}" --build "${DATAMUNGE_CORE_BUILD_DIR}" --target datamunge datamunge_c -j "${DATAMUNGE_CORE_JOBS}")
+_datamunge_run("${CMAKE_COMMAND}" --build "${DATAMUNGE_CORE_BUILD_DIR}" --target datamunge_cpp -j "${DATAMUNGE_CORE_JOBS}")
 _datamunge_run("${CMAKE_COMMAND}" --install "${DATAMUNGE_CORE_BUILD_DIR}" --prefix "${DATAMUNGE_CORE_PREFIX}")
 message(STATUS "BuildBundledCore: datamunge installed into ${DATAMUNGE_CORE_PREFIX}")

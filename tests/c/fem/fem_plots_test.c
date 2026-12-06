@@ -21,6 +21,11 @@ static datamunge_status fail(void* user, double x, double y, double* out) {
 }
 
 int main(void) {
+  const datamunge_fem_PlotLayout2D two = datamunge_fem_plot_fem_2d_layout(0);
+  const datamunge_fem_PlotLayout2D three = datamunge_fem_plot_fem_2d_layout(1);
+  CHECK(two.columns == 2 && two.width == 1100 && two.height == 560);
+  CHECK(three.columns == 3 && three.width == 1600 && three.height == 560);
+
   const datamunge_geometry_Point2D nodes[4] = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
   const datamunge_geometry_Triangle tris[2] = {{0, 1, 2}, {1, 3, 2}}, flat[1] = {{0, 1, 1}}, missing[1] = {{0, 1, 7}};
   const double zero[4] = {0, 0, 0, 0}, u[4] = {0, 1, 2, 3};

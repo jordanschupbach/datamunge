@@ -2,8 +2,8 @@
  *  @brief Signed-input extended Euclid with unsigned gcd certificates, work counts and raw rows.
  *
  *  The recurrence (old_r, r) = (a, b), q = old_r / r (truncating), runs in signed 128-bit
- *  arithmetic; the final row is sign-normalized so the gcd is nonnegative. Requires a compiler
- *  with the __int128 extension (GCC, Clang), like the C++ API.
+ *  arithmetic. The final row is sign-normalized so the gcd is nonnegative.
+ *  Trace values use the shared signed 128-bit integer representation.
  *
  *  C++: datamunge/algorithms/extended_euclidean.hpp wraps this API.
  */

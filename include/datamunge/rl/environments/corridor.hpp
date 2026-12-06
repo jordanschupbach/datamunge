@@ -1,6 +1,8 @@
 #pragma once
 /// @file corridor.hpp
 /// @brief Seeded slipping-corridor teaching MDP.
+#include <datamunge/rl/environments/corridor.h>
+
 #include <datamunge/rl/environments/interface.hpp>
 namespace datamunge::rl::environments {
 /// @brief Local slipping corridor with80-percent intended direction and separate
@@ -43,8 +45,7 @@ class Corridor : public EnvBase {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   explicit Corridor(int length = 7, int max_steps = 20) : EnvBase(max_steps), length_(length) {
-    if (length < 3 || length > 1000000)
-      throw std::invalid_argument("corridor length3..1000000 required");
+    interface_detail::check(datamunge_rl_corridor_check_length_impl(length));
   }
   /// @brief Return the stable human-readable simulation name.
   /// @return Owning value or borrowed reference exactly as indicated by the return type;
@@ -105,7 +106,9 @@ class Corridor : public EnvBase {
   /// - Sutton and Barto (2018), Reinforcement Learning, second edition,
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
-  ActionSpace action_space() const override { return ActionSpace::Discrete(2); }
+  ActionSpace action_space() const override {
+    return ActionSpace::Discrete(datamunge_rl_corridor_actions_impl().n);
+  }
 
   /// @brief Reset the simulation state and per-episode counter, retaining the current local RNG
   /// stream.
@@ -128,7 +131,7 @@ class Corridor : public EnvBase {
   /// @see Env, StepResult
   Obs Reset() override {
     BeginEpisode(); // resets the step counter used for truncation
-    pos_ = length_ / 2;
+    pos_ = datamunge_rl_corridor_start_impl(length_);
     return {static_cast<float>(pos_)};
   }
   /// @brief Advance the mutable simulation once, returning observation, reward and distinct
@@ -156,25 +159,17 @@ class Corridor : public EnvBase {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   StepResult step(const Action& action) override {
-    ValidateAction(action_space(), action);
-    if (pos_ <= 0 || pos_ >= length_ - 1)
-      throw std::logic_error("reset corridor after termination");
-    int dir = action.discrete == 1 ? 1 : -1;
-    if (Uniform(0, 1) > 0.8f)
-      dir = -dir; // slip
-    pos_ += dir;
-    StepResult r;
-    r.obs = {static_cast<float>(pos_)};
-    if (pos_ == length_ - 1) {
-      r.reward     = 1.f;
-      r.terminated = true;
-    } else if (pos_ == 0) {
-      r.reward     = -1.f;
-      r.terminated = true;
-    } else {
-      r.truncated = CountStep(); // time limit: not a terminal state
-    }
-    return r;
+    interface_detail::check(datamunge_rl_corridor_check_step_impl(
+        length_, pos_, {action.discrete, base::cview(action.continuous)}));
+    const auto next =
+        datamunge_rl_corridor_step_impl(length_, pos_, action.discrete, Uniform(0, 1));
+    pos_ = next.position;
+    StepResult result;
+    result.obs        = {static_cast<float>(pos_)};
+    result.reward     = next.reward;
+    result.terminated = next.terminated;
+    result.truncated  = !result.terminated && CountStep();
+    return result;
   }
   /// @brief Return an owning ASCII picture of the current simulation state.
   /// @return Owning value or borrowed reference exactly as indicated by the return type;
@@ -196,11 +191,9 @@ class Corridor : public EnvBase {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   std::string render() const override {
-    std::string s(length_, '.');
-    s[0]           = 'x';
-    s[length_ - 1] = 'G';
-    s[pos_]        = 'A';
-    return s;
+    std::string result(length_, '.');
+    datamunge_rl_corridor_mark_impl(length_, pos_, result.data());
+    return result;
   }
 
  private:

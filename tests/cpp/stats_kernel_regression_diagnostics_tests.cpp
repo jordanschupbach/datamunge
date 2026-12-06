@@ -221,3 +221,18 @@ TEST(KernelRegressionDiagnostics, InvalidOptionsFiniteDomainsAndPlotContractsAre
   wrong.add_column("z", std::vector<double>{1});
   EXPECT_THROW((void)m.predict(wrong), std::invalid_argument);
 }
+
+TEST(KernelRegressionDiagnostics, CopiedModelOutlivesTheOriginalFit) {
+  const auto data = points({0, 1, 2}, {0, 2, 4});
+  const auto copied = [&] {
+    const KernelRegression original(data, "y ~ x", fixed(1));
+    auto copy = original;
+    EXPECT_EQ(copy.full_fitted_values(), original.full_fitted_values());
+    return copy;
+  }();
+  auto assigned = KernelRegression(data, "y ~ x", fixed(2));
+  assigned = copied;
+  const auto moved = std::move(assigned);
+  EXPECT_EQ(moved.predict(data), copied.predict(data));
+  EXPECT_EQ(moved.smoothing_matrix().data(), copied.smoothing_matrix().data());
+}

@@ -32,14 +32,15 @@ def main():
     if len(code)%4 or code[:4] != b'\x03\x02\x23\x07':
         raise RuntimeError('compiler did not produce SPIR-V')
     words = struct.unpack('<'+'I'*(len(code)//4), code)
-    lines = ['#pragma once', '/// @file storage_shader.hpp',
-             '/// @brief Generated native tensor SPIR-V; regenerate with scripts/prebuild_nn_storage_shaders.py.',
-             '#include <cstdint>', 'namespace datamunge::nn::detail {',
-             '/// @brief Bit-preserving storage kernel, source SHA-256 '+hashlib.sha256(source.read_bytes()).hexdigest()+'.',
-             'inline constexpr std::uint32_t storage_spirv[]={']
+    lines = ['/** @file storage_shader.h',
+             ' *  @brief Generated native tensor SPIR-V. Regenerate with scripts/prebuild_nn_storage_shaders.py. */',
+             '#ifndef DATAMUNGE_NN_STORAGE_SHADER_H', '#define DATAMUNGE_NN_STORAGE_SHADER_H',
+             '#include <stdint.h>',
+             '/** @brief Bit-preserving storage kernel, source SHA-256 '+hashlib.sha256(source.read_bytes()).hexdigest()+'. */',
+             'static const uint32_t storage_spirv[] = {']
     lines += [' '+','.join(hex(w)+'u' for w in words[i:i+8])+',' for i in range(0,len(words),8)]
-    lines += ['};', '} // namespace datamunge::nn::detail', '']
-    (ROOT/'src/datamunge/nn/storage_shader.hpp').write_text('\n'.join(lines))
+    lines += ['};', '#endif', '']
+    (ROOT/'src/datamunge/nn/storage_shader.h').write_text('\n'.join(lines))
     print(f'storage: {len(words)} words')
 
 

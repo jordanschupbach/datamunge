@@ -5,6 +5,7 @@
 #include <datamunge/base/alloc.h>
 
 #include <stdint.h>
+#include <string.h>
 
 static const size_t kExample[16] = {0, 0, 0, 1, 1, 0, 2, 1, 2, 2, 3, 2, 3, 3, 4, 3};
 static const size_t kCutoff[30] = {0, 4, 1, 0, 1, 1, 1, 4, 1, 5, 2, 0, 2, 2, 2, 3,
@@ -38,15 +39,13 @@ datamunge_status datamunge_algorithms_hopcroft_karp_chain_graph(size_t side_size
     return datamunge_error(DATAMUNGE_LENGTH_ERROR, "matching chain edge count");
   size_t* e = (size_t*)datamunge_alloc(2 * count * sizeof(size_t));
   if (!e) return datamunge_error(DATAMUNGE_NO_MEMORY, "matching chain edges");
-  size_t k = 0;
   for (size_t u = 0; u + 1 < side_size; ++u) {
-    e[k++] = u;
-    e[k++] = u;
-    e[k++] = u;
-    e[k++] = u + 1;
+    /* Store both edges together to avoid incorrect lane pairing with GCC 15 at -O3. */
+    const size_t row[] = {u, u, u, u + 1};
+    memcpy(e + 4 * u, row, sizeof row);
   }
-  e[k++] = side_size - 1;
-  e[k++] = 0;
+  e[2 * count - 2] = side_size - 1;
+  e[2 * count - 1] = 0;
   *edges = e;
   *edge_count = count;
   return DATAMUNGE_OK;

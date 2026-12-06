@@ -2,7 +2,10 @@
 /// @file atari_frames.hpp
 /// @brief Source box-filter grayscale resize, two-frame pooling and owning four-frame stack; no
 /// emulator.
+#include <datamunge/rl/environments/atari_frames.h>
+
 #include <algorithm>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/rl/environments/interface.hpp>
 #include <deque>
 namespace datamunge::rl::environments {
@@ -24,8 +27,8 @@ namespace datamunge::rl::environments {
 /// @see PushFrame(), StackedObs()
 class AtariFrameStack {
  public:
-  static constexpr int kSize  = 84; ///< Resized square side in pixels.
-  static constexpr int kStack = 4;  ///< Required temporal frame count.
+  static constexpr int kSize  = DATAMUNGE_RL_ATARI_FRAME_SIDE; ///< Resized square side in pixels.
+  static constexpr int kStack = DATAMUNGE_RL_ATARI_STACK_SIZE; ///< Required temporal frame count.
 
   /// @brief Configure positive bounded source screen geometry.
   ///
@@ -39,8 +42,7 @@ class AtariFrameStack {
   /// @endcode
   /// @see PushFrame()
   AtariFrameStack(int raw_w = 160, int raw_h = 210) : raw_w_(raw_w), raw_h_(raw_h) {
-    if (raw_w < 1 || raw_h < 1 || int64_t(raw_w) * raw_h > 16000000)
-      throw std::invalid_argument("positive bounded raw frame geometry required");
+    base::check(datamunge_rl_atari_frame_geometry(raw_w, raw_h));
   }
   /// @brief Discard all owned frames while retaining screen dimensions.
   ///
@@ -67,11 +69,9 @@ class AtariFrameStack {
   /// @endcode
   /// @see PushFrame()
   static void MaxPool(std::vector<unsigned char>& cur, const std::vector<unsigned char>& prev) {
-    if (!prev.empty() && prev.size() != cur.size())
-      throw std::invalid_argument("max-pool frame geometry mismatch");
-    if (!prev.empty())
-      for (size_t i = 0; i < cur.size(); ++i)
-        cur[i] = std::max(cur[i], prev[i]);
+    const auto status = datamunge_rl_atari_frame_max_pool_impl(base::view(cur), base::cview(prev));
+    if (status != DATAMUNGE_OK)
+      base::check(status);
   }
   // Box-filter resize of the grayscale screen to 84x84.
   /// @brief Box-average a source screen and append its owning84-square bytes.
@@ -91,18 +91,10 @@ class AtariFrameStack {
     if (gray.size() != size_t(raw_w_) * raw_h_)
       throw std::invalid_argument("raw grayscale frame size mismatch");
     std::vector<unsigned char> small(kSize * kSize);
-    for (int y = 0; y < kSize; ++y)
-      for (int x = 0; x < kSize; ++x) {
-        const int y0 = y * raw_h_ / kSize, y1 = std::max(y0 + 1, (y + 1) * raw_h_ / kSize);
-        const int x0 = x * raw_w_ / kSize, x1 = std::max(x0 + 1, (x + 1) * raw_w_ / kSize);
-        int64_t   sum = 0, n = 0;
-        for (int yy = y0; yy < y1; ++yy)
-          for (int xx = x0; xx < x1; ++xx)
-            sum += gray[yy * raw_w_ + xx], ++n;
-        small[y * kSize + x] = static_cast<unsigned char>(sum / n);
-      }
+    base::check(
+        datamunge_rl_atari_frame_resize(base::cview(gray), raw_w_, raw_h_, base::view(small)));
     frames_.push_back(std::move(small));
-    while (static_cast<int>(frames_.size()) > kStack)
+    if (frames_.size() > kStack)
       frames_.pop_front();
   }
   /// @brief Read flattened four-frame observation size.
@@ -124,11 +116,12 @@ class AtariFrameStack {
   Obs StackedObs() const {
     if (frames_.size() != kStack)
       throw std::logic_error("four frames required before reading observation");
-    Obs o(obs_size());
-    for (int f = 0; f < kStack; ++f)
-      for (int i = 0; i < kSize * kSize; ++i)
-        o[f * kSize * kSize + i] = frames_[f][i] / 255.f;
-    return o;
+    Obs observation(obs_size());
+    for (int f = 0; f < kStack; ++f) {
+      auto slice = std::span<float>(observation).subspan(f * kSize * kSize, kSize * kSize);
+      base::check(datamunge_rl_atari_frame_normalize(base::cview(frames_[f]), base::view(slice)));
+    }
+    return observation;
   }
   /// @brief Borrow the newest resized byte frame.
   ///

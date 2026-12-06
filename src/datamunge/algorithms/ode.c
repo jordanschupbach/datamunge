@@ -4,7 +4,7 @@
 
 #include <datamunge/base/alloc.h>
 
-#include <complex.h>
+#include "../base/platform/complex.h"
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
@@ -278,38 +278,35 @@ datamunge_status datamunge_algorithms_backward_euler_adaptive(datamunge_algorith
   return s;
 }
 
-/** @brief Builds a C complex value from its parts. */
-static double complex ode_cx(double re, double im) { return CMPLX(re, im); }
-
 datamunge_algorithms_OdeComplex datamunge_algorithms_stability_function(datamunge_algorithms_OdeMethod method,
                                                                         datamunge_algorithms_OdeComplex zc) {
   /* Each operation is written in the form std::complex<double> uses: real + complex adds to the real
    * part only, real - complex is (x - re, -im), complex / real divides both parts, real / complex is
    * (x + 0i) / complex; complex products and quotients are the Annex G operations. */
-  const double complex z = ode_cx(zc.re, zc.im);
-  double complex r = 0.0;
+  const datamunge_complex z = datamunge_complex_make(zc.re, zc.im);
+  datamunge_complex r;
   switch (method) {
-    case DATAMUNGE_ALGORITHMS_ODE_FORWARD_EULER: r = ode_cx(1.0 + zc.re, zc.im); break;
-    case DATAMUNGE_ALGORITHMS_ODE_BACKWARD_EULER: r = ode_cx(1.0, 0.0) / ode_cx(1.0 - zc.re, -zc.im); break;
+    case DATAMUNGE_ALGORITHMS_ODE_FORWARD_EULER: r = datamunge_complex_make(1.0 + zc.re, zc.im); break;
+    case DATAMUNGE_ALGORITHMS_ODE_BACKWARD_EULER: r = datamunge_complex_div(datamunge_complex_make(1.0, 0.0), datamunge_complex_make(1.0 - zc.re, -zc.im)); break;
     case DATAMUNGE_ALGORITHMS_ODE_TRAPEZOIDAL: {
       const double hr = zc.re / 2.0, hi = zc.im / 2.0;
-      r = ode_cx(1.0 + hr, hi) / ode_cx(1.0 - hr, -hi);
+      r = datamunge_complex_div(datamunge_complex_make(1.0 + hr, hi), datamunge_complex_make(1.0 - hr, -hi));
       break;
     }
     case DATAMUNGE_ALGORITHMS_ODE_RUNGE_KUTTA4: {
-      double complex v = ode_cx(1.0 / 6.0 + zc.re / 24.0, zc.im / 24.0);
-      v = z * v;
-      v = ode_cx(0.5 + creal(v), cimag(v));
-      v = z * v;
-      v = ode_cx(1.0 + creal(v), cimag(v));
-      v = z * v;
-      r = ode_cx(1.0 + creal(v), cimag(v));
+      datamunge_complex v = datamunge_complex_make(1.0 / 6.0 + zc.re / 24.0, zc.im / 24.0);
+      v = datamunge_complex_mul(z, v);
+      v = datamunge_complex_make(0.5 + datamunge_complex_re(v), datamunge_complex_im(v));
+      v = datamunge_complex_mul(z, v);
+      v = datamunge_complex_make(1.0 + datamunge_complex_re(v), datamunge_complex_im(v));
+      v = datamunge_complex_mul(z, v);
+      r = datamunge_complex_make(1.0 + datamunge_complex_re(v), datamunge_complex_im(v));
       break;
     }
-    default: r = ode_cx(0.0, 0.0); break;
+    default: r = datamunge_complex_make(0.0, 0.0); break;
   }
   datamunge_algorithms_OdeComplex out;
-  out.re = creal(r);
-  out.im = cimag(r);
+  out.re = datamunge_complex_re(r);
+  out.im = datamunge_complex_im(r);
   return out;
 }

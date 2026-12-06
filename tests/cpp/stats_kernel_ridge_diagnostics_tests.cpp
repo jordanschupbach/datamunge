@@ -173,7 +173,7 @@ TEST(KernelRidgeDiagnostics, SearchTableIncludesEveryPairAndFirstStrictTie) {
   o.lambda_candidates = {1, .1};
   o.gamma_candidates  = {2, .5};
   const s::KernelRidgeRegression m(d, "y ~ x", o);
-  EXPECT_EQ(m.selection_table().nrows(), 4);
+  EXPECT_EQ(m.selection_table().nrows(), 4u);
   EXPECT_EQ(m.lambda(), 1);
   EXPECT_EQ(m.gamma(), 2);
   EXPECT_EQ(m.lambda_grid(), o.lambda_candidates);
@@ -186,7 +186,7 @@ TEST(KernelRidgeDiagnostics, RowAlignmentAndMissingQueryHandling) {
   d.add_column("y", std::vector<std::optional<double>>{0, 4, 1, std::nullopt, 2});
   const s::KernelRidgeRegression m(d, "y ~ x", exact());
   EXPECT_EQ(m.kept_row_indices(), (std::vector<std::size_t>{0, 2, 4}));
-  EXPECT_EQ(m.training_diagnostics().nrows(), 3);
+  EXPECT_EQ(m.training_diagnostics().nrows(), 3u);
   const auto p = m.predict(d);
   EXPECT_TRUE(std::isnan(p[1]));
   EXPECT_TRUE(std::isfinite(p[3]));
@@ -230,7 +230,7 @@ TEST(KernelRidgeDiagnostics, PlotGuardsAndExpandedDesignInference) {
   const auto                     d = datamunge::datasets::iris();
   auto                           o = exact();
   const s::KernelRidgeRegression m(d, "Petal.Length ~ log(Petal.Width)", o);
-  EXPECT_EQ(m.predict(d).size(), 150);
+  EXPECT_EQ(m.predict(d).size(), 150u);
   EXPECT_THROW(m.plot_fit(d), std::invalid_argument);
   const s::KernelRidgeRegression simple(pair(), "y ~ x", o);
   EXPECT_THROW(simple.plot_fit(pair(), 1), std::invalid_argument);
@@ -244,9 +244,9 @@ TEST(KernelRidgeCV, RefitsScalingAndInterceptWithinEachFold) {
   o.lambda          = .1;
   o.gamma           = 1;
   const auto result = s::kernel_ridge_cross_validate(d, "y ~ x", {o}, {0, 1, 2, 3});
-  EXPECT_EQ(result.folds.nrows(), 4);
-  EXPECT_EQ(result.predictions.nrows(), 4);
-  EXPECT_EQ(result.best_candidate, 0);
+  EXPECT_EQ(result.folds.nrows(), 4u);
+  EXPECT_EQ(result.predictions.nrows(), 4u);
+  EXPECT_EQ(result.best_candidate, 0u);
   EXPECT_NEAR(result.folds.double_at("mean_0", 3), 1, 1e-14);
   EXPECT_NEAR(result.folds.double_at("scale_0", 3), std::sqrt(2. / 3), 1e-14);
   double mse = 0;
@@ -281,5 +281,20 @@ TEST(KernelRidgeCV, RejectsRecursiveSelectionBadFoldsAndHandlesOmittedRows) {
   o = exact();
   d.set_value("y", 0, std::optional<double>{});
   const auto r = s::kernel_ridge_cross_validate(d, "y ~ x", {o}, {99, 0, 0, 0, 1, 1, 1, 1});
-  EXPECT_EQ(r.folds.nrows(), 2);
+  EXPECT_EQ(r.folds.nrows(), 2u);
+}
+
+TEST(KernelRidgeDiagnostics, CopiedFitOutlivesOriginal) {
+  const auto data = pair();
+  const auto copied = [&] {
+    const s::KernelRidgeRegression original(data, "y ~ x", exact());
+    auto copy = original;
+    EXPECT_EQ(original.gram_matrix().data(), copy.gram_matrix().data());
+    return copy;
+  }();
+  auto assigned = s::KernelRidgeRegression(data, "y ~ x", exact());
+  assigned = copied;
+  const auto moved = std::move(assigned);
+  EXPECT_EQ(moved.predict(data), copied.predict(data));
+  EXPECT_EQ(moved.prediction_weights(data).data(), copied.prediction_weights(data).data());
 }

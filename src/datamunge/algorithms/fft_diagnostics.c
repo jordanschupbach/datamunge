@@ -4,7 +4,7 @@
 
 #include <datamunge/base/alloc.h>
 
-#include <complex.h>
+#include "../base/platform/complex.h"
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
@@ -40,16 +40,16 @@ datamunge_status datamunge_algorithms_dft_reference(const datamunge_algorithms_c
                                                     datamunge_algorithms_c128* out) {
   DATAMUNGE_TRY(check_complex(x, n));
   for (size_t k = 0; k < n; ++k) {
-    long double _Complex sum = 0;
+    datamunge_complex_long sum = datamunge_complex_long_make(0.L, 0.L);
     for (size_t t = 0; t < n; ++t) {
       const long double angle = (inverse ? 2.L : -2.L) * PI_L * (long double)k * (long double)t / (long double)n;
-      const long double _Complex a = CMPLXL(x[t].re, x[t].im);
-      const long double _Complex b = CMPLXL(cosl(angle), sinl(angle));
-      sum += a * b;
+      const datamunge_complex_long a = datamunge_complex_long_make(x[t].re, x[t].im);
+      const datamunge_complex_long b = datamunge_complex_long_make(cosl(angle), sinl(angle));
+      sum = datamunge_complex_long_add(sum, datamunge_complex_long_mul(a, b));
     }
-    if (inverse) sum /= (long double)n;
-    DATAMUNGE_TRY(finite_value(creall(sum), &out[k].re));
-    DATAMUNGE_TRY(finite_value(cimagl(sum), &out[k].im));
+    if (inverse) sum = datamunge_complex_long_div_real(sum, (long double)n);
+    DATAMUNGE_TRY(finite_value(datamunge_complex_long_re(sum), &out[k].re));
+    DATAMUNGE_TRY(finite_value(datamunge_complex_long_im(sum), &out[k].im));
   }
   return DATAMUNGE_OK;
 }
@@ -77,8 +77,10 @@ datamunge_status datamunge_algorithms_fft_diagnostics(const datamunge_algorithms
     for (size_t i = 0; i < n; ++i) {
       time += square_magnitude(x[i]);
       frequency += square_magnitude(transformed[i]);
-      error = maxl_(error, cabsl(CMPLXL(transformed[i].re, transformed[i].im) - CMPLXL(direct[i].re, direct[i].im)));
-      inverse_error = maxl_(inverse_error, cabsl(CMPLXL(restored[i].re, restored[i].im) - CMPLXL(x[i].re, x[i].im)));
+      error = maxl_(error, hypotl((long double)transformed[i].re - direct[i].re,
+                                            (long double)transformed[i].im - direct[i].im));
+      inverse_error = maxl_(inverse_error, hypotl((long double)restored[i].re - x[i].re,
+                                            (long double)restored[i].im - x[i].im));
       largest = maxl_(largest, sqrtl(square_magnitude(direct[i])));
       input_largest = maxl_(input_largest, sqrtl(square_magnitude(x[i])));
     }
@@ -220,9 +222,10 @@ datamunge_status datamunge_algorithms_fft_linear_convolution(const double* a, si
   if ((s = datamunge_algorithms_fft_real(x, n, X)) != DATAMUNGE_OK) goto done;
   if ((s = datamunge_algorithms_fft_real(y, n, Y)) != DATAMUNGE_OK) goto done;
   for (size_t i = 0; i < n; ++i) {
-    const double _Complex p = CMPLX(X[i].re, X[i].im) * CMPLX(Y[i].re, Y[i].im);
-    X[i].re = creal(p);
-    X[i].im = cimag(p);
+    const datamunge_complex p = datamunge_complex_mul(
+        datamunge_complex_make(X[i].re, X[i].im), datamunge_complex_make(Y[i].re, Y[i].im));
+    X[i].re = datamunge_complex_re(p);
+    X[i].im = datamunge_complex_im(p);
   }
   if ((s = datamunge_algorithms_fft(X, n, true)) != DATAMUNGE_OK) goto done;
   if ((s = check_complex(X, n)) != DATAMUNGE_OK) goto done;

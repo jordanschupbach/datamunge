@@ -73,3 +73,13 @@ TEST(NnPositionalVariants, TwoDimensionalTableAndFourierFeatures) {
   EXPECT_NEAR(nn::sum(nn::slice(gp, {0, 0}, {1, 32}) * nn::slice(gp, {1, 0}, {1, 32})).item(), k, 1e-12);
   EXPECT_THROW((void)nn::gaussian_fourier_features(p, nn::zeros({3, 4}, F64)), std::invalid_argument);
 }
+
+TEST(NnPositionalVariants, ClippedRelativeBiasAccumulatesSharedBucketGradients) {
+  nn::ParameterStore store(2, F64);
+  store.set("position/bias", nn::from_vector(std::vector<double>{0, 1, 2, 3, 4, 5}, {3, 2}));
+  const auto bias = nn::clipped_relative_position_bias(store, "position", 2, 2, 3, 1);
+  EXPECT_EQ(bias.shape(), (nn::Shape{2, 2, 3}));
+  EXPECT_EQ(bias.to_vector<double>(), (std::vector<double>{2, 4, 4, 0, 2, 4, 3, 5, 5, 1, 3, 5}));
+  const auto gradient = nn::grad({nn::sum(bias)}, {store.at("position/bias")})[0];
+  EXPECT_EQ(gradient.to_vector<double>(), (std::vector<double>{1, 1, 2, 2, 3, 3}));
+}

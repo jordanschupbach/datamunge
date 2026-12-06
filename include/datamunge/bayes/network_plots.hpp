@@ -23,9 +23,10 @@ namespace datamunge::bayes {
 /// @param positions One diagram coordinate per node (x right, y up).
 /// @param names One name per node.
 /// @param state_names Per node, one name per state (empty: states 0, 1, ...).
-/// @param digits Decimal places of the probabilities.
+/// @param digits Decimal places of the probabilities, from 0 to 6 (default 2).
 /// @return The diagram.
-/// @throws std::invalid_argument If the positions, names or state names do not match the network.
+/// @throws std::invalid_argument If the labels, precision or diagram geometry are invalid.
+/// @throws std::length_error If the network is too large to lay out.
 /// @par Example
 /// @code
 /// const dm::causal::DAG g(2, {{0, 1}});
@@ -59,6 +60,8 @@ namespace datamunge::bayes {
 /// @return The plot, one row per node state, the first node at the top.
 /// @throws std::invalid_argument If the names do not match, or the assignments are invalid
 ///         (see DiscreteBayesianNetwork::marginal()).
+/// @throws std::domain_error If evidence has zero probability or contradicts an intervention.
+/// @throws std::length_error If a marginal exceeds the enumeration budget, or the plot is too large.
 /// @par Example
 /// @code
 /// const dm::causal::DAG g(2, {{0, 1}});

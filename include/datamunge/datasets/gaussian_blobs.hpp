@@ -1,14 +1,14 @@
 #pragma once
 /// @file gaussian_blobs.hpp
 /// @brief Owned labelled spherical Gaussian clouds for small native examples.
-#include <cmath>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/datasets/gaussian_blobs.h>
+
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <random>
-#include <stdexcept>
 #include <vector>
-#include <utility>
+
 namespace datamunge::datasets {
 /// @brief Owned numeric features and zero-based centre labels for Gaussian clouds.
 /// Rows are grouped by centre, then draw order; coordinates are unscaled. Copies are
@@ -25,10 +25,10 @@ struct GaussianBlobs {
 };
 /// @brief Generate equally sized isotropic Gaussian clouds with a local seeded RNG.
 /// Each coordinate is centre plus an independent normal draw of standard deviation
-/// sd, in centre/row/coordinate order. Uses mt19937_64 and normal_distribution<double>;
-/// same-toolchain repeats are identical, but normal draws may differ across standard
-/// libraries. At sd zero, centres repeat exactly without draws. Empty centres or zero
-/// rows return empty arrays after validation. Nonempty centres must have equal positive
+/// sd, in centre/row/coordinate order. Retains the seeded C++ distribution mapping,
+/// which may differ between standard libraries. At sd zero, centres repeat exactly
+/// without draws. Empty centres or zero rows return empty arrays after validation.
+/// Nonempty centres must have equal positive
 /// dimension and finite values. Inputs are unchanged; owned result has O(k*n*d) work
 /// and storage for k centres, n rows per centre and d coordinates. No shared state.
 /// @param centres Finite rectangular centre coordinates, empty allowed.
@@ -47,26 +47,31 @@ struct GaussianBlobs {
 /// @see GaussianBlobs
 inline GaussianBlobs gaussian_blobs(const std::vector<std::vector<double>>& centres,
     std::size_t rows_per_centre=60,double sd=0.6,std::uint64_t seed=5) {
-  if (!std::isfinite(sd) || sd<0) throw std::invalid_argument("gaussian_blobs: invalid sd");
-  const auto dimension=centres.empty()?0:centres.front().size();
-  for (const auto& centre:centres) {
-    if (!dimension || centre.size()!=dimension) throw std::invalid_argument("gaussian_blobs: invalid centre shape");
-    for (double value:centre) if(!std::isfinite(value)) throw std::invalid_argument("gaussian_blobs: nonfinite centre");
-  }
-  if (centres.size()>static_cast<std::size_t>(std::numeric_limits<int>::max()) ||
-      (!centres.empty() && rows_per_centre>std::numeric_limits<std::size_t>::max()/centres.size()))
-    throw std::length_error("gaussian_blobs: row/label capacity exceeded");
-  GaussianBlobs result;const auto total=centres.size()*rows_per_centre;
-  result.features.reserve(total);result.labels.reserve(total);
-  std::mt19937_64 rng(seed);
-  std::normal_distribution<double> noise(0,sd>0?sd:1);
-  for(std::size_t c=0;c<centres.size();++c) for(std::size_t i=0;i<rows_per_centre;++i) {
-    auto row=centres[c];
-    for(double& value:row) {
-      if(sd>0) value+=noise(rng);
-      if(!std::isfinite(value)) throw std::overflow_error("gaussian_blobs: nonfinite draw");
-    }
-    result.features.push_back(std::move(row));result.labels.push_back(static_cast<int>(c));
+  std::vector<datamunge_cvec_f64> views;
+  views.reserve(centres.size());
+  for (const auto& centre : centres) views.push_back(datamunge_cvec_f64_of(centre.data(), centre.size()));
+
+  /// @brief Preserve the standard-library distribution used by the C++ API.
+  struct LegacyDraw {
+    std::mt19937_64 engine;                 ///< Historical raw word stream.
+    std::normal_distribution<double> dist; ///< Toolchain-specific distribution mapping.
+  };
+  LegacyDraw source{std::mt19937_64(seed), std::normal_distribution<double>(0, sd > 0 ? sd : 1)};
+  const auto draw = [](void* context, double, double* value) {
+    auto& rng = *static_cast<LegacyDraw*>(context);
+    return base::guard([&] { *value = rng.dist(rng.engine); });
+  };
+  datamunge_datasets_GaussianBlobs sample{};
+  base::check(datamunge_datasets_gaussian_blobs_with_draws(
+      views.data(), views.size(), rows_per_centre, sd, draw, &source, &sample));
+  const base::CBuffer<double> features(sample.features.data);
+  const base::CBuffer<std::int32_t> labels(sample.labels.data);
+  GaussianBlobs result;
+  result.features.reserve(sample.features.rows);
+  if (sample.labels.size) result.labels.assign(labels.get(), labels.get() + sample.labels.size);
+  for (std::size_t i = 0; i < sample.features.rows; ++i) {
+    const auto first = datamunge_mat_f64_at(sample.features, i, 0);
+    result.features.emplace_back(first, first + sample.features.cols);
   }
   return result;
 }

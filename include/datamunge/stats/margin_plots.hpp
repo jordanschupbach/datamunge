@@ -71,7 +71,7 @@ struct SVMGridSearch {
 ///
 /// Every cell refits the SVM on each training fold and scores 1 − SVM::error() on the held-out
 /// fold; folds are shared by all cells. The chosen cell has the highest mean accuracy; ties go to
-/// fewer mean support vectors (the simpler fit), then the smaller cost and the smaller γ.
+/// fewer mean support vectors, then the first cell in supplied gamma-then-cost order.
 /// @param data Labelled frame.
 /// @param formula SVM formula.
 /// @param costs Positive costs.
@@ -134,9 +134,8 @@ struct NeighborPlotOptions {
     std::string x_label{"x"}; ///< X-axis label.
     std::string y_label{"y"}; ///< Y-axis label.
     std::string title{};      ///< Left-panel title; empty gives "k = K neighbours of the query".
-    /// @brief 0 shows all points; a value ≥ 1 frames the left panel to the query ± zoom × the
-    ///        neighbourhood radius (in each axis's units) and draws only the points inside it.
-    double zoom{0.0};
+    double zoom{0.0};         ///< Zero shows all points. A value of at least one shows points within
+                              ///< the neighbourhood radius times zoom around the query on each axis.
 };
 
 /// @brief One query, its k nearest neighbours and their vote.

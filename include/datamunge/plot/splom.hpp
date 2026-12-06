@@ -108,13 +108,8 @@ class Splom final {
   /// - ggplot2 ggsave() `dpi` argument: https://ggplot2.tidyverse.org/reference/ggsave.html
   ///
   /// @see width(units::Length), height(units::Length), save()
-  Splom& dpi(double value) {
-    if (!(std::isfinite(value) && value > 0.0)) {
-      throw std::invalid_argument("dpi: resolution must be finite and positive");
-    }
-    dpi_ = value;
-    return *this;
-  }
+  Splom& dpi(double value);
+
   /// @brief The resolution PNG and PDF output is rasterized at (default 96).
   /// @return Dots per inch.
   [[nodiscard]] double dpi() const noexcept { return dpi_; }
@@ -211,35 +206,9 @@ class Splom final {
   void view(const std::string& title_hint = "") const;
 
  private:
-  Splom() = default;
+  Splom();
 
-  /// @brief Scatter color of data row @p index: per-row colors, then group colors, then color().
-  RGB point_color(std::size_t index) const;
-  /// @brief Fill color of level @p level of variable @p var.
-  RGB level_color(std::size_t var, std::size_t level) const;
-  /// @brief True when categorical variable @p var encodes exactly to the color_by_factor() codes.
-  bool matches_factor(std::size_t var) const;
-  /// @brief Pixel size of one grid cell, and the panel margins shared by every panel.
-  void panel_geometry(std::size_t& cell_w, std::size_t& cell_h, double& left) const;
-
-  RPlot diagonal_panel(std::size_t var, RPlot p) const;
-  /// @brief Points plus a local-linear smooth and prediction band per group (upper triangle).
-  RPlot smooth_panel(std::size_t row, std::size_t col, RPlot p) const;
-  /// @brief Bivariate kernel density contours per group (lower triangle).
-  RPlot density2d_panel(std::size_t row, std::size_t col, RPlot p) const;
-  /// @brief Complete (x, y) pairs of two quantitative variables, split by group: one list per
-  ///        group_by() group, or a single list without grouping.
-  std::vector<std::pair<std::vector<double>, std::vector<double>>> grouped_pairs(std::size_t xvar,
-                                                                                 std::size_t yvar) const;
-  /// @brief Axis range shared by every panel of quantitative variable @p var: its finite values
-  ///        padded by 6% on each side, so panels in one row or column line up.
-  std::pair<double, double> axis_range(std::size_t var) const;
-  /// @brief Color of group @p g, or color() without grouping.
-  RGB group_color(std::size_t g) const;
-  /// @brief Raincloud panel of quantitative variable @p num by the levels of categorical
-  ///        variable @p cat; @p vertical puts the levels on x.
-  RPlot raincloud_panel(std::size_t cat, std::size_t num, bool vertical, RPlot p) const;
-  RPlot mosaic_panel(std::size_t row, std::size_t col, RPlot p) const;
+  class Replay; ///< Adapts borrowed matrix data to the native panel and layout engine.
 
   std::vector<std::string>              names_;        ///< variable names in panel order
   std::vector<bool>                     categorical_;  ///< per variable: string column?
@@ -258,16 +227,16 @@ class Splom final {
   std::vector<RGB>                      factor_palette_; ///< color_by_factor() palette, indexed by code - 1
   std::vector<RGB>                      level_palette_; ///< fills for categorical levels; empty uses the default
   std::string                           title_;        ///< figure heading; empty draws no band
-  std::size_t                           width_{960};   ///< figure width in pixels
-  std::size_t                           height_{960};  ///< figure height in pixels
-  double                                dpi_{96.0};    ///< PNG/PDF raster resolution in dots per inch
-  RGB                                   color_{37, 99, 235}; ///< point/bar color without grouping
-  double                                marker_size_{2.5};   ///< point radius in pixels
-  Diagonal                              diagonal_{Diagonal::Density}; ///< diagonal panel style
-  std::size_t                           bins_{10};     ///< histogram bins on the diagonal
-  double                                span_{0.75};   ///< smoother span, fraction of a group's points
-  double                                level_{0.95};  ///< prediction band coverage
-  bool                                  show_grid_{true}; ///< whether scatter/raincloud panels draw a grid
+  std::size_t                           width_;        ///< figure width in pixels
+  std::size_t                           height_;       ///< figure height in pixels
+  double                                dpi_;          ///< PNG/PDF raster resolution in dots per inch
+  RGB                                   color_;        ///< point/bar color without grouping
+  double                                marker_size_;  ///< point radius in pixels
+  Diagonal                              diagonal_;     ///< diagonal panel style
+  std::size_t                           bins_;         ///< histogram bins on the diagonal
+  double                                span_;         ///< smoother span, fraction of a group's points
+  double                                level_;        ///< prediction band coverage
+  bool                                  show_grid_;    ///< whether scatter/raincloud panels draw a grid
 };
 
 } // namespace datamunge::graphics

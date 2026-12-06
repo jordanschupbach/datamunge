@@ -3,73 +3,41 @@
 
 #include "datamunge/nn/tensor.hpp"
 
-#include <cmath>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/device_storage.h>
+#include <datamunge/nn/host_storage.h>
+
 #include <cstring>
 #include <iomanip>
-#include <limits>
+#include <locale>
 #include <sstream>
 
 #include "datamunge/nn/autograd.hpp"
-#include "datamunge/nn/memory.hpp"
 #include "datamunge/nn/ops.hpp"
+#include "../compute/context_impl.hpp"
 #include "detail.hpp"
+#include "dtype_impl.h"
+#include "shape_impl.h"
+#include "device_storage_impl.h"
+#include "tensor_impl.h"
 #include "device_storage.hpp"
 
 static_assert(sizeof(bool) == 1, "nn stores bool tensors as one byte per element");
 
 namespace datamunge::nn {
 
-using detail::dispatch;
-using detail::Tag;
+std::string dtype_name(DType dtype) { return datamunge_nn_dtype_name(static_cast<int>(dtype)); }
 
-std::string dtype_name(DType dtype) {
-  switch (dtype) {
-    case DType::Bool:
-      return "bool";
-    case DType::Int32:
-      return "int32";
-    case DType::Int64:
-      return "int64";
-    case DType::Float32:
-      return "float32";
-    case DType::Float64:
-      return "float64";
-  }
-  return "unknown";
-}
-
-std::size_t dtype_size(DType dtype) {
-  switch (dtype) {
-    case DType::Bool:
-      return 1;
-    case DType::Int32:
-      return 4;
-    case DType::Int64:
-      return 8;
-    case DType::Float32:
-      return 4;
-    case DType::Float64:
-      return 8;
-  }
-  return 0;
-}
+std::size_t dtype_size(DType dtype) { return datamunge_nn_dtype_size_inline(static_cast<int>(dtype)); }
 
 std::int64_t shape_numel(const Shape& shape) {
-  bool zero = false;
-  for (auto d : shape) {
-    if (d < 0)
-      throw std::invalid_argument("negative dimension in shape " + shape_str(shape));
-    zero = zero || d == 0;
-  }
-  if (zero)
-    return 0;
-  std::int64_t n = 1;
-  for (auto d : shape) {
-    if (n > std::numeric_limits<std::int64_t>::max() / d)
-      throw std::overflow_error("tensor element count overflow");
-    n *= d;
-  }
-  return n;
+  std::int64_t count = 0;
+  const auto status = datamunge_nn_shape_numel_inline(shape.data(), shape.size(), &count);
+  if (status == DATAMUNGE_INVALID_ARGUMENT)
+    throw std::invalid_argument("negative dimension in shape " + shape_str(shape));
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+  return count;
 }
 
 std::string shape_str(const Shape& shape) {
@@ -83,27 +51,50 @@ std::string shape_str(const Shape& shape) {
 }
 
 Shape contiguous_strides(const Shape& shape) {
-  Shape        strides(shape.size(), 1);
-  std::int64_t acc = 1;
-  for (std::size_t i = shape.size(); i-- > 0;) {
-    strides[i] = acc;
-    if (shape[i] < 0)
-      throw std::invalid_argument("negative tensor dimension");
-    const auto dimension = std::max<std::int64_t>(shape[i], 1);
-    if (acc > std::numeric_limits<std::int64_t>::max() / dimension)
-      throw std::overflow_error("tensor stride overflow");
-    acc *= dimension;
-  }
+  Shape strides(shape.size());
+  const auto status = datamunge_nn_contiguous_strides_inline(shape.data(), shape.size(), strides.data());
+  if (status != DATAMUNGE_OK)
+    base::check(status);
   return strides;
 }
 
 Storage::Storage(std::size_t n) : Storage(n, detail::default_tensor_context()) {}
 Storage::Storage(std::size_t n, const compute::Context& owner) : context(owner), nbytes(n) {
-  const bool gpu = context.device().backend != compute::Backend::CPU;
-  if (gpu && n > std::numeric_limits<std::uint32_t>::max() - 3ULL)
-    throw std::length_error("GPU tensor exceeds portable storage address range");
-  bytes = context.allocate(gpu ? (n + 3) & ~std::size_t(3) : n);
+  using compute::detail::ContextAccess;
+  datamunge_compute_Buffer native{};
+  const auto status = datamunge_nn_storage_allocate(ContextAccess::context(context), n, &native);
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+  bytes = ContextAccess::take_buffer(native);
 }
+
+namespace {
+
+/// @brief Wrap a native accounted allocation while retaining the public Storage fields.
+class TrackedStorage final : public Storage {
+ public:
+  TrackedStorage(std::size_t size, const compute::Context& context) : Storage(size, context) {
+    datamunge_nn_storage_owner_charge(static_cast<std::int64_t>(size), &owner_);
+  }
+
+  ~TrackedStorage() { datamunge_nn_storage_owner_release(&owner_); }
+
+ private:
+  datamunge_nn_StorageOwner owner_{};
+};
+
+/// Borrow CPU storage geometry without changing its ownership.
+datamunge_nn_HostLayout host_layout(const Tensor& tensor, const std::int64_t* strides) {
+  return {tensor.impl()->storage->bytes.size(), strides, tensor.offset()};
+}
+
+/// @brief Borrow the metadata used by native host operations.
+datamunge_nn_TensorLayout tensor_layout(const TensorImpl& impl) {
+  return {impl.shape.data(), impl.strides.data(), impl.shape.size(), impl.offset,
+          impl.storage->bytes.size(), static_cast<datamunge_nn_DType>(impl.dtype)};
+}
+
+} // namespace
 
 namespace detail {
 
@@ -118,25 +109,31 @@ void throw_undefined(const char* what) {
 
 double read_as_double(const TensorImpl& impl, std::int64_t element_offset) {
   const unsigned char* base = impl.storage->bytes.host_data();
-  return dispatch(impl.dtype, [&](auto tag) -> double {
-    using T = typename decltype(tag)::type;
-    return static_cast<double>(reinterpret_cast<const T*>(base)[element_offset]);
-  });
+  const auto width = dtype_size(impl.dtype);
+  if (!width)
+    throw std::logic_error("nn: unknown dtype");
+  return datamunge_nn_dtype_read_f64_inline(
+      base + static_cast<std::size_t>(element_offset) * width, static_cast<int>(impl.dtype));
 }
 
 Tensor cast_raw(const Tensor& x, DType dtype) {
-  if (x.dtype() == dtype)
+  const auto source_dtype = x.dtype();
+  if (source_dtype == dtype)
     return x;
-  return dispatch(x.dtype(), [&](auto in_tag) {
-    using In = typename decltype(in_tag)::type;
-    return dispatch(dtype, [&](auto out_tag) {
-      using Out = typename decltype(out_tag)::type;
-      if constexpr (std::is_same<Out, bool>::value)
-        return map_unary<In, Out>(x, dtype, [](In v) { return v != In(0); });
-      else
-        return map_unary<In, Out>(x, dtype, [](In v) { return static_cast<Out>(v); });
-    });
-  });
+  if (static_cast<unsigned int>(source_dtype) > DATAMUNGE_NN_FLOAT64 ||
+      static_cast<unsigned int>(dtype) > DATAMUNGE_NN_FLOAT64)
+    throw std::logic_error("nn: unknown dtype");
+
+  const auto& shape = x.shape();
+  Tensor out = empty(shape, dtype);
+  auto* destination = out.impl()->storage->bytes.host_data();
+  const auto* source = x.impl()->storage->bytes.host_data();
+  const auto status = datamunge_nn_host_cast(
+      source, host_layout(x, x.strides().data()), static_cast<int>(source_dtype),
+      destination, out.impl()->storage->bytes.size(), static_cast<int>(dtype), shape.data(), shape.size());
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+  return out;
 }
 
 } // namespace detail
@@ -148,43 +145,48 @@ std::int64_t Tensor::size(std::int64_t axis) const {
 }
 
 bool Tensor::is_contiguous() const {
-  const auto&  s        = shape();
-  const auto&  st       = strides();
-  std::int64_t expected = 1;
-  for (std::size_t i = s.size(); i-- > 0;) {
-    if (s[i] == 1)
-      continue;
-    if (st[i] != expected)
-      return false;
-    expected *= s[i];
-  }
-  return true;
+  const auto& dimensions = shape();
+  return datamunge_nn_shape_is_contiguous_inline(dimensions.data(), strides().data(), dimensions.size(), false);
 }
 
 double Tensor::at(const std::vector<std::int64_t>& index) const {
-  if (static_cast<std::int64_t>(index.size()) != dim())
-    throw std::invalid_argument(
-        "Tensor::at: index has " + std::to_string(index.size()) + " entries for a rank " +
-        std::to_string(dim()) + " tensor");
-  std::int64_t off = offset();
-  for (std::size_t i = 0; i < index.size(); ++i) {
-    std::int64_t k = index[i] < 0 ? index[i] + shape()[i] : index[i];
-    if (k < 0 || k >= shape()[i])
-      throw std::out_of_range("Tensor::at: index out of range");
-    off += k * strides()[i];
-  }
-  return detail::read_as_double(*impl_, off);
+  const auto& impl = checked();
+  const auto dtype = static_cast<datamunge_nn_DType>(impl.dtype);
+  const auto layout = tensor_layout(impl);
+  std::size_t offset = 0;
+  const auto status = datamunge_nn_tensor_byte_offset_inline(layout, index.data(), index.size(), &offset);
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+  const auto* data = impl.storage->bytes.host_data();
+  return datamunge_nn_dtype_read_f64_inline(data + offset, dtype);
 }
+
+namespace {
+
+/// Copy tensor elements into an independent packed allocation.
+Tensor pack_tensor(const Tensor& source) {
+  if (source.device().backend != compute::Backend::CPU)
+    return detail::pack_device(source);
+  const auto width = dtype_size(source.dtype());
+  if (!width)
+    throw std::logic_error("nn: unknown dtype");
+  Tensor out = empty(source.shape(), source.dtype());
+  const auto& input = source.impl()->storage->bytes;
+  auto& output = out.impl()->storage->bytes;
+  const auto status = datamunge_nn_host_pack(
+      input.host_data(), host_layout(source, source.strides().data()),
+      output.host_data(), output.size(), width, source.shape().data(), source.shape().size());
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+  return out;
+}
+
+} // namespace
 
 Tensor Tensor::contiguous() const {
   if (is_contiguous())
     return *this;
-  Tensor out = device().backend != compute::Backend::CPU
-                   ? detail::pack_device(*this)
-                   : dispatch(dtype(), [&](auto tag) {
-                       using T = typename decltype(tag)::type;
-                       return detail::map_unary<T, T>(*this, dtype(), [](T v) { return v; });
-                     });
+  Tensor out = pack_tensor(*this);
   record(
       "Contiguous", {*this}, {out}, [](const std::vector<Tensor>& g, const std::vector<Tensor>&) {
         return std::vector<Tensor>{g[0]};
@@ -193,12 +195,7 @@ Tensor Tensor::contiguous() const {
 }
 
 Tensor Tensor::clone() const {
-  Tensor out = device().backend != compute::Backend::CPU
-                   ? detail::pack_device(*this)
-                   : dispatch(dtype(), [&](auto tag) {
-                       using T = typename decltype(tag)::type;
-                       return detail::map_unary<T, T>(*this, dtype(), [](T v) { return v; });
-                     });
+  Tensor out = pack_tensor(*this);
   record("Clone", {*this}, {out}, [](const std::vector<Tensor>& g, const std::vector<Tensor>&) {
     return std::vector<Tensor>{g[0]};
   });
@@ -213,21 +210,14 @@ Tensor Tensor::to(const compute::Context& destination) const {
     if (device().backend != compute::Backend::CPU && source_context.shares_with(destination))
       out = detail::pack_device(*this);
     else {
-      const auto source       = contiguous();
-      out                     = empty(shape(), dtype(), destination);
-      const auto count        = out.impl()->storage->nbytes;
-      const auto source_bytes = source.impl()->storage->bytes.slice(
-          static_cast<std::size_t>(source.offset()) * dtype_size(dtype()), count);
-      auto& target = out.impl()->storage->bytes;
-      if (device().backend == compute::Backend::CPU)
-        destination.upload(target, source_bytes.host_data(), count);
-      else if (destination.device().backend == compute::Backend::CPU)
-        source_context.download(target.host_data(), source_bytes, count);
-      else {
-        std::vector<unsigned char> staging(count);
-        source_context.download(staging.data(), source_bytes, count);
-        destination.upload(target, staging.data(), count);
-      }
+      using compute::detail::ContextAccess;
+      const auto source = contiguous();
+      out = empty(shape(), dtype(), destination);
+      const auto& target = *out.impl()->storage;
+      base::check(datamunge_nn_storage_transfer(
+          ContextAccess::context(source_context), ContextAccess::buffer(source.impl()->storage->bytes),
+          static_cast<std::size_t>(source.offset()) * dtype_size(dtype()),
+          ContextAccess::context(destination), ContextAccess::buffer(target.bytes), target.nbytes));
     }
   }
   record(
@@ -245,13 +235,8 @@ Tensor Tensor::to(DType dtype) const {
 }
 
 Tensor Tensor::detach() const {
-  auto impl     = std::make_shared<TensorImpl>();
-  impl->storage = checked().storage;
-  impl->shape   = checked().shape;
-  impl->strides = checked().strides;
-  impl->offset  = checked().offset;
-  impl->dtype   = checked().dtype;
-  return Tensor(std::move(impl));
+  const auto& impl = checked();
+  return detail::make_view(*this, impl.shape, impl.strides, impl.offset);
 }
 
 Tensor& Tensor::requires_grad_(bool value) {
@@ -298,7 +283,6 @@ void Tensor::backward(const Tensor& grad_output, bool retain_graph, bool create_
       create_graph);
 }
 
-/// @brief In-place update validation and recursive tensor rendering helpers.
 namespace {
 
 /// @brief Rejects mutation of a tracked tensor while grad mode is enabled.
@@ -315,59 +299,27 @@ void check_inplace(const Tensor& t, const char* what) {
 
 Tensor& Tensor::copy_(const Tensor& src) {
   check_inplace(*this, "copy_");
-  Tensor s;
-  {
-    NoGradGuard guard;
-    s = detail::cast_raw(src.detach(), dtype());
-    // Read everything first when the source shares our storage.
-    if (s.impl()->storage == checked().storage)
-      s = s.clone();
-  }
-  if (broadcast_shapes(s.shape(), shape()) != shape())
+  const auto source_dtype = src.dtype();
+  const auto& source = *src.impl();
+  auto& target = checked();
+  if (!dtype_size(source_dtype) || !dtype_size(target.dtype))
+    throw std::logic_error("nn: unknown dtype");
+  if (!datamunge_nn_tensor_broadcasts_into(
+          source.shape.data(), source.shape.size(), target.shape.data(), target.shape.size()))
     throw std::invalid_argument(
-        "copy_: source shape " + shape_str(src.shape()) + " does not broadcast to " +
-        shape_str(shape()));
-  const Shape ss = detail::broadcast_strides(s, shape());
-  dispatch(dtype(), [&](auto tag) {
-    using T                                = typename decltype(tag)::type;
-    T*                                dst  = detail::raw_data<T>(*this);
-    const T*                          from = detail::raw_data<T>(s);
-    const std::array<const Shape*, 2> st{&strides(), &ss};
-    detail::strided_rows<2>(
-        shape(),
-        st,
-        {offset(), s.offset()},
-        [dst, from](const auto& off, std::int64_t n, const auto& step) {
-          T*       d = dst + off[0];
-          const T* s = from + off[1];
-          // Unit strides (filling a slice of a concatenation) and a broadcast
-          // source are the common cases: plain loops that vectorise.
-          if (step[0] == 1 && step[1] == 1)
-            for (std::int64_t j = 0; j < n; ++j) d[j] = s[j];
-          else if (step[0] == 1 && step[1] == 0)
-            std::fill(d, d + n, *s);
-          else
-            for (std::int64_t j = 0; j < n; ++j) d[j * step[0]] = s[j * step[1]];
-        });
-  });
-  ++checked().storage->version;
+        "copy_: source shape " + shape_str(source.shape) + " does not broadcast to " + shape_str(target.shape));
+  auto* dst = target.storage->bytes.host_data();
+  const auto* input = source.storage->bytes.host_data();
+  base::check(datamunge_nn_tensor_copy_host(dst, tensor_layout(target), input, tensor_layout(source),
+                                           target.storage == source.storage, &target.storage->version));
   return *this;
 }
 
 Tensor& Tensor::fill_(double value) {
   check_inplace(*this, "fill_");
-  dispatch(dtype(), [&](auto tag) {
-    using T                               = typename decltype(tag)::type;
-    T*                                dst = detail::raw_data<T>(*this);
-    const T                           v   = static_cast<T>(value);
-    const std::array<const Shape*, 1> st{&strides()};
-    detail::strided_rows<1>(
-        shape(), st, {offset()}, [&](const auto& off, std::int64_t n, const auto& step) {
-          for (std::int64_t j = 0; j < n; ++j)
-            dst[off[0] + j * step[0]] = v;
-        });
-  });
-  ++checked().storage->version;
+  auto& impl = checked();
+  auto* output = impl.storage->bytes.host_data();
+  base::check(datamunge_nn_tensor_fill_host(output, tensor_layout(impl), value, &impl.storage->version));
   return *this;
 }
 
@@ -413,51 +365,33 @@ Tensor Tensor::mean(const std::vector<std::int64_t>& axes, bool keepdims) const 
 
 namespace {
 
-/// @brief Formats one displayed element: boolean words, integer digits, or six significant figures.
-std::string format_value(DType dtype, double v) {
-  if (dtype == DType::Bool)
-    return v != 0 ? "true" : "false";
-  if (is_integral(dtype))
-    return std::to_string(static_cast<long long>(v));
-  std::ostringstream os;
-  os << std::setprecision(6) << v;
-  return os.str();
-}
-
-/// @brief Appends nested values from a tensor's strides, optionally eliding long axes.
-/// @param t Defined tensor to read.
-/// @param axis Next axis to render; rank means render one scalar.
-/// @param offset Absolute storage offset in elements at this recursion level.
-/// @param elide Retain only the first and last three entries of axes longer than six.
-/// @param out Destination string, appended to without clearing its previous contents.
-void render(const Tensor& t, std::size_t axis, std::int64_t offset, bool elide, std::string& out) {
-  const auto& shape = t.shape();
-  if (axis == shape.size()) {
-    out += format_value(t.dtype(), detail::read_as_double(*t.impl(), offset));
-    return;
-  }
-  out += "[";
-  const std::int64_t n    = shape[axis];
-  const std::int64_t edge = 3;
-  for (std::int64_t i = 0; i < n; ++i) {
-    if (elide && n > 2 * edge && i == edge) {
-      out += "..., ";
-      i = n - edge - 1;
-      continue;
-    }
-    render(t, axis + 1, offset + i * t.strides()[axis], elide, out);
-    if (i + 1 < n)
-      out += ", ";
-  }
-  out += "]";
+/// @brief Preserve floating formatting for callers with a custom C++ locale.
+datamunge_status format_localized_tensor_value(void*, double value, datamunge_text_buffer* text) noexcept {
+  return base::guard([&] {
+    std::ostringstream os;
+    os << std::setprecision(6) << value;
+    const auto rendered = os.str();
+    datamunge_text_append(text, datamunge_text_n(rendered.data(), rendered.size()));
+  });
 }
 
 } // namespace
 
 std::string Tensor::values_str(std::int64_t max_elements) const {
-  std::string out;
-  render(*this, 0, offset(), numel() > max_elements, out);
-  return out;
+  const auto& impl = checked();
+  const auto layout = tensor_layout(impl);
+  const auto count = numel();
+  if (!count)
+    if (const auto* literal = datamunge_nn_tensor_empty_text(layout.shape, layout.rank, max_elements))
+      return literal;
+  const auto* storage = count ? impl.storage->bytes.host_data() : nullptr;
+  const bool localized = is_floating(impl.dtype) && std::locale() != std::locale::classic();
+  char* rendered = nullptr;
+  std::size_t length = 0;
+  base::check(datamunge_nn_tensor_values_string(
+      storage, layout, max_elements, localized ? format_localized_tensor_value : nullptr, nullptr, &rendered, &length));
+  const base::CBuffer<char> owned(rendered);
+  return std::string(owned.get(), length);
 }
 
 std::string Tensor::str(std::int64_t max_elements) const {
@@ -479,24 +413,18 @@ Tensor empty(const Shape& shape, DType dtype) {
   return empty(shape, dtype, detail::default_tensor_context());
 }
 Tensor empty(const Shape& shape, DType dtype, const compute::Context& context) {
-  const auto width = dtype_size(dtype);
-  if (!width)
-    throw std::invalid_argument("unknown tensor dtype");
-  const auto count = shape_numel(shape);
-  if (static_cast<std::uint64_t>(count) > std::numeric_limits<std::size_t>::max() / width ||
-      count > std::numeric_limits<std::int64_t>::max() / static_cast<std::int64_t>(width))
-    throw std::overflow_error("tensor byte count overflow");
-  const auto strides = contiguous_strides(shape);
-  auto       impl    = std::make_shared<TensorImpl>();
-  const auto nbytes  = static_cast<std::size_t>(count) * width;
-  auto       pending = std::make_unique<Storage>(nbytes, context);
-  detail::note_storage_alloc(static_cast<std::int64_t>(nbytes));
-  impl->storage = std::shared_ptr<Storage>(pending.release(), [](Storage* storage) {
-    detail::note_storage_free(static_cast<std::int64_t>(storage->nbytes));
-    delete storage;
-  });
+  Shape strides(shape.size());
+  std::size_t nbytes = 0;
+  const auto status = datamunge_nn_tensor_dense_layout(
+      shape.data(), shape.size(), static_cast<int>(dtype), strides.data(), &nbytes);
+  if (status == DATAMUNGE_INVALID_ARGUMENT && dtype_size(dtype))
+    throw std::invalid_argument("negative dimension in shape " + shape_str(shape));
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+  auto impl = std::make_shared<TensorImpl>();
+  impl->storage = std::make_shared<TrackedStorage>(nbytes, context);
   impl->shape   = shape;
-  impl->strides = strides;
+  impl->strides = std::move(strides);
   impl->dtype   = dtype;
   return Tensor(std::move(impl));
 }
@@ -513,19 +441,20 @@ Tensor full(const Shape& shape, double value, DType dtype) {
 }
 Tensor full(const Shape& shape, double value, DType dtype, const compute::Context& context) {
   Tensor out = empty(shape, dtype, context);
-  dispatch(dtype, [&](auto tag) {
-    using T = typename decltype(tag)::type;
-    if constexpr (std::is_integral_v<T> && !std::is_same_v<T, bool>) {
-      const double lower = static_cast<double>(std::numeric_limits<T>::min());
-      if (!std::isfinite(value) || value < lower || value >= -lower)
-        throw std::invalid_argument("full: scalar outside integral dtype range");
-    }
-    const T converted = static_cast<T>(value);
-    if (context.device().backend == compute::Backend::CPU)
-      std::fill_n(out.data_ptr<T>(), out.numel(), converted);
-    else
-      detail::fill_device(out, &converted, sizeof(T));
-  });
+  std::uint8_t pattern[8];
+  const auto encoded = datamunge_nn_dtype_scalar_pattern_inline(static_cast<int>(dtype), value, true, pattern);
+  if (encoded != DATAMUNGE_OK)
+    throw std::invalid_argument("full: scalar outside integral dtype range");
+  const auto width = dtype_size(dtype);
+  if (context.device().backend == compute::Backend::CPU) {
+    auto* output = out.impl()->storage->bytes.host_data();
+    const auto status = datamunge_nn_host_fill(
+        output, host_layout(out, nullptr), pattern, width, shape.data(), shape.size());
+    if (status != DATAMUNGE_OK)
+      base::check(status);
+  } else {
+    detail::fill_device(out, pattern, width);
+  }
   return out;
 }
 Tensor ones(const Shape& shape, DType dtype) {
@@ -545,17 +474,12 @@ Tensor scalar(double value, DType dtype) {
 }
 
 Tensor arange(double start, double stop, double step, DType dtype) {
-  if (step == 0)
-    throw std::invalid_argument("arange: step must be nonzero");
-  const double       span = (stop - start) / step;
-  const std::int64_t n    = span > 0 ? static_cast<std::int64_t>(std::ceil(span)) : 0;
-  Tensor             out  = empty({n}, dtype);
-  dispatch(dtype, [&](auto tag) {
-    using T = typename decltype(tag)::type;
-    T* p    = out.data_ptr<T>();
-    for (std::int64_t i = 0; i < n; ++i)
-      p[i] = static_cast<T>(start + static_cast<double>(i) * step);
-  });
+  std::int64_t count = 0;
+  base::check(datamunge_nn_tensor_arange_count(start, stop, step, &count));
+  Tensor out = empty({count}, dtype);
+  auto& storage = *out.impl()->storage;
+  base::check(datamunge_nn_tensor_write_arange(
+      storage.bytes.host_data(), storage.nbytes, static_cast<int>(dtype), count, start, step));
   return out;
 }
 
@@ -563,26 +487,17 @@ Tensor linspace(double start, double stop, std::int64_t count, DType dtype) {
   if (count < 0)
     throw std::invalid_argument("linspace: negative count");
   Tensor out = empty({count}, dtype);
-  dispatch(dtype, [&](auto tag) {
-    using T = typename decltype(tag)::type;
-    T* p    = out.data_ptr<T>();
-    for (std::int64_t i = 0; i < count; ++i)
-      p[i] = static_cast<T>(
-          count == 1
-              ? start
-              : start + (stop - start) * static_cast<double>(i) / static_cast<double>(count - 1));
-  });
+  auto& storage = *out.impl()->storage;
+  base::check(datamunge_nn_tensor_write_linspace(
+      storage.bytes.host_data(), storage.nbytes, static_cast<int>(dtype), count, start, stop));
   return out;
 }
 
 Tensor eye(std::int64_t n, DType dtype) {
   Tensor out = zeros({n, n}, dtype);
-  dispatch(dtype, [&](auto tag) {
-    using T = typename decltype(tag)::type;
-    T* p    = out.data_ptr<T>();
-    for (std::int64_t i = 0; i < n; ++i)
-      p[i * n + i] = static_cast<T>(1);
-  });
+  auto& storage = *out.impl()->storage;
+  base::check(datamunge_nn_tensor_write_eye_diagonal(
+      storage.bytes.host_data(), storage.nbytes, static_cast<int>(dtype), n));
   return out;
 }
 

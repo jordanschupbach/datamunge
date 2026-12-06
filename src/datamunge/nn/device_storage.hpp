@@ -1,20 +1,22 @@
 #pragma once
 /// @file device_storage.hpp
 /// @brief Private native tensor packing/fill kernels and shared default CPU ownership.
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/nn/tensor.hpp>
-
-#include <map>
 #include <mutex>
-#include <string>
+
+#include "device_ops.h"
 namespace datamunge::nn::detail {
 /// @brief One retained native pipeline; allocations on its context can share it.
 /// Numerical kernels compiled on the same context are cached here too, so they
 /// live exactly as long as some tensor on that context retains this object.
 struct StorageProgram {
-  compute::Context                        context; ///< Retains the creating execution owner.
-  compute::Program                        program; ///< Native storage pipeline.
-  std::mutex                              lock;    ///< Guards kernels.
-  std::map<std::string, compute::Program> kernels; ///< Numerical entries by name.
+  compute::Context context; ///< Retains the creating execution owner.
+  base::Handle<datamunge_compute_Program, datamunge_compute_Program_release>
+                 program;            ///< Native storage pipeline.
+  std::once_flag initialize_kernels; ///< Publishes the cache to concurrent callers.
+  base::Handle<datamunge_nn_DeviceKernels, datamunge_nn_DeviceKernels_free>
+      kernels; ///< Native inference cache.
 };
 /// @brief Acquire the storage's retained pipeline, compiling or sharing it on first use.
 /// @param storage GPU storage on the context that will run native kernels.

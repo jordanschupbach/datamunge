@@ -4,6 +4,7 @@
 /// @brief Frozen column normalization, boundary buckets and stable categorical fingerprints.
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <cmath>
@@ -12,7 +13,10 @@
 #include <string_view>
 #include <vector>
 
+#include "datamunge/base/bridge.hpp"
+#include "datamunge/nn/autograd.hpp"
 #include "datamunge/nn/detail/farmhash_fingerprint.hpp"
+#include "datamunge/nn/feature_preprocessing.h"
 #include "datamunge/nn/ops.hpp"
 
 namespace datamunge::nn {
@@ -29,6 +33,22 @@ struct FeatureStandardizer {
   Tensor scale; ///< Training population standard deviations [D], with zero replaced by one.
 };
 
+namespace detail {
+
+/// @brief Borrow a packed floating tensor at its logical first element.
+inline const void* feature_values(const Tensor& input) {
+  if (!input.numel()) return nullptr;
+  if (input.dtype() == DType::Float32) return input.data_ptr<float>();
+  return input.data_ptr<double>();
+}
+
+/// @brief Borrow writable storage from a newly allocated floating result.
+inline void* feature_destination(Tensor& output) {
+  return output.impl()->storage->bytes.host_data();
+}
+
+} // namespace detail
+
 /// @brief Fit frozen per-column population moments.
 /// @param rows Finite nonempty floating matrix [N,D].
 /// @return Detached means and positive scales.
@@ -42,16 +62,28 @@ struct FeatureStandardizer {
 /// @endcode
 /// @see standardize_features()
 inline FeatureStandardizer fit_feature_standardizer(const Tensor& rows) {
-  if (!rows.defined() || rows.dim()!=2 || rows.size(0)==0 || rows.size(1)==0 ||
-      (rows.dtype()!=DType::Float32 && rows.dtype()!=DType::Float64) ||
-      !all(is_finite(rows)).item<bool>())
+  if (!rows.defined() || rows.dim() != 2 || rows.size(0) == 0 || rows.size(1) == 0 || !is_floating(rows.dtype()))
     throw std::invalid_argument("feature standardizer requires finite nonempty floating rows");
-  const auto x=rows.detach();
-  const auto center=mean(x,{0});
-  const auto variance=mean(square(x-center),{0});
-  if (!all(is_finite(center)).item<bool>() || !all(is_finite(variance)).item<bool>())
-    throw std::overflow_error("feature standardizer moments overflowed");
-  return {center,where(greater(variance,0.),sqrt(variance),1.)};
+  if (rows.device().backend != compute::Backend::CPU) {
+    if (!all(is_finite(rows)).item<bool>())
+      throw std::invalid_argument("feature standardizer requires finite nonempty floating rows");
+    const auto input = rows.detach();
+    const auto mean_value = mean(input, {0});
+    const auto variance = mean(square(input - mean_value), {0});
+    if (!all(is_finite(mean_value)).item<bool>() || !all(is_finite(variance)).item<bool>())
+      throw std::overflow_error("feature standardizer moments overflowed");
+    return {mean_value, where(greater(variance, 0.), sqrt(variance), 1.)};
+  }
+  const Tensor input = rows.detach();
+  // The existing reduction uses packed feature rows for a strided input.
+  const bool feature_major = !input.is_contiguous();
+  const Tensor packed = feature_major ? input.transpose().contiguous() : input;
+  FeatureStandardizer result{empty({rows.size(1)}, rows.dtype()),
+                             empty({rows.size(1)}, rows.dtype())};
+  base::check(datamunge_nn_fit_feature_standardizer(
+      detail::feature_values(packed), static_cast<int>(rows.dtype()), rows.size(0), rows.size(1), feature_major,
+      detail::feature_destination(result.mean), detail::feature_destination(result.scale)));
+  return result;
 }
 
 /// @brief Transform rows using the supplied frozen column moments.
@@ -70,7 +102,19 @@ inline Tensor standardize_features(const Tensor& rows,const FeatureStandardizer&
   if (!rows.defined() || rows.dim()!=2 || !fit.mean.defined() || !fit.scale.defined() ||
       fit.mean.shape()!=Shape{rows.size(1)} || fit.scale.shape()!=fit.mean.shape())
     throw std::invalid_argument("incompatible feature standardization geometry");
-  return (rows-fit.mean)/fit.scale;
+  const auto dtype = rows.dtype();
+  if (is_floating(dtype) && fit.mean.dtype() == dtype && fit.scale.dtype() == dtype &&
+      rows.device().backend == compute::Backend::CPU &&
+      fit.mean.device().backend == compute::Backend::CPU && fit.scale.device().backend == compute::Backend::CPU &&
+      !(is_grad_enabled() && (rows.requires_grad() || fit.mean.requires_grad() || fit.scale.requires_grad()))) {
+    const Tensor input = rows.contiguous(), mean_value = fit.mean.contiguous(), scale = fit.scale.contiguous();
+    Tensor out = empty(rows.shape(), dtype);
+    base::check(datamunge_nn_standardize_features(
+        detail::feature_values(input), static_cast<int>(dtype), rows.size(0), rows.size(1),
+        detail::feature_values(mean_value), detail::feature_values(scale), detail::feature_destination(out)));
+    return out;
+  }
+  return (rows - fit.mean) / fit.scale;
 }
 
 /// @brief Assign numeric values to intervals with left-closed boundaries.
@@ -84,16 +128,17 @@ inline Tensor standardize_features(const Tensor& rows,const FeatureStandardizer&
 /// @endcode
 /// @see hash_feature_buckets()
 inline Tensor bucketize_features(const Tensor& values,const std::vector<double>& boundaries) {
-  const auto finite=[](double value){return std::isfinite(value);};
-  if (!values.defined() || !std::ranges::all_of(boundaries,finite) ||
-      std::adjacent_find(boundaries.begin(),boundaries.end(),std::greater_equal<double>{})!=boundaries.end())
-    throw std::invalid_argument("invalid feature values or bucket boundaries");
-  std::vector<std::int64_t> ids;
-  for (double value : values.to_vector<double>()) {
-    if (!finite(value)) throw std::invalid_argument("nonfinite bucket value");
-    ids.push_back(std::upper_bound(boundaries.begin(),boundaries.end(),value)-boundaries.begin());
-  }
-  return from_vector(ids,values.shape());
+  if (!values.defined()) throw std::invalid_argument("invalid feature values or bucket boundaries");
+  base::check(datamunge_nn_feature_check_boundaries(boundaries.data(), boundaries.size()));
+  if (values.device().backend != compute::Backend::CPU)
+    throw std::logic_error("to_vector: transfer GPU tensors to an explicit CPU context first");
+  const Tensor input = values.detach().to(DType::Float64).contiguous();
+  // from_vector treats a rank-zero shape as an unspecified one-dimensional shape.
+  Tensor out = empty(values.dim() == 0 ? Shape{1} : values.shape(), DType::Int64);
+  base::check(datamunge_nn_bucketize_features(
+      input.numel() ? input.data_ptr<double>() : nullptr, static_cast<size_t>(input.numel()),
+      boundaries.data(), boundaries.size(), out.numel() ? out.data_ptr<std::int64_t>() : nullptr));
+  return out;
 }
 
 /// @brief Compute Google's portable FarmHash Fingerprint64 on the exact input bytes.
@@ -121,11 +166,17 @@ inline std::uint64_t feature_fingerprint64(std::string_view value) {
 /// @endcode
 /// @see feature_fingerprint64()
 inline Tensor hash_feature_buckets(const std::vector<std::string>& values,std::int64_t buckets) {
-  if (buckets<=0) throw std::invalid_argument("hash buckets must be positive");
-  std::vector<std::int64_t> ids;
-  ids.reserve(values.size());
-  for (const auto& value : values)
-    ids.push_back(static_cast<std::int64_t>(feature_fingerprint64(value)%static_cast<std::uint64_t>(buckets)));
-  return from_vector(ids);
+  if (buckets <= 0) throw std::invalid_argument("hash buckets must be positive");
+  Tensor out = empty({static_cast<std::int64_t>(values.size())}, DType::Int64);
+  if (values.empty()) return out;
+  auto* ids = out.data_ptr<std::int64_t>();
+  std::array<datamunge_text, 128> texts;
+  for (size_t offset = 0; offset < values.size();) {
+    const auto count = std::min(values.size() - offset, texts.size());
+    for (size_t i = 0; i < count; ++i) texts[i] = base::text(values[offset + i]);
+    base::check(datamunge_nn_hash_feature_buckets(texts.data(), count, buckets, ids + offset));
+    offset += count;
+  }
+  return out;
 }
 }  // namespace datamunge::nn

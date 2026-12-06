@@ -10,9 +10,9 @@
 ///   base-256 sizes; header checksums are verified.
 /// - gzip (single or concatenated members, CRC-32 and size verified) wrapping a tar archive.
 ///
-/// Memory use is bounded (a 64 KiB read buffer and a 96 KiB inflate window) regardless of
-/// archive or member size. Member names are returned exactly as stored, except that ZIP
-/// backslash separators are normalized to '/'; callers validate paths themselves.
+/// Member data uses a 64 KiB read buffer and a 96 KiB inflate window. ZIP central directory
+/// records and tar extension headers have separate size limits. Member names are returned
+/// as stored, with ZIP backslash separators normalized to '/'. Callers validate paths.
 
 #include <cstddef>
 #include <cstdint>
@@ -22,7 +22,13 @@
 namespace datamunge::datasets::detail {
 
 /// @brief Kind of archive member.
-enum class ArchiveEntryType { Regular, Directory, Symlink, Hardlink, Other };
+enum class ArchiveEntryType {
+  Regular,   ///< Ordinary file.
+  Directory, ///< Directory entry.
+  Symlink,   ///< Symbolic link.
+  Hardlink,  ///< Hard link.
+  Other      ///< Unsupported archive entry type.
+};
 
 /// @brief Metadata of the current archive member.
 struct ArchiveEntry {
@@ -40,8 +46,11 @@ public:
   /// @brief Open @p path and detect its format from its contents.
   /// @throws std::runtime_error If the file cannot be opened or is not a supported archive.
   explicit ArchiveReader(const std::string& path);
+  /// @brief Release the native decoder and close the file.
   ~ArchiveReader();
+  /// @brief File and decoder ownership cannot be copied.
   ArchiveReader(const ArchiveReader&)            = delete;
+  /// @brief File and decoder ownership cannot be copied.
   ArchiveReader& operator=(const ArchiveReader&) = delete;
 
   /// @brief Advance to the next member.
@@ -58,11 +67,12 @@ public:
   /// @brief Detected container, e.g. "zip", "tar" or "tar.gz".
   const char* format() const;
 
+  /// @brief Private file ownership and native decoder handle.
   struct Impl;
 
 private:
-  std::unique_ptr<Impl> impl_;
-  std::string           path_;
+  std::unique_ptr<Impl> impl_; ///< Owns the native decoder and its backing file.
+  std::string           path_; ///< Source name used in diagnostics.
 };
 
 } // namespace datamunge::datasets::detail

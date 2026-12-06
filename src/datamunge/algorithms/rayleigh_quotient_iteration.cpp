@@ -1,128 +1,104 @@
 /// @file rayleigh_quotient_iteration.cpp
-/// @brief Shared residual-stopped changing-shift producer over canonical robust inverse iteration.
-#include <algorithm>
-#include <cmath>
+/// @brief C++ adapters for native residual-stopped Rayleigh quotient iteration.
+#include <datamunge/algorithms/rayleigh_quotient_iteration.h>
+
 #include <datamunge/algorithms/rayleigh_quotient_iteration.hpp>
-#include <limits>
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
-#include <utility>
-/// @brief Canonical symmetric eigenpair refinement implementation.
+
 namespace datamunge::algorithms {
-/// @brief Private changing-shift producer; all state belongs to one call.
 namespace {
-/// @brief Validate and execute one changing-shift iteration stream.
-/// @param matrix Borrowed finite symmetric matrix.
-/// @param start Borrowed matching nonzero direction.
-/// @param o Execution policies.
-/// @param capture Retain actual initial/post-solve states.
-/// @return Owned final diagnostics and optional actual history.
-RayleighRun solve(
-    const std::vector<std::vector<double>>& matrix,
-    const std::vector<double>&              start,
-    const RayleighOptions&                  o,
-    bool                                    capture) {
-  const auto n = matrix.size();
-  if (!n || start.size() != n || !std::isfinite(o.tolerance) || o.tolerance < 0)
-    throw std::invalid_argument("Rayleigh: shape/start/tolerance");
-  if (o.max_order && n > o.max_order)
-    throw std::length_error("Rayleigh: order policy");
-  long double scale = 0;
-  for (const auto& row : matrix) {
-    if (row.size() != n)
-      throw std::invalid_argument("Rayleigh: nonsquare matrix");
-    for (double x : row) {
-      if (!std::isfinite(x))
-        throw std::invalid_argument("Rayleigh: nonfinite matrix");
-      scale = std::max(scale, std::fabs(static_cast<long double>(x)));
-    }
-  }
-  auto A = matrix;
-  for (std::size_t i = 0; i < n; ++i)
-    for (std::size_t j = 0; j < i; ++j) {
-      const long double a = A[i][j], b = A[j][i];
-      if (std::fabs(a - b) > 64 * std::numeric_limits<double>::epsilon() * scale)
-        throw std::invalid_argument("Rayleigh: nonsymmetric matrix");
-      A[i][j] = A[j][i] = static_cast<double>(a / 2 + b / 2);
-    }
-  auto        current = inverse_iteration_run(A, 0, InverseIterationOptions{0, 0, 0}, start);
+
+using Matrix    = std::vector<std::vector<double>>;
+using NativeRun = datamunge_algorithms_RayleighRun;
+
+/// @brief Copy one actual initial or completed Rayleigh state.
+datamunge_status capture(void* context, const datamunge_algorithms_RayleighStep* step) noexcept {
+  return base::guard([&] {
+    auto&       steps = *static_cast<std::vector<RayleighStep>*>(context);
+    const auto& d     = step->diagnostics;
+    const auto  x     = step->vector;
+    steps.push_back(
+        {step->iteration,
+         step->shift,
+         {d.value, {x.data, x.data + x.size}},
+         d.residual,
+         d.relative_residual,
+         step->converged});
+  });
+}
+
+/// @brief Adapt borrowed rows and optional owning history to the native producer.
+RayleighRun run(
+    const Matrix&              matrix,
+    const std::vector<double>& start,
+    const RayleighOptions&     options,
+    bool                       trace) {
+  std::vector<datamunge_cvec_f64> rows;
+  rows.reserve(matrix.size());
+  for (const auto& row : matrix)
+    rows.push_back(datamunge_cvec_f64_of(row.data(), row.size()));
   RayleighRun out;
-  out.matrix_vector_products = 1;
-  std::size_t history        = 0;
-  /// @brief Admit a real state record before the corresponding solve or copy.
-  const auto admit = [&]() {
-    if (!capture)
-      return;
-    if (n == std::numeric_limits<std::size_t>::max() ||
-        n + 1 > std::numeric_limits<std::size_t>::max() - history ||
-        (o.max_trace_entries &&
-         (history > o.max_trace_entries || n + 1 > o.max_trace_entries - history)))
-      throw std::length_error("Rayleigh: history policy");
-    history += n + 1;
-  };
-  /// @brief Copy the actual matching pair and residuals into the result and optional record.
-  /// @param shift Actual shift used for the most recent solve, zero for the initial state.
-  const auto record = [&](double shift) {
-    out.pair              = current.pair;
-    out.residual          = current.residual;
-    out.relative_residual = current.relative_residual;
-    out.converged         = current.relative_residual <= o.tolerance;
-    if (capture)
-      out.steps.push_back(
-          {out.solves,
-           shift,
-           current.pair,
-           current.residual,
-           current.relative_residual,
-           out.converged});
-  };
-  admit();
-  record(0);
-  while (!out.converged && out.solves < o.max_iterations) {
-    admit();
-    const double shift = current.pair.value;
-    if (out.matrix_vector_products > std::numeric_limits<std::size_t>::max() - 2)
-      throw std::length_error("Rayleigh: work counter capacity");
-    current =
-        inverse_iteration_run(A, shift, InverseIterationOptions{1, 0, 0}, current.pair.vector);
-    ++out.solves;
-    ++out.factorizations;
-    out.matrix_vector_products += 2;
-    record(shift);
+  NativeRun   native{};
+  base::check(datamunge_algorithms_rayleigh_iteration(
+      {rows.data(), rows.size()},
+      datamunge_cvec_f64_of(start.data(), start.size()),
+      {options.max_iterations, options.tolerance, options.max_order, options.max_trace_entries},
+      trace ? capture : nullptr,
+      &out.steps,
+      &native));
+  const base::Handle<NativeRun, datamunge_algorithms_RayleighRun_free> owner(&native);
+  out.pair              = {native.diagnostics.value, {native.vector, native.vector + native.size}};
+  out.residual          = native.diagnostics.residual;
+  out.relative_residual = native.diagnostics.relative_residual;
+  out.converged         = native.converged;
+  out.solves            = native.solves;
+  out.factorizations    = native.factorizations;
+  out.matrix_vector_products = native.matrix_vector_products;
+  return out;
+}
+
+} // namespace
+
+RayleighRun rayleigh_iteration_run(
+    const Matrix&              matrix,
+    const std::vector<double>& start,
+    const RayleighOptions&     options) {
+  return run(matrix, start, options, false);
+}
+
+RayleighRun rayleigh_iteration_trace(
+    const Matrix&              matrix,
+    const std::vector<double>& start,
+    const RayleighOptions&     options) {
+  return run(matrix, start, options, true);
+}
+
+EigenPair rayleigh_quotient_iteration(
+    const Matrix&        matrix,
+    std::vector<double>  start,
+    int                  iters,
+    std::vector<double>* residuals) {
+  if (iters < 0)
+    throw std::invalid_argument("Rayleigh: negative step budget");
+  RayleighOptions options;
+  options.max_iterations = static_cast<std::size_t>(iters);
+  auto result            = run(matrix, start, options, residuals != nullptr);
+  if (residuals)
+    for (const auto& step : result.steps)
+      residuals->push_back(step.residual);
+  return std::move(result.pair);
+}
+
+Matrix rayleigh_example_matrix() {
+  const auto native = datamunge_algorithms_rayleigh_example_matrix();
+  Matrix     out;
+  out.reserve(native.rows);
+  for (std::size_t i = 0; i < native.rows; ++i) {
+    const auto* row = native.data + static_cast<std::ptrdiff_t>(i) * native.row_stride;
+    out.emplace_back(row, row + native.cols);
   }
   return out;
 }
-} // namespace
-RayleighRun rayleigh_iteration_run(
-    const std::vector<std::vector<double>>& A,
-    const std::vector<double>&              x,
-    const RayleighOptions&                  o) {
-  return solve(A, x, o, false);
-}
-RayleighRun rayleigh_iteration_trace(
-    const std::vector<std::vector<double>>& A,
-    const std::vector<double>&              x,
-    const RayleighOptions&                  o) {
-  return solve(A, x, o, true);
-}
-EigenPair rayleigh_quotient_iteration(
-    const std::vector<std::vector<double>>& A,
-    std::vector<double>                     x,
-    int                                     iters,
-    std::vector<double>*                    residuals) {
-  if (iters < 0)
-    throw std::invalid_argument("Rayleigh: negative step budget");
-  RayleighOptions o;
-  o.max_iterations = static_cast<std::size_t>(iters);
-  auto run = residuals ? rayleigh_iteration_trace(A, x, o) : rayleigh_iteration_run(A, x, o);
-  if (residuals)
-    for (const auto& s : run.steps)
-      residuals->push_back(s.residual);
-  return std::move(run.pair);
-}
-std::vector<std::vector<double>> rayleigh_example_matrix() {
-  return {
-      {2.5555777899999996, -1.7776222099999999, 0.44422221000000023},
-      {-1.7776222099999999, 3.8891777899999997, -2.22257779},
-      {0.44422221000000023, -2.22257779, 4.555977789999999}};
-}
+
 } // namespace datamunge::algorithms

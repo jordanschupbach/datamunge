@@ -7,122 +7,60 @@
 
 #include "datamunge/nn/image_ops.hpp"
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/image_ops.h>
+
 #include <memory>
 
 #include "detail.hpp"
 
 namespace datamunge::nn {
 
-using detail::nograd;
-
 namespace {
 
 using Grads = std::vector<Tensor>;
 
-/// One output coordinate along an axis: value = s[lo] + (s[hi] - s[lo]) * lerp.
-struct Tap {
-  std::int64_t lo{0};
-  std::int64_t hi{0};
-  float        lerp{0.0f};
-  bool         valid{true};  // false: the sample lies outside the image
-};
-
-/// Where every output pixel of a [out_n, out_h, out_w, C] result samples a
-/// [in_n, in_h, in_w, C] input.
-struct SamplePlan {
-  std::int64_t              in_n{0}, in_h{0}, in_w{0};
-  std::int64_t              out_n{0}, out_h{0}, out_w{0};
-  std::vector<std::int64_t> batch;  // source image of each output image
-  std::vector<Tap>          ys;     // out_n * out_h
-  std::vector<Tap>          xs;     // out_n * out_w
-};
-using PlanPtr = std::shared_ptr<const SamplePlan>;
+using PlanPtr = std::shared_ptr<const datamunge_nn_SamplePlan>;
 
 Tensor sample_adjoint(const Tensor& grad, const PlanPtr& plan);
 
-/// out[b, y, x, c] = bilinear sample of images[plan.batch[b]] (or `fill` outside).
+/// @brief Borrow the first logical element of a packed host tensor.
+const uint8_t* packed_pixels(const Tensor& tensor) {
+  const auto* storage = tensor.impl()->storage->bytes.host_data();
+  return storage ? storage + tensor.offset() * dtype_size(tensor.dtype()) : nullptr;
+}
+
+/// @brief Sample a packed host tensor and attach its native adjoint.
 Tensor sample_forward(const Tensor& images, const PlanPtr& plan, double fill, const char* name) {
-  const SamplePlan& p = *plan;
-  const std::int64_t C = images.shape().back();
-  Tensor             out = empty({p.out_n, p.out_h, p.out_w, C}, images.dtype());
+  std::int64_t shape[3];
+  datamunge_nn_sample_plan_shape(plan.get(), true, shape);
+  const auto channels = images.shape().back();
+  Tensor out = empty({shape[0], shape[1], shape[2], channels}, images.dtype());
   {
-    NoGradGuard  guard;
-    const Tensor xc = nograd(images).contiguous();
-    detail::dispatch_float(images.dtype(), name, [&](auto tag) {
-      using T      = typename decltype(tag)::type;
-      const T* src = xc.data_ptr<T>();
-      T*       dst = out.data_ptr<T>();
-      const T  fv  = static_cast<T>(fill);
-      for (std::int64_t b = 0; b < p.out_n; ++b) {
-        const T* img = src + p.batch[static_cast<std::size_t>(b)] * p.in_h * p.in_w * C;
-        for (std::int64_t y = 0; y < p.out_h; ++y) {
-          const Tap& ty  = p.ys[static_cast<std::size_t>(b * p.out_h + y)];
-          T*         row = dst + ((b * p.out_h + y) * p.out_w) * C;
-          for (std::int64_t x = 0; x < p.out_w; ++x) {
-            const Tap& tx = p.xs[static_cast<std::size_t>(b * p.out_w + x)];
-            T*         o  = row + x * C;
-            if (!ty.valid || !tx.valid) {
-              for (std::int64_t c = 0; c < C; ++c) o[c] = fv;
-              continue;
-            }
-            const T* tl = img + (ty.lo * p.in_w + tx.lo) * C;
-            const T* tr = img + (ty.lo * p.in_w + tx.hi) * C;
-            const T* bl = img + (ty.hi * p.in_w + tx.lo) * C;
-            const T* br = img + (ty.hi * p.in_w + tx.hi) * C;
-            const T  xl = static_cast<T>(tx.lerp), yl = static_cast<T>(ty.lerp);
-            for (std::int64_t c = 0; c < C; ++c) {
-              const T top    = tl[c] + (tr[c] - tl[c]) * xl;
-              const T bottom = bl[c] + (br[c] - bl[c]) * xl;
-              o[c]           = top + (bottom - top) * yl;
-            }
-          }
-        }
-      }
-    });
+    NoGradGuard guard;
+    const Tensor source = images.contiguous();
+    const auto status = datamunge_nn_sample_forward(
+        plan.get(), static_cast<int>(images.dtype()), channels, packed_pixels(source), fill,
+        out.impl()->storage->bytes.host_data());
+    if (status != DATAMUNGE_OK) base::check(status);
   }
   record(name, {images}, {out}, [plan](const Grads& g, const Grads&) { return Grads{sample_adjoint(g[0], plan)}; });
   return out;
 }
 
-/// The adjoint of sample_forward (with fill 0): scatters gradients back to the taps.
+/// @brief Scatter a packed seed and attach the forward map as its derivative.
 Tensor sample_adjoint(const Tensor& grad, const PlanPtr& plan) {
-  const SamplePlan& p = *plan;
-  const std::int64_t C = grad.shape().back();
-  Tensor             out = zeros({p.in_n, p.in_h, p.in_w, C}, grad.dtype());
+  std::int64_t shape[3];
+  datamunge_nn_sample_plan_shape(plan.get(), false, shape);
+  const auto channels = grad.shape().back();
+  Tensor out = empty({shape[0], shape[1], shape[2], channels}, grad.dtype());
   {
-    NoGradGuard  guard;
-    const Tensor gc = nograd(grad).contiguous();
-    detail::dispatch_float(grad.dtype(), "resize gradient", [&](auto tag) {
-      using T      = typename decltype(tag)::type;
-      const T* src = gc.data_ptr<T>();
-      T*       dst = out.data_ptr<T>();
-      for (std::int64_t b = 0; b < p.out_n; ++b) {
-        T* img = dst + p.batch[static_cast<std::size_t>(b)] * p.in_h * p.in_w * C;
-        for (std::int64_t y = 0; y < p.out_h; ++y) {
-          const Tap& ty = p.ys[static_cast<std::size_t>(b * p.out_h + y)];
-          if (!ty.valid) continue;
-          const T* row = src + ((b * p.out_h + y) * p.out_w) * C;
-          const T  yl  = static_cast<T>(ty.lerp);
-          for (std::int64_t x = 0; x < p.out_w; ++x) {
-            const Tap& tx = p.xs[static_cast<std::size_t>(b * p.out_w + x)];
-            if (!tx.valid) continue;
-            const T  xl = static_cast<T>(tx.lerp);
-            const T  w_tl = (1 - yl) * (1 - xl), w_tr = (1 - yl) * xl, w_bl = yl * (1 - xl), w_br = yl * xl;
-            const T* gv = row + x * C;
-            T*       tl = img + (ty.lo * p.in_w + tx.lo) * C;
-            T*       tr = img + (ty.lo * p.in_w + tx.hi) * C;
-            T*       bl = img + (ty.hi * p.in_w + tx.lo) * C;
-            T*       br = img + (ty.hi * p.in_w + tx.hi) * C;
-            for (std::int64_t c = 0; c < C; ++c) {
-              tl[c] += gv[c] * w_tl;
-              tr[c] += gv[c] * w_tr;
-              bl[c] += gv[c] * w_bl;
-              br[c] += gv[c] * w_br;
-            }
-          }
-        }
-      }
-    });
+    NoGradGuard guard;
+    const Tensor source = grad.contiguous();
+    const auto status = datamunge_nn_sample_adjoint(
+        plan.get(), static_cast<int>(grad.dtype()), channels, packed_pixels(source),
+        out.impl()->storage->bytes.host_data());
+    if (status != DATAMUNGE_OK) base::check(status);
   }
   record("ResizeGrad", {grad}, {out}, [plan](const Grads& g, const Grads&) {
     return Grads{sample_forward(g[0], plan, 0.0, "ResizeGradGrad")};
@@ -140,41 +78,6 @@ Tensor as_float_batch(const Tensor& x, bool& unbatched, const char* what) {
   return unbatched ? expand_dims(f, 0) : f;
 }
 
-/// TF CalculateResizeScale.
-float resize_scale(std::int64_t in, std::int64_t out, bool align_corners) {
-  return (align_corners && out > 1) ? static_cast<float>(in - 1) / static_cast<float>(out - 1)
-                                    : static_cast<float>(in) / static_cast<float>(out);
-}
-
-std::vector<Tap> bilinear_taps(std::int64_t in, std::int64_t out, bool align_corners, bool half_pixel) {
-  const float      scale = resize_scale(in, out, align_corners);
-  std::vector<Tap> taps(static_cast<std::size_t>(out));
-  for (std::int64_t i = 0; i < out; ++i) {
-    const float fi  = static_cast<float>(i);
-    const float pos = half_pixel ? (fi + 0.5f) * scale - 0.5f : fi * scale;
-    const float pf  = std::floor(pos);
-    Tap&        t   = taps[static_cast<std::size_t>(i)];
-    t.lo            = std::max<std::int64_t>(static_cast<std::int64_t>(pf), 0);
-    t.hi            = std::min<std::int64_t>(static_cast<std::int64_t>(std::ceil(pos)), in - 1);
-    t.lerp          = pos - pf;
-  }
-  return taps;
-}
-
-std::vector<Tap> nearest_taps(std::int64_t in, std::int64_t out, bool align_corners, bool half_pixel) {
-  const float      scale = resize_scale(in, out, align_corners);
-  std::vector<Tap> taps(static_cast<std::size_t>(out));
-  for (std::int64_t i = 0; i < out; ++i) {
-    const float  fi  = static_cast<float>(i);
-    const float  pos = half_pixel ? (fi + 0.5f) * scale : fi * scale;  // TF HalfPixelScalerForNN has no -0.5
-    std::int64_t j   = static_cast<std::int64_t>(align_corners ? std::round(pos) : std::floor(pos));
-    j                = std::min(j, in - 1);
-    if (half_pixel) j = std::max<std::int64_t>(j, 0);
-    taps[static_cast<std::size_t>(i)] = Tap{j, j, 0.0f, true};
-  }
-  return taps;
-}
-
 Tensor resize_impl(const Tensor& images, ImageSize size, bool align_corners, bool half_pixel, bool nearest,
                    const char* name) {
   if (align_corners && half_pixel)
@@ -183,44 +86,15 @@ Tensor resize_impl(const Tensor& images, ImageSize size, bool align_corners, boo
     throw std::invalid_argument(std::string(name) + ": output size must be positive");
   bool         unbatched = false;
   const Tensor x         = as_float_batch(images, unbatched, name);
-  auto         plan      = std::make_shared<SamplePlan>();
-  plan->in_n = plan->out_n = x.shape()[0];
-  plan->in_h               = x.shape()[1];
-  plan->in_w               = x.shape()[2];
-  if (plan->in_h <= 0 || plan->in_w <= 0) throw std::invalid_argument(std::string(name) + ": empty input image");
-  plan->out_h = size.height;
-  plan->out_w = size.width;
-  const auto ty = nearest ? nearest_taps(plan->in_h, size.height, align_corners, half_pixel)
-                          : bilinear_taps(plan->in_h, size.height, align_corners, half_pixel);
-  const auto tx = nearest ? nearest_taps(plan->in_w, size.width, align_corners, half_pixel)
-                          : bilinear_taps(plan->in_w, size.width, align_corners, half_pixel);
-  for (std::int64_t b = 0; b < plan->out_n; ++b) {
-    plan->batch.push_back(b);
-    plan->ys.insert(plan->ys.end(), ty.begin(), ty.end());
-    plan->xs.insert(plan->xs.end(), tx.begin(), tx.end());
-  }
+  if (x.shape()[1] <= 0 || x.shape()[2] <= 0)
+    throw std::invalid_argument(std::string(name) + ": empty input image");
+  datamunge_nn_SamplePlan* native = nullptr;
+  const auto status = datamunge_nn_resize_plan(
+      x.shape()[0], x.shape()[1], x.shape()[2], size.height, size.width, align_corners, half_pixel, nearest, &native);
+  if (status != DATAMUNGE_OK) base::check(status);
+  const PlanPtr plan(native, datamunge_nn_sample_plan_free);
   const Tensor out = sample_forward(x, plan, 0.0, name);
   return unbatched ? squeeze(out, {0}) : out;
-}
-
-/// TF CropAndResize sample position along one axis; `valid` is false outside.
-Tap crop_tap(float a1, float a2, std::int64_t in, std::int64_t out, std::int64_t i, bool nearest) {
-  const float scale = out > 1 ? (a2 - a1) * static_cast<float>(in - 1) / static_cast<float>(out - 1) : 0.0f;
-  const float pos   = out > 1 ? a1 * static_cast<float>(in - 1) + static_cast<float>(i) * scale
-                              : static_cast<float>(0.5 * (a1 + a2) * static_cast<double>(in - 1));
-  Tap t;
-  if (pos < 0 || pos > static_cast<float>(in - 1)) {
-    t.valid = false;
-    return t;
-  }
-  if (nearest) {
-    t.lo = t.hi = static_cast<std::int64_t>(std::round(pos));
-    return t;
-  }
-  t.lo   = static_cast<std::int64_t>(std::floor(pos));
-  t.hi   = static_cast<std::int64_t>(std::ceil(pos));
-  t.lerp = pos - static_cast<float>(t.lo);
-  return t;
 }
 
 }  // namespace
@@ -247,57 +121,47 @@ Tensor crop_and_resize(const Tensor& images, const Tensor& boxes, const Tensor& 
   const Tensor x         = as_float_batch(images, unbatched, "crop_and_resize");
   const auto   bx        = boxes.to_vector<float>();
   const auto   bi        = box_indices.to_vector<std::int64_t>();
-  auto         plan      = std::make_shared<SamplePlan>();
-  plan->in_n             = x.shape()[0];
-  plan->in_h             = x.shape()[1];
-  plan->in_w             = x.shape()[2];
-  plan->out_n            = boxes.shape()[0];
-  plan->out_h            = crop_size.height;
-  plan->out_w            = crop_size.width;
-  const bool nearest     = method == ResizeMethod::Nearest;
-  for (std::int64_t b = 0; b < plan->out_n; ++b) {
-    const std::int64_t img = bi[static_cast<std::size_t>(b)];
-    if (img < 0 || img >= plan->in_n)
-      throw std::out_of_range("crop_and_resize: box index " + std::to_string(img) + " out of range [0, " +
-                              std::to_string(plan->in_n) + ")");
-    plan->batch.push_back(img);
-    const float* box = bx.data() + 4 * b;
-    for (std::int64_t y = 0; y < plan->out_h; ++y)
-      plan->ys.push_back(crop_tap(box[0], box[2], plan->in_h, plan->out_h, y, nearest));
-    for (std::int64_t xx = 0; xx < plan->out_w; ++xx)
-      plan->xs.push_back(crop_tap(box[1], box[3], plan->in_w, plan->out_w, xx, nearest));
-  }
-  return sample_forward(x, plan, extrapolation_value, "CropAndResize");
+  datamunge_nn_SamplePlan* native = nullptr;
+  const auto status = datamunge_nn_crop_resize_plan(
+      x.shape()[0], x.shape()[1], x.shape()[2], bx.data(), bi.data(), boxes.shape()[0],
+      crop_size.height, crop_size.width, method == ResizeMethod::Nearest, &native);
+  if (status != DATAMUNGE_OK) base::check(status);
+  return sample_forward(x, PlanPtr(native, datamunge_nn_sample_plan_free), extrapolation_value, "CropAndResize");
 }
+
+namespace {
+
+/// @brief Apply the native reshape and axis plan while preserving view autograd nodes.
+Tensor space_depth(const Tensor& x, std::int64_t block, bool to_space, DepthToSpaceMode mode) {
+  const std::string_view operation = to_space ? "depth_to_space" : "space_to_depth";
+  const auto& shape = x.shape();
+  if (shape.size() != 4)
+    throw std::invalid_argument(std::string(operation) + ": expected [N, H, W, C], got " + shape_str(shape));
+  Shape expanded(6), output(4);
+  Axes perm(6);
+  const auto status = datamunge_nn_space_depth_plan(
+      shape.data(), block, to_space, mode == DepthToSpaceMode::CRD, expanded.data(), perm.data(), output.data());
+  if (status == DATAMUNGE_INVALID_ARGUMENT) {
+    const char* constraint = to_space ? " must be >= 2 and b*b must divide C of " : " must be >= 2 and divide H and W of ";
+    throw std::invalid_argument(std::string(operation) + ": block size " + std::to_string(block) + constraint +
+                                shape_str(shape));
+  }
+  if (status != DATAMUNGE_OK) base::check(status);
+  return reshape(transpose(reshape(x, expanded), perm), output);
+}
+
+} // namespace
 
 Tensor space_to_depth(const Tensor& x, std::int64_t b) { return space_to_depth(x, b, DepthToSpaceMode::DCR); }
 
 Tensor depth_to_space(const Tensor& x, std::int64_t b) { return depth_to_space(x, b, DepthToSpaceMode::DCR); }
 
 Tensor space_to_depth(const Tensor& x, std::int64_t b, DepthToSpaceMode mode) {
-  if (x.dim() != 4) throw std::invalid_argument("space_to_depth: expected [N, H, W, C], got " + shape_str(x.shape()));
-  const auto& s = x.shape();
-  if (b < 2 || s[1] % b != 0 || s[2] % b != 0)
-    throw std::invalid_argument("space_to_depth: block size " + std::to_string(b) + " must be >= 2 and divide H and W of " +
-                                shape_str(s));
-  const Tensor r    = reshape(x, {s[0], s[1] / b, b, s[2] / b, b, s[3]});
-  const Axes   perm = mode == DepthToSpaceMode::CRD ? Axes{0, 1, 3, 5, 2, 4} : Axes{0, 1, 3, 2, 4, 5};
-  return reshape(transpose(r, perm), {s[0], s[1] / b, s[2] / b, b * b * s[3]});
+  return space_depth(x, b, false, mode);
 }
 
 Tensor depth_to_space(const Tensor& x, std::int64_t b, DepthToSpaceMode mode) {
-  if (x.dim() != 4) throw std::invalid_argument("depth_to_space: expected [N, H, W, C], got " + shape_str(x.shape()));
-  const auto& s = x.shape();
-  if (b < 2 || s[3] % (b * b) != 0)
-    throw std::invalid_argument("depth_to_space: block size " + std::to_string(b) + " must be >= 2 and b*b must divide C of " +
-                                shape_str(s));
-  const std::int64_t c = s[3] / (b * b);
-  if (mode == DepthToSpaceMode::CRD) {  // channel c * b * b + dy * b + dx
-    const Tensor r = reshape(x, {s[0], s[1], s[2], c, b, b});
-    return reshape(transpose(r, {0, 1, 4, 2, 5, 3}), {s[0], s[1] * b, s[2] * b, c});
-  }
-  const Tensor r = reshape(x, {s[0], s[1], s[2], b, b, c});  // channel (dy * b + dx) * C + c
-  return reshape(transpose(r, {0, 1, 3, 2, 4, 5}), {s[0], s[1] * b, s[2] * b, c});
+  return space_depth(x, b, true, mode);
 }
 
 Tensor upsample_nearest(const Tensor& x, std::int64_t factor) {
@@ -334,81 +198,12 @@ Tensor mirror_pad(const Tensor& x, std::int64_t pad_h, std::int64_t pad_w, PadMo
 
 namespace {
 
-/// Pixel x = ax * gx + bx, y = ay * gy + by, plus the sampling rules.
-struct PointSampler {
-  GridSampleMode    mode{GridSampleMode::Bilinear};
-  GridSamplePadding padding{GridSamplePadding::Zeros};
-  double            ax{1}, bx{0}, ay{1}, by{0};
-  std::int64_t      in_h{0}, in_w{0};
-};
+using PointSampler = datamunge_nn_PointSampler;
 using SamplerPtr = std::shared_ptr<const PointSampler>;
 
-/// Up to four taps (pixel index y * W + x and weight) of one point.
-template <typename T>
-struct PointTaps {
-  std::int64_t pixel[4];
-  T            weight[4];
-  int          count{0};
-};
-
-/// Taps of the point (gx, gy) with weights differentiated (ox, oy) times
-/// w.r.t. gx and gy. Taps outside the image are dropped (they read zero).
-template <typename T>
-void point_taps(const PointSampler& s, T gx, T gy, int ox, int oy, PointTaps<T>& t) {
-  t.count     = 0;
-  const T  W = static_cast<T>(s.in_w - 1), H = static_cast<T>(s.in_h - 1);
-  T        x = static_cast<T>(s.ax) * gx + static_cast<T>(s.bx), y = static_cast<T>(s.ay) * gy + static_cast<T>(s.by);
-  T        dx = static_cast<T>(s.ax), dy = static_cast<T>(s.ay);  // d pixel / d grid
-  if (!std::isfinite(x) || !std::isfinite(y)) return;
-  if (s.padding == GridSamplePadding::Border) {
-    if (x <= 0) x = 0, dx = 0;
-    else if (x >= W) x = W, dx = 0;
-    if (y <= 0) y = 0, dy = 0;
-    else if (y >= H) y = H, dy = 0;
-  }
-  if (s.mode == GridSampleMode::Nearest) {
-    if (ox || oy) return;
-    const T rx = std::nearbyint(x), ry = std::nearbyint(y);
-    if (rx < 0 || rx > W || ry < 0 || ry > H) return;
-    t.pixel[0]  = static_cast<std::int64_t>(ry) * s.in_w + static_cast<std::int64_t>(rx);
-    t.weight[0] = 1;
-    t.count     = 1;
-    return;
-  }
-  if (ox > 1 || oy > 1) return;
-  const T fx = std::floor(x), fy = std::floor(y);
-  if (fx < -2 || fx > W + 1 || fy < -2 || fy > H + 1) return;  // no tap inside the image
-  // Per axis: two taps (offset from the floor, weight). The derivative of the
-  // piecewise-linear interpolant at an exact integer coordinate (a kink) is
-  // the mean of the one-sided slopes, (v[x+1] - v[x-1]) / 2, which also equals
-  // the central finite difference there.
-  struct Axis {
-    std::int64_t off[2];
-    T            w[2];
-  };
-  const auto axis = [](T l, int order, T d) {
-    if (!order) return Axis{{0, 1}, {1 - l, l}};
-    if (l == 0) return Axis{{-1, 1}, {-d / 2, d / 2}};
-    return Axis{{0, 1}, {-d, d}};
-  };
-  const Axis         ax = axis(x - fx, ox, dx), ay = axis(y - fy, oy, dy);
-  const std::int64_t x0 = static_cast<std::int64_t>(fx), y0 = static_cast<std::int64_t>(fy);
-  for (int a = 0; a < 2; ++a) {
-    const std::int64_t yy = y0 + ay.off[a];
-    if (yy < 0 || yy >= s.in_h) continue;
-    for (int b = 0; b < 2; ++b) {
-      const std::int64_t xx = x0 + ax.off[b];
-      if (xx < 0 || xx >= s.in_w) continue;
-      t.pixel[t.count]  = yy * s.in_w + xx;
-      t.weight[t.count] = ay.w[a] * ax.w[b];
-      ++t.count;
-    }
-  }
-}
-
-/// True when sampling with derivative orders (ox, oy) can be nonzero.
+/// @brief Select only the derivative orders that can contribute to the autograd graph.
 bool order_exists(const PointSampler& s, int ox, int oy) {
-  return ox <= 1 && oy <= 1 && (s.mode == GridSampleMode::Bilinear || (ox == 0 && oy == 0));
+  return ox <= 1 && oy <= 1 && (!s.nearest || (ox == 0 && oy == 0));
 }
 
 Tensor sample_points(const Tensor& images, const Tensor& grid, const SamplerPtr& sampler, int ox, int oy);
@@ -429,36 +224,14 @@ Tensor grid_gradient(const Tensor& images, const Tensor& grid, const Tensor& g, 
     }
     return stack(parts, -1);
   }
-  Tensor out = zeros({N, P, 2}, grid.dtype());
-  NoGradGuard  guard;
-  const Tensor ic = nograd(images).contiguous(), gc = nograd(grid).contiguous(), dc = nograd(g).contiguous();
-  detail::dispatch_float(grid.dtype(), "grid_sample gradient", [&](auto tag) {
-    using T        = typename decltype(tag)::type;
-    const T* img   = ic.data_ptr<T>();
-    const T* pts   = gc.data_ptr<T>();
-    const T* gr    = dc.data_ptr<T>();
-    T*       dst   = out.data_ptr<T>();
-    const std::int64_t hw = s.in_h * s.in_w;
-    detail::parallel_elements(N * P, [&](std::int64_t i) {
-      const std::int64_t n = i / P;
-      const T*           base = img + n * hw * C;
-      const T*           gv   = gr + i * C;
-      PointTaps<T>       taps;
-      for (int axis = 0; axis < 2; ++axis) {
-        const int ax = ox + (axis == 0), ay = oy + (axis == 1);
-        if (!order_exists(s, ax, ay)) continue;
-        point_taps(s, pts[2 * i], pts[2 * i + 1], ax, ay, taps);
-        T acc = 0;
-        for (int k = 0; k < taps.count; ++k) {
-          const T* px  = base + taps.pixel[k] * C;
-          T        dot = 0;
-          for (std::int64_t c = 0; c < C; ++c) dot += gv[c] * px[c];
-          acc += taps.weight[k] * dot;
-        }
-        dst[2 * i + axis] = acc;
-      }
-    });
-  });
+  Tensor out = empty({N, P, 2}, grid.dtype());
+  NoGradGuard guard;
+  const Tensor ic = images.contiguous(), gc = grid.contiguous(), dc = g.contiguous();
+  const datamunge_nn_PointShape shape{N, P, C, ox, oy, static_cast<datamunge_nn_DType>(grid.dtype())};
+  const auto status = datamunge_nn_points_grid_gradient(
+      &s, shape, packed_pixels(ic), packed_pixels(gc), packed_pixels(dc),
+      out.impl()->storage->bytes.host_data());
+  if (status != DATAMUNGE_OK) base::check(status);
   return out;
 }
 
@@ -468,27 +241,12 @@ Tensor sample_points(const Tensor& images, const Tensor& grid, const SamplerPtr&
   const std::int64_t  N = grid.shape()[0], P = grid.shape()[1], C = images.shape()[3];
   Tensor              out = empty({N, P, C}, images.dtype());
   {
-    NoGradGuard  guard;
-    const Tensor ic = nograd(images).contiguous(), gc = nograd(grid).contiguous();
-    detail::dispatch_float(images.dtype(), "grid_sample", [&](auto tag) {
-      using T      = typename decltype(tag)::type;
-      const T* img = ic.data_ptr<T>();
-      const T* pts = gc.data_ptr<T>();
-      T*       dst = out.data_ptr<T>();
-      const std::int64_t hw = s.in_h * s.in_w;
-      detail::parallel_elements(N * P, [&](std::int64_t i) {
-        const T*     base = img + (i / P) * hw * C;
-        T*           o    = dst + i * C;
-        PointTaps<T> taps;
-        point_taps(s, pts[2 * i], pts[2 * i + 1], ox, oy, taps);
-        for (std::int64_t c = 0; c < C; ++c) o[c] = 0;
-        for (int k = 0; k < taps.count; ++k) {
-          const T* px = base + taps.pixel[k] * C;
-          const T  w  = taps.weight[k];
-          for (std::int64_t c = 0; c < C; ++c) o[c] += w * px[c];
-        }
-      });
-    });
+    NoGradGuard guard;
+    const Tensor ic = images.contiguous(), gc = grid.contiguous();
+    const datamunge_nn_PointShape shape{N, P, C, ox, oy, static_cast<datamunge_nn_DType>(images.dtype())};
+    const auto status = datamunge_nn_points_sample(
+        &s, shape, packed_pixels(ic), packed_pixels(gc), out.impl()->storage->bytes.host_data());
+    if (status != DATAMUNGE_OK) base::check(status);
   }
   const SavedTensor saved_images(images), saved_grid(grid);
   record("GridSample", {images, grid}, {out}, [saved_images, saved_grid, sampler, ox, oy](const Grads& g, const Grads&) {
@@ -506,34 +264,14 @@ Tensor sample_points(const Tensor& images, const Tensor& grid, const SamplerPtr&
 Tensor sample_points_adjoint(const Tensor& grad, const Tensor& grid, const SamplerPtr& sampler, int ox, int oy) {
   const PointSampler& s = *sampler;
   const std::int64_t  N = grid.shape()[0], P = grid.shape()[1], C = grad.shape()[2];
-  Tensor              out = zeros({N, s.in_h, s.in_w, C}, grad.dtype());
+  Tensor out = empty({N, s.height, s.width, C}, grad.dtype());
   {
-    NoGradGuard  guard;
-    const Tensor dc = nograd(grad).contiguous(), gc = nograd(grid).contiguous();
-    detail::dispatch_float(grad.dtype(), "grid_sample gradient", [&](auto tag) {
-      using T      = typename decltype(tag)::type;
-      const T* gr  = dc.data_ptr<T>();
-      const T* pts = gc.data_ptr<T>();
-      T*       dst = out.data_ptr<T>();
-      const std::int64_t hw = s.in_h * s.in_w;
-      // One image per task: scatters never race and the order is fixed.
-      parallel_for(0, N, 1, [&](std::int64_t lo, std::int64_t hi) {
-        PointTaps<T> taps;
-        for (std::int64_t n = lo; n < hi; ++n) {
-          T* base = dst + n * hw * C;
-          for (std::int64_t p = 0; p < P; ++p) {
-            const std::int64_t i = n * P + p;
-            point_taps(s, pts[2 * i], pts[2 * i + 1], ox, oy, taps);
-            const T* gv = gr + i * C;
-            for (int k = 0; k < taps.count; ++k) {
-              T*      px = base + taps.pixel[k] * C;
-              const T w  = taps.weight[k];
-              for (std::int64_t c = 0; c < C; ++c) px[c] += w * gv[c];
-            }
-          }
-        }
-      });
-    });
+    NoGradGuard guard;
+    const Tensor dc = grad.contiguous(), gc = grid.contiguous();
+    const datamunge_nn_PointShape shape{N, P, C, ox, oy, static_cast<datamunge_nn_DType>(grad.dtype())};
+    const auto status = datamunge_nn_points_adjoint(
+        &s, shape, packed_pixels(dc), packed_pixels(gc), out.impl()->storage->bytes.host_data());
+    if (status != DATAMUNGE_OK) base::check(status);
   }
   const SavedTensor saved_grad(grad), saved_grid(grid);
   record("GridSampleGrad", {grad, grid}, {out}, [saved_grad, saved_grid, sampler, ox, oy](const Grads& g, const Grads&) {
@@ -562,8 +300,8 @@ Tensor sample_at(const Tensor& images, const Tensor& points, PointSampler sample
   if (points.dim() < 2 || points.shape().back() != 2 || points.shape()[0] != N)
     throw std::invalid_argument(std::string(what) + ": positions must be [N, ..., 2] with N = " + std::to_string(N) +
                                 ", got " + shape_str(points.shape()));
-  sampler.in_h          = images.shape()[1];
-  sampler.in_w          = images.shape()[2];
+  sampler.height = images.shape()[1];
+  sampler.width = images.shape()[2];
   const Tensor  pts     = detail::as_dtype(points, images.dtype());
   const std::int64_t P  = N ? points.numel() / (2 * N) : 0;
   Shape         out_shape(points.shape().begin(), points.shape().end() - 1);
@@ -578,21 +316,17 @@ Tensor grid_sample(const Tensor& images, const Tensor& grid, const GridSampleOpt
   const Tensor x = sampling_images(images, "grid_sample");
   if (grid.dim() != 4)
     throw std::invalid_argument("grid_sample: grid must be [N, Ho, Wo, 2], got " + shape_str(grid.shape()));
-  PointSampler       s;
-  s.mode             = options.mode;
-  s.padding          = options.padding;
-  const double H = static_cast<double>(x.shape()[1]), W = static_cast<double>(x.shape()[2]);
-  s.ax = options.align_corners ? (W - 1) / 2 : W / 2;
-  s.ay = options.align_corners ? (H - 1) / 2 : H / 2;
-  s.bx = (W - 1) / 2;
-  s.by = (H - 1) / 2;
-  return sample_at(x, grid, s, "grid_sample");
+  const auto sampler = datamunge_nn_normalized_sampler(
+      x.shape()[1], x.shape()[2], options.align_corners,
+      options.mode == GridSampleMode::Nearest, options.padding == GridSamplePadding::Border);
+  return sample_at(x, grid, sampler, "grid_sample");
 }
 
 Tensor sample_pixels(const Tensor& images, const Tensor& coords, GridSampleMode mode, GridSamplePadding padding) {
-  PointSampler s;
-  s.mode    = mode;
-  s.padding = padding;
+  PointSampler s{};
+  s.ax = s.ay = 1.0;
+  s.nearest = mode == GridSampleMode::Nearest;
+  s.border = padding == GridSamplePadding::Border;
   return sample_at(sampling_images(images, "sample_pixels"), coords, s, "sample_pixels");
 }
 
@@ -601,50 +335,51 @@ Tensor affine_grid(const Tensor& theta, ImageSize size, bool align_corners) {
   if (!((theta.dim() == 3 && theta.shape()[1] == 2 && theta.shape()[2] == 3) || (theta.dim() == 2 && theta.shape()[1] == 6)))
     throw std::invalid_argument("affine_grid: theta must be [N, 2, 3] or [N, 6], got " + shape_str(theta.shape()));
   const Tensor t = reshape(is_floating(theta.dtype()) ? theta : cast(theta, DType::Float32), {theta.shape()[0], 2, 3});
-  auto coordinate = [align_corners](std::int64_t i, std::int64_t n) {
-    if (align_corners) return n > 1 ? -1.0 + 2.0 * static_cast<double>(i) / static_cast<double>(n - 1) : 0.0;
-    return (2.0 * static_cast<double>(i) + 1.0) / static_cast<double>(n) - 1.0;
-  };
-  std::vector<double> base;
-  base.reserve(static_cast<std::size_t>(size.height * size.width * 3));
-  for (std::int64_t i = 0; i < size.height; ++i)
-    for (std::int64_t j = 0; j < size.width; ++j) {
-      base.push_back(coordinate(j, size.width));
-      base.push_back(coordinate(i, size.height));
-      base.push_back(1.0);
-    }
-  const Tensor target = from_vector(base, {1, size.height * size.width, 3}).to(t.dtype());
+  Tensor base = empty({1, size.height, size.width, 3}, t.dtype());
+  const auto status = datamunge_nn_affine_grid_base(
+      size.height, size.width, align_corners, static_cast<int>(t.dtype()),
+      base.impl()->storage->bytes.host_data());
+  if (status != DATAMUNGE_OK) base::check(status);
+  const Tensor target = reshape(base, {1, size.height * size.width, 3});
   return reshape(matmul(target, t, false, true), {theta.shape()[0], size.height, size.width, 2});
 }
 
+namespace {
+
+/// @brief Prepare the native stencil layout for the existing deformable API.
+datamunge_nn_DeformablePlan deformable_plan(std::int64_t height, std::int64_t width, const DeformableOptions& o) {
+  datamunge_nn_DeformablePlan plan{};
+  const auto status = datamunge_nn_deformable_plan(
+      height, width, o.kernel_h, o.kernel_w, o.stride, o.pad_h, o.pad_w, o.dilation, &plan);
+  if (status != DATAMUNGE_OK) base::check(status);
+  return plan;
+}
+
+} // namespace
+
 ImageSize deformable_output_size(std::int64_t height, std::int64_t width, const DeformableOptions& o) {
-  if (o.kernel_h < 1 || o.kernel_w < 1 || o.stride < 1 || o.dilation < 1 || o.pad_h < 0 || o.pad_w < 0)
-    throw std::invalid_argument("deformable convolution: kernel, stride and dilation must be positive, padding >= 0");
-  const std::int64_t h = height + 2 * o.pad_h - o.dilation * (o.kernel_h - 1) - 1;
-  const std::int64_t w = width + 2 * o.pad_w - o.dilation * (o.kernel_w - 1) - 1;
-  if (h < 0 || w < 0) throw std::invalid_argument("deformable convolution: kernel larger than the padded input");
-  return {h / o.stride + 1, w / o.stride + 1};
+  const auto plan = deformable_plan(height, width, o);
+  return {plan.height, plan.width};
 }
 
 Tensor deformable_sample(const Tensor& images, const Tensor& offsets, const DeformableOptions& o) {
   const Tensor       x   = sampling_images(images, "deformable_sample");
   const std::int64_t N   = x.shape()[0];
-  const ImageSize    out = deformable_output_size(x.shape()[1], x.shape()[2], o);
-  const std::int64_t K   = o.kernel_h * o.kernel_w;
-  if (offsets.shape() != Shape{N, out.height, out.width, 2 * K})
-    throw std::invalid_argument("deformable_sample: offsets must be " + shape_str({N, out.height, out.width, 2 * K}) +
+  const auto plan = deformable_plan(x.shape()[1], x.shape()[2], o);
+  const std::int64_t K = plan.taps;
+  const Shape expected{N, plan.height, plan.width, 2 * K};
+  if (offsets.shape() != expected)
+    throw std::invalid_argument("deformable_sample: offsets must be " + shape_str(expected) +
                                 ", got " + shape_str(offsets.shape()));
-  std::vector<double> by, bx;
-  for (std::int64_t i = 0; i < out.height; ++i)
-    for (std::int64_t j = 0; j < out.width; ++j)
-      for (std::int64_t k = 0; k < K; ++k) {
-        by.push_back(static_cast<double>(i * o.stride - o.pad_h + o.dilation * (k / o.kernel_w)));
-        bx.push_back(static_cast<double>(j * o.stride - o.pad_w + o.dilation * (k % o.kernel_w)));
-      }
-  const Shape  base_shape{1, out.height, out.width, K};
-  const Tensor pairs = reshape(detail::as_dtype(offsets, x.dtype()), {N, out.height, out.width, K, 2});
-  const Tensor py    = from_vector(by, base_shape).to(x.dtype()) + select(pairs, 4, 0);
-  const Tensor px    = from_vector(bx, base_shape).to(x.dtype()) + select(pairs, 4, 1);
+  const Shape base_shape{1, plan.height, plan.width, K};
+  Tensor bx = empty(base_shape, x.dtype()), by = empty(base_shape, x.dtype());
+  const auto status = datamunge_nn_deformable_base(
+      &plan, static_cast<int>(x.dtype()), bx.impl()->storage->bytes.host_data(),
+      by.impl()->storage->bytes.host_data());
+  if (status != DATAMUNGE_OK) base::check(status);
+  const Tensor pairs = reshape(detail::as_dtype(offsets, x.dtype()), {N, plan.height, plan.width, K, 2});
+  const Tensor py = by + select(pairs, 4, 0);
+  const Tensor px = bx + select(pairs, 4, 1);
   return sample_pixels(x, stack({px, py}, -1));
 }
 

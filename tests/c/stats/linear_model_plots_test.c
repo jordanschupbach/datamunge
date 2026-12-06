@@ -8,7 +8,122 @@
 
 static int text_is(datamunge_text t, const char* s) { return t.size == strlen(s) && memcmp(t.data, s, t.size) == 0; }
 
+/** @brief Evaluates the linear example through the native nonlinear-band interface. */
+static datamunge_status curve(void* user, double x, const double* theta, size_t n, double* out) {
+  (void)user;
+  if (n != 2) return DATAMUNGE_INVALID_ARGUMENT;
+  *out = theta[0] + theta[1] * x;
+  return DATAMUNGE_OK;
+}
+
+/** @brief Checks model readouts and their associated editable diagnostic scenes. */
+static void model_panels(void) {
+  const double d[8] = {1, 0, 1, 1, 1, 2, 1, 3};
+  const double x[4] = {0, 1, 2, 3}, y[4] = {1, 3, 5, 7};
+  const double residuals[4] = {.1, -.1, .1, -.1}, beta[] = {1, 2}, se[] = {.2, .1};
+  const double covariance[] = {.04, 0, 0, .01};
+  const datamunge_text names[] = {datamunge_text_of("(Intercept)"), datamunge_text_of("dose")};
+  datamunge_cvec_f64 rows[4];
+  for (size_t i = 0; i < 4; ++i) rows[i] = datamunge_cvec_f64_of(d + 2 * i, 2);
+
+  size_t kept[2], count = 0;
+  double lower[2], upper[2], x_residual[8], y_residual[8], slopes[2];
+  CHECK_OK(datamunge_stats_coefficient_set(beta, se, names, 2, 8, .95, false, kept, lower, upper, &count));
+  CHECK(count == 1 && kept[0] == 1 && lower[1] < beta[1] && upper[1] > beta[1]);
+  CHECK_OK(datamunge_stats_added_variables(rows, 4, 2, names, y, kept, x_residual, y_residual, slopes, &count));
+  CHECK(count == 1 && kept[0] == 1);
+  CHECK_NEAR(x_residual[0], -1.5, 1e-14);
+  CHECK_NEAR(y_residual[3], 3, 1e-14);
+  CHECK_NEAR(slopes[0], 2, 1e-14);
+  const size_t column = 1;
+  CHECK_OK(datamunge_stats_partial_residuals(rows, 4, &column, 1, beta, residuals, x_residual, y_residual));
+  CHECK_NEAR(x_residual[2], 2, 1e-14);
+  CHECK_NEAR(y_residual[2], 4.1, 1e-14);
+
+  const double contrast = 1, contrast_se = .5;
+  double comparisons[9];
+  const double expected[] = {1, -1, 0, 1, 0, -1, 0, 1, -1};
+  CHECK_OK(datamunge_stats_marginal_means_contrasts(datamunge_mat_f64_of(comparisons, 3, 3)));
+  for (size_t i = 0; i < 9; ++i) CHECK(comparisons[i] == expected[i]);
+  double p_values[4], arrows[2];
+  CHECK_OK(datamunge_stats_marginal_means_arrows(2, &contrast, &contrast_se, 8, .95, p_values, arrows));
+  CHECK(p_values[0] == 1 && p_values[3] == 1 && p_values[1] == p_values[2]);
+  CHECK(p_values[1] > 0 && p_values[1] < 1 && arrows[0] == arrows[1] && arrows[0] > 0);
+  CHECK_STATUS(datamunge_stats_marginal_means_arrows(0, NULL, NULL, 8, .95, NULL, NULL), DATAMUNGE_INVALID_ARGUMENT);
+
+  datamunge_plot_RPlot* plot = NULL;
+  CHECK_OK(datamunge_plot_RPlot_create(&plot));
+  if (plot) {
+    datamunge_plot_PlotBuilder builder = datamunge_plot_RPlot_builder(plot);
+    CHECK_OK(datamunge_stats_plot_component_residual(&builder, x, y_residual, 4, slopes[0], names[1]));
+    datamunge_plot_PlotView view;
+    datamunge_plot_RPlot_view(plot, &view);
+    CHECK(text_is(view.x_label, "dose") && text_is(view.y_label, "Partial residual"));
+    CHECK(view.n_series == 2 && view.n_ablines == 1);
+  }
+  datamunge_plot_RPlot_free(plot);
+  plot = NULL;
+  CHECK_OK(datamunge_plot_RPlot_create(&plot));
+  if (plot) {
+    datamunge_plot_PlotBuilder builder = datamunge_plot_RPlot_builder(plot);
+    CHECK_OK(datamunge_stats_plot_nls_fit(&builder, x, 4, y, 4, curve, NULL, beta, 2,
+        datamunge_cmat_f64_of(covariance, 2, 2), .95));
+    datamunge_plot_PlotView view;
+    datamunge_plot_RPlot_view(plot, &view);
+    CHECK(view.n_series == 3 && text_is(view.title, "Nonlinear least-squares fit"));
+    if (view.n_series == 3) CHECK_NEAR(view.series[1].y[199], 7, 1e-14);
+  }
+  datamunge_plot_RPlot_free(plot);
+
+  datamunge_stats_NlsProfile profile = {0};
+  CHECK_OK(datamunge_stats_nls_profile(x, 4, y, 4, curve, NULL, beta, 2, datamunge_cmat_f64_of(covariance, 2, 2),
+      .03, 0, names, 2, 2, 6, NULL, 0, &profile));
+  CHECK(profile.p == 2 && profile.points == 7);
+  if (profile.p == 2 && profile.points == 7) {
+    CHECK_STR(profile.names[1], "dose");
+    CHECK_NEAR(profile.grid[3], 1, 1e-14);
+    CHECK_NEAR(profile.grid[10], 2, 1e-14);
+    CHECK_NEAR(profile.tau[3], 0, 1e-12);
+    CHECK_NEAR(profile.surface[49 + 3 * 7 + 3], 0, 1e-12);
+    CHECK(isnan(profile.surface[0]));
+  }
+  datamunge_stats_NlsProfile_clear(&profile);
+  CHECK(profile.surface == NULL && profile.points == 0);
+}
+
+/** @brief Crosses free factor levels and checks row order, fixed values, and label lengths. */
+static void reference_grid(void) {
+  const datamunge_text a[] = {datamunge_text_of("A"), datamunge_text_of("B")};
+  const datamunge_text b[] = {datamunge_text_of("low"), datamunge_text_of("high")};
+  datamunge_stats_ReferenceColumn columns[] = {{.levels = a, .level_count = 2, .categorical = true},
+      {.levels = b, .level_count = 2, .categorical = true}, {.mean = 1.5}};
+  const datamunge_stats_ReferenceCell settings[6] = {
+      [3] = {.kind = DATAMUNGE_STATS_REFERENCE_LABEL, .label = {"X\0Y", 3}},
+      [5] = {.kind = DATAMUNGE_STATS_REFERENCE_NUMBER, .number = 2.5}};
+  datamunge_stats_ReferenceGrid grid = {0};
+  CHECK_OK(datamunge_stats_reference_grid(columns, 3, settings, 2, &grid));
+  CHECK(grid.rows == 6);
+  if (grid.rows == 6) {
+    CHECK(grid.settings[0] == 0 && grid.settings[3] == 0 && grid.settings[4] == 1 && grid.settings[5] == 1);
+    CHECK(text_is(grid.cells[0].label, "A") && text_is(grid.cells[1].label, "low"));
+    CHECK(text_is(grid.cells[3].label, "A") && text_is(grid.cells[4].label, "high"));
+    CHECK(text_is(grid.cells[6].label, "B") && text_is(grid.cells[7].label, "low"));
+    CHECK(grid.cells[2].kind == DATAMUNGE_STATS_REFERENCE_NUMBER && grid.cells[2].number == 1.5);
+    CHECK(grid.cells[12].label.size == 3 && memcmp(grid.cells[12].label.data, "X\0Y", 3) == 0);
+    CHECK(grid.cells[17].number == 2.5);
+  }
+  datamunge_stats_ReferenceGrid_clear(&grid);
+  columns[0].levels = NULL;
+  CHECK_STATUS(datamunge_stats_reference_grid(columns, 3, settings, 2, &grid), DATAMUNGE_INVALID_ARGUMENT);
+  CHECK(grid.cells == NULL && grid.settings == NULL && grid.rows == 0);
+  CHECK_OK(datamunge_stats_reference_grid(NULL, 0, NULL, 2, &grid));
+  CHECK(grid.rows == 2 && grid.settings[0] == 0 && grid.settings[1] == 1);
+  datamunge_stats_ReferenceGrid_clear(&grid);
+}
+
 int main(void) {
+  model_panels();
+  reference_grid();
   const double x[4] = {1, 2, 3, 4}, y[4] = {3, 5, 7, 9}, same[4] = {2, 2, 2, 2};
   const double runs[8] = {-1, -1, 1, -1, -1, 1, 1, 1}, fy[4] = {10, 14, 12, 16}, bad_runs[2] = {0.5, 1};
   const double origin[2] = {0, 0}, corner[2] = {1, 1};

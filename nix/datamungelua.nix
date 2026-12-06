@@ -40,7 +40,7 @@ pkgs.stdenv.mkDerivation rec {
 
     # Ensure the Lua module can find libdatamunge at runtime inside the Nix store
     # (.so on Linux, .dylib on macOS).
-    datamungeLib="$(find "${datamunge}" \( -name 'libdatamunge.so' -o -name 'libdatamunge.dylib' \) -print -quit)"
+    datamungeLib="$(find "${datamunge}" \( -name 'libdatamunge_cpp.so' -o -name 'libdatamunge_cpp.dylib' \) -print -quit)"
     if [ -z "$datamungeLib" ]; then
       echo "Could not find libdatamunge shared library in ${datamunge}" >&2
       find "${datamunge}" -maxdepth 4 -type f -name 'libdatamunge*' -print >&2 || true

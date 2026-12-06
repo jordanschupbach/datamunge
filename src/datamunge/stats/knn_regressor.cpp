@@ -1,7 +1,8 @@
 /// @file knn_regressor.cpp
-/// @brief KNNRegressor: fitting, exact leave-one-out evaluation, prediction and plots.
+/// @brief Formula, DataFrame and plot adapters for native k-NN regression.
 
 #include <datamunge/stats/knn_regressor.hpp>
+#include <datamunge/stats/knn_regressor.h>
 #include <datamunge/plot/diagnostic_panels.hpp>
 #include <datamunge/stats/regression_plots.hpp>
 
@@ -10,7 +11,6 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
-#include <numeric>
 #include <sstream>
 #include <stdexcept>
 
@@ -30,6 +30,15 @@ std::string format_stat(double v, int precision = 4) {
     return oss.str();
 }
 
+/// @brief Borrows the training sample and translates C++ options for a native call.
+datamunge_stats_KNNRegressor native_model(const linalg::DenseMatrix<double>& predictors,
+    const std::vector<double>& response, const KNNRegressorOptions& options) {
+    const auto metric = options.metric == DistanceMetric::Euclidean
+        ? DATAMUNGE_STATS_DISTANCE_METRIC_EUCLIDEAN : DATAMUNGE_STATS_DISTANCE_METRIC_MANHATTAN;
+    return {detail::knn_view(predictors), base::cview(response),
+        {options.k, metric, options.weighted, options.standardize}};
+}
+
 } // namespace
 
 KNNRegressor::KNNRegressor(const dstruct::DataFrame& data, const std::string& formula, KNNRegressorOptions options)
@@ -41,100 +50,66 @@ void KNNRegressor::fit(const dstruct::DataFrame& data) {
     if (options_.k == 0) throw std::invalid_argument("KNNRegressor: k must be at least 1");
 
     design_       = formula_.resolve(data, ResponseKind::Numeric, /*force_no_intercept=*/true);
-    const auto dm = design_.build_matrix(data, /*require_response=*/true);
-    const std::size_t n = dm.X.rows();
-    const std::size_t p = dm.X.cols();
-
+    auto dm = design_.build_matrix(data, /*require_response=*/true);
     predictor_names_ = design_.coefficient_names;
-    observations_    = n;
-    training_y_      = dm.y;
+    observations_ = dm.X.rows();
+    training_X_ = std::move(dm.X);
+    training_y_ = std::move(dm.y);
 
-    scaling_        = detail::knn_scaling(dm.X, options_.standardize);
-    training_X_  = dm.X;
-    multipliers_ = detail::knn_multipliers(scaling_);
-
-    fitted_.resize(n);
-    for (std::size_t i = 0; i < n; ++i) {
-        std::vector<double> query(p);
-        for (std::size_t j = 0; j < p; ++j) query[j] = training_X_(i, j);
-        fitted_[i] = predict_one(query, i, detail::knn_loo_multipliers(scaling_, training_X_, i, options_.standardize));
-    }
-}
-
-double KNNRegressor::predict_one(const std::vector<double>& query, std::size_t exclude_row,
-                                 const std::vector<double>& mult) const {
-    double weighted_sum = 0.0, weight_total = 0.0;
-    for (const auto& [d, row] : detail::knn_nearest(training_X_, query, options_.metric, options_.k,
-                                                    mult.empty() ? multipliers_ : mult, exclude_row)) {
-        const double w = detail::knn_weight(d, options_.weighted);
-        weighted_sum += w * training_y_[row];
-        weight_total += w;
-    }
-    return weight_total > 0.0 ? weighted_sum / weight_total : std::numeric_limits<double>::quiet_NaN();
+    const std::size_t p = training_X_.cols();
+    scaling_.mean.resize(p);
+    scaling_.scale.resize(p);
+    scaling_.ss.resize(p);
+    multipliers_.resize(p);
+    fitted_.resize(observations_);
+    const auto model = native_model(training_X_, training_y_, options_);
+    const datamunge_stats_KNNRegressorScaling scaling{
+        p, scaling_.mean.data(), scaling_.scale.data(), scaling_.ss.data(), multipliers_.data()};
+    base::check(datamunge_stats_KNNRegressor_fit(&model, scaling, datamunge_vec_f64_of(fitted_.data(), fitted_.size())));
 }
 
 std::vector<double> KNNRegressor::loo_rmse_path(std::size_t max_k) const {
-    if (max_k == 0) throw std::invalid_argument("KNNRegressor::loo_rmse_path: max_k must be at least 1");
-    const std::size_t n = training_X_.rows(), p = training_X_.cols();
-    max_k = std::min(max_k, n - 1);
-    std::vector<double> sse(max_k, 0.0);
-    for (std::size_t i = 0; i < n; ++i) {
-        std::vector<double> query(p);
-        for (std::size_t j = 0; j < p; ++j) query[j] = training_X_(i, j);
-        const auto nearest = detail::knn_nearest(training_X_, query, options_.metric, max_k,
-                                                 detail::knn_loo_multipliers(scaling_, training_X_, i,
-                                                                             options_.standardize),
-                                                 i);
-        double sum = 0.0, total = 0.0;
-        for (std::size_t k = 0; k < nearest.size(); ++k) {
-            const double w = detail::knn_weight(nearest[k].first, options_.weighted);
-            sum += w * training_y_[nearest[k].second];
-            total += w;
-            sse[k] += (training_y_[i] - sum / total) * (training_y_[i] - sum / total);
-        }
-    }
-    for (double& s : sse) s = std::sqrt(s / static_cast<double>(n));
-    return sse;
+    const auto model = native_model(training_X_, training_y_, options_);
+    const datamunge_stats_KNNRegressorLooScaling scaling{
+        training_X_.cols(), scaling_.mean.data(), scaling_.scale.data(), scaling_.ss.data()};
+    std::vector<double> result(std::min(max_k, observations_ - 1));
+    base::check(datamunge_stats_KNNRegressor_loo_rmse_path(&model, scaling, max_k,
+        datamunge_vec_f64_of(result.data(), result.size())));
+    return result;
 }
 
 KNNNeighbors KNNRegressor::kneighbors(const dstruct::DataFrame& newdata) const {
     design_.validate_categorical_levels(newdata, "KNNRegressor::kneighbors");
     const auto dm = design_.build_matrix(newdata, /*require_response=*/false);
     KNNNeighbors result;
-    result.index.assign(newdata.nrows(), {});
-    result.distance.assign(newdata.nrows(), {});
-    for (std::size_t i = 0; i < dm.used_row_indices.size(); ++i) {
-        std::vector<double> query(dm.X.cols());
-        for (std::size_t j = 0; j < dm.X.cols(); ++j) query[j] = dm.X(i, j);
-        const auto row = dm.used_row_indices[i];
-        for (const auto& [d, r] : detail::knn_nearest(training_X_, query, options_.metric, options_.k, multipliers_)) {
-            result.index[row].push_back(r);
-            result.distance[row].push_back(d);
-        }
+    result.index.resize(newdata.nrows());
+    result.distance.resize(newdata.nrows());
+    const std::size_t k = std::min(options_.k, observations_);
+    std::vector<datamunge_stats_KNNNeighborOutput> out;
+    out.reserve(dm.used_row_indices.size());
+    for (const auto row : dm.used_row_indices) {
+        auto& index = result.index[row];
+        auto& distance = result.distance[row];
+        index.resize(k);
+        distance.resize(k);
+        out.push_back({datamunge_vec_sz_of(index.data(), k), datamunge_vec_f64_of(distance.data(), k)});
     }
+    const auto model = native_model(training_X_, training_y_, options_);
+    base::check(datamunge_stats_KNNRegressor_kneighbors(&model, base::cview(multipliers_), detail::knn_view(dm.X),
+        out.data(), out.size()));
     return result;
 }
 
 double KNNRegressor::r_squared() const {
-    const double mean =
-        std::accumulate(training_y_.begin(), training_y_.end(), 0.0) / static_cast<double>(training_y_.size());
-    double tss = 0.0, rss = 0.0;
-    for (std::size_t i = 0; i < training_y_.size(); ++i) {
-        const double dt = training_y_[i] - mean;
-        const double dr = training_y_[i] - fitted_[i];
-        tss += dt * dt;
-        rss += dr * dr;
-    }
-    return (tss > 0.0) ? (1.0 - rss / tss) : 1.0;
+    double result;
+    base::check(datamunge_stats_KNNRegressor_r_squared(base::cview(training_y_), base::cview(fitted_), &result));
+    return result;
 }
 
 double KNNRegressor::rmse() const {
-    double sse = 0.0;
-    for (std::size_t i = 0; i < training_y_.size(); ++i) {
-        const double d = training_y_[i] - fitted_[i];
-        sse += d * d;
-    }
-    return std::sqrt(sse / static_cast<double>(training_y_.size()));
+    double result;
+    base::check(datamunge_stats_KNNRegressor_rmse(base::cview(training_y_), base::cview(fitted_), &result));
+    return result;
 }
 
 std::string KNNRegressor::summary() const {
@@ -157,12 +132,14 @@ std::vector<double> KNNRegressor::predict(const dstruct::DataFrame& newdata) con
     design_.validate_categorical_levels(newdata, "KNNRegressor::predict");
     const auto dm = design_.build_matrix(newdata, /*require_response=*/false);
 
+    const auto model = native_model(training_X_, training_y_, options_);
+    std::vector<double> predictions(dm.used_row_indices.size());
+    base::check(datamunge_stats_KNNRegressor_predict(&model, base::cview(multipliers_), detail::knn_view(dm.X),
+        datamunge_vec_f64_of(predictions.data(), predictions.size())));
+    if (predictions.size() == newdata.nrows()) return predictions;
+
     std::vector<double> result(newdata.nrows(), std::numeric_limits<double>::quiet_NaN());
-    for (std::size_t i = 0; i < dm.used_row_indices.size(); ++i) {
-        std::vector<double> query(dm.X.cols());
-        for (std::size_t j = 0; j < dm.X.cols(); ++j) query[j] = dm.X(i, j);
-        result[dm.used_row_indices[i]] = predict_one(query);
-    }
+    for (std::size_t i = 0; i < predictions.size(); ++i) result[dm.used_row_indices[i]] = predictions[i];
     return result;
 }
 

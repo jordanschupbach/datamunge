@@ -11,10 +11,12 @@
 
 #include <cstddef>
 #include <iosfwd>
-#include <optional>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
+
+struct datamunge_stats_GaussianProcessRegression;
 
 namespace datamunge::stats {
 
@@ -408,10 +410,6 @@ class GaussianProcessRegression {
     /// @throws std::invalid_argument For invalid data/options/standardization.
     /// @throws std::runtime_error For missing complete rows or numerical failure.
     void fit(const dstruct::DataFrame& data);
-    /// @brief Cross-covariance between one standardized query and every retained training row.
-    /// @param query_std Finite expanded query of the training design width.
-    /// @return n-vector in standardized-response covariance units, with signal amplitude included.
-    std::vector<double> kernel_vector(const std::vector<double>& query_std) const;
     /// @brief Shared pointwise prediction engine for latent or noisy targets.
     /// @param newdata Query predictor frame.
     /// @param level Valid central Gaussian probability.
@@ -421,28 +419,31 @@ class GaussianProcessRegression {
     /// @throws std::runtime_error For empty complete-case design or invalid numerics.
     GaussianProcessRegressionPrediction predict_impl(const dstruct::DataFrame& newdata,double level,bool observation_noise) const;
 
+    /// @brief Aligns native prior or posterior covariance with the query frame's original rows.
+    /// @param newdata Query frame.
+    /// @param prior Select the fitted prior.
+    /// @param observation_noise Include physical observation noise on the posterior diagonal.
+    /// @return Row-aligned covariance matrix.
+    linalg::DenseMatrix<double> covariance_impl(const dstruct::DataFrame& newdata, bool prior,
+                                                bool observation_noise) const;
+
+    std::shared_ptr<const datamunge_stats_GaussianProcessRegression> model_; ///< Immutable native fit, shared by copies.
     Formula formula_; ///< Owned original formula text.
     DesignInfo design_; ///< Owned training-resolved formula expansion and categorical levels.
     GaussianProcessRegressionOptions options_; ///< Original validated kernel/preprocessing choices.
     std::vector<std::string> predictor_names_; ///< Expanded distance-coordinate labels, without an intercept.
-    std::vector<double> feature_mean_; ///< Per-feature centring constants, zero when disabled.
     std::vector<double> feature_scale_; ///< Positive per-feature population SDs, one when disabled/tiny.
-    linalg::DenseMatrix<double> training_X_std_; ///< Retained expanded coordinates after optional standardization.
     std::vector<double> training_y_; ///< Retained original-scale responses.
     double y_mean_{0.0}; ///< Empirical prior mean in original response units.
     double y_scale_{1.0}; ///< Population response SD or one for a tiny/constant response.
-    std::vector<double> training_y_std_; ///< Centred and scaled responses z.
     std::vector<std::size_t> kept_rows_; ///< Zero-based original indices of retained training rows.
     std::vector<double> length_scale_grid_; ///< Fixed singleton or bounded geometric candidate grid.
     std::vector<double> length_scale_profile_ll_; ///< Best standardized log likelihood at each length scale.
-    std::vector<double> noise_ratio_grid_; ///< Fixed singleton or bounded geometric noise-ratio grid.
     dstruct::DataFrame search_; ///< Owned records of every evaluated grid pair.
     double length_scale_used_{1.0}; ///< Selected or specified positive length scale.
     double noise_ratio_used_{0.0}; ///< Selected or specified nonnegative physical noise ratio.
     double signal_variance_used_{1.0}; ///< Profiled amplitude s in standardized-response variance units.
     double log_marginal_likelihood_used_{0.0}; ///< Selected standardized-response log density.
-    std::optional<linalg::CholeskyDecomposition<double>> chol_; ///< Factor of K=s*(R+(eta+j)I), in standardized-response units.
-    std::vector<double> alpha_; ///< K inverse times standardized response z.
     std::vector<double> fitted_; ///< Conditional deletion means on the original response scale.
     std::vector<double> posterior_fitted_; ///< Full-data posterior latent means at training inputs.
     std::vector<double> loo_sd_; ///< Conditional held-out observation SDs, excluding query jitter.

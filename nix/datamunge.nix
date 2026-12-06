@@ -40,7 +40,7 @@ let
       pkgs.hdf5-cpp
     ]
     # No BLAS/LAPACK: datamunge::nn ships its own GEMM/GEMV/level-1 kernels
-    # (src/datamunge/nn/blas_kernels.hpp, AVX-512/AVX2/baseline chosen at run
+    # (src/datamunge/nn/blas_kernels.h, AVX-512/AVX2/baseline chosen at run
     # time) and built-in decompositions. DATAMUNGE_USE_BLAS / DATAMUNGE_USE_LAPACK
     # exist only to compare against an external library.
     ++ pkgs.lib.optionals enableCublas [ cudaToolkit ]
@@ -76,7 +76,7 @@ let
       # CMake installs into versioned subdirectories (include/datamunge-X.Y.Z,
       # lib/datamunge-X.Y.Z), which nixpkgs' cc-wrapper does not search: a
       # consumer that only has this package in a nix shell could not find
-      # <dm/dm.hpp> or -ldatamunge without pkg-config. Expose both under the
+      # <dm/dm.hpp> or -ldatamunge_cpp without pkg-config. Expose both under the
       # standard $out/include and $out/lib too (the versioned paths stay, so
       # pkg-config and the CMake config are unchanged).
       for d in $out/include/${pname}-${version}/*; do

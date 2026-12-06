@@ -13,6 +13,7 @@
 #include <stdarg.h>
 #include <stdint.h>
 
+/** @brief Pi used to convert triangle angles from radians to degrees. */
 #define FP_PI 3.141592653589793
 
 /** @brief "%.2e" for very small or large magnitudes, else format_value(v, 3). */
@@ -40,11 +41,13 @@ static datamunge_status fp_textf(datamunge_plot_PlotBuilder* p, datamunge_plot_T
   return st;
 }
 
+/** @brief Return the unsigned area of a triangle with validated node indices. */
 static double fp_area(const datamunge_geometry_Point2D* n, datamunge_geometry_Triangle t) {
   const datamunge_geometry_Point2D a = n[t.a], b = n[t.b], c = n[t.c];
   return 0.5 * fabs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y));
 }
 
+/** @brief Check that mesh and solution counts agree and all triangle indices are valid. */
 static datamunge_status fp_check(size_t n_nodes, const datamunge_geometry_Triangle* tris, size_t n_tris, size_t n_u,
                                  const char* who) {
   size_t k;
@@ -100,17 +103,20 @@ static void fp_minmax(const double* v, size_t n, double* lo, double* hi) {
   }
 }
 
+/** @brief Set both axis intervals after the caller computes the padded mesh bounds. */
 static datamunge_status fp_limits(datamunge_plot_PlotBuilder* p, double x0, double x1, double y0, double y1) {
   datamunge_plot_PlotSettings* s = datamunge_plot_settings(p);
   DATAMUNGE_TRY(datamunge_plot_PlotSettings_set_x_limits(s, x0, x1));
   return datamunge_plot_PlotSettings_set_y_limits(s, y0, y1);
 }
 
+/** @brief Label the spatial axes of one FEM panel. */
 static datamunge_status fp_labels(datamunge_plot_PlotBuilder* p) {
   DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_X_LABEL, datamunge_text_of("x")));
   return datamunge_plot_set_text(p, DATAMUNGE_PLOT_Y_LABEL, datamunge_text_of("y"));
 }
 
+/** @brief Draw element edges, nodes and boundary markers with the observed angle range. */
 static datamunge_status fp_mesh_panel(datamunge_plot_PlotBuilder* p, const datamunge_geometry_Point2D* nodes,
                                       size_t n_nodes, const datamunge_geometry_Triangle* tris, size_t n_tris,
                                       const int* boundary, size_t n_boundary, const double box[4], double* work) {
@@ -160,6 +166,7 @@ static datamunge_status fp_mesh_panel(datamunge_plot_PlotBuilder* p, const datam
                   n_tris, a0, a1);
 }
 
+/** @brief Color triangles by their mean nodal value and add a field scale. */
 static datamunge_status fp_field_panel(datamunge_plot_PlotBuilder* p, const datamunge_geometry_Point2D* nodes,
                                        const datamunge_geometry_Triangle* tris, size_t n_tris, const double* u,
                                        size_t n_u, datamunge_text value_label, const double box[4],
@@ -189,6 +196,7 @@ static datamunge_status fp_field_panel(datamunge_plot_PlotBuilder* p, const data
                   value_label.data ? value_label.data : "", lo_text, hi_text);
 }
 
+/** @brief Compute the error per element and draw it on the logarithmic color scale. */
 static datamunge_status fp_error_panel(datamunge_plot_PlotBuilder* p, const datamunge_geometry_Point2D* nodes,
                                        size_t n_nodes, const datamunge_geometry_Triangle* tris, size_t n_tris,
                                        const double* u, size_t n_u, datamunge_fem_ExactSolution exact, void* user,
@@ -223,6 +231,10 @@ static datamunge_status fp_error_panel(datamunge_plot_PlotBuilder* p, const data
     fp_compact((nodes[wt.a].y + nodes[wt.b].y + nodes[wt.c].y) / 3, c3);
   }
   return fp_textf(p, DATAMUNGE_PLOT_SUBTITLE, "total %s; largest %s near (%s, %s)", c0, c1, c2, c3);
+}
+
+datamunge_fem_PlotLayout2D datamunge_fem_plot_fem_2d_layout(int with_error) {
+  return with_error ? (datamunge_fem_PlotLayout2D){3, 1600, 560} : (datamunge_fem_PlotLayout2D){2, 1100, 560};
 }
 
 datamunge_status datamunge_fem_plot_fem_2d(datamunge_plot_PlotBuilder* mesh, datamunge_plot_PlotBuilder* field,

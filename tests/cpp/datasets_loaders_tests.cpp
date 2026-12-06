@@ -305,6 +305,20 @@ TEST(DatasetsCsv, HandlesQuotedNewlinesCrlfDelimitersAndNoHeader) {
   EXPECT_EQ(zips.string_at("zip", 0), "02134");
 }
 
+TEST(DatasetsCsv, DecodesEscapedQuoteAcrossFileBlocks) {
+  TempDir dir;
+  const auto path = dir.path / "boundary.csv";
+  const std::string prefix = "note\n\"";
+  const std::string fill(4095 - prefix.size(), 'x');
+  write_text(path, prefix + fill + "\"\"\nline\"\n");
+
+  const std::string expected = fill + "\"\nline";
+  EXPECT_EQ(ds::read_csv(path.string()).string_at("note", 0), expected);
+  ds::CsvReader reader(path.string(), 1);
+  EXPECT_EQ(reader.next().string_at("note", 0), expected);
+  EXPECT_FALSE(reader.has_next());
+}
+
 TEST(DatasetsCsv, RejectsMalformedInput) {
   EXPECT_THROW((void)ds::parse_csv("a,b\n1\n"), std::runtime_error);
   EXPECT_THROW((void)ds::parse_csv("a\n\"open\n"), std::runtime_error);
@@ -355,6 +369,19 @@ TEST(DatasetsCsv, ReaderTypesFromLeadingRowsAndReportsLaterMismatches) {
   options.string_columns = {"v"};
   ds::CsvReader as_text((dir.path / "late.csv").string(), 10, options);
   EXPECT_EQ(as_text.next().string_at("v", 3), "oops");
+}
+
+TEST(DatasetsCsv, WritesQuotedTextAndShortestNumbersWithCustomDelimiter) {
+  Frame frame;
+  frame.add_column("name;", Frame::string_column_type(
+      {std::string(" first"), std::string("x\"\ny"), std::nullopt}));
+  frame.add_column("reading", std::vector<double>{0.1, -0.0, -INFINITY});
+  ds::CsvOptions options;
+  options.delimiter = ';';
+  EXPECT_EQ(ds::to_csv(frame, options),
+            "\"name;\";reading\n\" first\";0.1\n\"x\"\"\ny\";-0\nNA;-inf\n");
+  options.header = false;
+  EXPECT_EQ(ds::to_csv(frame, options), "\" first\";0.1\n\"x\"\"\ny\";-0\nNA;-inf\n");
 }
 
 // ---------------------------------------------------------------------------- downloads

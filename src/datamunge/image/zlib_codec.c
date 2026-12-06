@@ -10,21 +10,12 @@
 #include <datamunge/algorithms/checksums.h>
 #include <datamunge/base/alloc.h>
 #include <datamunge/image/zlib_codec.h>
+#include "zlib_codec_impl.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
 enum { ZC_MAX_BITS = 15 };
-
-static const int zc_length_base[29] = {3,  4,  5,  6,  7,  8,  9,  10, 11,  13,  15,  17,  19,  23, 27,
-                                       31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258};
-static const int zc_length_extra[29] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2,
-                                        2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0};
-static const int zc_dist_base[30] = {1,   2,   3,   4,   5,   7,    9,    13,   17,   25,   33,   49,   65,    97,    129,
-                                     193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577};
-static const int zc_dist_extra[30] = {0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6,
-                                      6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13};
-static const int zc_code_length_order[19] = {16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15};
 
 static const char zc_msg_eof[]        = "zlib_decompress: unexpected end of compressed data";
 static const char zc_msg_bad_code[]   = "zlib_decompress: invalid Huffman code";
@@ -173,15 +164,15 @@ static datamunge_status zc_inflate_block(zc_reader* r, const zc_huffman* lit, co
       int          extra, length, dist_symbol, distance, i;
       size_t       from;
       if (length_index >= 29) return zc_fail("zlib_decompress: invalid length symbol");
-      extra = zc_get_bits(r, zc_length_extra[length_index]);
+      extra = zc_get_bits(r, datamunge_deflate_length_extra[length_index]);
       if (extra < 0) return zc_fail(zc_msg_eof);
-      length      = zc_length_base[length_index] + extra;
+      length      = datamunge_deflate_length_base[length_index] + extra;
       dist_symbol = zc_decode_symbol(r, dist);
       if (dist_symbol < 0) return zc_symbol_error(dist_symbol);
       if (dist_symbol >= 30) return zc_fail("zlib_decompress: invalid distance symbol");
-      extra = zc_get_bits(r, zc_dist_extra[dist_symbol]);
+      extra = zc_get_bits(r, datamunge_deflate_distance_extra[dist_symbol]);
       if (extra < 0) return zc_fail(zc_msg_eof);
-      distance = zc_dist_base[dist_symbol] + extra;
+      distance = datamunge_deflate_distance_base[dist_symbol] + extra;
       if ((size_t)distance > out->size) {
         return zc_fail("zlib_decompress: back-reference points before the start of the output");
       }
@@ -235,7 +226,7 @@ static datamunge_status zc_inflate_dynamic(zc_reader* r, zc_out* out) {
   memset(code_length_lengths, 0, sizeof code_length_lengths);
   for (i = 0; i < hclen; ++i) {
     if ((v = zc_get_bits(r, 3)) < 0) return zc_fail(zc_msg_eof);
-    code_length_lengths[zc_code_length_order[i]] = v;
+    code_length_lengths[datamunge_deflate_code_length_order[i]] = v;
   }
   DATAMUNGE_TRY(zc_build_huffman(&code_length_table, code_length_lengths, 19));
 
@@ -716,10 +707,10 @@ static void zc_encoder_tables(zc_encoder* e) {
   memset(e->length_code, 0, sizeof e->length_code);
   memset(e->dist_code, 0, sizeof e->dist_code);
   for (c = 0; c < 29; ++c)
-    for (len = zc_length_base[c]; len < zc_length_base[c] + (1 << zc_length_extra[c]) && len <= ZC_MAX_MATCH; ++len)
+    for (len = datamunge_deflate_length_base[c]; len < datamunge_deflate_length_base[c] + (1 << datamunge_deflate_length_extra[c]) && len <= ZC_MAX_MATCH; ++len)
       e->length_code[len] = (uint8_t)c;
   for (c = 0; c < 30; ++c) {
-    for (d = zc_dist_base[c]; d < zc_dist_base[c] + (1 << zc_dist_extra[c]); ++d) {
+    for (d = datamunge_deflate_distance_base[c]; d < datamunge_deflate_distance_base[c] + (1 << datamunge_deflate_distance_extra[c]); ++d) {
       const int v = d - 1;
       if (v < 256) e->dist_code[v] = (uint8_t)c;
       else e->dist_code[256 + (v >> 7)] = (uint8_t)c;
@@ -746,10 +737,10 @@ static void zc_emit_symbols(zc_encoder* e, const uint8_t* lit_len, const uint16_
     }
     lc = e->length_code[s.litlen];
     zc_put(w, lit_codes[257 + lc], lit_len[257 + lc]);
-    if (zc_length_extra[lc] > 0) zc_put(w, (uint32_t)(s.litlen - zc_length_base[lc]), zc_length_extra[lc]);
+    if (datamunge_deflate_length_extra[lc] > 0) zc_put(w, (uint32_t)(s.litlen - datamunge_deflate_length_base[lc]), datamunge_deflate_length_extra[lc]);
     dc = (size_t)zc_dist_code_of(e, s.dist);
     zc_put(w, dist_codes[dc], dist_len[dc]);
-    if (zc_dist_extra[dc] > 0) zc_put(w, (uint32_t)(s.dist - zc_dist_base[dc]), zc_dist_extra[dc]);
+    if (datamunge_deflate_distance_extra[dc] > 0) zc_put(w, (uint32_t)(s.dist - datamunge_deflate_distance_base[dc]), datamunge_deflate_distance_extra[dc]);
   }
   zc_put(w, lit_codes[256], lit_len[256]);
 }
@@ -778,7 +769,7 @@ static void zc_flush(zc_encoder* e, int final_block) {
       const int dc = zc_dist_code_of(e, sym.dist);
       ++lit_freq[257 + lc];
       ++dist_freq[dc];
-      extra_bits += (uint64_t)(zc_length_extra[lc] + zc_dist_extra[dc]);
+      extra_bits += (uint64_t)(datamunge_deflate_length_extra[lc] + datamunge_deflate_distance_extra[dc]);
     }
   }
 
@@ -806,7 +797,7 @@ static void zc_flush(zc_encoder* e, int final_block) {
   zc_ensure_two_symbols(cl_freq, 19);
   zc_limited_code_lengths(cl_freq, 19, 7, cl_len, &e->work);
   hclen = 19;
-  while (hclen > 4 && cl_len[zc_code_length_order[hclen - 1]] == 0) --hclen;
+  while (hclen > 4 && cl_len[datamunge_deflate_code_length_order[hclen - 1]] == 0) --hclen;
 
   dynamic_cost = 3 + 14 + 3 * (uint64_t)hclen + extra_bits;
   for (k = 0; k < nrle; ++k) {
@@ -835,7 +826,7 @@ static void zc_flush(zc_encoder* e, int final_block) {
     zc_put(w, (uint32_t)(hlit - 257), 5);
     zc_put(w, (uint32_t)(hdist - 1), 5);
     zc_put(w, (uint32_t)(hclen - 4), 4);
-    for (i = 0; i < hclen; ++i) zc_put(w, cl_len[zc_code_length_order[i]], 3);
+    for (i = 0; i < hclen; ++i) zc_put(w, cl_len[datamunge_deflate_code_length_order[i]], 3);
     zc_canonical_codes(cl_len, 19, cl_codes);
     for (k = 0; k < nrle; ++k) {
       const zc_rle_item it = rle[k];

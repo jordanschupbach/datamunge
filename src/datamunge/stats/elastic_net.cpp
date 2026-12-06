@@ -595,9 +595,6 @@ graphics::RPlot ElasticNet::plot_coefficient_path() const {
   for (std::size_t k = 0; k < lambda_path_.size(); ++k)
     log_lambda[k] = std::log10(lambda_path_[k]);
 
-  /// @brief Recycled categorical colours for full-data predictor paths.
-  const std::vector<graphics::RGBA>& colors = graphics::class_palette();
-
   auto plot = graphics::RPlot::create();
   for (std::size_t j = 0; j < predictor_names_.size(); ++j) {
     std::vector<double> trace(lambda_path_.size());

@@ -36,12 +36,26 @@ namespace datamunge::nn {
 /// @param eps  Added to the normaliser (default 1e-6).
 /// @return Output [..., Tq, dv].
 /// @throws std::invalid_argument  If the feature or time axes disagree, or causal with Tq > Tk.
+/// @par Example
+/// @code
+/// const auto features = dm::nn::ones({2, 3});
+/// const auto value = dm::nn::ones({2, 1});
+/// const auto output = dm::nn::kernel_attention(features, features, value); // Shape {2, 1}.
+/// @endcode
+/// @par References
+/// - Katharopoulos et al. (2020), Transformers are RNNs.
+///   https://proceedings.mlr.press/v119/katharopoulos20a.html
 [[nodiscard]] Tensor kernel_attention(const Tensor& phi_q, const Tensor& phi_k, const Tensor& v, bool causal = false,
                                       double eps = 1e-6);
 
 /// @brief The feature map \f$\mathrm{elu}(x)+1\f$ of Katharopoulos et al. (2020): positive, and linear for x > 0.
 /// @param x  Input [..., d].
 /// @return \f$\mathrm{elu}(x)+1\f$, same shape.
+/// @par Example
+/// @code
+/// const auto features = dm::nn::elu_feature_map(dm::nn::zeros({2, 3})); // All ones.
+/// @endcode
+/// @see kernel_attention()
 [[nodiscard]] Tensor elu_feature_map(const Tensor& x);
 
 /// @brief Positive random features for the softmax kernel (FAVOR+, Choromanski et al. 2021):
@@ -56,6 +70,14 @@ namespace datamunge::nn {
 /// @param scale  The softmax scale s; 0 means \f$1/\sqrt d\f$ (default).
 /// @return Features [..., T, m].
 /// @throws std::invalid_argument  If w is not [m, d] with d = x.size(-1).
+/// @par Example
+/// @code
+/// const auto features = dm::nn::positive_random_features(dm::nn::zeros({2, 3}),
+///                                                        dm::nn::ones({4, 3})); // All 0.5.
+/// @endcode
+/// @par References
+/// - Choromanski et al. (2021), Rethinking Attention with Performers.
+///   https://arxiv.org/abs/2009.14794
 [[nodiscard]] Tensor positive_random_features(const Tensor& x, const Tensor& w, double scale = 0.0);
 
 /// @brief An [m, d] projection whose rows are orthogonal within each block of d and have the norms of
@@ -70,6 +92,14 @@ namespace datamunge::nn {
 /// @param dtype  Floating dtype (default float32).
 /// @return The projection [m, d].
 /// @throws std::invalid_argument  If m or d is not positive.
+/// @par Example
+/// @code
+/// dm::nn::Generator generator(42);
+/// const auto projection = dm::nn::orthogonal_gaussian_projection(5, 3, generator); // Shape {5, 3}.
+/// @endcode
+/// @par References
+/// - Yu et al. (2016), Orthogonal Random Features.
+///   https://proceedings.neurips.cc/paper_files/paper/2016/hash/53adaf494dc89ef7196d73636eb2451b-Abstract.html
 [[nodiscard]] Tensor orthogonal_gaussian_projection(std::int64_t m, std::int64_t d, Generator& gen,
                                                     DType dtype = DType::Float32);
 
@@ -84,6 +114,10 @@ namespace datamunge::nn {
 /// @param causal  One-sided (default) or two-sided window.
 /// @return The keep mask.
 /// @throws std::invalid_argument  If window < 1 or a size is negative.
+/// @par Example
+/// @code
+/// const auto keep = dm::nn::local_keep_mask(1, 3, 2); // {false, true, true}.
+/// @endcode
 [[nodiscard]] Tensor local_keep_mask(std::int64_t Tq, std::int64_t Tk, std::int64_t window, bool causal = true);
 
 /// @brief Shannon entropy, in nats, of each row of attention weights: \f$-\sum_jw_j\log w_j\f$ over the last axis.
@@ -93,6 +127,10 @@ namespace datamunge::nn {
 ///
 /// @param weights  Attention weights [..., Tq, Tk], rows summing to one (or zero for fully masked rows).
 /// @return Entropies [..., Tq].
+/// @par Example
+/// @code
+/// const auto entropy = dm::nn::attention_entropy(dm::nn::full({1, 2}, 0.5)); // One value, log(2).
+/// @endcode
 [[nodiscard]] Tensor attention_entropy(const Tensor& weights);
 
 }  // namespace datamunge::nn

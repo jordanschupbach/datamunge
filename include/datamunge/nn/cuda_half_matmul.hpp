@@ -3,7 +3,10 @@
 /// @file cuda_half_matmul.hpp
 /// @brief CUDA matrix products with IEEE binary16 operands and outputs.
 
+#include <datamunge/nn/cuda_half_matmul.h>
+
 #include <datamunge/nn/tensor.hpp>
+#include <memory>
 
 namespace datamunge::nn {
 
@@ -11,8 +14,8 @@ namespace datamunge::nn {
 ///
 /// Host Float32 inputs are converted to binary16 on the GPU. Each result
 /// is rounded to binary16 before widening to Float32 for host access.
-/// The context retains the compiled kernels across calls. No host fallback
-/// or automatic differentiation is performed.
+/// The native handle retains the context and compiled kernels across calls.
+/// Execution requires CUDA and runs without automatic differentiation.
 /// @par Example
 /// @code
 /// namespace n = dm::nn;
@@ -49,9 +52,8 @@ class CudaHalfMatmul {
   [[nodiscard]] Tensor operator()(const Tensor& a, const Tensor& b, bool transpose_a = false) const;
 
  private:
-  compute::Context context_; ///< CUDA allocation and launch context.
-  compute::Program pack_; ///< GPU Float32-to-binary16 conversion program.
-  compute::Program product_; ///< GPU product with binary16 output rounding.
+  std::shared_ptr<datamunge_nn_CudaHalfMatmul>
+      product_; ///< Shared C handle retaining the compiled kernels.
 };
 
 } // namespace datamunge::nn

@@ -5,9 +5,17 @@
 #include <datamunge/base/alloc.h>
 
 #include <math.h>
+#include <stdint.h>
 #include <string.h>
 
-/* Stable merge sort of row indices by features[row * cols + j]. */
+/** @brief Stable merge sort of row indices by a single feature.
+ *  @param order Row indices to sort in place.
+ *  @param tmp Merge workspace of n indices.
+ *  @param n Number of rows.
+ *  @param x Packed predictor matrix.
+ *  @param cols Number of predictors.
+ *  @param j Feature to sort on.
+ */
 static void sort_rows(size_t* order, size_t* tmp, size_t n, const double* x, size_t cols, size_t j) {
   for (size_t width = 1; width < n; width *= 2) {
     for (size_t lo = 0; lo < n; lo += 2 * width) {
@@ -25,12 +33,21 @@ static void sort_rows(size_t* order, size_t* tmp, size_t n, const double* x, siz
   }
 }
 
+/** @brief Running class weights and the best split in a threshold sweep. */
 typedef struct stump_search {
-  double left_pos, left_neg, pos_total, neg_total;
-  double best_error;
-  datamunge_algorithms_DecisionStump best;
+  double left_pos;   /**< Positive weight on the lower side of the threshold. */
+  double left_neg;   /**< Negative weight on the lower side of the threshold. */
+  double pos_total;  /**< Total positive weight. */
+  double neg_total;  /**< Total negative weight. */
+  double best_error; /**< Best weighted error seen so far. */
+  datamunge_algorithms_DecisionStump best; /**< Earliest stump attaining that error. */
 } stump_search;
 
+/** @brief Tests each polarity at a candidate threshold and retains the best.
+ *  @param s Running weights and incumbent split.
+ *  @param j Feature index.
+ *  @param thr Candidate threshold.
+ */
 static void consider(stump_search* s, size_t j, double thr) {
   const double err_plus = s->left_neg + (s->pos_total - s->left_pos);
   const double err_minus = s->left_pos + (s->neg_total - s->left_neg);
@@ -50,6 +67,17 @@ static void consider(stump_search* s, size_t j, double thr) {
   }
 }
 
+/** @brief Scans thresholds of each feature after stable sorting.
+ *  @param x Packed predictor matrix, already checked for NaN.
+ *  @param n Number of complete rows.
+ *  @param dim Number of predictors.
+ *  @param y Row labels.
+ *  @param w Row weights.
+ *  @param order Order workspace of n elements.
+ *  @param tmp Merge workspace of n elements.
+ *  @param best_error Receives the winning split error.
+ *  @return The winning stump, or a default stump if there are no candidates.
+ */
 static datamunge_algorithms_DecisionStump train_stump(const double* x, size_t n, size_t dim, const int* y,
                                                       const double* w, size_t* order, size_t* tmp,
                                                       double* best_error) {
@@ -85,9 +113,26 @@ static datamunge_algorithms_DecisionStump train_stump(const double* x, size_t n,
   return s.best;
 }
 
+/** @brief Rejects NaN predictors, which have no position in the threshold sweep.
+ *  @param features Packed predictor matrix.
+ *  @param rows Number of training rows.
+ *  @param cols Number of predictors.
+ *  @return DATAMUNGE_OK, DATAMUNGE_LENGTH_ERROR for an oversized matrix, or DATAMUNGE_INVALID_ARGUMENT for NaN.
+ */
+static datamunge_status check_predictors(const double* features, size_t rows, size_t cols) {
+  if (rows && cols > SIZE_MAX / sizeof(*features) / rows)
+    return datamunge_error(DATAMUNGE_LENGTH_ERROR, "adaboost: feature matrix is too large");
+  const size_t count = rows * cols;
+  for (size_t i = 0; i < count; ++i)
+    if (isnan(features[i]))
+      return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "adaboost: predictors must not contain NaN");
+  return DATAMUNGE_OK;
+}
+
 datamunge_status datamunge_algorithms_adaboost_train_stump(const double* features, size_t rows, size_t cols,
                                                            const int* labels, const double* weights,
                                                            datamunge_algorithms_DecisionStump* out, double* best_error) {
+  DATAMUNGE_TRY(check_predictors(features, rows, cols));
   size_t* order = NULL;
   size_t* tmp = NULL;
   if (cols > 0 && rows > 0) {
@@ -123,6 +168,7 @@ datamunge_status datamunge_algorithms_adaboost_train(const double* features, siz
   if (rows != label_count) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "adaboost: size mismatch");
   const size_t n = rows;
   if (n == 0) return DATAMUNGE_OK;
+  if (num_rounds) DATAMUNGE_TRY(check_predictors(features, rows, cols));
 
   size_t cap = 0;
   double* w = datamunge_alloc(n * sizeof *w);

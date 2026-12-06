@@ -53,8 +53,8 @@ XML
   if [[ "$VERIFY_MODE" == bundled ]]; then
     local native
     native="$(find bin -name "$DOTNET_NATIVE" | head -1)"
-    if ldd "$native" 2>/dev/null | grep -q "libdatamunge\.so"; then die "bundled $DOTNET_NATIVE still links libdatamunge.so"; fi
-    log "bundled $DOTNET_NATIVE has no libdatamunge.so dependency"
+    if ldd "$native" 2>/dev/null | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled $DOTNET_NATIVE still links a datamunge shared library"; fi
+    log "bundled $DOTNET_NATIVE has no datamunge shared library dependency"
   fi
 }
 

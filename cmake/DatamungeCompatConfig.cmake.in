@@ -1,0 +1,6 @@
+include(CMakeFindDependencyMacro)
+find_dependency(datamunge_cpp @PROJECT_VERSION@ EXACT CONFIG)
+
+if(NOT TARGET datamunge::datamunge)
+  add_library(datamunge::datamunge ALIAS datamunge::datamunge_cpp)
+endif()

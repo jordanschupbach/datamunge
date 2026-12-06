@@ -3,6 +3,7 @@
 #include <datamunge/nn/nn.hpp>
 #include <filesystem>
 #include <limits>
+#include <locale>
 
 namespace n = datamunge::nn;
 namespace d = n::data;
@@ -90,6 +91,24 @@ TEST(NnDataFormats, BpeFrequencyEndMarkerTieAndReload) {
     EXPECT_EQ(unique.EncodeWord(w), copy.EncodeWord(w));
   EXPECT_THROW(t::Bpe::Train({{"a", 0}}, 1), std::invalid_argument);
   EXPECT_THROW(t::Bpe::Load(unique.Save() + "junk"), std::invalid_argument);
+}
+TEST(NnDataFormats, BpeLegacyLocalizedCounts) {
+  struct Grouping : std::numpunct<char> {
+    std::string do_grouping() const override { return "\3"; }
+    char do_thousands_sep() const override { return ','; }
+  };
+  struct RestoreLocale {
+    std::locale previous;
+    ~RestoreLocale() { std::locale::global(previous); }
+  };
+  const RestoreLocale restore{std::locale::global(std::locale(std::locale::classic(), new Grouping))};
+  std::map<std::string, uint64_t> alphabet;
+  for (uint32_t scalar = 0x80; scalar < 0x80 + 1000; ++scalar)
+    alphabet[{char(0xc0 | (scalar >> 6)), char(0x80 | (scalar & 63))}] = 1;
+  const auto model = t::Bpe::Train(alphabet, 0);
+  const auto saved = model.Save();
+  ASSERT_TRUE(saved.starts_with("TFLOW_BPE_V1 1,000 0\n"));
+  EXPECT_EQ(t::Bpe::Load(saved).Save(), saved);
 }
 TEST(NnDataFormats, WordPieceWholeWordUnknownAndMask) {
   const t::WordPiece wp({"[PAD]", "[UNK]", "play", "##ing", "ball"});

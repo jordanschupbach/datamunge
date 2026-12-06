@@ -1,5 +1,6 @@
 /** @file number_theory_extra_test.c
  *  @brief The C bounded Fermat factorization API: splits, shortcuts, budgets and traces. */
+#include "../../../src/datamunge/base/platform/wide_integer.h"
 #include <datamunge/algorithms/number_theory_extra.h>
 #include <string.h>
 
@@ -36,8 +37,8 @@ int main(void) {
   datamunge_algorithms_FermatTrace t;
   CHECK_OK(datamunge_algorithms_fermat_factor_trace(5959, 5000000, 1000000, &t));
   CHECK(t.row_count == 3 && t.captured_entries == 3 && t.outcome.returned_factor == 59);
-  CHECK(t.rows[0].a == 78 && t.rows[0].difference == 125 && t.rows[0].b == 11 && !t.rows[0].square);
-  CHECK(t.rows[2].square && t.rows[2].difference == 441);
+  CHECK(t.rows[0].a == 78 && dm_u128_cmp(t.rows[0].difference, dm_u128_word(125)) == 0 && t.rows[0].b == 11 && !t.rows[0].square);
+  CHECK(t.rows[2].square && dm_u128_cmp(t.rows[2].difference, dm_u128_word(441)) == 0);
   datamunge_algorithms_FermatTrace_free(&t);
   CHECK(t.rows == NULL && t.row_count == 0);
 

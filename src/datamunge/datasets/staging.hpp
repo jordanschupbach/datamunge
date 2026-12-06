@@ -1,43 +1,57 @@
 #pragma once
 /// @file staging.hpp
-/// @brief Private self-cleaning staging directory for atomic dataset file publication.
-#include <atomic>
-#include <chrono>
-#include <cstdint>
+/// @brief C++ ownership adapter for the native staging directory.
+
+#include <datamunge/base/bridge.hpp>
 #include <filesystem>
-#include <stdexcept>
-#include <string>
 #include <system_error>
 
+#include "staging.h"
+
 namespace datamunge::datasets::detail {
+/// @brief Native filesystem paths presented to the C++ adapter.
 namespace fs = std::filesystem;
 
-/// @brief Own a uniquely created staging directory; remove it even on exceptions.
+/// @brief Restore the filesystem exception described by a native operation.
+/// @param operation Failed operation.
+/// @param first Required path.
+/// @param second Optional second path for rename.
+/// @param code Native system error.
+/// @return Status from the guarded exception bridge.
+inline datamunge_status filesystem_error(const char* operation, const char* first, const char* second, int code) {
+  return base::guard([&] {
+    const std::error_code error(code, std::system_category());
+    if (second) throw fs::filesystem_error(operation, first, second, error);
+    throw fs::filesystem_error(operation, first, error);
+  });
+}
+
+/// @brief Own a uniquely created staging directory and release its remaining contents.
 struct Temporary {
   fs::path path; ///< Directory owned by this instance.
 
-  /// @brief Create a unique directory below parent.
+  /// @brief Create a unique directory below an existing parent.
   /// @param parent Existing staging parent.
-  explicit Temporary(const fs::path& parent) {
-    /// @brief Process-local uniqueness counter for staging names.
-    static std::atomic<std::uint64_t> serial{0};
-    for (int i = 0; i < 100; ++i) {
-      path = parent / (".native-" +
-                       std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) +
-                       "-" + std::to_string(serial++));
-      if (fs::create_directory(path))
-        return;
-    }
-    throw std::runtime_error("cannot create native staging directory");
+  /// @param kind Filename prefix convention.
+  explicit Temporary(const fs::path& parent,
+                     datamunge_datasets_StagingKind kind = DATAMUNGE_DATASETS_STAGE_NATIVE) {
+    int error = 0;
+    datamunge_datasets_Staging* native = nullptr;
+    const auto status = datamunge_datasets_Staging_create(parent.c_str(), kind, &error, &native);
+    if (status == DATAMUNGE_IO_ERROR && error)
+      throw fs::filesystem_error("cannot create directory", parent, std::error_code(error, std::system_category()));
+    base::check(status);
+    owned_.reset(native);
+    path = datamunge_datasets_Staging_path(owned_.get());
   }
+
   /// @brief Staging ownership cannot be copied.
-  /// @param other Unused source, since copying is prohibited.
-  Temporary(const Temporary& other) = delete;
-  /// @brief Clean up unpublished staging files.
-  ~Temporary() {
-    std::error_code ec;
-    fs::remove_all(path, ec);
-  }
+  Temporary(const Temporary&) = delete;
+  /// @brief Staging ownership cannot be copied.
+  Temporary& operator=(const Temporary&) = delete;
+
+private:
+  base::Handle<datamunge_datasets_Staging, datamunge_datasets_Staging_free> owned_; ///< Native cleanup handle.
 };
 
 } // namespace datamunge::datasets::detail

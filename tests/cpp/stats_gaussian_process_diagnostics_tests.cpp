@@ -141,7 +141,7 @@ TEST(GaussianProcessDiagnostics, SelectionTableProfileAndOnePointAutomaticFlagsA
     options.n_length_scale_grid=1;options.n_noise_grid=1;
     const GaussianProcessRegression one(points({0,1},{-1,1}),"y ~ x",options);
     EXPECT_TRUE(one.length_scale_was_selected());EXPECT_TRUE(one.noise_ratio_was_selected());
-    EXPECT_NO_THROW(one.plot_length_scale_profile());
+    EXPECT_NO_THROW((void)one.plot_length_scale_profile());
 }
 
 TEST(GaussianProcessDiagnostics, FarQueriesRevertToPlugInPriorAndFiniteVariance) {
@@ -178,10 +178,10 @@ TEST(GaussianProcessDiagnostics, FiniteOptionsLevelsAndDataAreValidated) {
     EXPECT_THROW(GaussianProcessRegression(points({0,inf},{0,1}),"y ~ x",exact_options()),std::invalid_argument);
     EXPECT_THROW(GaussianProcessRegression(points({0,1},{0,nan}),"y ~ x",exact_options()),std::invalid_argument);
     const GaussianProcessRegression gp(data,"y ~ x",exact_options());
-    for (double bad : {0.,1.,nan,inf}) EXPECT_THROW(gp.predict_detail(data,bad),std::invalid_argument);
-    EXPECT_THROW(gp.predict_covariance(points({inf})),std::invalid_argument);
-    EXPECT_THROW(gp.plot_fit(data,1),std::invalid_argument);
-    EXPECT_THROW(gp.score(points({0,1})),std::invalid_argument);
+    for (double bad : {0.,1.,nan,inf}) EXPECT_THROW((void)gp.predict_detail(data,bad),std::invalid_argument);
+    EXPECT_THROW((void)gp.predict_covariance(points({inf})),std::invalid_argument);
+    EXPECT_THROW((void)gp.plot_fit(data,1),std::invalid_argument);
+    EXPECT_THROW((void)gp.score(points({0,1})),std::invalid_argument);
     EXPECT_EQ(gp.predict_detail(DataFrame{}).fit.size(),0u);EXPECT_EQ(gp.predict_covariance(DataFrame{}).rows(),0u);
 }
 
@@ -211,4 +211,19 @@ TEST(GaussianProcessDiagnostics, ConditionalDeletionDoesNotPretendToRefitEmpiric
     const GaussianProcessRegression deleted(points({1},{1}),"y ~ x",exact_options());
     EXPECT_NEAR(full.fitted_values()[0],1.0/3,2e-15);
     EXPECT_DOUBLE_EQ(deleted.predict(points({0}))[0],1);
+}
+
+TEST(GaussianProcessDiagnostics, CopiesAndMovesKeepTheNativeFitAlive) {
+    const auto data = points({0, 1}, {-1, 1});
+    const auto fitted = [&] {
+        const GaussianProcessRegression original(data, "y ~ x", exact_options());
+        auto copy = original;
+        EXPECT_EQ(copy.fitted_values(), original.fitted_values());
+        return copy;
+    }();
+    auto assigned = GaussianProcessRegression(points({1}, {5}), "y ~ x", exact_options());
+    assigned = fitted;
+    auto moved = std::move(assigned);
+    EXPECT_EQ(moved.predict(data), fitted.predict(data));
+    EXPECT_EQ(moved.predict_covariance(data).data(), fitted.predict_covariance(data).data());
 }

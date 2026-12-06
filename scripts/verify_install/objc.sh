@@ -57,8 +57,8 @@ MAKE
   make messages=yes >"$SCRATCH/consumer.log" 2>&1 || { tail -30 "$SCRATCH/consumer.log" >&2; die "consumer tool build failed"; }
   expect_smoke "$(./obj/consumer)"
   if [[ "$VERIFY_MODE" == bundled ]]; then
-    if ldd "$libs/libdatamunge_objc.so" | grep -q "libdatamunge\.so"; then die "bundled library still links libdatamunge.so"; fi
-    log "bundled C ABI part has no libdatamunge.so dependency"
+    if ldd "$libs/libdatamunge_objc.so" | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled library still links a datamunge shared library"; fi
+    log "bundled C ABI part has no datamunge shared library dependency"
   fi
 }
 

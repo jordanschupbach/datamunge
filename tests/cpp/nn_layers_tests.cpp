@@ -109,6 +109,20 @@ TEST(NnParams, StoreCreatesOnceAndReuses) {
   EXPECT_EQ(vals(again.get("layer/W", {2, 3}, nn::init::glorot_uniform())), vals(a));
 }
 
+TEST(NnParams, ReentrantInitializerKeepsOneEntryPerName) {
+  nn::ParameterStore store(7);
+  const Tensor created = store.get(
+      "shared", {2}, [&](const nn::Shape& shape, DType dtype, nn::Generator&) {
+        store.get("nested", shape, nn::init::ones());
+        store.get("shared", shape, nn::init::constant(3));
+        return nn::zeros(shape, dtype);
+      });
+  EXPECT_EQ(store.names(), (std::vector<std::string>{"nested", "shared"}));
+  EXPECT_EQ(vals(created), (std::vector<double>{3, 3}));
+  EXPECT_TRUE(created.is_same(store.at("shared")));
+  EXPECT_EQ(store.count(), 4);
+}
+
 TEST(NnParams, FlattenCopyCloneSet) {
   nn::ParameterStore store(1);
   store.get("a", {2, 2}, nn::init::normal(1.0));
@@ -483,6 +497,44 @@ TEST(NnParams, SaveAndLoadNpz) {
   empty.load(path, false);
   EXPECT_EQ(empty.names(), store.names());
   std::filesystem::remove(path);
+}
+
+TEST(NnParams, BulkValidationKeepsExistingValuesOnMismatch) {
+  const std::string path =
+      (std::filesystem::temp_directory_path() / "nn_params_bulk_validation.npz").string();
+  nn::ParameterStore target, source;
+  target.set("a", nn::from_scalar(1.));
+  target.set("b", nn::ones({2}));
+  source.set("a", nn::from_scalar(8.));
+  source.set("b", nn::ones({3}));
+  const auto original = target.flatten();
+  EXPECT_THROW(target.copy_from(source, 0.5), std::invalid_argument);
+  EXPECT_EQ(target.flatten(), original);
+  source.save(path);
+  EXPECT_THROW(target.load(path), std::invalid_argument);
+  EXPECT_EQ(target.flatten(), original);
+
+  nn::save_npz(path, {{"a", nn::from_scalar(8.)}, {"a", nn::from_scalar(9.)}});
+  EXPECT_THROW(target.load(path), std::invalid_argument);
+  EXPECT_EQ(target.flatten(), original);
+  target.load(path, false);
+  EXPECT_EQ(target.at("a").item(), 9.0);
+  EXPECT_EQ(vals(target.at("b")), (std::vector<double>{1, 1}));
+  std::filesystem::remove(path);
+}
+
+TEST(NnParams, UnflattenKeepsScalarAndEmptyStorageAliases) {
+  nn::ParameterStore store;
+  auto scalar = store.get("value", {}, nn::init::ones());
+  auto empty = store.get("empty", {0, 3}, nn::init::zeros());
+  const auto scalar_version = scalar.impl()->storage->version;
+  const auto empty_version = empty.impl()->storage->version;
+  store.unflatten({4.5});
+  EXPECT_EQ(scalar.item(), 4.5);
+  EXPECT_EQ(empty.shape(), (nn::Shape{0, 3}));
+  EXPECT_EQ(scalar.impl()->storage->version, scalar_version + 1);
+  EXPECT_EQ(empty.impl()->storage->version, empty_version + 1);
+  EXPECT_EQ(store.flatten(), std::vector<double>{4.5});
 }
 
 TEST(NnLayers, RecurrentProjectionMatchesSingleStepCells) {

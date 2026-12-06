@@ -1,12 +1,13 @@
 /** @file platform_test.c
  *  @brief The private platform layer: threads, mutexes, reader-writer locks, condition variables,
- *         once, thread-local errors, dl, clocks.
+ *         once, thread-local errors, dl, clocks and floating-point limits.
  *
  *  Internal API: linked against the C core's object files, not the installed library. */
 #include <stdint.h>
 
 #include "../../../src/datamunge/base/platform/clock.h"
 #include "../../../src/datamunge/base/platform/dl.h"
+#include "../../../src/datamunge/base/platform/floating_point.h"
 #include "../../../src/datamunge/base/platform/thread.h"
 #include "../check.h"
 
@@ -91,6 +92,11 @@ static int consumer(void* arg) {
 }
 
 int main(void) {
+  const double smallest = datamunge_double_true_min();
+  CHECK(smallest > 0.0);
+  CHECK(smallest == nextafter(0.0, 1.0));
+  CHECK(nextafter(smallest, 0.0) == 0.0);
+
   CHECK_OK(datamunge_rwlock_create(&rw));
   {
     datamunge_thread* workers[THREADS];
@@ -144,6 +150,8 @@ int main(void) {
   CHECK(datamunge_hardware_concurrency() >= 1);
 
   void* library = NULL;
+  CHECK(datamunge_dl_try_open("libdatamunge-no-such-library.so") == NULL);
+  CHECK_STR(datamunge_last_error(), "main thread");
   CHECK_STATUS(datamunge_dl_open("libdatamunge-no-such-library.so", &library), DATAMUNGE_UNSUPPORTED);
   CHECK(library == NULL);
   CHECK_CONTAINS(datamunge_last_error(), "libdatamunge-no-such-library");

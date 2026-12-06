@@ -3,6 +3,7 @@
 #define DATAMUNGE_CAD_MATH_H
 
 #include <cmath>
+#include <datamunge/cad/math.h>
 #include <cstddef>
 #include <functional>
 #include <limits>
@@ -27,7 +28,7 @@
 // interoperable.
 namespace datamunge::cad {
 
-inline constexpr double kPi = 3.14159265358979323846;
+inline constexpr double kPi = DATAMUNGE_CAD_MATH_PI;
 inline constexpr double kTwoPi = 6.28318530717958647692;
 inline constexpr double kHalfPi = 1.57079632679489661923;
 
@@ -36,10 +37,10 @@ inline constexpr double kHalfPi = 1.57079632679489661923;
 // caller asks for.
 inline constexpr double kEps = std::numeric_limits<double>::epsilon();
 
-inline double Square(double x) { return x * x; }
-inline double Clamp(double x, double lo, double hi) { return x < lo ? lo : (x > hi ? hi : x); }
-inline double DegToRad(double d) { return d * (kPi / 180.0); }
-inline double RadToDeg(double r) { return r * (180.0 / kPi); }
+inline double Square(double x) { return datamunge_cad_square(x); }
+inline double Clamp(double x, double lo, double hi) { return datamunge_cad_clamp(x, lo, hi); }
+inline double DegToRad(double d) { return datamunge_cad_deg_to_rad(d); }
+inline double RadToDeg(double r) { return datamunge_cad_rad_to_deg(r); }
 
 // ---------------------------------------------------------------------
 // Vectors
@@ -54,32 +55,32 @@ struct Vec2d {
     double &operator[](std::size_t i) { return i == 0 ? x : y; }
     const double &operator[](std::size_t i) const { return i == 0 ? x : y; }
 
-    Vec2d operator-() const { return {-x, -y}; }
-    Vec2d operator+(const Vec2d &o) const { return {x + o.x, y + o.y}; }
-    Vec2d operator-(const Vec2d &o) const { return {x - o.x, y - o.y}; }
-    Vec2d operator*(double s) const { return {x * s, y * s}; }
-    Vec2d operator/(double s) const { return {x / s, y / s}; }
-    Vec2d &operator+=(const Vec2d &o) { x += o.x; y += o.y; return *this; }
-    Vec2d &operator-=(const Vec2d &o) { x -= o.x; y -= o.y; return *this; }
-    Vec2d &operator*=(double s) { x *= s; y *= s; return *this; }
-    Vec2d &operator/=(double s) { x /= s; y /= s; return *this; }
+    Vec2d operator-() const { return from_native(datamunge_cad_Vec2d_negate(native())); }
+    Vec2d operator+(const Vec2d &o) const { return from_native(datamunge_cad_Vec2d_add(native(), o.native())); }
+    Vec2d operator-(const Vec2d &o) const { return from_native(datamunge_cad_Vec2d_subtract(native(), o.native())); }
+    Vec2d operator*(double s) const { return from_native(datamunge_cad_Vec2d_scale(native(), s)); }
+    Vec2d operator/(double s) const { return from_native(datamunge_cad_Vec2d_divide(native(), s)); }
+    Vec2d &operator+=(const Vec2d &o) { *this = *this + o; return *this; }
+    Vec2d &operator-=(const Vec2d &o) { *this = *this - o; return *this; }
+    Vec2d &operator*=(double s) { *this = *this * s; return *this; }
+    Vec2d &operator/=(double s) { *this = *this / s; return *this; }
 
-    double Dot(const Vec2d &o) const { return x * o.x + y * o.y; }
+    double Dot(const Vec2d &o) const { return datamunge_cad_Vec2d_dot(native(), o.native()); }
     // The 2D "cross product": the z of the 3D cross of (x,y,0) with
     // (o.x,o.y,0). Signed area of the parallelogram, so it doubles as the
     // orientation test used all over the 2D sketcher -- though note that
     // for *robust* orientation the predicates in cad_predicates.h are the
     // ones to use, not this.
-    double Cross(const Vec2d &o) const { return x * o.y - y * o.x; }
-    double LengthSquared() const { return x * x + y * y; }
-    double Length() const { return std::sqrt(LengthSquared()); }
+    double Cross(const Vec2d &o) const { return datamunge_cad_Vec2d_cross(native(), o.native()); }
+    double LengthSquared() const { return datamunge_cad_Vec2d_length_squared(native()); }
+    double Length() const { return datamunge_cad_Vec2d_length(native()); }
     // Rotated a quarter turn counter-clockwise. The 2D normal, used by
     // the sketch constraint Jacobians often enough to earn a name.
-    Vec2d Perp() const { return {-y, x}; }
-    Vec2d Normalized() const {
-        const double len = Length();
-        return len > 0.0 ? Vec2d{x / len, y / len} : Vec2d{0.0, 0.0};
-    }
+    Vec2d Perp() const { return from_native(datamunge_cad_Vec2d_perp(native())); }
+    Vec2d Normalized() const { return from_native(datamunge_cad_Vec2d_normalized(native())); }
+private:
+    datamunge_cad_Vec2d native() const { return {x, y}; }
+    static Vec2d from_native(datamunge_cad_Vec2d value) { return {value.x, value.y}; }
 };
 
 inline Vec2d operator*(double s, const Vec2d &v) { return v * s; }
@@ -93,26 +94,21 @@ struct Vec3d {
     double &operator[](std::size_t i) { return i == 0 ? x : (i == 1 ? y : z); }
     const double &operator[](std::size_t i) const { return i == 0 ? x : (i == 1 ? y : z); }
 
-    Vec3d operator-() const { return {-x, -y, -z}; }
-    Vec3d operator+(const Vec3d &o) const { return {x + o.x, y + o.y, z + o.z}; }
-    Vec3d operator-(const Vec3d &o) const { return {x - o.x, y - o.y, z - o.z}; }
-    Vec3d operator*(double s) const { return {x * s, y * s, z * s}; }
-    Vec3d operator/(double s) const { return {x / s, y / s, z / s}; }
-    Vec3d &operator+=(const Vec3d &o) { x += o.x; y += o.y; z += o.z; return *this; }
-    Vec3d &operator-=(const Vec3d &o) { x -= o.x; y -= o.y; z -= o.z; return *this; }
-    Vec3d &operator*=(double s) { x *= s; y *= s; z *= s; return *this; }
-    Vec3d &operator/=(double s) { x /= s; y /= s; z /= s; return *this; }
+    Vec3d operator-() const { return from_native(datamunge_cad_Vec3d_negate(native())); }
+    Vec3d operator+(const Vec3d &o) const { return from_native(datamunge_cad_Vec3d_add(native(), o.native())); }
+    Vec3d operator-(const Vec3d &o) const { return from_native(datamunge_cad_Vec3d_subtract(native(), o.native())); }
+    Vec3d operator*(double s) const { return from_native(datamunge_cad_Vec3d_scale(native(), s)); }
+    Vec3d operator/(double s) const { return from_native(datamunge_cad_Vec3d_divide(native(), s)); }
+    Vec3d &operator+=(const Vec3d &o) { *this = *this + o; return *this; }
+    Vec3d &operator-=(const Vec3d &o) { *this = *this - o; return *this; }
+    Vec3d &operator*=(double s) { *this = *this * s; return *this; }
+    Vec3d &operator/=(double s) { *this = *this / s; return *this; }
 
-    double Dot(const Vec3d &o) const { return x * o.x + y * o.y + z * o.z; }
-    Vec3d Cross(const Vec3d &o) const {
-        return {y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x};
-    }
-    double LengthSquared() const { return x * x + y * y + z * z; }
-    double Length() const { return std::sqrt(LengthSquared()); }
-    Vec3d Normalized() const {
-        const double len = Length();
-        return len > 0.0 ? Vec3d{x / len, y / len, z / len} : Vec3d{0.0, 0.0, 0.0};
-    }
+    double Dot(const Vec3d &o) const { return datamunge_cad_Vec3d_dot(native(), o.native()); }
+    Vec3d Cross(const Vec3d &o) const { return from_native(datamunge_cad_Vec3d_cross(native(), o.native())); }
+    double LengthSquared() const { return datamunge_cad_Vec3d_length_squared(native()); }
+    double Length() const { return datamunge_cad_Vec3d_length(native()); }
+    Vec3d Normalized() const { return from_native(datamunge_cad_Vec3d_normalized(native())); }
     // Any unit vector perpendicular to this one. Picks the world axis this
     // vector is *least* aligned with before crossing, which is what keeps
     // the result well-conditioned no matter which way `this` points -- the
@@ -120,6 +116,9 @@ struct Vec3d {
     // itself nearly Z, and that case is not rare (every extrusion along
     // the default up axis hits it).
     Vec3d AnyPerpendicular() const;
+private:
+    datamunge_cad_Vec3d native() const { return {x, y, z}; }
+    static Vec3d from_native(datamunge_cad_Vec3d value) { return {value.x, value.y, value.z}; }
 };
 
 inline Vec3d operator*(double s, const Vec3d &v) { return v * s; }
@@ -141,27 +140,28 @@ struct Vec4d {
     constexpr Vec4d() = default;
     constexpr Vec4d(double xx, double yy, double zz, double ww) : x(xx), y(yy), z(zz), w(ww) {}
     // The weighted form of a Euclidean point: (w*p, w).
-    static Vec4d FromWeighted(const Vec3d &p, double weight) {
-        return {p.x * weight, p.y * weight, p.z * weight, weight};
-    }
+    static Vec4d FromWeighted(const Vec3d &p, double weight) { return from_native(datamunge_cad_Vec4d_from_weighted({p.x, p.y, p.z}, weight)); }
 
     double &operator[](std::size_t i) { return i == 0 ? x : (i == 1 ? y : (i == 2 ? z : w)); }
     const double &operator[](std::size_t i) const { return i == 0 ? x : (i == 1 ? y : (i == 2 ? z : w)); }
 
-    Vec4d operator+(const Vec4d &o) const { return {x + o.x, y + o.y, z + o.z, w + o.w}; }
-    Vec4d operator-(const Vec4d &o) const { return {x - o.x, y - o.y, z - o.z, w - o.w}; }
-    Vec4d operator*(double s) const { return {x * s, y * s, z * s, w * s}; }
-    Vec4d operator/(double s) const { return {x / s, y / s, z / s, w / s}; }
-    Vec4d &operator+=(const Vec4d &o) { x += o.x; y += o.y; z += o.z; w += o.w; return *this; }
-    Vec4d &operator-=(const Vec4d &o) { x -= o.x; y -= o.y; z -= o.z; w -= o.w; return *this; }
+    Vec4d operator+(const Vec4d &o) const { return from_native(datamunge_cad_Vec4d_add(native(), o.native())); }
+    Vec4d operator-(const Vec4d &o) const { return from_native(datamunge_cad_Vec4d_subtract(native(), o.native())); }
+    Vec4d operator*(double s) const { return from_native(datamunge_cad_Vec4d_scale(native(), s)); }
+    Vec4d operator/(double s) const { return from_native(datamunge_cad_Vec4d_divide(native(), s)); }
+    Vec4d &operator+=(const Vec4d &o) { *this = *this + o; return *this; }
+    Vec4d &operator-=(const Vec4d &o) { *this = *this - o; return *this; }
 
     // The xyz part on its own -- the *weighted* coordinates, not a point.
-    Vec3d Weighted() const { return {x, y, z}; }
+    Vec3d Weighted() const { const auto v = datamunge_cad_Vec4d_weighted(native()); return {v.x, v.y, v.z}; }
     // Perspective divide back to a Euclidean point. A zero weight is a
     // malformed control point rather than a point at infinity as far as
     // this kernel is concerned; it returns the origin instead of
     // infinities, and the validity checks reject it upstream.
-    Vec3d Project() const { return (w != 0.0) ? Vec3d{x / w, y / w, z / w} : Vec3d{}; }
+    Vec3d Project() const { const auto v = datamunge_cad_Vec4d_project(native()); return {v.x, v.y, v.z}; }
+private:
+    datamunge_cad_Vec4d native() const { return {x, y, z, w}; }
+    static Vec4d from_native(datamunge_cad_Vec4d value) { return {value.x, value.y, value.z, value.w}; }
 };
 
 inline Vec4d operator*(double s, const Vec4d &v) { return v * s; }
@@ -170,7 +170,7 @@ inline Vec4d operator*(double s, const Vec4d &v) { return v * s; }
 // it reads far better than the nested form at every call site that wants
 // "are these three directions coplanar / is this tet inverted".
 inline double ScalarTriple(const Vec3d &a, const Vec3d &b, const Vec3d &c) {
-    return a.Dot(b.Cross(c));
+    return datamunge_cad_scalar_triple({a.x, a.y, a.z}, {b.x, b.y, b.z}, {c.x, c.y, c.z});
 }
 
 // ---------------------------------------------------------------------
@@ -193,39 +193,42 @@ struct Tolerance {
     // millimetres: tight enough that it is far below any real feature,
     // loose enough to absorb the accumulated error of a few hundred
     // floating-point operations.
-    double linear = 1e-7;
+    double linear = DATAMUNGE_CAD_MATH_LINEAR_TOL;
     // Radians below which two directions are parallel. Not derived from
     // `linear`: an angle is scale-free and a length is not, so tying them
     // together makes the angular test wrong at every scale but one.
-    double angular = 1e-9;
+    double angular = DATAMUNGE_CAD_MATH_ANGULAR_TOL;
     // Relative companion to `linear`, applied to magnitudes rather than
     // differences -- used where the quantity compared grows with the model
     // (a parameter range, a curve length) and a fixed absolute value would
     // be meaningless at both extremes of scale.
-    double relative = 1e-12;
+    double relative = DATAMUNGE_CAD_MATH_RELATIVE_TOL;
 
-    bool IsZero(double v) const { return std::fabs(v) <= linear; }
-    bool SameScalar(double a, double b) const { return std::fabs(a - b) <= linear; }
+    bool IsZero(double v) const { return datamunge_cad_Tolerance_is_zero(native(), v) != 0; }
+    bool SameScalar(double a, double b) const { return datamunge_cad_Tolerance_same_scalar(native(), a, b) != 0; }
     bool SamePoint(const Vec3d &a, const Vec3d &b) const {
-        return (a - b).LengthSquared() <= linear * linear;
+        return datamunge_cad_Tolerance_same_point3d(native(), {a.x, a.y, a.z}, {b.x, b.y, b.z}) != 0;
     }
     bool SamePoint(const Vec2d &a, const Vec2d &b) const {
-        return (a - b).LengthSquared() <= linear * linear;
+        return datamunge_cad_Tolerance_same_point2d(native(), {a.x, a.y}, {b.x, b.y}) != 0;
     }
     // Both directions assumed unit-length. Compares the sine of the angle
     // between them (the cross product's magnitude) rather than the cosine:
     // near parallel, cos is flat to second order and loses most of its
     // significant digits, while sin is linear and keeps them.
     bool SameDirection(const Vec3d &a, const Vec3d &b) const {
-        return a.Cross(b).Length() <= angular && a.Dot(b) > 0.0;
+        return datamunge_cad_Tolerance_same_direction(native(), {a.x, a.y, a.z}, {b.x, b.y, b.z}) != 0;
     }
     bool ParallelDirection(const Vec3d &a, const Vec3d &b) const {
-        return a.Cross(b).Length() <= angular;
+        return datamunge_cad_Tolerance_parallel_direction(native(), {a.x, a.y, a.z}, {b.x, b.y, b.z}) != 0;
     }
     // Scale-aware equality for a quantity of magnitude ~`scale`.
     bool SameRelative(double a, double b, double scale) const {
-        return std::fabs(a - b) <= linear + relative * std::fabs(scale);
+        return datamunge_cad_Tolerance_same_relative(native(), a, b, scale) != 0;
     }
+
+private:
+    datamunge_cad_Tolerance native() const { return {linear, angular, relative}; }
 };
 
 // ---------------------------------------------------------------------
@@ -250,29 +253,35 @@ struct Interval {
     constexpr Interval(double l, double h) : lo(l), hi(h) {}
 
     static Interval Empty() {
-        return {std::numeric_limits<double>::max(), std::numeric_limits<double>::lowest()};
+        return from_native(datamunge_cad_Interval_empty());
     }
-    bool IsEmpty() const { return lo > hi; }
-    double Mid() const { return 0.5 * (lo + hi); }
-    double Width() const { return hi - lo; }
-    bool Contains(double v) const { return v >= lo && v <= hi; }
-    bool Overlaps(const Interval &o) const { return lo <= o.hi && o.lo <= hi; }
+    bool IsEmpty() const { return datamunge_cad_Interval_is_empty(native()) != 0; }
+    double Mid() const { return datamunge_cad_Interval_mid(native()); }
+    double Width() const { return datamunge_cad_Interval_width(native()); }
+    bool Contains(double v) const { return datamunge_cad_Interval_contains(native(), v) != 0; }
+    bool Overlaps(const Interval &o) const { return datamunge_cad_Interval_overlaps(native(), o.native()) != 0; }
     void Expand(double v) {
-        if (v < lo) lo = v;
-        if (v > hi) hi = v;
+        auto interval = native();
+        datamunge_cad_Interval_expand_point(&interval, v);
+        *this = from_native(interval);
     }
     void Expand(const Interval &o) {
-        if (o.lo < lo) lo = o.lo;
-        if (o.hi > hi) hi = o.hi;
+        auto interval = native();
+        datamunge_cad_Interval_expand(&interval, o.native());
+        *this = from_native(interval);
     }
     // Grow by `d` on both ends -- the tolerance pad applied before an
     // overlap test, so two boxes that touch within tolerance are reported
     // as overlapping rather than missed.
-    Interval Padded(double d) const { return {lo - d, hi + d}; }
+    Interval Padded(double d) const { return from_native(datamunge_cad_Interval_padded(native(), d)); }
 
-    Interval operator+(const Interval &o) const { return {lo + o.lo, hi + o.hi}; }
-    Interval operator-(const Interval &o) const { return {lo - o.hi, hi - o.lo}; }
+    Interval operator+(const Interval &o) const { return from_native(datamunge_cad_Interval_add(native(), o.native())); }
+    Interval operator-(const Interval &o) const { return from_native(datamunge_cad_Interval_subtract(native(), o.native())); }
     Interval operator*(const Interval &o) const;
+
+private:
+    datamunge_cad_Interval native() const { return {lo, hi}; }
+    static Interval from_native(datamunge_cad_Interval a) { return {a.lo, a.hi}; }
 };
 
 // Axis-aligned bounding box in 3D, as three intervals. The workhorse of
@@ -282,28 +291,35 @@ struct Box3d {
     Interval y = Interval::Empty();
     Interval z = Interval::Empty();
 
-    bool IsEmpty() const { return x.IsEmpty() || y.IsEmpty() || z.IsEmpty(); }
+    bool IsEmpty() const { return datamunge_cad_Box3d_is_empty(native()); }
     void Expand(const Vec3d &p) {
-        x.Expand(p.x);
-        y.Expand(p.y);
-        z.Expand(p.z);
+        auto box = native();
+        datamunge_cad_Box3d_expand_point(&box, {p.x, p.y, p.z});
+        *this = from_native(box);
     }
     void Expand(const Box3d &o) {
-        x.Expand(o.x);
-        y.Expand(o.y);
-        z.Expand(o.z);
+        auto box = native();
+        datamunge_cad_Box3d_expand(&box, o.native());
+        *this = from_native(box);
     }
-    bool Overlaps(const Box3d &o) const { return x.Overlaps(o.x) && y.Overlaps(o.y) && z.Overlaps(o.z); }
+    bool Overlaps(const Box3d &o) const { return datamunge_cad_Box3d_overlaps(native(), o.native()); }
     bool Overlaps(const Box3d &o, double pad) const {
-        return x.Padded(pad).Overlaps(o.x) && y.Padded(pad).Overlaps(o.y) && z.Padded(pad).Overlaps(o.z);
+        return datamunge_cad_Box3d_overlaps_padded(native(), o.native(), pad);
     }
-    Vec3d Min() const { return {x.lo, y.lo, z.lo}; }
-    Vec3d Max() const { return {x.hi, y.hi, z.hi}; }
-    Vec3d Center() const { return {x.Mid(), y.Mid(), z.Mid()}; }
-    Vec3d Extent() const { return {x.Width(), y.Width(), z.Width()}; }
-    // Longest edge -- the natural scale of whatever this box bounds, and
-    // so the multiplier for any relative tolerance applied to it.
-    double Diagonal() const { return Extent().Length(); }
+    Vec3d Min() const { return from_native(datamunge_cad_Box3d_min(native())); }
+    Vec3d Max() const { return from_native(datamunge_cad_Box3d_max(native())); }
+    Vec3d Center() const { return from_native(datamunge_cad_Box3d_center(native())); }
+    Vec3d Extent() const { return from_native(datamunge_cad_Box3d_extent(native())); }
+    // The length of the space diagonal provides a scale for relative tolerances.
+    double Diagonal() const { return datamunge_cad_Box3d_diagonal(native()); }
+
+private:
+    /// @brief Adapts each interval to the native box representation.
+    datamunge_cad_Box3d native() const { return {{x.lo, x.hi}, {y.lo, y.hi}, {z.lo, z.hi}}; }
+    /// @brief Adapts native bounds while keeping the C++ box an aggregate.
+    static Box3d from_native(datamunge_cad_Box3d a) { return {{a.x.lo, a.x.hi}, {a.y.lo, a.y.hi}, {a.z.lo, a.z.hi}}; }
+    /// @brief Adapts native coordinates to a C++ vector.
+    static Vec3d from_native(datamunge_cad_Vec3d a) { return {a.x, a.y, a.z}; }
 };
 
 // ---------------------------------------------------------------------
@@ -433,6 +449,14 @@ public:
     bool SolveLeastSquares(const std::vector<double> &b, std::vector<double> *out, double tol = 1e-14) const;
 
 private:
+    /// @brief Borrows the row-major elements for native linear algebra.
+    datamunge_cmat_f64 native() const { return datamunge_cmat_f64_of(a_.data(), rows_, cols_); }
+    /// @brief Borrows writable row-major elements for native output.
+    datamunge_mat_f64 native_output() { return datamunge_mat_f64_of(a_.data(), rows_, cols_); }
+    friend bool Svd(const MatrixNd&, MatrixNd*, std::vector<double>*, MatrixNd*);
+    friend int MatrixRank(const MatrixNd&, double);
+    friend int NullSpace(const MatrixNd&, std::vector<std::vector<double>>*, double);
+
     std::size_t rows_ = 0, cols_ = 0;
     std::vector<double> a_;
 };
@@ -455,7 +479,7 @@ private:
 // worth the difference in how confident one can be that it is right.
 //
 // `u` and `v` may be null when only the singular values are wanted.
-// Singular values come back in descending order.
+// Singular values come back in descending order, with ties in rotated column order.
 bool Svd(const MatrixNd &a, MatrixNd *u, std::vector<double> *s, MatrixNd *v);
 
 // The numerical rank: the number of singular values above
@@ -525,6 +549,7 @@ SolveResult BrentMinimize(const std::function<double(double)> &f, double a, doub
 // fills `r` (n residuals) and `j` (n x n), and the driver solves
 // J*dx = -r by LU. Used for curve-curve and curve-surface intersection
 // refinement, where the system is genuinely square and small.
+// The callback must leave r and j at the supplied dimensions.
 SolveResult NewtonSolve(const std::function<void(const std::vector<double> &, std::vector<double> *, MatrixNd *)> &residual_and_jacobian,
                         std::vector<double> *x, const SolveOptions &opt = {});
 
@@ -533,6 +558,7 @@ SolveResult NewtonSolve(const std::function<void(const std::vector<double> &, st
 // are solvable either way, which is exactly why LM rather than
 // Gauss-Newton is the driver for the sketch constraint solver, where an
 // under-constrained sketch is the normal state rather than an error).
+// The callback must leave r and j at the supplied dimensions.
 //
 // The damping schedule is the standard one: start at `lambda0` scaled by
 // the diagonal of AtA, decrease it by 10 on an accepted step, increase it

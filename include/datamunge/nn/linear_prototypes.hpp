@@ -21,18 +21,11 @@ namespace datamunge::nn {
 /// @param rate Positive step size smaller than twice the inverse penalty.
 /// @return Iterative prototypes in [0,1], shaped like directions.
 /// @throws std::invalid_argument Invalid score geometry or optimization settings.
-inline Tensor fit_linear_prototypes(const Tensor& directions, double penalty, int steps, double rate) {
-  if (!directions.defined() || directions.dim() != 2 || directions.numel() == 0 ||
-      (directions.dtype() != DType::Float32 && directions.dtype() != DType::Float64) ||
-      !std::isfinite(penalty) || penalty <= 0 || steps < 0 ||
-      !std::isfinite(rate) || rate <= 0 || rate * penalty >= 2) {
-    throw std::invalid_argument("fit_linear_prototypes: invalid directions or optimizer settings");
-  }
-  auto images = full_like(directions, 0.5);
-  for (int step = 0; step < steps; ++step) {
-    images = clip(images + rate * (directions - penalty * (images - 0.5)), 0.0, 1.0);
-  }
-  return images;
-}
+/// @par Example
+/// @code
+/// const auto scores = dm::nn::tensor({.25, -.25}, {1, 2});
+/// const auto images = dm::nn::fit_linear_prototypes(scores, 1.0, 1, .5); // {0.625, 0.375}.
+/// @endcode
+Tensor fit_linear_prototypes(const Tensor& directions, double penalty, int steps, double rate);
 
 } // namespace datamunge::nn

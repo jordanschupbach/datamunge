@@ -50,6 +50,7 @@ namespace datamunge::graphics {
 #ifndef SWIG
 namespace detail {
 class PlotAccess;
+class LayoutRenderView;
 } // namespace detail
 #endif
 
@@ -592,9 +593,9 @@ class Plot {
   /// the X11 viewer displays; `.pdf` wraps that raster in a single-page PDF. The extension is
   /// case-sensitive. An existing file is overwritten. Needs no display.
   ///
-  /// @param path  Destination file; relative paths resolve against the working directory.
+  /// @param path  UTF-8 destination file; relative paths resolve against the working directory.
   /// @throws std::invalid_argument  For any other extension (e.g. `.jpg`).
-  /// @throws std::runtime_error  If the file cannot be opened for writing, the plot has no data
+  /// @throws std::runtime_error  If the file cannot be written, the plot has no data
   ///         series, or the canvas is smaller than its margins.
   ///
   /// @par Example
@@ -608,7 +609,7 @@ class Plot {
   void save(const std::string& path) const;
   /// @brief Writes to_svg() to @p path regardless of its extension.
   /// @param path  Destination file; an existing file is overwritten.
-  /// @throws std::runtime_error  If the file cannot be opened for writing, or rendering fails
+  /// @throws std::runtime_error  If the file cannot be written, or rendering fails
   ///         as described for to_svg().
   ///
   /// @par Example
@@ -3273,7 +3274,7 @@ class RLayout final {
   /// The extension is case-sensitive and an existing file is overwritten. Raster panels are
   /// re-rendered from the stored copies and scaled into their cells.
   ///
-  /// @param path  Destination file.
+  /// @param path  UTF-8 destination file.
   /// @throws std::invalid_argument For any other extension.
   /// @throws std::runtime_error  If the file cannot be written.
   ///
@@ -3283,7 +3284,7 @@ class RLayout final {
   void save(const std::string& path) const;
   /// @brief Writes to_svg() to @p path regardless of its extension.
   /// @param path  Destination file; an existing file is overwritten.
-  /// @throws std::runtime_error  If the file cannot be opened for writing.
+  /// @throws std::runtime_error  If the file cannot be written.
   /// @see save()
   void save_svg(const std::string& path) const;
   /// @brief Renders the tiled figure as PNG image bytes (the raster save() writes for `.png`).
@@ -3352,6 +3353,8 @@ class RLayout final {
   void view(const std::string& title_hint = "") const;
 
  private:
+  friend class detail::LayoutRenderView;
+
   /// @brief One stored panel: the plot copy and its pre-rendered SVG body.
   struct Panel {
     Plot        plot;         ///< owned copy, so panels need not outlive the layout

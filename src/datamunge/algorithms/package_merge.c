@@ -5,6 +5,8 @@
 #include <datamunge/algorithms/package_merge.h>
 #include <datamunge/base/alloc.h>
 
+#include "../base/platform/wide_integer.h"
+
 #include <limits.h>
 #include <math.h>
 #include <string.h>
@@ -40,17 +42,43 @@ void datamunge_algorithms_PackageMergeTrace_free(pm_trace* t) {
 }
 
 static pm_cost pm_packed(pm_wide v) {
-  pm_cost c = {(uint64_t)(v >> 64), (uint64_t)v};
+  pm_cost c = {datamunge_algorithms_uint128_high(v), datamunge_algorithms_uint128_low(v)};
   return c;
 }
 
-static pm_wide pm_unpacked(pm_cost v) { return ((pm_wide)v.high << 64) | v.low; }
+static pm_wide pm_unpacked(pm_cost v) { return datamunge_algorithms_uint128_from_words(v.high, v.low); }
 
 size_t datamunge_algorithms_package_merge_cost_decimal(pm_cost value, char* out) {
   return datamunge_algorithms_uint128_text(pm_unpacked(value), out);
 }
 
-double datamunge_algorithms_package_merge_cost_approximation(pm_cost value) { return (double)pm_unpacked(value); }
+double datamunge_algorithms_package_merge_cost_approximation(pm_cost value) {
+#ifdef DATAMUNGE_NATIVE_INT128
+  return (double)pm_unpacked(value);
+#else
+  if (!value.high) return (double)value.low;
+  // Keep the leading 53 bits and round exactly once, including halfway cases.
+  unsigned discard = 11;
+  for (uint64_t high = value.high; high; high >>= 1) ++discard;
+  uint64_t top, guard, sticky;
+  if (discard < 64) {
+    top = (value.high << (64 - discard)) | (value.low >> discard);
+    guard = (value.low >> (discard - 1)) & 1u;
+    sticky = value.low & ((UINT64_C(1) << (discard - 1)) - 1);
+  } else if (discard == 64) {
+    top = value.high;
+    guard = value.low >> 63;
+    sticky = value.low & (UINT64_MAX >> 1);
+  } else {
+    const unsigned shift = discard - 64;
+    top = value.high >> shift;
+    guard = (value.high >> (shift - 1)) & 1u;
+    sticky = value.low | (value.high & ((UINT64_C(1) << (shift - 1)) - 1));
+  }
+  if (guard && (sticky || (top & 1u))) ++top;
+  return ldexp((double)top, (int)discard);
+#endif
+}
 
 static datamunge_status pm_add(size_t a, size_t b, size_t* out) {
   if (b > SIZE_MAX - a) return datamunge_error(DATAMUNGE_LENGTH_ERROR, "package merge: count geometry");
@@ -59,8 +87,10 @@ static datamunge_status pm_add(size_t a, size_t b, size_t* out) {
 }
 
 static datamunge_status pm_sum(pm_wide a, pm_wide b, pm_wide* out) {
-  if (b > ~(pm_wide)0 - a) return datamunge_error(DATAMUNGE_OVERFLOW, "package merge: exact128-bit cost exceeded");
-  *out = a + b;
+  const pm_wide sum = dm_u128_add(a, b);
+  if (dm_u128_cmp(sum, a) < 0)
+    return datamunge_error(DATAMUNGE_OVERFLOW, "package merge: exact128-bit cost exceeded");
+  *out = sum;
   return DATAMUNGE_OK;
 }
 
@@ -124,7 +154,7 @@ static void pm_sort(size_t* a, size_t* tmp, size_t count, const pm_coin* pool) {
       const size_t mid = lo + width < count ? lo + width : count;
       const size_t hi = lo + 2 * width < count ? lo + 2 * width : count;
       size_t i = lo, j = mid, k = lo;
-      while (i < mid && j < hi) tmp[k++] = pool[a[j]].weight < pool[a[i]].weight ? a[j++] : a[i++];
+      while (i < mid && j < hi) tmp[k++] = dm_u128_cmp(pool[a[j]].weight, pool[a[i]].weight) < 0 ? a[j++] : a[i++];
       while (i < mid) tmp[k++] = a[i++];
       while (j < hi) tmp[k++] = a[j++];
     }
@@ -232,11 +262,11 @@ static datamunge_status pm_execute(const uint64_t* weights, size_t n, int max_le
     ++c->pool_count;
     coin->members[0] = i;
     coin->count = 1;
-    coin->weight = weights[i];
+    coin->weight = dm_u128_word(weights[i]);
     coin->id = i;
     if (c->history) {
       DATAMUNGE_TRY(pm_charge(c, 2));
-      DATAMUNGE_TRY(pm_push_coin_record(c, i, weights[i], &i, 1, false, 0, 0, 0));
+      DATAMUNGE_TRY(pm_push_coin_record(c, i, coin->weight, &i, 1, false, 0, 0, 0));
     }
   }
   for (size_t i = 0; i < n; ++i) c->sorted_singletons[i] = i;
@@ -254,7 +284,7 @@ static datamunge_status pm_execute(const uint64_t* weights, size_t n, int max_le
       size_t count = 0;
       DATAMUNGE_TRY(pm_add(a.count, b.count, &count));
       DATAMUNGE_TRY(pm_members(c, count));
-      pm_wide weight = 0;
+      pm_wide weight = dm_u128_word(0);
       DATAMUNGE_TRY(pm_sum(a.weight, b.weight, &weight));
       const size_t id = next_id;
       DATAMUNGE_TRY(pm_add(next_id, 1, &next_id));
@@ -313,12 +343,12 @@ static datamunge_status pm_execute(const uint64_t* weights, size_t n, int max_le
       DATAMUNGE_TRY(pm_add(run->work.selected_member_visits, 1, &run->work.selected_member_visits));
     }
   }
-  pm_wide cost = 0;
+  pm_wide cost = dm_u128_word(0);
   for (size_t i = 0; i < n; ++i) {
     const int length = run->lengths[i];
     if (length < 1 || length > max_len)
       return datamunge_error(DATAMUNGE_LOGIC_ERROR, "package merge: internal length invariant");
-    DATAMUNGE_TRY(pm_sum(cost, (pm_wide)weights[i] * (size_t)length, &cost));
+    DATAMUNGE_TRY(pm_sum(cost, dm_u128_product(weights[i], (size_t)length), &cost));
     run->actual_max_length = run->actual_max_length < length ? length : run->actual_max_length;
     run->kraft_sum += ldexpl(1.L, -length);
   }

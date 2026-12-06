@@ -176,8 +176,8 @@ TEST(LLE, PlotEmbeddingGroupedMatchesUngrouped) {
     const auto ungrouped = lle.plot_embedding();
     EXPECT_EQ(ungrouped.series().size(), 1u);
 
-    EXPECT_THROW(lle.plot_embedding(std::vector<std::string>{"only-one-label"}), std::invalid_argument);
-    EXPECT_THROW(lle.plot_embedding(10, 0), std::out_of_range);
+    EXPECT_THROW((void)lle.plot_embedding(std::vector<std::string>{"only-one-label"}), std::invalid_argument);
+    EXPECT_THROW((void)lle.plot_embedding(10, 0), std::out_of_range);
 }
 
 TEST(LLEWeights, HandExamples) {

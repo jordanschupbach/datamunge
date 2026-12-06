@@ -789,6 +789,7 @@ TEST(NnOps, GatherNd) {
   EXPECT_EQ(single.dim(), 0);
   expect_vals(single, {4});
   EXPECT_THROW(nn::gather_nd(x, nn::tensor({2, 0}, {1, 2}, DType::Int64)), std::out_of_range);
+  EXPECT_THROW(nn::gather_nd(x, i64({0, 0, 0})), std::invalid_argument);
 }
 
 TEST(NnOps, OneHot) {

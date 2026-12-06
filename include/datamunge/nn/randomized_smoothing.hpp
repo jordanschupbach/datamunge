@@ -10,6 +10,8 @@
 #include <span>
 #include <stdexcept>
 
+#include "datamunge/base/bridge.hpp"
+#include "datamunge/nn/randomized_smoothing.h"
 #include "datamunge/random/distributions.hpp"
 
 namespace datamunge::nn {
@@ -59,40 +61,12 @@ struct GaussianSmoothingCertificate {
 inline GaussianSmoothingCertificate gaussian_smoothing_certificate(
     std::span<const std::size_t> selection, std::span<const std::size_t> estimation,
     double sigma, double alpha = 0.001) {
-  if (selection.size() < 2 || selection.size() != estimation.size() ||
-      !(sigma > 0.0 && std::isfinite(sigma)) ||
-      !(alpha > 0.0 && alpha < 1.0)) {
+  if (selection.size() != estimation.size())
     throw std::invalid_argument("Gaussian smoothing requires matching class counts, positive sigma and valid confidence");
-  }
-  const auto winner = std::max_element(selection.begin(), selection.end());
-  std::size_t draws = 0;
-  for (const auto count : estimation) {
-    if (count > std::numeric_limits<std::size_t>::max() - draws) {
-      throw std::invalid_argument("Gaussian smoothing estimation count overflow");
-    }
-    draws += count;
-  }
-  if (*winner == 0 || draws == 0) {
-    throw std::invalid_argument("Gaussian smoothing requires votes in both samples");
-  }
-  const auto candidate = static_cast<std::size_t>(winner - selection.begin());
-  const auto successes = estimation[candidate];
-  const double lower = successes == 0 ? 0.0 : random::beta_quantile(
-      alpha, static_cast<double>(successes), static_cast<double>(draws - successes) + 1.0);
-  if (lower <= 0.5) {
-    return {candidate, lower, 0.0};
-  }
-  double left = 0.0, right = 10.0;
-  // The upper tail avoids subtracting a CDF close to one from one.
-  for (int i = 0; i < 52; ++i) {
-    const double midpoint = (left + right) / 2.0;
-    if (random::normal_cdf(-midpoint) >= 1.0 - lower) {
-      left = midpoint;
-    } else {
-      right = midpoint;
-    }
-  }
-  return {candidate, lower, sigma * left};
+  datamunge_nn_GaussianSmoothingCertificate result{};
+  base::check(datamunge_nn_gaussian_smoothing_certificate(
+      selection.data(), estimation.data(), selection.size(), sigma, alpha, &result));
+  return {result.candidate, result.probability_lower, result.radius};
 }
 
 } // namespace datamunge::nn

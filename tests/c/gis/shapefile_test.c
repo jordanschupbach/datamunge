@@ -2,7 +2,7 @@
  *  @brief C tests for datamunge/gis/shapefile.h: hand-built .shp/.dbf files and errors. */
 #include "../check.h"
 
-#include <datamunge/gis/shapefile.h>
+#include <datamunge/gis/gis.h>
 
 #include <math.h>
 #include <stdint.h>
@@ -135,6 +135,70 @@ static void build_dbf(Bytes* out) {
   }
 }
 
+/** @brief Exercise native pairing, suffix handling, schema validation and error precedence. */
+static void check_layer(const char* shp, const char* dbf, const char* upper) {
+  Bytes b;
+  datamunge_gis_ShapeLayer layer = {0};
+  build_shp(&b, 5, 2);
+  save(shp, &b);
+  build_dbf(&b);
+  save(dbf, &b);
+  CHECK_STATUS(datamunge_gis_ShapeLayer_read(datamunge_text_of(upper), &layer), DATAMUNGE_RUNTIME_ERROR);
+  CHECK_CONTAINS(datamunge_last_error(), "shape count (2) does not match attribute row count (3)");
+  CHECK_CONTAINS(datamunge_last_error(), upper);
+  CHECK(!layer.geometry.shapes && !layer.attributes.columns);
+
+  b.size -= 12; /* Remove the last complete row. */
+  save(dbf, &b);
+  CHECK_OK(datamunge_gis_ShapeLayer_read(datamunge_text_of(dbf), &layer));
+  CHECK(layer.geometry.shape_count == 2 && layer.attributes.rows == 2);
+  if (layer.geometry.shapes && layer.attributes.columns) {
+    CHECK(layer.geometry.shapes[1].part_count == 2);
+    CHECK(layer.attributes.columns[0].numbers[0] == 12.5 && !layer.attributes.columns[0].valid[1]);
+    CHECK_STR(layer.attributes.columns[1].strings[0], "abc");
+    CHECK(!layer.attributes.columns[1].strings[1]);
+  }
+  datamunge_gis_ShapeLayer_free(&layer);
+  CHECK(!layer.geometry.shapes && !layer.attributes.columns);
+
+  build_dbf(&b);
+  memcpy(b.data + 64, b.data + 32, 11); /* Duplicate field name precedes row-count mismatch. */
+  save(dbf, &b);
+  CHECK_STATUS(datamunge_gis_ShapeLayer_read(datamunge_text_of(dbf), &layer), DATAMUNGE_INVALID_ARGUMENT);
+  CHECK_STR(datamunge_last_error(), "DataFrame::add_column duplicate column: VALUE");
+  memset(b.data + 64, 0, 11);
+  save(dbf, &b);
+  CHECK_STATUS(datamunge_gis_ShapeLayer_read(datamunge_text_of(dbf), &layer), DATAMUNGE_INVALID_ARGUMENT);
+  CHECK_STR(datamunge_last_error(), "DataFrame column names must be non-empty");
+
+  b.data[4] = 1; /* One record with only its deletion marker, and no fields. */
+  b.data[8] = 33;
+  b.data[10] = 1;
+  b.data[32] = 13;
+  b.data[33] = ' ';
+  b.size = 34;
+  save(dbf, &b);
+  CHECK_STATUS(datamunge_gis_ShapeLayer_read(datamunge_text_of(dbf), &layer), DATAMUNGE_RUNTIME_ERROR);
+  CHECK_CONTAINS(datamunge_last_error(), "attribute row count (0)");
+  build_shp(&b, 5, 2);
+  memset(b.data + 24, 0, 4);
+  b.data[27] = 50; /* File length in 16-bit words. */
+  b.size = 100; /* Geometry header without records. */
+  save(shp, &b);
+  CHECK_OK(datamunge_gis_ShapeLayer_read(datamunge_text_of(upper), &layer));
+  CHECK(layer.geometry.shape_count == 0 && layer.attributes.rows == 0 &&
+        layer.attributes.column_count == 0);
+  datamunge_gis_ShapeLayer_free(&layer);
+  remove(dbf);
+  CHECK_STATUS(datamunge_gis_ShapeLayer_read(datamunge_text_of(upper), &layer), DATAMUNGE_RUNTIME_ERROR);
+  CHECK_CONTAINS(datamunge_last_error(), "read_dbf: cannot open");
+  CHECK(!layer.geometry.shapes && !layer.attributes.columns);
+  remove(shp);
+  CHECK_STATUS(datamunge_gis_ShapeLayer_read(datamunge_text_of(dbf), &layer), DATAMUNGE_RUNTIME_ERROR);
+  CHECK_CONTAINS(datamunge_last_error(), "read_shp: cannot open");
+  datamunge_gis_ShapeLayer_free(&layer);
+}
+
 int main(void) {
   char stem[400], shp[420], dbf[420], upper[420], msg[700];
   Bytes b;
@@ -229,5 +293,6 @@ int main(void) {
   datamunge_gis_DbfTable_free(&table);
   remove(dbf);
   CHECK_STATUS(datamunge_gis_read_dbf(stem, &table), DATAMUNGE_RUNTIME_ERROR);
+  check_layer(shp, dbf, upper);
   return check_finish();
 }

@@ -5,9 +5,12 @@
 #include <datamunge/base/alloc.h>
 #include <datamunge/base/text.h>
 
+#include "../base/text_impl.h"
+
 #include <float.h>
 #include <math.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 /** @brief Largest element count of a C++ std::vector of std::vector (libstdc++: three pointers per
@@ -43,7 +46,7 @@ static datamunge_status validate_costs(const double* f, size_t n) {
 
 /** @brief Narrows a wide cost to a finite double. */
 static datamunge_status narrow(long double value, double* out) {
-  if (!isfinite(value) || fabsl(value) > (long double)DBL_MAX)
+  if (!(fabsl(value) <= (long double)DBL_MAX))
     return datamunge_error(DATAMUNGE_OVERFLOW, "distance transform: cost overflow");
   *out = (double)value;
   return DATAMUNGE_OK;
@@ -58,32 +61,35 @@ typedef struct Line {
   size_t n_comparisons;                               /**< Captured decisions. */
 } Line;
 
-/** @brief One envelope sweep and integer-query evaluation (values/nearest have n entries). */
+/** @brief One envelope sweep and integer-query evaluation.
+ *  Each counter is bounded by twice n. The caller allocated n long-double boundaries,
+ *  so these per-line counters fit in size_t. Combining counters across lines is checked.
+ */
 static datamunge_status line(const double* f, size_t n, double* values, size_t* nearest, Line* s,
                              datamunge_geometry_DistanceTransformWork* w) {
-  memset(w, 0, sizeof *w);
-  for (size_t i = 0; i < n; ++i) {
-    values[i] = INFINITY;
-    nearest[i] = n;
-  }
-  w->lines = 1;
-  w->input_values = n;
-  const long double inf = INFINITY;
+  datamunge_geometry_DistanceTransformWork work = {.lines = 1, .input_values = n};
   size_t ne = 0;
-  s->n_comparisons = 0;
+  size_t n_comparisons = 0;
+  const long double inf = INFINITY;
   for (size_t q = 0; q < n; ++q) {
     if (!isfinite(f[q])) continue;
-    DATAMUNGE_TRY(add(&w->finite_candidates, 1));
+    ++work.finite_candidates;
     long double crossing = -inf;
     while (ne) {
       const size_t p = s->envelope[ne - 1];
       const long double lp = (long double)p, lq = (long double)q;
-      crossing = (lp + lq) / 2 + ((long double)f[q] / 2 - (long double)f[p] / 2) / (lq - lp);
-      if (!isfinite(crossing)) return datamunge_error(DATAMUNGE_OVERFLOW, "distance transform: nonfinite crossing");
-      DATAMUNGE_TRY(add(&w->intersections, 1));
+      // Keep the widened subexpressions separate for TinyCC's x87 evaluation.
+      const long double cost_q = f[q], cost_p = f[p];
+      const long double half_q = cost_q / 2, half_p = cost_p / 2;
+      const long double middle = (lp + lq) / 2, separation = lq - lp;
+      const long double adjustment = (half_q - half_p) / separation;
+      crossing = middle + adjustment;
+      if (!(fabsl(crossing) <= LDBL_MAX))
+        return datamunge_error(DATAMUNGE_OVERFLOW, "distance transform: nonfinite crossing");
+      ++work.intersections;
       const bool remove = crossing <= s->begin[ne - 1];
       if (s->comparisons) {
-        datamunge_geometry_ParabolaComparison* c = &s->comparisons[s->n_comparisons++];
+        datamunge_geometry_ParabolaComparison* c = &s->comparisons[n_comparisons++];
         c->candidate = q;
         c->previous = p;
         c->intersection = crossing;
@@ -92,29 +98,35 @@ static datamunge_status line(const double* f, size_t n, double* values, size_t* 
       }
       if (!remove) break;
       --ne;
-      DATAMUNGE_TRY(add(&w->envelope_pops, 1));
+      ++work.envelope_pops;
     }
     s->envelope[ne] = q;
     s->begin[ne] = ne == 0 ? -inf : crossing;
     ++ne;
-    DATAMUNGE_TRY(add(&w->envelope_pushes, 1));
-    if (w->max_envelope_size < ne) w->max_envelope_size = ne;
+    if (work.max_envelope_size < ne) work.max_envelope_size = ne;
   }
   s->active = ne;
+  s->n_comparisons = n_comparisons;
+  work.envelope_pushes = work.finite_candidates;
   if (ne) {
     size_t selected = 0;
     for (size_t q = 0; q < n; ++q) {
-      while (selected + 1 < ne && s->begin[selected + 1] < (long double)q) {
+      while (selected + 1 < ne && s->begin[selected + 1] < (long double)q)
         ++selected;
-        DATAMUNGE_TRY(add(&w->selection_advances, 1));
-      }
       const size_t p = s->envelope[selected];
       const long double delta = (long double)q - (long double)p;
-      DATAMUNGE_TRY(narrow((long double)f[p] + delta * delta, &values[q]));
-      nearest[q] = p;
-      DATAMUNGE_TRY(add(&w->evaluations, 1));
+      const long double distance = (long double)f[p] + delta * delta;
+      DATAMUNGE_TRY(narrow(distance, &values[q]));
+      if (nearest) nearest[q] = p;
     }
+    work.selection_advances = selected;
+    work.evaluations = n;
+  } else {
+    for (size_t q = 0; q < n; ++q) values[q] = INFINITY;
+    if (nearest)
+      for (size_t q = 0; q < n; ++q) nearest[q] = n;
   }
+  *w = work;
   return DATAMUNGE_OK;
 }
 
@@ -142,13 +154,11 @@ static void* alloc_n(size_t n, size_t size) {
 datamunge_status datamunge_geometry_squared_distance_transform_1d(const double* f, size_t n, double* out) {
   DATAMUNGE_TRY(validate_costs(f, n));
   Line s = {NULL, NULL, 0, NULL, 0};
-  size_t* nearest = (size_t*)alloc_n(n, sizeof(size_t));
   s.envelope = (size_t*)alloc_n(n, sizeof(size_t));
   s.begin = (long double*)alloc_n(n, sizeof(long double));
   datamunge_geometry_DistanceTransformWork w;
   datamunge_status st = DATAMUNGE_NO_MEMORY;
-  if (nearest && s.envelope && s.begin) st = line(f, n, out, nearest, &s, &w);
-  datamunge_free(nearest);
+  if (s.envelope && s.begin) st = line(f, n, out, NULL, &s, &w);
   datamunge_free(s.envelope);
   datamunge_free(s.begin);
   return st;
@@ -219,12 +229,13 @@ static datamunge_status grid_run(const datamunge_cvec_u8* grid, size_t rows, siz
   if (!rows || !columns) return DATAMUNGE_OK;
   const size_t longest = rows < columns ? columns : rows;
   double* f = (double*)alloc_n(2 * longest, sizeof(double));
-  size_t* nearest = (size_t*)alloc_n(2 * longest, sizeof(size_t));
+  size_t* indices = (size_t*)alloc_n(features ? 2 * longest : longest, sizeof(size_t));
   long double* begin = (long double*)alloc_n(longest, sizeof(long double));
   datamunge_status st = DATAMUNGE_NO_MEMORY;
-  if (f && nearest && begin) {
+  if (f && indices && begin) {
     double* values = f + longest;
-    Line s = {nearest + longest, begin, 0, NULL, 0};
+    size_t* nearest = features ? indices + longest : NULL;
+    Line s = {indices, begin, 0, NULL, 0};
     datamunge_geometry_DistanceTransformWork w;
     st = DATAMUNGE_OK;
     for (size_t c = 0; c < columns && st == DATAMUNGE_OK; ++c) {
@@ -258,7 +269,7 @@ static datamunge_status grid_run(const datamunge_cvec_u8* grid, size_t rows, siz
     }
   }
   datamunge_free(f);
-  datamunge_free(nearest);
+  datamunge_free(indices);
   datamunge_free(begin);
   return st;
 }
@@ -319,28 +330,51 @@ static datamunge_plot_RGB rgb(int r, int g, int b) {
   return c;
 }
 
-/** @brief Plot label: "%.<precision>f" below 10000 when @p fixed, otherwise "%.<precision>g". */
-static void numeric_label(double value, int precision, bool fixed, char* buf, size_t size) {
-  if (fixed && value < 10000)
-    datamunge_text_snprintf(buf, size, "%.*f", precision, value);
-  else
-    datamunge_text_snprintf(buf, size, "%.*g", precision, value);
+/** @brief Read a field cell at the signed column stride. */
+static double distance_at(datamunge_cvec_f64 row, size_t column) {
+  return row.data[(ptrdiff_t)column * row.stride];
+}
+
+/** @brief Append a distance using the selected formatter and handle buffer errors. */
+static datamunge_status numeric_label(double value, int precision, bool fixed,
+                                      datamunge_text_buffer* label,
+                                      datamunge_geometry_DistanceLabelFormatter format, void* user) {
+  if (label->failed)
+    return datamunge_error(DATAMUNGE_NO_MEMORY, "distance plot: label allocation");
+  if (format) {
+    DATAMUNGE_TRY(format(value, precision, fixed, label, user));
+  } else {
+    char text[64];
+    const int length = snprintf(text, sizeof text, fixed ? "%.*f" : "%.*g", precision, value);
+    if (length < 0 || (size_t)length >= sizeof text)
+      return datamunge_error(DATAMUNGE_LOGIC_ERROR, "distance plot: cannot format label");
+    const size_t size = datamunge_classic_radix(text, (size_t)length);
+    datamunge_text_append(label, datamunge_text_n(text, size));
+  }
+  if (label->failed)
+    return datamunge_error(DATAMUNGE_NO_MEMORY, "distance plot: label allocation");
+  return DATAMUNGE_OK;
 }
 
 datamunge_status datamunge_geometry_plot_distance_field(datamunge_plot_PlotBuilder* p,
                                                         const datamunge_cvec_f64* d, size_t rows, bool annotate,
                                                         size_t max_cells) {
+  return datamunge_geometry_plot_distance_field_with_formatter(p, d, rows, annotate, max_cells, NULL, NULL);
+}
+
+datamunge_status datamunge_geometry_plot_distance_field_with_formatter(
+    datamunge_plot_PlotBuilder* p, const datamunge_cvec_f64* d, size_t rows, bool annotate,
+    size_t max_cells, datamunge_geometry_DistanceLabelFormatter format, void* user) {
   const size_t columns = rows ? d[0].size : 0;
   if (!rows || !columns) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "distance plot: nonempty field required");
   for (size_t r = 0; r < rows; ++r)
     if (d[r].size != columns) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "distance plot: ragged field");
   DATAMUNGE_TRY(cells(rows, columns, max_cells));
-#define AT(r, c) (d[r].data[(ptrdiff_t)(c) * d[r].stride])
   size_t nvalues = 0, nsites = 0;
   double maximum = 0;
   for (size_t r = 0; r < rows; ++r)
     for (size_t c = 0; c < columns; ++c) {
-      const double v = AT(r, c);
+      const double v = distance_at(d[r], c);
       if (isnan(v) || v < 0) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "distance plot: invalid distance");
       if (isfinite(v)) {
         if (nvalues == 0 || maximum < v) maximum = v;
@@ -353,6 +387,7 @@ datamunge_status datamunge_geometry_plot_distance_field(datamunge_plot_PlotBuild
   double* ticks = (double*)alloc_n(rows, sizeof(double));
   datamunge_text* labels = (datamunge_text*)alloc_n(rows, sizeof(datamunge_text));
   char* label_chars = (char*)alloc_n(rows, 24);
+  datamunge_text_buffer label = {0};
   datamunge_status st = DATAMUNGE_NO_MEMORY;
   if (values && colors && ticks && labels && label_chars) {
     double* site_x = values + nvalues;
@@ -360,7 +395,7 @@ datamunge_status datamunge_geometry_plot_distance_field(datamunge_plot_PlotBuild
     size_t iv = 0, is = 0;
     for (size_t r = 0; r < rows; ++r)
       for (size_t c = 0; c < columns; ++c) {
-        const double v = AT(r, c);
+        const double v = distance_at(d[r], c);
         if (isfinite(v)) values[iv++] = v;
         if (v == 0) {
           site_x[is] = (double)c;
@@ -372,18 +407,19 @@ datamunge_status datamunge_geometry_plot_distance_field(datamunge_plot_PlotBuild
     st = nvalues ? datamunge_plot_value_colors(values, nvalues, palette, 5, 0, maximum ? maximum : 1, colors)
                  : DATAMUNGE_OK;
     size_t index = 0;
-    char label[64];
     for (size_t r = 0; r < rows && st == DATAMUNGE_OK; ++r)
       for (size_t c = 0; c < columns && st == DATAMUNGE_OK; ++c) {
-        const double v = AT(r, c);
+        const double v = distance_at(d[r], c);
         const datamunge_plot_RGB color = isfinite(v) ? colors[index++] : rgb(220, 220, 220);
         const double x = (double)c, y = -(double)r;
         const double px[4] = {x - .5, x + .5, x + .5, x - .5}, py[4] = {y - .5, y - .5, y + .5, y + .5};
         st = datamunge_plot_polygon(p, px, 4, py, 4, color, true);
         if (st == DATAMUNGE_OK && annotate && isfinite(v) && v > 0) {
-          numeric_label(v, 1, true, label, sizeof label);
-          st = datamunge_plot_text(p, x, y, datamunge_text_of(label),
-                                   v > maximum * .65 ? rgb(255, 255, 255) : rgb(17, 24, 39), 12, 0.5);
+          label.size = 0;
+          st = numeric_label(v, 1, v < 10000, &label, format, user);
+          if (st == DATAMUNGE_OK)
+            st = datamunge_plot_text(p, x, y, datamunge_text_n(label.data, label.size),
+                                     v > maximum * .65 ? rgb(255, 255, 255) : rgb(17, 24, 39), 12, 0.5);
         }
       }
     if (st == DATAMUNGE_OK && nsites)
@@ -412,17 +448,19 @@ datamunge_status datamunge_geometry_plot_distance_field(datamunge_plot_PlotBuild
         const datamunge_plot_RGB grey = rgb(220, 220, 220);
         st = datamunge_plot_legend(p, &l, 1, &grey, 1);
       } else {
-        char top[80];
-        char num[64];
-        numeric_label(maximum, 3, false, num, sizeof num);
-        datamunge_text_snprintf(top, sizeof top, "distance %s", num);
-        const datamunge_text l[3] = {datamunge_text_of("distance 0"), datamunge_text_of(top), datamunge_text_of("site")};
-        const datamunge_plot_RGB cl[3] = {palette[0], palette[4], rgb(0, 0, 0)};
-        st = datamunge_plot_legend(p, l, 3, cl, 3);
+        label.size = 0;
+        datamunge_text_append(&label, datamunge_text_of("distance "));
+        st = numeric_label(maximum, 3, false, &label, format, user);
+        if (st == DATAMUNGE_OK) {
+          const datamunge_text l[3] = {
+              datamunge_text_of("distance 0"), datamunge_text_n(label.data, label.size), datamunge_text_of("site")};
+          const datamunge_plot_RGB cl[3] = {palette[0], palette[4], rgb(0, 0, 0)};
+          st = datamunge_plot_legend(p, l, 3, cl, 3);
+        }
       }
     }
   }
-#undef AT
+  datamunge_text_buffer_free(&label);
   datamunge_free(values);
   datamunge_free(colors);
   datamunge_free(ticks);

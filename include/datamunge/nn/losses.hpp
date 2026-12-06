@@ -6,6 +6,7 @@
 /// Losses that compare predictions with targets return the per-example (or
 /// per-element) loss reduced by `reduction`: Mean (default), Sum or None.
 
+#include "datamunge/nn/losses.h"
 #include "datamunge/nn/tensor.hpp"
 
 namespace datamunge::nn {

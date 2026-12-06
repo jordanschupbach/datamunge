@@ -10,7 +10,9 @@
 #include <stdexcept>
 #include <vector>
 
+#include "datamunge/base/bridge.hpp"
 #include "datamunge/nn/autograd.hpp"
+#include "datamunge/nn/calibration.h"
 #include "datamunge/nn/ops.hpp"
 
 namespace datamunge::nn {
@@ -47,37 +49,12 @@ inline double fit_inverse_temperature(const Tensor& logits, const Tensor& labels
       labels.device().backend != compute::Backend::CPU || !std::isfinite(upper) || upper <= 0.)
     throw std::invalid_argument("invalid logits, labels or inverse-temperature bound");
   NoGradGuard guard;
-  const auto scores = logits.to(DType::Float64);
-  if (!all(is_finite(scores)).item<bool>() ||
-      min(labels).item<std::int64_t>() < 0 || max(labels).item<std::int64_t>() >= scores.size(1))
-    throw std::invalid_argument("temperature scaling requires finite logits and valid labels");
-  const auto centered = scores - max(scores, {1}, true);
-  if (!all(is_finite(centered)).item<bool>())
-    throw std::runtime_error("temperature scaling centering overflowed");
-  const auto targets = one_hot(labels, scores.size(1)).to(DType::Float64);
-  const auto slope = [&](double beta) {
-    const auto derivative = mean(sum((softmax(centered * beta, 1) - targets) * centered, {1}));
-    const double value = derivative.item();
-    if (!std::isfinite(value))
-      throw std::runtime_error("temperature scaling derivative overflowed");
-    return value;
-  };
-  double lower = 0.;
-  const double left = slope(lower), right = slope(upper);
-  if (left == 0. && right == 0.)
-    return std::min(1., upper);
-  if (left >= 0.)
-    return lower;
-  if (right <= 0.)
-    return upper;
-  for (int i = 0; i < 48; ++i) {
-    const double middle = lower + (upper - lower) / 2.;
-    if (slope(middle) < 0.)
-      lower = middle;
-    else
-      upper = middle;
-  }
-  return lower + (upper - lower) / 2.;
+  const Tensor scores = logits.to(DType::Float64).contiguous();
+  const Tensor targets = labels.to(DType::Int64).contiguous();
+  double result = 0.0;
+  base::check(datamunge_nn_fit_inverse_temperature(scores.data_ptr<double>(), targets.data_ptr<std::int64_t>(),
+                                                   scores.size(0), scores.size(1), upper, &result));
+  return result;
 }
 
 /// @brief Binned confidence and empirical accuracy for top-label calibration.
@@ -127,40 +104,20 @@ inline TopLabelReliability top_label_reliability(const Tensor& probabilities, co
       labels.device().backend != compute::Backend::CPU ||
       bin_count < 1 || bin_count > std::numeric_limits<std::int64_t>::max() / 3)
     throw std::invalid_argument("invalid data or reliability bin count");
-  const auto rows = probabilities.size(0), classes = probabilities.size(1);
-  const auto p = probabilities.to_vector<double>();
-  const auto truth = labels.to_vector<std::int64_t>();
-  std::vector<std::int64_t> predictions(rows);
-  std::vector<double> bins(3 * bin_count);
-  for (std::int64_t i = 0; i < rows; ++i) {
-    const auto begin = p.begin() + i * classes, end = begin + classes;
-    const auto winner = std::max_element(begin, end);
-    double total = 0.;
-    for (auto value = begin; value != end; ++value) {
-      if (!std::isfinite(*value) || *value < 0. || *value > 1.)
-        throw std::invalid_argument("expected finite probabilities in [0,1]");
-      total += *value;
-    }
-    if (std::abs(total - 1.) > 1e-6 || truth[i] < 0 || truth[i] >= classes)
-      throw std::invalid_argument("expected normalized probabilities and valid labels");
-    const auto bin = std::min(bin_count - 1, static_cast<std::int64_t>(*winner * bin_count));
-    predictions[i] = winner - begin;
-    bins[3 * bin] += 1.;
-    bins[3 * bin + 1] += *winner;
-    bins[3 * bin + 2] += predictions[i] == truth[i] ? 1. : 0.;
-  }
-  double ece = 0.;
-  for (std::int64_t b = 0; b < bin_count; ++b) {
-    const double count = bins[3 * b];
-    if (count == 0.)
-      continue;
-    auto& confidence = bins[3 * b + 1];
-    auto& accuracy = bins[3 * b + 2];
-    confidence /= count;
-    accuracy /= count;
-    ece += count / rows * std::abs(confidence - accuracy);
-  }
-  return {from_vector(bins, {bin_count, 3}), from_vector(predictions), ece};
+  NoGradGuard guard;
+  const Tensor packed = probabilities.to(DType::Float64).contiguous();
+  const Tensor targets = labels.to(DType::Int64).contiguous();
+  // Keep the former vector size error for an oversized bin table.
+  const auto max_elements = std::vector<double>{}.max_size();
+  if (static_cast<std::uint64_t>(bin_count) > max_elements / 3)
+    (void)std::vector<double>(max_elements + 1);
+  Tensor bins = empty({bin_count, 3}, DType::Float64);
+  Tensor predictions = empty({packed.size(0)}, DType::Int64);
+  double ece = 0.0;
+  base::check(datamunge_nn_top_label_reliability(
+      packed.data_ptr<double>(), targets.data_ptr<std::int64_t>(), packed.size(0), packed.size(1),
+      bin_count, bins.data_ptr<double>(), predictions.data_ptr<std::int64_t>(), &ece));
+  return {std::move(bins), std::move(predictions), ece};
 }
 
 }  // namespace datamunge::nn

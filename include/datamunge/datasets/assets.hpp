@@ -62,13 +62,15 @@ void fetch_file(
 ///
 /// Uses the library's own streaming reader (no libarchive): ZIP with stored or DEFLATE
 /// members (including ZIP64), POSIX ustar/pax and GNU tar, optionally gzip-compressed.
-/// ZIP CRC-32 and gzip CRC-32/size are verified; memory use is bounded regardless of
-/// archive size. bzip2, xz, zstd, 7-Zip, RAR and encrypted ZIP members are rejected with a
+/// ZIP CRC-32 and gzip CRC-32/size are verified. File contents use fixed-size
+/// streaming buffers. Archive metadata and seen member names are held separately.
+/// bzip2, xz, zstd, 7-Zip, RAR and encrypted ZIP members are rejected with a
 /// std::runtime_error naming the format.
 /// Rejects absolute paths, traversal, symlinks, hardlinks and special
 /// files, including traversal after ZIP path separator normalization. Existing
 /// destination symlinks are rejected. Members are streamed into
-/// temporary files and renamed only after successful decoding. All requested
+/// temporary files and renamed only after successful decoding. Callers must
+/// coordinate concurrent changes to the destination tree. All requested
 /// names must occur exactly once. An empty selection extracts all regular files.
 /// Completed files may remain if a subsequent member fails; incomplete files do not.
 /// @param archive Local archive file, detected by format rather than extension.

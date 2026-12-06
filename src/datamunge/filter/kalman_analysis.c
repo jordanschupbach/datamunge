@@ -128,7 +128,7 @@ static datamunge_status sigma(double alpha) {
 }
 
 /** @brief Rejects any nonfinite state or covariance coordinate (states first, per posterior). */
-static datamunge_status finite(const datamunge_filter_KalmanTrajectory* t) {
+static datamunge_status check_finite(const datamunge_filter_KalmanTrajectory* t) {
   size_t k, i;
   for (k = 0; k < t->count; ++k) {
     for (i = 0; i < t->n; ++i)
@@ -224,7 +224,7 @@ static datamunge_status run_ukf(const datamunge_filter_KalmanStudyDataView* d, d
     }
   }
   datamunge_filter_UnscentedKalmanFilter_free(&ukf);
-  if (st == DATAMUNGE_OK) st = finite(out);
+  if (st == DATAMUNGE_OK) st = check_finite(out);
   if (st != DATAMUNGE_OK) datamunge_filter_KalmanTrajectory_free(out);
   return st;
 }
@@ -379,13 +379,13 @@ static datamunge_status run_family(const datamunge_filter_KalmanStudyDataView* d
   DATAMUNGE_TRY(datamunge_filter_AlphaBetaGammaFilter_init(&abg, .5, .1, .01, 1, 0.0, 0.0, 0.0));
   datamunge_filter_AlphaBetaGammaFilter_filter(&abg, d->acceleration_measurements, s->alpha_beta_gamma_count,
                                                s->alpha_beta_gamma);
-  DATAMUNGE_TRY(finite(&s->filtered));
-  DATAMUNGE_TRY(finite(&s->smoothed));
-  DATAMUNGE_TRY(finite(&s->ekf));
-  DATAMUNGE_TRY(finite(&s->ukf));
-  DATAMUNGE_TRY(finite(&s->information));
-  DATAMUNGE_TRY(finite(&s->ensemble));
-  DATAMUNGE_TRY(finite(&s->particle));
+  DATAMUNGE_TRY(check_finite(&s->filtered));
+  DATAMUNGE_TRY(check_finite(&s->smoothed));
+  DATAMUNGE_TRY(check_finite(&s->ekf));
+  DATAMUNGE_TRY(check_finite(&s->ukf));
+  DATAMUNGE_TRY(check_finite(&s->information));
+  DATAMUNGE_TRY(check_finite(&s->ensemble));
+  DATAMUNGE_TRY(check_finite(&s->particle));
   for (i = 0; i < s->alpha_beta_count; ++i)
     if (!isfinite(s->alpha_beta[i].position) || !isfinite(s->alpha_beta[i].velocity))
       return datamunge_error(DATAMUNGE_OVERFLOW, "study alpha-beta output");

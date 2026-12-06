@@ -59,6 +59,11 @@ static void run_checks(void) {
   CHECK(datamunge_text_snprintf(buf, 4, "%.3f", 1.0) == 5);
   CHECK_STR(buf, "1.0");
   CHECK(datamunge_text_snprintf(NULL, 0, "%g", 0.5) == 3);
+  char wide[320];
+  CHECK(datamunge_text_snprintf(wide, sizeof wide, "%0300d", 7) == 300);
+  CHECK_STR(wide + 293, "0000007");
+  CHECK(datamunge_text_snprintf(wide, sizeof wide, "%.*f", 280, 0.5) == 282);
+  CHECK(memcmp(wide, "0.500", 5) == 0 && wide[281] == '0' && wide[282] == '\0');
   const char* invalid = "%y"; /* through a variable: not a valid printf format */
   CHECK(datamunge_text_snprintf(buf, sizeof buf, invalid, 1.0) < 0);
 
@@ -98,6 +103,12 @@ static void run_checks(void) {
   CHECK(datamunge_text_strtod("2.25e-999", &end) == 0.0 && errno == ERANGE);
   errno = 0;
   CHECK(datamunge_text_strtod("4.9e-324", NULL) == 4.9e-324);
+  CHECK(datamunge_text_strtof("0x1.8p1", &end) == 3.0f && *end == '\0');
+  CHECK(datamunge_text_strtof("1,5", &end) == 1.0f && strcmp(end, ",5") == 0);
+  CHECK(datamunge_text_strtof("1.000000059604644775390625000001", &end) == nextafterf(1.0f, 2.0f) &&
+        *end == '\0');
+  errno = 0;
+  CHECK(isinf(datamunge_text_strtof("1.5e99", &end)) && errno == ERANGE && *end == '\0');
   /* long input (heap copy in non-'.' locales) */
   char longnum[400];
   memset(longnum, '0', sizeof longnum);
@@ -105,6 +116,7 @@ static void run_checks(void) {
   longnum[1] = '.';
   strcpy(longnum + 300, "5,9");
   CHECK(datamunge_text_strtod(longnum, &end) == 1.0 && strcmp(end, ",9") == 0);
+  CHECK(datamunge_text_strtof(longnum, &end) == 1.0f && strcmp(end, ",9") == 0);
   /* every double survives format -> parse */
   uint64_t s = 0x9E3779B97F4A7C15u;
   int mismatches = 0;

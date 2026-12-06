@@ -59,10 +59,11 @@ typedef struct Scope {
   const struct Scope* previous;
 } Scope;
 
-static _Thread_local const Scope* active_scope = NULL;
+DATAMUNGE_THREAD_STORAGE(const Scope*, scope_storage, NULL)
 
 static bool executing(const datamunge_compute_Context* context) {
-  for (const Scope* scope = active_scope; scope; scope = scope->previous)
+  const Scope* const* current = datamunge_thread_require(scope_storage());
+  for (const Scope* scope = *current; scope; scope = scope->previous)
     if (scope->context == context) return true;
   return false;
 }
@@ -70,8 +71,9 @@ static bool executing(const datamunge_compute_Context* context) {
 /* ------------------------------------------------------------------ workers */
 
 static void execute(datamunge_compute_Context* c) {
-  Scope scope = {c, active_scope};
-  active_scope = &scope;
+  const Scope** current = datamunge_thread_require(scope_storage());
+  Scope scope = {c, *current};
+  *current = &scope;
   enum { chunk = 16 };
   while (!atomic_load_explicit(&c->cancel, memory_order_relaxed)) {
     size_t begin = atomic_load_explicit(&c->next, memory_order_relaxed), end;
@@ -99,7 +101,7 @@ static void execute(datamunge_compute_Context* c) {
     }
   }
 done:
-  active_scope = scope.previous;
+  *current = scope.previous;
 }
 
 static int worker(void* arg) {
@@ -120,7 +122,7 @@ static int worker(void* arg) {
 }
 
 static void destroy(datamunge_compute_Context* c) {
-  if (c->mutex) {
+  if (c->nthreads) {
     datamunge_mutex_lock(c->mutex);
     c->stop = true;
     datamunge_mutex_unlock(c->mutex);
@@ -187,8 +189,14 @@ datamunge_status datamunge_compute_backend_name(datamunge_compute_Backend backen
 datamunge_status datamunge_compute_device_count(datamunge_compute_Backend backend, uint32_t* out) {
   const char* name = NULL;
   DATAMUNGE_TRY(datamunge_compute_backend_name(backend, &name));
+#ifdef DATAMUNGE_ENABLE_CUDA
+  if (backend == DATAMUNGE_COMPUTE_CUDA) return datamunge_compute_cuda_device_count(out);
+#endif
+#ifdef DATAMUNGE_ENABLE_VULKAN
+  if (backend == DATAMUNGE_COMPUTE_VULKAN) return datamunge_compute_vulkan_device_count(out);
+#endif
   if (backend != DATAMUNGE_COMPUTE_CPU)
-    return datamunge_error(DATAMUNGE_UNSUPPORTED, "%s backend is available only through the C++ API", name);
+    return datamunge_error(DATAMUNGE_UNSUPPORTED, "%s backend was not enabled at build time", name);
   *out = 1;
   return DATAMUNGE_OK;
 }
@@ -200,8 +208,14 @@ datamunge_status datamunge_compute_Context_create(datamunge_compute_Device devic
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "CPU device index must be zero");
   const char* name = NULL;
   DATAMUNGE_TRY(datamunge_compute_backend_name(device.backend, &name));
+#ifdef DATAMUNGE_ENABLE_CUDA
+  if (device.backend == DATAMUNGE_COMPUTE_CUDA) return datamunge_compute_cuda_context_create(device.index, out);
+#endif
+#ifdef DATAMUNGE_ENABLE_VULKAN
+  if (device.backend == DATAMUNGE_COMPUTE_VULKAN) return datamunge_compute_vulkan_context_create(device.index, out);
+#endif
   if (device.backend != DATAMUNGE_COMPUTE_CPU)
-    return datamunge_error(DATAMUNGE_UNSUPPORTED, "%s backend is available only through the C++ API", name);
+    return datamunge_error(DATAMUNGE_UNSUPPORTED, "%s backend was not enabled at build time", name);
   return create(device, workers, NULL, NULL, out);
 }
 
@@ -428,6 +442,8 @@ datamunge_status datamunge_compute_matmul(datamunge_compute_Context* c, datamung
 datamunge_status datamunge_compute_program(datamunge_compute_Context* c, const datamunge_compute_KernelSource* source,
                                            datamunge_compute_Program** out) {
   if (!c->ops) return datamunge_error(DATAMUNGE_LOGIC_ERROR, "CPU context has no native GPU program compiler");
+  if (!source || !source->entry)
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "invalid native program layout");
   uint64_t lanes = 1;
   for (int i = 0; i < 3; ++i) {
     const uint32_t n = source->local_size[i];

@@ -18,20 +18,35 @@
 /// @file tokenization.hpp
 /// @brief UTF-8, byte-pair and WordPiece tokenization with masked batching.
 
-#include <algorithm>
 #include <cstdint>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/nn/ops.hpp>
+#include <datamunge/nn/tokenization.h>
 #include <iomanip>
 #include <limits>
+#include <locale>
 #include <map>
-#include <set>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 /// @brief UTF-8 token boundaries, learned merges and masked integer batches.
 namespace datamunge::nn::data::text {
+
+/// @brief Callback helpers for C++ tokenizer results.
+namespace detail {
+
+/// @brief Copy a token into the caller's C++ result vector.
+inline datamunge_status append_token(void* context, datamunge_text token) {
+  return base::guard([&] {
+    static_cast<std::vector<std::string>*>(context)->emplace_back(token.data, token.size);
+  });
+}
+
+} // namespace detail
 
 /// @brief Split valid UTF-8 into Unicode scalar strings.
 /// @param text UTF-8 bytes, without normalisation.
@@ -46,40 +61,7 @@ namespace datamunge::nn::data::text {
 /// @see Whitespace()
 inline std::vector<std::string> Characters(const std::string& text) {
   std::vector<std::string> tokens;
-  for (size_t i = 0; i < text.size();) {
-    const auto lead  = static_cast<uint8_t>(text[i]);
-    size_t     count = 0;
-    uint32_t   value = 0, minimum = 0;
-    if (lead < 0x80) {
-      count = 1;
-      value = lead;
-    } else if (lead >= 0xc2 && lead <= 0xdf) {
-      count   = 2;
-      value   = lead & 31;
-      minimum = 0x80;
-    } else if (lead >= 0xe0 && lead <= 0xef) {
-      count   = 3;
-      value   = lead & 15;
-      minimum = 0x800;
-    } else if (lead >= 0xf0 && lead <= 0xf4) {
-      count   = 4;
-      value   = lead & 7;
-      minimum = 0x10000;
-    } else
-      throw std::invalid_argument("invalid UTF-8 leading byte");
-    if (text.size() - i < count)
-      throw std::invalid_argument("truncated UTF-8");
-    for (size_t j = 1; j < count; ++j) {
-      const auto byte = static_cast<uint8_t>(text[i + j]);
-      if ((byte & 0xc0) != 0x80)
-        throw std::invalid_argument("invalid UTF-8 continuation");
-      value = (value << 6) | (byte & 63);
-    }
-    if (value < minimum || value > 0x10ffff || (value >= 0xd800 && value <= 0xdfff))
-      throw std::invalid_argument("invalid Unicode scalar");
-    tokens.push_back(text.substr(i, count));
-    i += count;
-  }
+  base::check(datamunge_nn_tokenize_text(base::text(text), false, detail::append_token, &tokens));
   return tokens;
 }
 
@@ -95,16 +77,8 @@ inline std::vector<std::string> Characters(const std::string& text) {
 /// @endcode
 /// @see Characters()
 inline std::vector<std::string> Whitespace(const std::string& text) {
-  Characters(text); // validate UTF-8 even though splitting operates on ASCII bytes
   std::vector<std::string> words;
-  size_t                   start = 0;
-  while ((start = text.find_first_not_of(" \t\r\n\f\v", start)) != std::string::npos) {
-    const size_t end = text.find_first_of(" \t\r\n\f\v", start);
-    words.push_back(text.substr(start, end == std::string::npos ? end : end - start));
-    if (end == std::string::npos)
-      break;
-    start = end;
-  }
+  base::check(datamunge_nn_tokenize_text(base::text(text), true, detail::append_token, &words));
   return words;
 }
 
@@ -145,40 +119,13 @@ class Bpe {
       const std::map<std::string, uint64_t>& frequencies,
       size_t                                 max_merges,
       uint64_t                               min_count = 2) {
-    if (frequencies.empty() || !min_count)
-      throw std::invalid_argument("BPE needs a corpus and positive minimum count");
-    Bpe                                                        model;
-    std::vector<std::pair<std::vector<std::string>, uint64_t>> words;
-    for (const auto& entry : frequencies) {
-      if (!entry.second || Whitespace(entry.first) != std::vector<std::string>{entry.first})
-        throw std::invalid_argument("BPE corpus keys must be nonempty words");
-      auto symbols = Characters(entry.first);
-      model.alphabet_.insert(symbols.begin(), symbols.end());
-      symbols.push_back("</w>");
-      words.emplace_back(std::move(symbols), entry.second);
-    }
-    for (size_t iteration = 0; iteration < max_merges; ++iteration) {
-      std::map<Pair, uint64_t> counts;
-      for (const auto& word : words)
-        for (size_t i = 1; i < word.first.size(); ++i) {
-          auto& count = counts[{word.first[i - 1], word.first[i]}];
-          if (word.second > std::numeric_limits<uint64_t>::max() - count)
-            throw std::invalid_argument("BPE pair frequency overflow");
-          count += word.second;
-        }
-      if (counts.empty())
-        break;
-      auto best = counts.begin();
-      for (auto it = counts.begin(); it != counts.end(); ++it)
-        if (it->second > best->second)
-          best = it;
-      if (best->second < min_count)
-        break;
-      model.merges_.push_back(best->first);
-      for (auto& word : words)
-        word.first = Merge(word.first, best->first);
-    }
-    return model;
+    std::vector<datamunge_nn_WeightedWord> corpus;
+    corpus.reserve(frequencies.size());
+    for (const auto& [word, count] : frequencies)
+      corpus.push_back({base::text(word), count});
+    datamunge_nn_Bpe* raw = nullptr;
+    base::check(datamunge_nn_Bpe_train(corpus.data(), corpus.size(), max_merges, min_count, &raw));
+    return FromOwned(raw);
   }
   /// @brief Encode one word using learned merge order.
   /// @param word UTF-8 input; caller supplies one word.
@@ -193,21 +140,14 @@ class Bpe {
   /// @endcode
   /// @see Train()
   std::vector<std::string> EncodeWord(const std::string& word) const {
-    auto symbols = Characters(word);
-    if (symbols.empty())
-      return {};
-    for (auto& symbol : symbols)
-      if (!alphabet_.count(symbol))
-        symbol = "[UNK]";
-    symbols.push_back("</w>");
-    for (const auto& pair : merges_)
-      symbols = Merge(symbols, pair);
-    return symbols;
+    std::vector<std::string> tokens;
+    base::check(datamunge_nn_Bpe_encode_word(model(), base::text(word), detail::append_token, &tokens));
+    return tokens;
   }
   /// @brief Serialize the alphabet and ranked merges to a quoted text format.
   ///
   /// The legacy magic is retained for compatibility with existing example artifacts.
-  /// @return Owned TFLOW_BPE_V1 text; vocabulary order is deterministic.
+  /// @return Owned TFLOW_BPE_V1 text with deterministic vocabulary order. Counts use the global C++ locale.
   ///
   /// @par Example
   /// @code
@@ -217,16 +157,16 @@ class Bpe {
   /// @endcode
   /// @see Load()
   std::string Save() const {
-    std::ostringstream out;
-    out << "TFLOW_BPE_V1 " << alphabet_.size() << ' ' << merges_.size() << '\n';
-    for (const auto& symbol : alphabet_)
-      out << std::quoted(symbol) << '\n';
-    for (const auto& pair : merges_)
-      out << std::quoted(pair.first) << ' ' << std::quoted(pair.second) << '\n';
-    return out.str();
+    char* raw = nullptr;
+    size_t size = 0;
+    base::check(datamunge_nn_Bpe_save(model(), &raw, &size));
+    const base::CBuffer<char> owned(raw);
+    const std::locale locale;
+    if (locale == std::locale::classic()) return {owned.get(), size};
+    return LocalizeCounts(std::string_view(owned.get(), size), locale);
   }
   /// @brief Restore an encoder after checking alphabet and merge dependencies.
-  /// @param serialized Complete TFLOW_BPE_V1 text, including quoted strings.
+  /// @param serialized Complete TFLOW_BPE_V1 text, including quoted strings. Counts use the global C++ locale.
   /// @return Owned equivalent encoder.
   /// @throws std::invalid_argument On malformed magic, counts, UTF-8, alphabet, dependencies or
   /// trailing data.
@@ -239,56 +179,104 @@ class Bpe {
   /// @endcode
   /// @see Save()
   static Bpe Load(const std::string& serialized) {
-    std::istringstream in(serialized);
-    std::string        magic;
-    size_t             chars = 0, merges = 0;
-    if (!(in >> magic >> chars >> merges) || magic != "TFLOW_BPE_V1" || !chars || chars > 1000000 ||
-        merges > 1000000)
-      throw std::invalid_argument("invalid BPE model header");
-    Bpe model;
-    for (size_t i = 0; i < chars; ++i) {
-      std::string symbol;
-      if (!(in >> std::quoted(symbol)) || Characters(symbol).size() != 1 ||
-          !model.alphabet_.insert(symbol).second)
-        throw std::invalid_argument("invalid BPE alphabet");
-    }
-    auto known = model.alphabet_;
-    known.insert("</w>");
-    for (size_t i = 0; i < merges; ++i) {
-      Pair pair;
-      if (!(in >> std::quoted(pair.first) >> std::quoted(pair.second)) ||
-          !known.count(pair.first) || !known.count(pair.second))
-        throw std::invalid_argument("invalid BPE merge dependency");
-      known.insert(pair.first + pair.second);
-      model.merges_.push_back(std::move(pair));
-    }
-    in >> std::ws;
-    if (!in.eof())
-      throw std::invalid_argument("trailing BPE model data");
-    return model;
+    datamunge_nn_Bpe* raw = nullptr;
+    const std::locale locale;
+    const bool classic = locale == std::locale::classic();
+    const std::string canonical = classic ? std::string{} : CanonicalText(serialized, locale);
+    const auto& input = classic ? serialized : canonical;
+    base::check(datamunge_nn_Bpe_load(base::text(input), &raw));
+    return FromOwned(raw);
   }
   /// @brief Inspect ranked merges without mutation.
   /// @return Borrowed list valid for the encoder lifetime.
-  const std::vector<Pair>& merges() const { return merges_; }
+  ///
+  /// @par Example
+  /// @code
+  /// namespace t = dm::nn::data::text;
+  /// const auto b = t::Bpe::Train({{"aaa",3}}, 1);
+  /// const auto& rules = b.merges();
+  /// @endcode
+  /// @see Train()
+  const std::vector<Pair>& merges() const { return state_.merges; }
 
  private:
-  /// @brief Replace non-overlapping occurrences of one adjacent pair.
-  /// @param symbols Input token sequence.
-  /// @param pair Adjacent strings to concatenate.
-  /// @return New sequence after a left-to-right pass.
-  static std::vector<std::string> Merge(const std::vector<std::string>& symbols, const Pair& pair) {
-    std::vector<std::string> result;
-    for (size_t i = 0; i < symbols.size(); ++i) {
-      if (i + 1 < symbols.size() && symbols[i] == pair.first && symbols[i + 1] == pair.second) {
-        result.push_back(pair.first + pair.second);
-        ++i;
-      } else
-        result.push_back(symbols[i]);
+  /// @brief Keep the C model and the borrowed C++ merge list in sync across assignment.
+  struct State {
+    std::shared_ptr<const datamunge_nn_Bpe> native; ///< Immutable encoder shared by copies.
+    std::vector<Pair> merges;                      ///< Ranked strings returned by merges().
+
+    State() = default;                          ///< Empty storage before ownership is taken.
+    State(const State&) = default;              ///< Share the encoder and copy its strings.
+    State(State&&) noexcept = default;          ///< Move the encoder and its strings.
+    State& operator=(State&&) noexcept = default; ///< Replace both members together.
+
+    /// @brief Copy the vector before replacing either existing member.
+    State& operator=(const State& other) {
+      State copy(other);
+      *this = std::move(copy);
+      return *this;
     }
-    return result;
+  };
+
+  /// @brief Apply the legacy C++ number formatting to the canonical header.
+  static std::string LocalizeCounts(std::string_view serialized, const std::locale& locale) {
+    const size_t header_end = serialized.find('\n');
+    std::istringstream header{std::string(serialized.substr(0, header_end))};
+    header.imbue(std::locale::classic());
+    std::string magic;
+    size_t chars = 0, merges = 0;
+    header >> magic >> chars >> merges;
+    std::ostringstream output;
+    output.imbue(locale);
+    output << magic << ' ' << chars << ' ' << merges << serialized.substr(header_end);
+    return output.str();
   }
-  std::set<std::string> alphabet_; ///< Valid Unicode scalar strings learned from corpus words.
-  std::vector<Pair>     merges_;   ///< Ranked adjacent-pair rules in application order.
+
+  /// @brief Translate locale-sensitive stream tokens for the C model loader.
+  /// Missing or extra tokens are carried through so C validates alphabet and rules in order.
+  static std::string CanonicalText(const std::string& serialized, const std::locale& locale) {
+    std::istringstream input(serialized);
+    input.imbue(locale);
+    std::string magic;
+    size_t chars = 0, merges = 0;
+    if (!(input >> magic >> chars >> merges) || magic != "TFLOW_BPE_V1") return {};
+    std::ostringstream canonical;
+    canonical.imbue(std::locale::classic());
+    canonical << magic << ' ' << chars << ' ' << merges << '\n';
+    std::string token;
+    for (size_t i = 0; i < chars; ++i) {
+      if (!(input >> std::quoted(token))) return canonical.str();
+      canonical << std::quoted(token) << '\n';
+    }
+    for (size_t i = 0; i < merges; ++i) {
+      for (int operand = 0; operand < 2; ++operand) {
+        if (!(input >> std::quoted(token))) return canonical.str();
+        canonical << std::quoted(token) << '\n';
+      }
+    }
+    input >> std::ws;
+    if (!input.eof()) canonical << '!';
+    return canonical.str();
+  }
+
+  /// @brief Borrow the native model, or null for the default encoder.
+  const datamunge_nn_Bpe* model() const { return state_.native.get(); }
+
+  /// @brief Take ownership of a C model and cache its borrowed merge views as C++ strings.
+  static Bpe FromOwned(datamunge_nn_Bpe* raw) {
+    Bpe encoder;
+    encoder.state_.native.reset(raw, datamunge_nn_Bpe_free);
+    size_t count = 0;
+    const auto* pairs = datamunge_nn_Bpe_merges(raw, &count);
+    encoder.state_.merges.reserve(count);
+    for (size_t i = 0; i < count; ++i)
+      encoder.state_.merges.emplace_back(
+          std::string(pairs[i].left.data, pairs[i].left.size),
+          std::string(pairs[i].right.data, pairs[i].right.size));
+    return encoder;
+  }
+
+  State state_; ///< Encoder ownership and stable merge list.
 };
 
 /// @brief Fixed-vocabulary greedy longest-match WordPiece encoder.
@@ -320,16 +308,14 @@ class WordPiece {
   /// const t::WordPiece w({"[PAD]","[UNK]","a","##b"});
   /// @endcode
   /// @see Encode()
-  explicit WordPiece(std::vector<std::string> vocabulary, size_t max_chars = 100)
-      : vocabulary_(std::move(vocabulary)), max_chars_(max_chars) {
-    if (vocabulary_.size() < 2 || vocabulary_[0] != "[PAD]" || vocabulary_[1] != "[UNK]" ||
-        !max_chars)
-      throw std::invalid_argument("WordPiece needs PAD=0, UNK=1 and positive max length");
-    for (size_t i = 0; i < vocabulary_.size(); ++i) {
-      Characters(vocabulary_[i]);
-      if (vocabulary_[i].empty() || !ids_.emplace(vocabulary_[i], i).second)
-        throw std::invalid_argument("empty/duplicate WordPiece token");
-    }
+  explicit WordPiece(std::vector<std::string> vocabulary, size_t max_chars = 100) {
+    std::vector<datamunge_text> pieces;
+    pieces.reserve(vocabulary.size());
+    for (const auto& piece : vocabulary) pieces.push_back(base::text(piece));
+    datamunge_nn_WordPiece* raw = nullptr;
+    base::check(datamunge_nn_WordPiece_create(pieces.data(), pieces.size(), max_chars, &raw));
+    state_.native.reset(raw, datamunge_nn_WordPiece_free);
+    state_.vocabulary = std::move(vocabulary);
   }
   /// @brief Greedily split a single word into vocabulary pieces.
   /// @param word UTF-8 input; no normalisation or lowercasing.
@@ -344,27 +330,9 @@ class WordPiece {
   /// @endcode
   /// @see Encode()
   std::vector<std::string> EncodeWord(const std::string& word) const {
-    const auto chars = Characters(word);
-    if (chars.size() > max_chars_)
-      return {"[UNK]"};
     std::vector<std::string> tokens;
-    for (size_t start = 0; start < chars.size();) {
-      std::string found;
-      size_t      end = chars.size();
-      for (; end > start; --end) {
-        std::string candidate = start ? "##" : "";
-        for (size_t i = start; i < end; ++i)
-          candidate += chars[i];
-        if (ids_.count(candidate)) {
-          found = std::move(candidate);
-          break;
-        }
-      }
-      if (found.empty())
-        return {"[UNK]"};
-      tokens.push_back(std::move(found));
-      start = end;
-    }
+    PieceCollector collector{vocabulary(), tokens};
+    base::check(datamunge_nn_WordPiece_encode(model(), base::text(word), false, append_piece, &collector));
     return tokens;
   }
   /// @brief Split ASCII-whitespace words and concatenate their WordPiece IDs.
@@ -381,19 +349,63 @@ class WordPiece {
   /// @see PadTokens()
   std::vector<int32_t> Encode(const std::string& sentence) const {
     std::vector<int32_t> ids;
-    for (const auto& word : Whitespace(sentence))
-      for (const auto& token : EncodeWord(word))
-        ids.push_back(ids_.at(token));
+    base::check(datamunge_nn_WordPiece_encode(model(), base::text(sentence), true, append_id, &ids));
     return ids;
   }
   /// @brief Inspect the stable caller-supplied token order.
   /// @return Borrowed pieces; index equals token ID, valid for the object lifetime.
-  const std::vector<std::string>& vocabulary() const { return vocabulary_; }
+  ///
+  /// @par Example
+  /// @code
+  /// namespace t = dm::nn::data::text;
+  /// const t::WordPiece w({"[PAD]","[UNK]","a"});
+  /// const auto& pieces = w.vocabulary();
+  /// @endcode
+  /// @see Encode()
+  const std::vector<std::string>& vocabulary() const { return state_.vocabulary; }
 
  private:
-  std::vector<std::string>       vocabulary_; ///< Caller-ordered pieces; array index is token ID.
-  std::map<std::string, int32_t> ids_;        ///< Unique exact piece-to-ID lookup.
-  size_t max_chars_; ///< Maximum scalar count accepted before whole-word UNK.
+  /// @brief Vocabulary and result for the single-word visitor.
+  struct PieceCollector {
+    const std::vector<std::string>& vocabulary; ///< Stable pieces by native ID.
+    std::vector<std::string>& tokens;           ///< Owned output pieces.
+  };
+
+  /// @brief Copy a vocabulary piece selected by the C encoder.
+  static datamunge_status append_piece(void* context, int32_t id) {
+    return base::guard([&] {
+      auto& collector = *static_cast<PieceCollector*>(context);
+      collector.tokens.push_back(collector.vocabulary[size_t(id)]);
+    });
+  }
+
+  /// @brief Append an ID selected by the C encoder.
+  static datamunge_status append_id(void* context, int32_t id) {
+    return base::guard([&] { static_cast<std::vector<int32_t>*>(context)->push_back(id); });
+  }
+
+  /// @brief Keep the C model and the borrowed C++ vocabulary in sync across assignment.
+  struct State {
+    std::shared_ptr<const datamunge_nn_WordPiece> native; ///< Immutable encoder shared by copies.
+    std::vector<std::string> vocabulary;                  ///< Caller-ordered C++ pieces.
+
+    State() = default;                          ///< Empty storage before ownership is taken.
+    State(const State&) = default;              ///< Share the encoder and copy its strings.
+    State(State&&) noexcept = default;          ///< Move the encoder and its strings.
+    State& operator=(State&&) noexcept = default; ///< Replace both members together.
+
+    /// @brief Copy the vector before replacing either existing member.
+    State& operator=(const State& other) {
+      State copy(other);
+      *this = std::move(copy);
+      return *this;
+    }
+  };
+
+  /// @brief Borrow the encoder for an encode call.
+  const datamunge_nn_WordPiece* model() const { return state_.native.get(); }
+
+  State state_; ///< Encoder ownership and stable vocabulary.
 };
 
 /// Right-truncated, right-padded token IDs: ids int32 [N, max_length]
@@ -420,6 +432,7 @@ struct TokenBatch {
 /// @param max_length Positive retained length and output width.
 /// @return Owned Int32 IDs and Float32 mask; padding ID is zero.
 /// @throws std::invalid_argument On empty batch, zero width or a negative retained ID.
+/// @throws std::length_error If the output dimensions exceed tensor or addressable limits.
 ///
 /// @par Example
 /// @code
@@ -430,20 +443,18 @@ struct TokenBatch {
 inline TokenBatch PadTokens(const std::vector<std::vector<int32_t>>& sequences, size_t max_length) {
   if (sequences.empty() || !max_length)
     throw std::invalid_argument("token batching needs sequences and positive max length");
-  std::vector<int32_t> ids(sequences.size() * max_length, 0);
-  std::vector<float>   mask(sequences.size() * max_length, 0.f);
-  for (size_t i = 0; i < sequences.size(); ++i)
-    for (size_t j = 0; j < std::min(max_length, sequences[i].size()); ++j) {
-      if (sequences[i][j] < 0)
-        throw std::invalid_argument("negative token ID");
-      ids[i * max_length + j]  = sequences[i][j];
-      mask[i * max_length + j] = 1;
-    }
-  const datamunge::nn::Shape flat{int64_t(ids.size())},
-      shape{int64_t(sequences.size()), int64_t(max_length)};
-  return {
-      datamunge::nn::from_vector(ids, flat).reshape(shape),
-      datamunge::nn::from_vector(mask, flat).reshape(shape)};
+  if (sequences.size() > uintmax_t(std::numeric_limits<int64_t>::max()) / max_length ||
+      sequences.size() > std::numeric_limits<size_t>::max() / sizeof(int32_t) / max_length ||
+      sequences.size() > std::numeric_limits<size_t>::max() / sizeof(float) / max_length)
+    throw std::length_error("tokenizer storage is too large");
+  const Shape shape{int64_t(sequences.size()), int64_t(max_length)};
+  TokenBatch batch{empty(shape, DType::Int32), empty(shape, DType::Float32)};
+  std::vector<datamunge_nn_TokenSequence> rows;
+  rows.reserve(sequences.size());
+  for (const auto& sequence : sequences) rows.push_back({sequence.data(), sequence.size()});
+  base::check(datamunge_nn_pad_tokens(
+      rows.data(), rows.size(), max_length, batch.ids.data_ptr<int32_t>(), batch.mask.data_ptr<float>()));
+  return batch;
 }
 
 } // namespace datamunge::nn::data::text

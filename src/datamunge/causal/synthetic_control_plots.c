@@ -73,8 +73,9 @@ static datamunge_status sc_paths_gap(datamunge_plot_PlotBuilder* paths, datamung
   DATAMUNGE_TRY(datamunge_plot_line(gap, t, T, f->gap, T, datamunge_text_of(""), red, 2.2));
   for (s = tp; s < T; ++s) post_mean += f->gap[s] / (double)(T - tp);
   DATAMUNGE_TRY(sc_text(gap, DATAMUNGE_PLOT_TITLE, "Gap: treated − synthetic"));
+  /* The missing post-treatment mean was a positive quiet NaN in the C++ source. */
   DATAMUNGE_TRY(sc_textf(gap, DATAMUNGE_PLOT_SUBTITLE, "RMSPE pre %.3g, post %.3g; mean post gap %.3g", f->pre_rmspe,
-                         f->post_rmspe, tp < T ? post_mean : NAN));
+                         f->post_rmspe, tp < T ? post_mean : copysign(NAN, 1.0)));
   DATAMUNGE_TRY(sc_text(gap, DATAMUNGE_PLOT_X_LABEL, "Period"));
   return sc_text(gap, DATAMUNGE_PLOT_Y_LABEL, "Gap");
 }

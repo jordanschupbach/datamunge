@@ -241,8 +241,14 @@ static datamunge_status rank_scores(const owned_chains* split, const double* fol
   for (size_t i = 0; i < total; ++i) {
     const long double draw = split->data[i];
     /* Half the distance preserves its order and avoids overflow on platforms where long
-       double has the same exponent range as double. */
-    values[i] = fold_center ? fabsl(draw / 2 - *fold_center / 2.0L) : draw;
+       double has the same exponent range as double. Keep both operands materialized for TinyCC. */
+    if (fold_center) {
+      const long double half_draw = draw / 2.0L;
+      const long double half_center = (long double)*fold_center / 2.0L;
+      values[i] = fabsl(half_draw - half_center);
+    } else {
+      values[i] = draw;
+    }
     order[i] = i;
   }
   /* (value, position) keys are distinct, so a stable sort by value gives the unique order. */

@@ -1,5 +1,9 @@
 // Ported from mep; MIT license: third_party_licenses/mep-cad-LICENSE.
+/// @file blend_file.hpp
+/// @brief C++ adapters for the native CAD Blender file reader.
 #pragma once
+
+#include "blend_file.h"
 
 // Low-level reader for Blender's .blend file format: file header, file
 // blocks ("BHead"s), and the SDNA catalogue every .blend carries
@@ -20,165 +24,247 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <map>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
 
+/// @brief Blender container and typed SDNA compatibility adapters.
 namespace datamunge::cad::detail::blend {
 
+/// @brief Compatibility copy of one field in an SDNA layout.
 struct Field {
-    std::string type;  // SDNA type name: "float", "Object", "ListBase", ...
-    std::string name;  // bare identifier: "loc", "mat", "parentinv"
-    std::string decl;  // SDNA declaration: "*mat", "loc[3]", "parentinv[4][4]", "(*func)()"
-    size_t offset = 0;
-    size_t size = 0;       // total bytes
-    size_t elem_size = 0;  // bytes per element (the pointer size for pointers)
-    size_t count = 1;      // product of the array dimensions
-    int pointer_depth = 0;
-    bool is_float = false;   // float or double, not a pointer
-    int struct_index = -1;   // for an embedded (non-pointer) struct field
+    std::string type;       ///< SDNA type name.
+    std::string name;       ///< Bare field identifier.
+    std::string decl;       ///< Full SDNA declarator including array sizes and pointer markers.
+    size_t offset = 0;      ///< Byte offset in the structure.
+    size_t size = 0;        ///< Total field size in bytes.
+    size_t elem_size = 0;   ///< Size of one element in bytes.
+    size_t count = 1;       ///< Product of the field's array dimensions.
+    int pointer_depth = 0;  ///< Number of pointer indirections.
+    bool is_float = false;  ///< Whether the field is a floating-point scalar or array.
+    int struct_index = -1;  ///< Index of the embedded type, or -1 for other fields.
 };
 
+/// @brief Compatibility metadata for one SDNA structure.
 struct Struct {
-    std::string name;
-    size_t size = 0;
-    std::vector<Field> fields;
-    std::unordered_map<std::string, size_t> index;  // bare name -> fields[]
-    bool is_id = false;  // starts with `ID id` (Object, Mesh, Material, ...)
+    std::string name;                              ///< SDNA structure name.
+    size_t size = 0;                               ///< Size reported by SDNA.
+    std::vector<Field> fields;                     ///< Fields in declaration order.
+    std::unordered_map<std::string, size_t> index;  ///< First field position for each name.
+    bool is_id = false;                            ///< Whether the first field is an embedded ID.
+    size_t native_index = SIZE_MAX;                 ///< Corresponding layout in the native file.
 
+    /// @brief Finds the first field with the requested name.
+    /// @param field Exact bare field name.
+    /// @return Borrowed field or null.
     const Field *Find(std::string_view field) const;
 };
 
+/// @brief Compatibility copy of a file block.
 struct Block {
-    char code[5] = {0, 0, 0, 0, 0};  // "OB\0\0", "ME\0\0", "DATA", "DNA1", ...
-    uint32_t sdna = 0;               // struct index of the block's contents
-    uint64_t old = 0;                // address the data had when it was written
-    size_t offset = 0;               // byte offset of the data in File::bytes()
-    size_t len = 0;                  // bytes of data
-    size_t nr = 0;                   // number of struct instances
-    // Index (into File::blocks()) of the ID block this block belongs to:
-    // DATA blocks belong to the nearest preceding non-DATA block, which
-    // is the ID (Object, Mesh, ...) whose data they hold. Other blocks
-    // are their own group.
-    size_t group = 0;
+    char code[5] = {0, 0, 0, 0, 0};  ///< Four-byte code followed by NUL.
+    uint32_t sdna = 0;                ///< Declared SDNA type index.
+    uint64_t old = 0;                 ///< Saved in-file address.
+    size_t offset = 0;                ///< Data offset in the uncompressed file.
+    size_t len = 0;                   ///< Data size in bytes.
+    size_t nr = 0;                    ///< Number of structure instances.
+    size_t group = 0;                 ///< Owning non-DATA block index.
 
-    bool Is(const char *c) const;  // compares the code, e.g. Is("OB")
+    /// @brief Compares the four-byte on-disk code with a padded C string.
+    /// @param c Code such as "OB" or "DATA".
+    /// @return True if the codes match.
+    bool Is(const char *c) const;
 };
 
+class View;
+
+/// @brief An owned Blender file and its compatibility metadata.
 class File {
 public:
-    // Reads `path`, decompressing gzip/zstd containers, then parses it.
+    /// @brief Loads uncompressed, gzip, or Zstandard Blender data from a path.
+    /// @param path Path to the file.
+    /// @param error Optional destination for the failure message.
+    /// @return True on success. Failure leaves the previous file intact.
     bool Load(const std::string &path, std::string *error);
-    // Same, for bytes already in memory (compressed or not).
+    /// @brief Parses bytes and publishes the new file after validation.
+    /// @param bytes Blender file bytes.
+    /// @param error Optional destination for the failure message.
+    /// @return True on success. Failure leaves the previous file intact.
     bool Parse(std::string bytes, std::string *error);
 
-    int version() const { return version_; }            // 248, 279, 405, 500, ...
-    int format_version() const { return format_; }      // 0 classic header, 1 for "BLENDER17-01"
+    /// @brief Returns the Blender version recorded in the header.
+    int version() const { return version_; }
+    /// @brief Returns zero for classic file headers or one for extended headers.
+    int format_version() const { return format_; }
+    /// @brief Returns the on-disk pointer width in bytes.
     size_t pointer_size() const { return ptr_size_; }
+    /// @brief Returns whether file numbers are stored in big-endian order.
     bool big_endian() const { return big_endian_; }
-    const std::string &compression() const { return compression_; }  // "", "gzip" or "zstd"
+    /// @brief Returns the container name, empty for plain bytes.
+    const std::string &compression() const { return compression_; }
 
+    /// @brief Borrows blocks in file order.
     const std::vector<Block> &blocks() const { return blocks_; }
+    /// @brief Borrows the SDNA catalogue in its original declaration order.
     const std::vector<Struct> &structs() const { return structs_; }
+    /// @brief Finds the first structure with a matching name.
+    /// @param name Exact SDNA type name.
+    /// @return Borrowed layout or null.
     const Struct *FindStruct(std::string_view name) const;
+    /// @brief Finds the layout declared by a block.
+    /// @param b Block whose SDNA index supplies the type.
+    /// @return Borrowed layout or null.
     const Struct *StructOf(const Block &b) const;
 
-    // Block whose data contains old address `ptr` (normally starts at it),
-    // or nullptr. `*inner` (when given) receives ptr - block.old.
-    //
-    // Old addresses are only unique per ID: Blender resolves a pointer to
-    // DATA among the DATA blocks of the ID being read, and a pointer to
-    // another ID among the ID blocks (Blender 5.x writes deterministic
-    // per-ID addresses that really do repeat between IDs). So lookups
-    // take the group (Block::group) the pointer was read from, and try,
-    // in order: that group's blocks, the non-DATA (ID) blocks, then any
-    // block at all (older writers used real, globally unique addresses).
-    // `want_id` (the pointer is known to point at an ID) tries the ID
-    // blocks first.
+    /// @brief Looks up an address by group, then among IDs, then among all blocks.
+    /// @param ptr Saved address.
+    /// @param group Owner group for the pointer.
+    /// @param inner Optional destination for the offset within the block.
+    /// @param want_id If true, check ID addresses before the group.
+    /// @return Borrowed block or null.
     const Block *BlockFor(uint64_t ptr, size_t group, size_t *inner = nullptr, bool want_id = false) const;
 
-    const unsigned char *data() const { return reinterpret_cast<const unsigned char *>(bytes_.data()); }
-    size_t size() const { return bytes_.size(); }
+    /// @brief Borrows the decompressed file data.
+    const unsigned char *data() const;
+    /// @brief Returns the number of decompressed file bytes.
+    size_t size() const;
 
-    // Primitive reads at absolute byte offsets, honoring file endianness.
-    // Out-of-range reads return 0.
+    /// @brief Reads an endian-aware unsigned integer.
+    /// @param offset Absolute byte position.
+    /// @param bytes Width in bytes, between one and eight.
+    /// @return The value or zero outside the file.
     uint64_t ReadUnsigned(size_t offset, size_t bytes) const;
+    /// @brief Reads an endian-aware signed integer.
+    /// @param offset Absolute byte position.
+    /// @param bytes Width in bytes, between one and eight.
+    /// @return The sign-extended value or zero outside the file.
     int64_t ReadSigned(size_t offset, size_t bytes) const;
+    /// @brief Reads an IEEE binary32 value.
+    /// @param offset Absolute byte position.
+    /// @return The value or zero outside the file.
     float ReadFloat(size_t offset) const;
+    /// @brief Reads an IEEE binary64 value.
+    /// @param offset Absolute byte position.
+    /// @return The value or zero outside the file.
     double ReadDouble(size_t offset) const;
+    /// @brief Reads an on-disk pointer as a saved address.
+    /// @param offset Absolute byte position.
+    /// @return The address or zero outside the file.
     uint64_t ReadPointer(size_t offset) const { return ReadUnsigned(offset, ptr_size_); }
-    // A NUL-terminated string starting at `offset`, at most `max` bytes.
+    /// @brief Reads a string through its first NUL or the requested limit.
+    /// @param offset Absolute byte position.
+    /// @param max Maximum byte count to read.
+    /// @return Owned string, empty outside the file.
     std::string ReadString(size_t offset, size_t max) const;
 
 private:
-    bool ParseHeaderAndBlocks(std::string *error);
-    bool ParseSdna(const Block &b, std::string *error);
+    /// @brief Grants typed views access to this wrapper's native file.
+    friend class View;
+    friend View ViewAt(const File &, uint64_t, size_t, std::string_view);
+    friend View ViewOfBlock(const File &, size_t);
 
-    std::string bytes_;
-    int version_ = 0;
-    int format_ = 0;
-    size_t ptr_size_ = 8;
-    bool big_endian_ = false;
-    std::string compression_;
-    std::vector<Block> blocks_;
-    std::vector<Struct> structs_;
-    std::unordered_map<std::string, size_t> struct_index_;
-    // old address -> blocks_[], per lookup tier (see BlockFor).
-    std::map<std::pair<size_t, uint64_t>, size_t> by_group_address_;
-    std::map<uint64_t, size_t> by_id_address_;
-    std::map<uint64_t, size_t> by_address_;
+    /// @brief Adopts a parsed native file and publishes its compatibility metadata.
+    /// @param native Owned, successfully parsed file.
+    void Adopt(datamunge_cad_BlendFile *native);
+
+    std::shared_ptr<const datamunge_cad_BlendFile> native_; ///< Shared immutable parse.
+    int version_ = 0;              ///< Blender version.
+    int format_ = 0;               ///< Header format version.
+    size_t ptr_size_ = 8;          ///< Pointer width.
+    bool big_endian_ = false;      ///< Whether numeric fields are stored big-endian.
+    std::string compression_;     ///< Container name.
+    std::vector<Block> blocks_;    ///< Compatibility block directory.
+    std::vector<Struct> structs_;  ///< Compatibility SDNA layouts.
 };
 
-// A struct instance inside the file: reads fields by name. A
-// default-constructed (or failed-lookup) View is invalid and every read
-// on it returns the given default, so chains like
-// `ob.Deref("data").Int("totvert")` need no null checks in between.
+/// @brief A borrowed typed location that supports named field reads.
 class View {
 public:
+    /// @brief Constructs an empty view.
     View() = default;
+    /// @brief Borrows a typed location in a parsed file.
+    /// @param f Owning file.
+    /// @param s Borrowed SDNA layout from that file.
+    /// @param offset Absolute byte position.
+    /// @param group Current owning block group.
     View(const File *f, const Struct *s, size_t offset, size_t group)
         : file_(f), struct_(s), offset_(offset), group_(group) {}
 
+    /// @brief Returns whether the view has an owning file and layout.
     bool valid() const { return file_ != nullptr && struct_ != nullptr; }
+    /// @brief Borrows the SDNA layout.
     const Struct *type() const { return struct_; }
+    /// @brief Borrows the file.
     const File *file() const { return file_; }
+    /// @brief Returns the absolute byte position.
     size_t offset() const { return offset_; }
-    size_t group() const { return group_; }  // Block::group its pointers resolve against
+    /// @brief Returns the group used for saved addresses in this view.
+    size_t group() const { return group_; }
+    /// @brief Tests whether the view declares an exact field.
+    /// @param field Bare field name.
+    /// @return True for an existing field.
     bool Has(std::string_view field) const;
 
-    // Element `index` of a numeric field (0 for scalars); integer fields
-    // read through Float convert, and vice versa.
+    /// @brief Reads a numeric field as an integer.
+    /// @param field Bare field name.
+    /// @param def Fallback when the field or element cannot be read.
+    /// @param index Array element index, zero by default.
+    /// @return The number or the fallback.
     int64_t Int(std::string_view field, int64_t def = 0, size_t index = 0) const;
+    /// @brief Reads a numeric field as a double.
+    /// @param field Bare field name.
+    /// @param def Fallback when the field or element cannot be read.
+    /// @param index Array element index, zero by default.
+    /// @return The number or the fallback.
     double Float(std::string_view field, double def = 0.0, size_t index = 0) const;
-    // Pointer value (old address) of a pointer field, element `index`.
+    /// @brief Reads a pointer element as a saved address.
+    /// @param field Bare field name.
+    /// @param index Array element index, zero by default.
+    /// @return Saved address or zero.
     uint64_t Ptr(std::string_view field, size_t index = 0) const;
-    // A char-array field as a string (up to its first NUL).
+    /// @brief Reads a character array as a NUL-terminated string.
+    /// @param field Bare field name.
+    /// @return Owned string or an empty result.
     std::string Str(std::string_view field) const;
-    // An embedded struct field (e.g. Object.id, Mesh.vdata).
+    /// @brief Views an embedded structure.
+    /// @param field Bare field name.
+    /// @return Borrowed typed location or an empty view.
     View Sub(std::string_view field) const;
-    // Follows a pointer field to the struct it points at; the struct
-    // type comes from the field declaration, falling back to the block's
-    // own SDNA type when the field is `void *`.
+    /// @brief Follows a pointer with SDNA type resolution.
+    /// @param field Bare field name.
+    /// @param index Array element index, zero by default.
+    /// @return Borrowed typed location or an empty view.
     View Deref(std::string_view field, size_t index = 0) const;
-    // The n-th struct of the same type laid out right after this one
-    // (array elements in one block).
+    /// @brief Visits an array element of this same layout.
+    /// @param n Number of elements past the current location.
+    /// @return Borrowed typed location or an empty view.
     View At(size_t n) const;
 
 private:
-    const File *file_ = nullptr;
-    const Struct *struct_ = nullptr;
-    size_t offset_ = 0;
-    size_t group_ = 0;
+    /// @brief Converts to a borrowed native field-read view.
+    /// @return Native view of the same offset and block group.
+    datamunge_cad_BlendView Native() const;
+
+    const File *file_ = nullptr;      ///< Borrowed C++ file wrapper.
+    const Struct *struct_ = nullptr;  ///< Borrowed compatibility type metadata.
+    size_t offset_ = 0;              ///< Absolute byte offset.
+    size_t group_ = 0;               ///< Group for saved-address lookup.
 };
 
-// View of the struct at old address `ptr` (resolved from `group`, see
-// File::BlockFor), typed as `type` (or the block's own SDNA struct when
-// `type` is empty). The view's group is the target block's group.
+/// @brief Resolves a saved address and returns a typed view.
+/// @param f Owning file.
+/// @param ptr Saved address.
+/// @param group Block group used for lookup.
+/// @param type Optional type name. Empty selects the block's SDNA type.
+/// @return Borrowed typed location or an empty view.
 View ViewAt(const File &f, uint64_t ptr, size_t group, std::string_view type = {});
 
-// View of the first struct in block `index` (typed by its SDNA index).
+/// @brief Views the first element in a block using its SDNA type.
+/// @param f Owning file.
+/// @param index Block index in file order.
+/// @return Borrowed typed location or an empty view.
 View ViewOfBlock(const File &f, size_t index);
 
-}  // namespace blend
+} // namespace datamunge::cad::detail::blend

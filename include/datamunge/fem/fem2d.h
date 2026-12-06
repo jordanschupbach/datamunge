@@ -15,14 +15,12 @@
 
 #include <datamunge/base/export.h>
 #include <datamunge/base/status.h>
+#include <datamunge/fem/source_function.h>
 #include <datamunge/geometry/delaunay.h>
 #include <datamunge/geometry/point2d.h>
 #include <stddef.h>
 
 DATAMUNGE_C_BEGIN
-
-/** @brief Spatial source f(x, y) (C++ ScalarField2D::evaluate); writes the value to @p out. */
-typedef datamunge_status (*datamunge_fem_ScalarField2DFn)(void* self, double x, double y, double* out);
 
 /** @brief Solves -k Laplacian(u) = f with u = dirichlet_values[i] at node dirichlet_nodes[i].
  *  @param nodes Mesh nodes (@p node_count of them).

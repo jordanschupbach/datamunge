@@ -55,6 +55,12 @@ int main(void) {
   /* Errors and empty input. */
   CHECK_STATUS(datamunge_algorithms_adaboost_train(x, 4, 1, y, 3, 5, &m), DATAMUNGE_INVALID_ARGUMENT);
   CHECK_STR(datamunge_last_error(), "adaboost: size mismatch");
+  const double nan_predictor[] = {0, NAN, 2, 3};
+  CHECK_STATUS(datamunge_algorithms_adaboost_train_stump(nan_predictor, 4, 1, y, w, &s, &err),
+               DATAMUNGE_INVALID_ARGUMENT);
+  CHECK_STR(datamunge_last_error(), "adaboost: predictors must not contain NaN");
+  CHECK_STATUS(datamunge_algorithms_adaboost_train(nan_predictor, 4, 1, y, 4, 5, &m), DATAMUNGE_INVALID_ARGUMENT);
+  CHECK(m.stumps == NULL && m.rounds == 0);
   CHECK_OK(datamunge_algorithms_adaboost_train(NULL, 0, 3, NULL, 0, 5, &m));
   CHECK(m.rounds == 0 && m.stumps == NULL);
   return check_finish();

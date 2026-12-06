@@ -129,14 +129,14 @@ TEST(GaussianProcessRegression, PredictorNamesReflectFormula) {
 
 TEST(GaussianProcessRegression, PlotFitRequiresExactlyOnePredictor) {
     GaussianProcessRegression model(datamunge::datasets::iris(), "Petal.Length ~ Sepal.Length + Petal.Width");
-    EXPECT_THROW(model.plot_fit(datamunge::datasets::iris()), std::invalid_argument);
+    EXPECT_THROW((void)model.plot_fit(datamunge::datasets::iris()), std::invalid_argument);
 }
 
 TEST(GaussianProcessRegression, PlotLengthScaleProfileThrowsWhenFixed) {
     GaussianProcessRegressionOptions options;
     options.length_scale = 0.5;
     GaussianProcessRegression model(datamunge::datasets::iris(), kFormula, options);
-    EXPECT_THROW(model.plot_length_scale_profile(), std::invalid_argument);
+    EXPECT_THROW((void)model.plot_length_scale_profile(), std::invalid_argument);
 }
 
 TEST(GaussianProcessRegression, RejectsZeroLengthScale) {

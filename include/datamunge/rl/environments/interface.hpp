@@ -9,9 +9,12 @@
 /// @file interface.hpp
 /// @brief Native interface simulation components for explicit caller-owned rollouts.
 
+#include <datamunge/rl/environments/interface.h>
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <datamunge/base/bridge.hpp>
 #include <initializer_list>
 #include <memory>
 #include <random>
@@ -23,6 +26,27 @@
 /// @brief Seeded simulation components with explicit actions and owning observations; callers own
 /// every policy and rollout.
 namespace datamunge::rl::environments {
+
+struct ActionSpace;
+
+/// @brief Adapters for the shared C action contract.
+namespace interface_detail {
+
+/// @brief Translate a native failure to the original C++ exception.
+inline void check(datamunge_status status) {
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+}
+
+/// @brief Preserve the standard library Float32 uniform stream for this caller.
+inline float draw_uniform(std::mt19937_64* user, float low, float high) {
+  return std::uniform_real_distribution<float>(low, high)(*user);
+}
+
+/// @brief Borrow a descriptor and its current bound buffers for a native call.
+inline datamunge_rl_ActionSpace native_view(const ActionSpace& space);
+
+} // namespace interface_detail
 
 /// @brief Owning flattened Float32 observation values; no tensor or model lifetime is borrowed.
 /// @par Example
@@ -182,8 +206,8 @@ struct ActionSpace {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   static ActionSpace Discrete(int n) {
-    if (n < 1)
-      throw std::invalid_argument("positive discrete action count required");
+    interface_detail::check(
+        datamunge_rl_env_check_discrete_impl(n, "positive discrete action count required"));
     ActionSpace s;
     s.kind = kDiscrete;
     s.n    = n;
@@ -212,11 +236,11 @@ struct ActionSpace {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   static ActionSpace Continuous(std::vector<float> low, std::vector<float> high) {
-    if (low.empty() || low.size() != high.size())
+    const auto low_view = base::cview(low), high_view = base::cview(high);
+    if (low.empty())
       throw std::invalid_argument("aligned continuous action bounds required");
-    for (size_t i = 0; i < low.size(); ++i)
-      if (!std::isfinite(low[i]) || !std::isfinite(high[i]) || low[i] >= high[i])
-        throw std::invalid_argument("finite increasing action bounds required");
+    interface_detail::check(datamunge_rl_env_check_bounds_impl(
+        low.size(), low_view, high_view, true, "aligned continuous action bounds required"));
     ActionSpace s;
     s.kind = kContinuous;
     s.dim  = static_cast<int>(low.size());
@@ -250,19 +274,16 @@ struct ActionSpace {
   /// @see Env, StepResult
   Action Sample(std::mt19937_64& rng) const {
     if (kind == kDiscrete) {
-      if (n < 1)
-        throw std::invalid_argument("positive action count required");
-      return Action(static_cast<int>(rng() % n));
+      interface_detail::check(
+          datamunge_rl_env_check_discrete_impl(n, "positive action count required"));
+      return Action(datamunge_rl_env_discrete_action_impl(n, rng()));
     }
-    if (dim < 1 || low.size() != size_t(dim) || high.size() != low.size())
-      throw std::invalid_argument("action space geometry");
-    for (int i = 0; i < dim; ++i)
-      if (!std::isfinite(low[i]) || !std::isfinite(high[i]) || low[i] >= high[i])
-        throw std::invalid_argument("finite increasing action bounds required");
-    std::vector<float> a(dim);
-    for (int i = 0; i < dim; ++i)
-      a[i] = std::uniform_real_distribution<float>(low[i], high[i])(rng);
-    return Action(a);
+    const auto space = interface_detail::native_view(*this);
+    interface_detail::check(datamunge_rl_env_check_sampling_impl(space));
+    std::vector<float> action(dim);
+    datamunge_rl_env_sample_continuous_impl<std::mt19937_64, interface_detail::draw_uniform>(
+        space, &rng, base::view(action));
+    return Action(std::move(action));
   }
   /// @brief Format the action-space geometry and continuous bounds as an owning string.
   /// @return Owning value or borrowed reference exactly as indicated by the return type;
@@ -288,14 +309,24 @@ struct ActionSpace {
   std::string ToString() const {
     if (kind == kDiscrete)
       return "Discrete(" + std::to_string(n) + ")";
-    if (dim < 0 || low.size() != size_t(dim) || high.size() != low.size())
-      throw std::invalid_argument("action space geometry");
+    interface_detail::check(datamunge_rl_env_check_bounds_impl(
+        static_cast<size_t>(dim),
+        base::cview(low),
+        base::cview(high),
+        false,
+        "action space geometry"));
     std::string s = "Box(" + std::to_string(dim) + ") [";
     for (int i = 0; i < dim; ++i)
       s += (i ? ", " : "") + std::to_string(low[i]) + ".." + std::to_string(high[i]);
     return s + "]";
   }
 };
+
+inline datamunge_rl_ActionSpace interface_detail::native_view(const ActionSpace& space) {
+  const auto tag = space.kind == ActionSpace::kDiscrete ? DATAMUNGE_RL_ACTION_DISCRETE
+                                                        : DATAMUNGE_RL_ACTION_CONTINUOUS;
+  return {tag, space.n, space.dim, base::cview(space.low), base::cview(space.high)};
+}
 
 // Validate shape and finite action values before any dynamics or RNG mutation.
 /// @brief Validate action kind, dimensionality and finite values before simulation mutation.
@@ -318,16 +349,8 @@ struct ActionSpace {
 /// http://incompleteideas.net/book/the-book-2nd.html .
 /// @see Env, StepResult
 inline void ValidateAction(const ActionSpace& space, const Action& action) {
-  if (space.kind == ActionSpace::kDiscrete) {
-    if (action.discrete < 0 || action.discrete >= space.n || !action.continuous.empty())
-      throw std::invalid_argument("discrete action outside space");
-  } else {
-    if (action.continuous.size() != size_t(space.dim))
-      throw std::invalid_argument("continuous action dimension");
-    for (float v : action.continuous)
-      if (!std::isfinite(v))
-        throw std::invalid_argument("finite continuous action required");
-  }
+  interface_detail::check(datamunge_rl_env_validate_action_impl(
+      interface_detail::native_view(space), {action.discrete, base::cview(action.continuous)}));
 }
 // Bound dynamic simulation allocation before conversion to container sizes.
 /// @brief Check a positive bounded simulation allocation count before unsigned conversion.
@@ -351,9 +374,9 @@ inline void ValidateAction(const ActionSpace& space, const Action& action) {
 /// http://incompleteideas.net/book/the-book-2nd.html .
 /// @see Env, StepResult
 inline size_t CheckedCount(int count, int maximum = 1000000) {
-  if (count < 1 || count > maximum)
-    throw std::invalid_argument("simulation dimension outside bounds");
-  return size_t(count);
+  size_t size = 0;
+  interface_detail::check(datamunge_rl_env_checked_count(count, maximum, &size));
+  return size;
 }
 
 /// @brief Own the StepResult simulation state or interface.
@@ -528,8 +551,25 @@ class Env {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   Obs reset(uint64_t seed) {
-    Seed(seed);
-    return Reset();
+    struct Context {
+      Env& env;
+      Obs  obs;
+    } context{*this, {}};
+    datamunge_rl_EnvOps ops{};
+    ops.seed = [](void* data, uint64_t value) {
+      static_cast<Context*>(data)->env.Seed(value);
+      return DATAMUNGE_OK;
+    };
+    ops.reset = [](void* data, datamunge_cvec_f32* out) {
+      auto& current = *static_cast<Context*>(data);
+      current.obs   = current.env.Reset();
+      *out          = base::cview(current.obs);
+      return DATAMUNGE_OK;
+    };
+    datamunge_cvec_f32 view{};
+    // This inline instantiation and its callbacks are compiled as C++.
+    interface_detail::check(datamunge_rl_env_reset_seeded_impl({&context, &ops}, seed, &view));
+    return std::move(context.obs);
   }
   /// @brief Advance the mutable simulation once, returning observation, reward and distinct
   /// terminal/time-limit flags.
@@ -690,8 +730,7 @@ class EnvBase : public Env {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   explicit EnvBase(int max_steps = 0) : max_steps_(max_steps) {
-    if (max_steps < 0)
-      throw std::invalid_argument("nonnegative time limit required");
+    interface_detail::check(datamunge_rl_env_check_limit(max_steps));
   }
   /// @brief Reseed this simulation local MT19937-64 generator without resetting its physical state.
   /// @param seed UInt64 local generator seed; reset(seed) restarts this instance stream.
@@ -786,7 +825,7 @@ class EnvBase : public Env {
   /// reached.
   /// @return Owning value or borrowed reference exactly as indicated by the return type;
   /// observation/state units follow the owning class.
-  bool CountStep() { return max_steps_ > 0 && ++steps_ >= max_steps_; }
+  bool CountStep() { return datamunge_rl_env_count_step(max_steps_, &steps_); }
   /// @brief Draw one Float32 uniform value from the local generator.
   /// @param lo Finite lower uniform/clamp endpoint.
   /// @param hi Finite upper uniform/clamp endpoint.
@@ -969,6 +1008,224 @@ class TabularEnv : public EnvBase {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   Obs StateObs() const { return {static_cast<float>(state())}; }
+};
+
+/// @brief Expose a borrowed C++ environment as a native operation table.
+///
+/// The adapter and the environment must outlive every handle returned by get() or tabular().
+/// The adapter stores the owning values returned by C++ virtual methods and exposes their views
+/// to the C caller. Consume a view before another operation. Serialize calls on the same adapter.
+///
+/// @par Example
+/// @code
+/// dm::rl::environments::Corridor corridor;
+/// dm::rl::environments::BorrowedEnv bridge(corridor);
+/// datamunge_cvec_f32 first{};
+/// dm::base::check(datamunge_rl_Env_reset_seeded(bridge.get(), 7, &first));
+/// @endcode
+class BorrowedEnv {
+ public:
+  /// @brief Borrow the environment's common operations.
+  /// @param env Environment that outlives the adapter.
+  explicit BorrowedEnv(Env& env) noexcept : env_(env) {}
+
+  /// @brief Borrow common and finite-state operations.
+  /// @param env Tabular environment that outlives the adapter.
+  explicit BorrowedEnv(TabularEnv& env) noexcept : env_(env), tabular_(&env) {}
+
+  /// @brief Keep the address behind native handles stable.
+  BorrowedEnv(const BorrowedEnv&) = delete;
+
+  /// @brief Keep the address behind native handles stable.
+  BorrowedEnv& operator=(const BorrowedEnv&) = delete;
+
+  /// @brief Return a native handle that borrows this adapter.
+  /// @return Environment handle valid until this adapter is destroyed.
+  datamunge_rl_Env get() noexcept;
+
+  /// @brief Return the common operations and the finite-state table if available.
+  /// @return Native handle borrowing this adapter. The model is null for a non-tabular adapter.
+  datamunge_rl_TabularEnv tabular() noexcept;
+
+ private:
+  /// @brief Reseed the wrapped environment.
+  static datamunge_status seed(void* self, uint64_t value);
+  /// @brief Reset the wrapped environment and retain its first observation.
+  static datamunge_status reset(void* self, datamunge_cvec_f32* obs);
+  /// @brief Apply an action and retain the returned observation.
+  static datamunge_status
+  step(void* self, datamunge_rl_Action action, datamunge_rl_StepResult* result);
+  /// @brief Retain the C++ action space before borrowing its bounds.
+  static datamunge_status action_space(const void* self, datamunge_rl_ActionSpace* value);
+  /// @brief Get the flattened observation width.
+  static datamunge_status obs_size(const void* self, int* value);
+  /// @brief Get the time limit.
+  static datamunge_status max_steps(const void* self, int* value);
+  /// @brief Retain the environment name for the returned text view.
+  static datamunge_status name(const void* self, datamunge_text* text);
+  /// @brief Retain the rendering for the returned text view.
+  static datamunge_status render(const void* self, datamunge_text* text);
+  /// @brief Retain action labels and publish their byte views.
+  static datamunge_status action_names(const void* self, datamunge_rl_ActionNames* names);
+  /// @brief Get the native model's number of states.
+  static datamunge_status num_states(const void* self, int* value);
+  /// @brief Get the native model's current state.
+  static datamunge_status state(const void* self, int* value);
+  /// @brief Retain a converted row of native outcomes.
+  static datamunge_status
+  transitions(const void* self, int state, int action, datamunge_rl_TransitionRow* row);
+
+  Env&                env_;               ///< Borrowed common environment.
+  TabularEnv*         tabular_ = nullptr; ///< Optional borrowed finite-state environment.
+  Obs                 observation_;       ///< Last reset or step observation.
+  mutable ActionSpace space_;             ///< Last action-space query.
+  mutable std::string text_;              ///< Last name or rendering.
+  mutable std::vector<std::string>             labels_;     ///< Storage for the last action labels.
+  mutable std::vector<datamunge_text>          name_views_; ///< Borrowed views of labels_.
+  mutable std::vector<datamunge_rl_Transition> row_;        ///< Last tabular transition row.
+};
+
+/// @brief Shared C++ implementations for native environment adapters.
+namespace interface_detail {
+
+/// @brief Copy a native Float32 view into the C++ API's contiguous owning storage.
+Obs copy_coordinates(datamunge_cvec_f32 values);
+
+/// @brief Copy a validated native text view into an owning string.
+std::string copy_text(datamunge_text text);
+
+/// @brief Forward the common virtual environment methods through the native interface.
+template<class Base>
+class NativeEnvAdapter : public Base {
+ public:
+  /// @brief Borrow a native environment and its operation table.
+  explicit NativeEnvAdapter(datamunge_rl_Env env) noexcept : env_(env) {}
+
+  /// @brief Copy the native environment name.
+  std::string name() const override {
+    datamunge_text text{};
+    check(datamunge_rl_Env_name(env_, &text));
+    return copy_text(text);
+  }
+
+  /// @brief Query the native observation width.
+  int obs_size() const override {
+    int size = 0;
+    check(datamunge_rl_Env_obs_size(env_, &size));
+    return size;
+  }
+
+  /// @brief Copy the native action descriptor and its bounds.
+  ActionSpace action_space() const override {
+    datamunge_rl_ActionSpace space{};
+    check(datamunge_rl_Env_action_space(env_, &space));
+    ActionSpace result;
+    result.kind = space.kind == DATAMUNGE_RL_ACTION_DISCRETE ? ActionSpace::kDiscrete
+                                                             : ActionSpace::kContinuous;
+    result.n    = space.n;
+    result.dim  = space.dim;
+    result.low  = copy_coordinates(space.low);
+    result.high = copy_coordinates(space.high);
+    return result;
+  }
+
+  /// @brief Send an action to the native simulation and return an owning step result.
+  StepResult step(const Action& action) override {
+    datamunge_rl_StepResult result{};
+    check(datamunge_rl_Env_step(env_, {action.discrete, base::cview(action.continuous)}, &result));
+    return {copy_coordinates(result.obs), result.reward, result.terminated, result.truncated};
+  }
+
+  /// @brief Copy the current native rendering.
+  std::string render() const override {
+    datamunge_text text{};
+    check(datamunge_rl_Env_render(env_, &text));
+    return copy_text(text);
+  }
+
+  /// @brief Copy the native action labels in their original order.
+  std::vector<std::string> action_names() const override {
+    datamunge_rl_ActionNames names{};
+    check(datamunge_rl_Env_action_names(env_, &names));
+    std::vector<std::string> result;
+    result.reserve(names.size);
+    for (size_t i = 0; i < names.size; ++i)
+      result.push_back(copy_text(names.data[i]));
+    return result;
+  }
+
+  /// @brief Reseed the native simulation without resetting its episode.
+  void Seed(uint64_t seed) override { check(datamunge_rl_Env_seed(env_, seed)); }
+
+  /// @brief Query the native time limit.
+  int max_steps() const override {
+    int limit = 0;
+    check(datamunge_rl_Env_max_steps(env_, &limit));
+    return limit;
+  }
+
+ protected:
+  /// @brief Reset the native simulation and copy its first observation.
+  Obs Reset() override {
+    datamunge_cvec_f32 obs{};
+    check(datamunge_rl_Env_reset(env_, &obs));
+    return copy_coordinates(obs);
+  }
+
+ private:
+  datamunge_rl_Env env_; ///< Borrowed native simulation and operation table.
+};
+
+} // namespace interface_detail
+
+/// @brief Present a borrowed native simulation as a C++ environment.
+///
+/// Keep the native context and operation table alive for the lifetime of this object.
+/// Observation, action-space and text results are owning C++ copies.
+///
+/// @par Example
+/// @code
+/// dm::rl::environments::Corridor corridor;
+/// dm::rl::environments::BorrowedEnv bridge(corridor);
+/// dm::rl::environments::NativeEnv env(bridge.get());
+/// auto first = env.reset(7);
+/// @endcode
+class NativeEnv final : public interface_detail::NativeEnvAdapter<Env> {
+ public:
+  /// @brief Borrow a native simulation.
+  explicit NativeEnv(datamunge_rl_Env env) noexcept : NativeEnvAdapter(env) {}
+};
+
+/// @brief Present a borrowed native finite-state simulation as a C++ tabular environment.
+///
+/// The native context owns the active random stream and time-limit bookkeeping. The inherited
+/// EnvBase counter and engine are separate from that context.
+///
+/// @par Example
+/// @code
+/// dm::rl::environments::GridWorld grid;
+/// dm::rl::environments::BorrowedEnv bridge(grid);
+/// dm::rl::environments::NativeTabularEnv env(bridge.tabular());
+/// auto first = env.reset(7);
+/// auto outcomes = env.transitions(env.state(), 0);
+/// @endcode
+class NativeTabularEnv final : public interface_detail::NativeEnvAdapter<TabularEnv> {
+ public:
+  /// @brief Borrow a native simulation and its finite-state model.
+  explicit NativeTabularEnv(datamunge_rl_TabularEnv env) noexcept
+      : NativeEnvAdapter(env.env), model_(env) {}
+
+  /// @brief Query the model's state count.
+  int num_states() const override;
+
+  /// @brief Query the model's current state.
+  int state() const override;
+
+  /// @brief Copy the model's ordered outcomes for one state and action.
+  std::vector<Transition> transitions(int state, int action) const override;
+
+ private:
+  datamunge_rl_TabularEnv model_; ///< Borrowed native simulation and finite-state operations.
 };
 
 } // namespace datamunge::rl::environments

@@ -5,6 +5,88 @@
 #include <limits>
 namespace {
 namespace e = dm::rl::environments;
+TEST(RlEnvironmentComponents, NativeTabularRoundTripPreservesMetadataOutcomesAndErrors) {
+  e::GridWorld        direct(.2f, 3), source(.2f, 3);
+  e::BorrowedEnv      bridge(source);
+  e::NativeTabularEnv wrapped(bridge.tabular());
+  EXPECT_EQ(wrapped.name(), direct.name());
+  EXPECT_EQ(wrapped.obs_size(), direct.obs_size());
+  EXPECT_EQ(wrapped.num_states(), direct.num_states());
+  EXPECT_EQ(wrapped.max_steps(), direct.max_steps());
+  EXPECT_EQ(wrapped.action_space().ToString(), direct.action_space().ToString());
+  EXPECT_EQ(wrapped.action_names(), direct.action_names());
+
+  const auto initial = wrapped.reset(613);
+  EXPECT_EQ(initial, direct.reset(613));
+  EXPECT_EQ(wrapped.render(), direct.render());
+  const auto outcomes = wrapped.transitions(wrapped.state(), 0);
+  const auto expected = direct.transitions(direct.state(), 0);
+  ASSERT_EQ(outcomes.size(), expected.size());
+  for (size_t i = 0; i < outcomes.size(); ++i) {
+    EXPECT_EQ(outcomes[i].prob, expected[i].prob);
+    EXPECT_EQ(outcomes[i].next_state, expected[i].next_state);
+    EXPECT_EQ(outcomes[i].reward, expected[i].reward);
+    EXPECT_EQ(outcomes[i].terminal, expected[i].terminal);
+  }
+  EXPECT_THROW(wrapped.step(-1), std::invalid_argument);
+  for (int action : {0, 3, 2}) {
+    const auto actual = wrapped.step(action), reference = direct.step(action);
+    EXPECT_EQ(actual.obs, reference.obs);
+    EXPECT_EQ(actual.reward, reference.reward);
+    EXPECT_EQ(actual.terminated, reference.terminated);
+    EXPECT_EQ(actual.truncated, reference.truncated);
+  }
+  EXPECT_EQ(initial, direct.reset(613));
+  EXPECT_EQ(wrapped.reset(613), initial);
+}
+
+TEST(RlEnvironmentComponents, NativeContinuousRoundTripOwnsResults) {
+  e::Pendulum    direct, source;
+  e::BorrowedEnv bridge(static_cast<e::Env&>(source));
+  EXPECT_EQ(bridge.tabular().model, nullptr);
+  e::NativeEnv wrapped(bridge.get());
+  ASSERT_EQ(wrapped.reset(84), direct.reset(84));
+  const auto space = wrapped.action_space();
+  EXPECT_EQ(space.ToString(), direct.action_space().ToString());
+  EXPECT_EQ(space.low, direct.action_space().low);
+  EXPECT_EQ(space.high, direct.action_space().high);
+  EXPECT_THROW(wrapped.step(1), std::invalid_argument);
+  const auto action = e::Action(std::vector<float>{.75f});
+  const auto first = wrapped.step(action), expected = direct.step(action);
+  EXPECT_EQ(first.obs, expected.obs);
+  EXPECT_EQ(first.reward, expected.reward);
+  wrapped.step(action);
+  EXPECT_EQ(first.obs, expected.obs);
+}
+
+TEST(RlEnvironmentComponents, NativeAdapterCopiesStridedObservationsAndOptionalMetadata) {
+  float               coordinates[] = {3, 7, 11};
+  datamunge_rl_EnvOps ops{};
+  ops.reset = [](void* self, datamunge_cvec_f32* obs) {
+    *obs = {static_cast<float*>(self) + 2, 3, -1};
+    return DATAMUNGE_OK;
+  };
+  ops.step = [](void* self, datamunge_rl_Action, datamunge_rl_StepResult* result) {
+    auto* values = static_cast<float*>(self);
+    values[2]    = 13;
+    *result      = {{values + 2, 2, -2}, 3, true, false};
+    return DATAMUNGE_OK;
+  };
+  e::NativeEnv wrapped({coordinates, &ops});
+  const auto   initial = wrapped.reset();
+  EXPECT_EQ(initial, (e::Obs{11, 7, 3}));
+  EXPECT_TRUE(wrapped.render().empty());
+  EXPECT_TRUE(wrapped.action_names().empty());
+  EXPECT_EQ(wrapped.max_steps(), 0);
+  EXPECT_THROW(wrapped.name(), std::invalid_argument);
+  const auto next = wrapped.step(0);
+  EXPECT_EQ(next.obs, (e::Obs{13, 3}));
+  EXPECT_EQ(next.reward, 3);
+  EXPECT_TRUE(next.terminated);
+  EXPECT_FALSE(next.truncated);
+  EXPECT_EQ(initial, (e::Obs{11, 7, 3}));
+}
+
 TEST(RlEnvironmentComponents, ActionSpacesRejectMalformedInputs) {
   EXPECT_THROW(e::ActionSpace::Discrete(0), std::invalid_argument);
   EXPECT_THROW(e::ActionSpace::Continuous({}, {}), std::invalid_argument);
@@ -286,7 +368,13 @@ class ThrowingEnv : public e::EnvBase {
 TEST(RlEnvironmentComponents, VectorWorkerExceptionPropagatesAndPoolRemainsUsable) {
   e::VecEnv env([] { return std::make_unique<ThrowingEnv>(); }, 4, 1, 2);
   env.reset();
-  EXPECT_THROW(env.step({0, 1, 0, 0}), std::runtime_error);
+  try {
+    env.step({0, 1, 0, 0});
+    ADD_FAILURE() << "Expected the worker exception";
+  } catch (const std::runtime_error& error) {
+    EXPECT_STREQ(error.what(), "worker probe");
+  }
+  EXPECT_EQ(static_cast<ThrowingEnv&>(env.env(3)).value, 1);
   auto reset = env.reset();
   EXPECT_EQ(reset, std::vector<e::Obs>(4, e::Obs{0}));
   auto out = env.step({0, 0, 0, 0});
@@ -294,5 +382,15 @@ TEST(RlEnvironmentComponents, VectorWorkerExceptionPropagatesAndPoolRemainsUsabl
   EXPECT_THROW(e::VecEnv([] { return std::unique_ptr<e::Env>{}; }, 2, 1), std::invalid_argument);
   EXPECT_THROW(
       e::VecEnv([] { return std::make_unique<e::CartPole>(); }, 0, 1), std::invalid_argument);
+}
+TEST(RlEnvironmentComponents, VectorSerialFailureLeavesLaterRowsUntouched) {
+  e::VecEnv env([] { return std::make_unique<ThrowingEnv>(); }, 4, 1);
+  env.reset();
+  EXPECT_THROW(env.step({0, 1, 0, 0}), std::runtime_error);
+  EXPECT_EQ(static_cast<ThrowingEnv&>(env.env(0)).value, 1);
+  EXPECT_EQ(static_cast<ThrowingEnv&>(env.env(3)).value, 0);
+  EXPECT_THROW(env.step({0, 0, 0, 2}), std::invalid_argument);
+  EXPECT_EQ(static_cast<ThrowingEnv&>(env.env(0)).value, 1);
+  EXPECT_EQ(env.step({0, 0, 0, 0}).obs[0], (e::Obs{2}));
 }
 } // namespace

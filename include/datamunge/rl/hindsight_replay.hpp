@@ -2,8 +2,11 @@
 /// @brief Future-goal relabeling for discrete hindsight replay.
 #pragma once
 
+#include <datamunge/rl/hindsight_replay.h>
+
 #include <cstddef>
 #include <cstdint>
+#include <datamunge/base/bridge.hpp>
 #include <limits>
 #include <random>
 #include <span>
@@ -34,15 +37,17 @@ namespace datamunge::rl {
 /// @par References
 /// - Andrychowicz et al. (2017), Hindsight Experience Replay.
 ///   https://arxiv.org/abs/1707.01495
-inline std::pair<std::int64_t,int> future_hindsight_goal(std::span<const int> achieved,
-    std::size_t time,int state,int original_goal,std::mt19937& rng) {
-  if (time>=achieved.size() ||
-      achieved.size()>std::numeric_limits<std::uint32_t>::max()) {
-    throw std::invalid_argument("future_hindsight_goal: invalid episode or time");
-  }
-  const auto future=time+rng()%(achieved.size()-time);
-  if (achieved[future]==state) return {-1,original_goal};
-  return {static_cast<std::int64_t>(future),achieved[future]};
+inline std::pair<std::int64_t, int> future_hindsight_goal(
+    std::span<const int> achieved,
+    std::size_t          time,
+    int                  state,
+    int                  original_goal,
+    std::mt19937&        rng) {
+  if (!datamunge_rl_hindsight_window_valid(achieved.size(), time))
+    throw std::invalid_argument(DATAMUNGE_RL_HINDSIGHT_OPTIONS_ERROR);
+  const auto result = datamunge_rl_hindsight_select(
+      base::cview(achieved), time, state, original_goal, static_cast<std::uint32_t>(rng()));
+  return {result.future, result.goal};
 }
 
 } // namespace datamunge::rl

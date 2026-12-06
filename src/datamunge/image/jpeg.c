@@ -9,10 +9,9 @@
 
 #include <datamunge/base/alloc.h>
 
-#include <errno.h>
+#include "../base/platform/file.h"
 #include <setjmp.h>
 #include <stdarg.h>
-#include <stdio.h>
 #include <string.h>
 
 /* Zigzag position -> natural index, padded with 16 entries so a corrupt run lands on 63. */
@@ -1072,19 +1071,19 @@ datamunge_status datamunge_image_decode_jpeg(const uint8_t* data, size_t size,
                                              int* channels) {
   *pixels = NULL;
   *width = *height = *channels = 0;
-  datamunge_image_JpegDecodeOptions defaults;
-  defaults.channels = 0;
-  defaults.dct_method = DATAMUNGE_IMAGE_JPEGDCTMETHOD_INTEGER_FAST;
-  defaults.fancy_upsampling = true;
-  if (!options) options = &defaults;
   Decoder* dec = jpeg_new(data, size);
   if (!dec) return datamunge_error(DATAMUNGE_NO_MEMORY, "decode_jpeg: out of memory");
   datamunge_status s = DATAMUNGE_OK;
   int ch = 0;
   if (setjmp(dec->jb) == 0) {
+    const datamunge_image_JpegDecodeOptions defaults = {
+        .channels = 0,
+        .dct_method = DATAMUNGE_IMAGE_JPEGDCTMETHOD_INTEGER_FAST,
+        .fancy_upsampling = true,
+    };
     run(dec, false);
     if (info) jpeg_info_of(dec, info);
-    render(dec, options, &ch);
+    render(dec, options ? options : &defaults, &ch);
     *pixels = dec->out;
     dec->out = NULL;
     *width = dec->info.width;
@@ -1099,39 +1098,7 @@ datamunge_status datamunge_image_decode_jpeg(const uint8_t* data, size_t size,
 }
 
 datamunge_status datamunge_image_jpeg_read_file(const char* path, const char* who, uint8_t** bytes, size_t* size) {
-  *bytes = NULL;
-  *size = 0;
-  FILE* f = fopen(path, "rb");
-  if (!f) return datamunge_error(DATAMUNGE_RUNTIME_ERROR, "%s: cannot open %s", who, path);
-  size_t cap = 0, n = 0;
-  uint8_t* buf = NULL;
-  for (;;) {
-    if (n == cap) {
-      const size_t next = cap ? cap * 2 : 65536;
-      uint8_t* p = next > cap ? (uint8_t*)datamunge_realloc(buf, next) : NULL;
-      if (!p) {
-        datamunge_free(buf);
-        fclose(f);
-        return datamunge_error(DATAMUNGE_NO_MEMORY, "%s: out of memory", who);
-      }
-      buf = p;
-      cap = next;
-    }
-    const size_t got = fread(buf + n, 1, cap - n, f);
-    n += got;
-    if (got == 0) break;
-  }
-  if (ferror(f)) {
-    const int error = errno;
-    datamunge_free(buf);
-    fclose(f);
-    errno = error;
-    return datamunge_error(DATAMUNGE_IO_ERROR, "%s: error reading %s: %s", who, path, strerror(error));
-  }
-  fclose(f);
-  *bytes = buf;
-  *size = n;
-  return DATAMUNGE_OK;
+  return datamunge_file_read_all(path, who, bytes, size);
 }
 
 datamunge_status datamunge_image_apply_exif_orientation(const uint8_t* src, int w, int h, int ch, int orientation,

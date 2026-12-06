@@ -129,12 +129,13 @@ static datamunge_status number(parser* p, value* out) {
     memcpy(token, p->text + begin, len);
     token[len] = 0;
     v = datamunge_text_strtod(token, &end);
+    const bool complete = end == token + len;
     if (token != small) datamunge_free(token);
     /* std::from_chars reports out of range when the result overflows to infinity or underflows
        to zero from a nonzero token; subnormal results are accepted. */
     if (isinf(v) || (v == 0 && nonzero))
       return datamunge_error(DATAMUNGE_OVERFLOW, "recursive descent: decimal outside finite double range");
-    if (end != token + len) return datamunge_error(DATAMUNGE_RUNTIME_ERROR, "recursive descent: incomplete decimal token");
+    if (!complete) return datamunge_error(DATAMUNGE_RUNTIME_ERROR, "recursive descent: incomplete decimal token");
   }
   ++p->r.numbers;
   st = store(p, DATAMUNGE_ALGORITHMS_RECURSIVE_NODE_NUMBER, (char)0, NONE, NONE, begin, p->pos, v, out);

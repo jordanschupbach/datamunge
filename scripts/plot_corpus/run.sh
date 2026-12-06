@@ -6,8 +6,8 @@
 #
 #   scripts/plot_corpus/run.sh OUT_DIR [BUILD_DIR]
 #
-#   BUILD_DIR             directory holding libdatamunge.so (default: build)
-#   PLOT_CORPUS_LINK      link inputs to use instead of "-L BUILD_DIR -ldatamunge" (for example a
+#   BUILD_DIR             directory holding libdatamunge_cpp.so (default: build)
+#   PLOT_CORPUS_LINK      link inputs to use instead of "-L BUILD_DIR -ldatamunge_cpp -ldatamunge_c" (for example a
 #                         list of objects and static archives)
 #   PLOT_CORPUS_BASELINE  manifest to compare with (default: scripts/plot_corpus/baseline.sha256;
 #                         set it to an empty string to skip the comparison)
@@ -33,7 +33,11 @@ if [[ -n "${PLOT_CORPUS_LINK:-}" ]]; then
   # shellcheck disable=SC2086 # word splitting of the link list is intended
   "$cxx" -o "$bin/plot_corpus" "$bin/plot_corpus.o" $PLOT_CORPUS_LINK -lm -pthread -ldl
 else
-  "$cxx" -o "$bin/plot_corpus" "$bin/plot_corpus.o" -L"$build" -ldatamunge -Wl,-rpath,"$build" -lm -pthread -ldl
+  c_build="$build"
+  if [[ -f "$build/c/.native-directory" ]]; then
+    c_build="$build/c/$(cat "$build/c/.native-directory")"
+  fi
+  "$cxx" -o "$bin/plot_corpus" "$bin/plot_corpus.o" -L"$build" -L"$c_build" +    -ldatamunge_cpp -ldatamunge_c -Wl,-rpath,"$build" -Wl,-rpath,"$c_build" -lm -pthread -ldl
 fi
 
 manifest() { (cd "$1" && find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\n' | LC_ALL=C sort | xargs sha256sum); }

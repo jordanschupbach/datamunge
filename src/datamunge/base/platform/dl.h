@@ -8,6 +8,17 @@
 
 #include <datamunge/base/status.h>
 
+/** @brief Try to open an optional library without changing the last-error message.
+ *  @param name The library name or path.
+ *  @return A handle released with datamunge_dl_close(), or NULL if loading failed. */
+void* datamunge_dl_try_open(const char* name);
+
+#ifndef _WIN32
+/** @brief Borrow the POSIX loader diagnostic for this thread and clear its pending error.
+ *  @return Diagnostic valid until a later loader call, or NULL. */
+const char* datamunge_dl_error(void);
+#endif
+
 /** @brief Opens a shared library by file name or path.
  *  @param name The library, e.g. "libX11.so.6".
  *  @param out Receives the handle, released with datamunge_dl_close().

@@ -3,6 +3,7 @@
 /// @brief Thin example adapters over canonical native TaskBatch physics and terminal flags.
 #include <algorithm>
 #include <cmath>
+#include <datamunge/rl/bootstrapped_returns.hpp>
 #include <datamunge/sim/tasks.hpp>
 #include <limits>
 #include <stdexcept>
@@ -196,21 +197,6 @@ inline std::pair<std::vector<float>, std::vector<float>> NativeGae(
     const std::vector<float>& done,
     float                     gamma,
     float                     lambda) {
-  const auto n = rewards.size();
-  if (values.size() != n || bootstraps.size() != n || done.size() != n || !std::isfinite(gamma) ||
-      gamma < 0 || gamma > 1 || !std::isfinite(lambda) || lambda < 0 || lambda > 1)
-    throw std::invalid_argument("native GAE shape or coefficient");
-  std::vector<float> advantages(n), targets(n);
-  float              advantage = 0;
-  for (auto t = n; t-- > 0;) {
-    if (!std::isfinite(rewards[t]) || !std::isfinite(values[t]) || !std::isfinite(bootstraps[t]) ||
-        (done[t] != 0 && done[t] != 1))
-      throw std::invalid_argument("native GAE nonfinite value or nonbinary boundary");
-    const float delta = rewards[t] + gamma * bootstraps[t] - values[t];
-    advantage         = delta + gamma * lambda * (1 - done[t]) * advantage;
-    advantages[t]     = advantage;
-    targets[t]        = advantage + values[t];
-  }
-  return {std::move(advantages), std::move(targets)};
+  return datamunge::rl::returns::NativeGae(rewards, values, bootstraps, done, gamma, lambda);
 }
 } // namespace rl

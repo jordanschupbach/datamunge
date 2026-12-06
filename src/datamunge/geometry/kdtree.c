@@ -78,7 +78,10 @@ static datamunge_status kd_validate(kd_pt q) {
 }
 
 static datamunge_status kd_distance(kd_pt a, kd_pt b, long double* out) {
-  const long double d = hypotl((long double)a.x - b.x, (long double)a.y - b.y);
+  // Materialize the widened operands before the call for TinyCC's x87 code generation.
+  const long double dx = (long double)a.x - b.x;
+  const long double dy = (long double)a.y - b.y;
+  const long double d = hypotl(dx, dy);
   if (!isfinite(d)) return datamunge_error(DATAMUNGE_OVERFLOW, "KDTree widened distance");
   *out = d;
   return DATAMUNGE_OK;

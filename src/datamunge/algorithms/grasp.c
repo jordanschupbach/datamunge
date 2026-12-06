@@ -22,7 +22,7 @@ static datamunge_status add(size_t a, size_t b, size_t* out) {
 
 #define INC(x) DATAMUNGE_TRY(add((x), 1, &(x)))
 
-static datamunge_status finite(double x) {
+static datamunge_status check_finite(double x) {
   if (!isfinite(x)) return datamunge_error(DATAMUNGE_OVERFLOW, "GRASP arithmetic became nonfinite");
   return DATAMUNGE_OK;
 }
@@ -176,7 +176,7 @@ static datamunge_status cut_value(const Neighbor* const* rows, const size_t* row
       INC(w->objective_neighbors);
       if (u < (size_t)v && side[u] != side[v]) val += rows[u][i].weight;
     }
-  DATAMUNGE_TRY(finite(val));
+  DATAMUNGE_TRY(check_finite(val));
   *out = val;
   return DATAMUNGE_OK;
 }
@@ -191,7 +191,7 @@ static datamunge_status flip_gain(const Neighbor* const* rows, const size_t* row
     INC(w->local_neighbors);
     gain += (side[u] != side[v]) ? -rows[v][i].weight : rows[v][i].weight;
   }
-  DATAMUNGE_TRY(finite(gain));
+  DATAMUNGE_TRY(check_finite(gain));
   *out = gain;
   return DATAMUNGE_OK;
 }
@@ -273,8 +273,8 @@ static datamunge_status execute(int n, const Neighbor* const* rows, const size_t
               g1 += rows[v][i].weight;
           }
         }
-        DATAMUNGE_TRY(finite(g0));
-        DATAMUNGE_TRY(finite(g1));
+        DATAMUNGE_TRY(check_finite(g0));
+        DATAMUNGE_TRY(check_finite(g1));
         s = g0 >= g1 ? 0 : 1;
         g = g0 >= g1 ? g0 : g1;
         sc->cand_v[cand] = v;
@@ -293,9 +293,9 @@ static datamunge_status execute(int n, const Neighbor* const* rows, const size_t
         ++cand;
       }
       range = best_gain - worst_gain;
-      DATAMUNGE_TRY(finite(range));
+      DATAMUNGE_TRY(check_finite(range));
       thr = best_gain - alpha * range;
-      DATAMUNGE_TRY(finite(thr));
+      DATAMUNGE_TRY(check_finite(thr));
       for (i = 0; i < cand; ++i) {
         int member;
         INC(w->rcl_tests);

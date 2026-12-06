@@ -254,9 +254,10 @@ Tensor unsorted_segment_mean(const Tensor& data, const Tensor& segment_ids, std:
 Tensor scatter_nd_add(const Tensor& x, const Tensor& indices, const Tensor& updates);
 /// zeros(shape) with updates added at `indices` (TF ScatterNd).
 Tensor scatter_nd(const Tensor& indices, const Tensor& updates, const Shape& shape);
-/// Largest k values along the last axis, sorted descending, and their int64 indices.
+/// Largest k values along the last axis and their int64 indices. Numeric values
+/// are sorted descending, NaNs follow the numbers, and ties keep input order.
 std::pair<Tensor, Tensor> top_k(const Tensor& x, std::int64_t k);
-/// Indices that sort the last axis (stable).
+/// Indices that sort the last axis stably. NaNs follow the numeric values in either direction.
 Tensor argsort(const Tensor& x, bool descending = false);
 
 // ---- matrix ops -----------------------------------------------------------------------------------

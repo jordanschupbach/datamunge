@@ -82,3 +82,23 @@ TEST(NnAttentionVariants, EntropyOfWeights) {
   EXPECT_EQ(h.at({1}), 0.0);
   EXPECT_EQ(h.at({2}), 0.0);
 }
+
+TEST(NnAttentionVariants, RolloutRetainsFirstTransitionAndDifferentiatesLayerProducts) {
+  const auto dtype = nn::DType::Float64;
+  const auto first = nn::tensor({3, 1, 2, 2}, {1, 1, 2, 2}, dtype).requires_grad_(true);
+  const auto second = nn::tensor({1, 1, 1, 3, 1, 1, 3, 1}, {1, 2, 2, 2}, dtype).requires_grad_(true);
+  const auto result = nn::attention_rollout({first, second});
+  ASSERT_EQ(result.transitions.size(), 2);
+  ASSERT_EQ(result.cumulative.size(), 2);
+  EXPECT_TRUE(result.transitions[0].is_same(result.cumulative[0]));
+  EXPECT_EQ(result.transitions[0].shape(), (nn::Shape{1, 2, 2}));
+  EXPECT_NEAR(result.cumulative[1].at({0, 0, 0}), 2.0 / 3.0, 1e-15);
+  EXPECT_NEAR(result.cumulative[1].at({0, 1, 0}), 0.56, 1e-15);
+
+  const auto check = nn::gradcheck(
+      [](const std::vector<Tensor>& inputs) { return nn::attention_rollout(inputs).cumulative.back(); },
+      {first, second});
+  EXPECT_TRUE(check.ok) << check.message;
+  EXPECT_THROW((void)nn::attention_rollout({first, Tensor{}}), std::invalid_argument);
+  EXPECT_THROW((void)nn::attention_rollout({first, nn::ones({1, 0, 2, 2}, dtype)}), std::invalid_argument);
+}

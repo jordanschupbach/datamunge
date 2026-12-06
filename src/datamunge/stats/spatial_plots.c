@@ -10,40 +10,64 @@
 #include <datamunge/plot/heatmap.h>
 #include <datamunge/plot/palette.h>
 
+#include <fenv.h>
 #include <math.h>
 #include <stdarg.h>
 #include <stdint.h>
 #include <string.h>
 
-static const datamunge_plot_RGB kBlue = DATAMUNGE_STATS_PLOT_BLUE, kPoint = DATAMUNGE_STATS_PLOT_POINT,
-                                kRed = DATAMUNGE_STATS_PLOT_RED, kGrey = DATAMUNGE_STATS_PLOT_GREY,
-                                kLight = DATAMUNGE_STATS_PLOT_LIGHT, kInk = DATAMUNGE_STATS_PLOT_INK;
+static const datamunge_plot_RGB kBlue = DATAMUNGE_STATS_PLOT_BLUE;   /**< Observed curve color. */
+static const datamunge_plot_RGB kPoint = DATAMUNGE_STATS_PLOT_POINT; /**< Translucent sample points. */
+static const datamunge_plot_RGB kRed = DATAMUNGE_STATS_PLOT_RED;     /**< Fitted lines and one-way links. */
+static const datamunge_plot_RGB kGrey = DATAMUNGE_STATS_PLOT_GREY;   /**< Reference lines and mutual links. */
+static const datamunge_plot_RGB kLight = DATAMUNGE_STATS_PLOT_LIGHT; /**< Neutral map and reference marks. */
+static const datamunge_plot_RGB kInk = DATAMUNGE_STATS_PLOT_INK;     /**< Dark sample marks. */
 
 /* ------------------------------------------------------------------ helpers */
 
+/** @brief Reports an allocation failure in a spatial plot. */
 static datamunge_status sp_oom(void) { return datamunge_error(DATAMUNGE_NO_MEMORY, "spatial plots: out of memory"); }
 
+/** @brief Allocates a plot buffer and checks the byte count for overflow. */
 static void* sp_alloc(size_t n, size_t size) {
   if (n == 0) n = 1;
   if (n > SIZE_MAX / size) return NULL;
   return datamunge_alloc(n * size);
 }
 
+/** @brief Creates an RGBA plot color. */
 static datamunge_plot_RGB sp_rgb(int r, int g, int b, double a) {
   datamunge_plot_RGB c;
   c.r = r, c.g = g, c.b = b, c.alpha = a;
   return c;
 }
 
+/** @brief Borrows a NUL-terminated plot label. */
 static datamunge_text sp_t(const char* s) { return datamunge_text_of(s); }
 
-/** @brief Formats into a fresh string (numbers as in the C locale); NULL when out of memory. */
+/** @brief Appends locale-independent plot text using nearest rounding for numeric labels. */
+static void sp_vappend(datamunge_text_buffer* text, const char* format, va_list args) {
+  const int previous = fegetround();
+  const int changed = previous >= 0 && previous != FE_TONEAREST && fesetround(FE_TONEAREST) == 0;
+  datamunge_text_vappendf(text, format, args);
+  if (changed) (void)fesetround(previous);
+}
+
+/** @brief Appends formatted plot text without changing the caller's rounding mode. */
+static void sp_append(datamunge_text_buffer* text, const char* format, ...) {
+  va_list args;
+  va_start(args, format);
+  sp_vappend(text, format, args);
+  va_end(args);
+}
+
+/** @brief Formats into a fresh string; returns NULL when out of memory. */
 static char* sp_format(const char* format, ...) {
   datamunge_text_buffer b = {0};
   char* s = NULL;
   va_list args;
   va_start(args, format);
-  datamunge_text_vappendf(&b, format, args);
+  sp_vappend(&b, format, args);
   va_end(args);
   if (datamunge_text_take(&b, &s) != DATAMUNGE_OK) return NULL;
   return s;
@@ -58,24 +82,30 @@ static datamunge_status sp_set(datamunge_plot_PlotBuilder* p, datamunge_plot_Tex
   return st;
 }
 
+/** @brief Copies a NUL-terminated label into the plot. */
 static datamunge_status sp_text(datamunge_plot_PlotBuilder* p, datamunge_plot_TextField which, const char* s) {
   return datamunge_plot_set_text(p, which, datamunge_text_of(s));
 }
 
+/** @brief Sets the horizontal limits of a spatial panel. */
 static datamunge_status sp_xlim(datamunge_plot_PlotBuilder* p, double lo, double hi) {
   return datamunge_plot_PlotSettings_set_x_limits(datamunge_plot_settings(p), lo, hi);
 }
 
+/** @brief Sets the vertical limits of a spatial panel. */
 static datamunge_status sp_ylim(datamunge_plot_PlotBuilder* p, double lo, double hi) {
   return datamunge_plot_PlotSettings_set_y_limits(datamunge_plot_settings(p), lo, hi);
 }
 
+/** @brief Sets the ratio of horizontal to vertical scale on the panel. */
 static datamunge_status sp_aspect(datamunge_plot_PlotBuilder* p, double a) {
   return datamunge_plot_PlotSettings_set_aspect(datamunge_plot_settings(p), a);
 }
 
+/** @brief Reads an element of a spatial coordinate or weight matrix. */
 static double sp_get(datamunge_cmat_f64 m, size_t i, size_t j) { return datamunge_cmat_f64_get(m, i, j); }
 
+/** @brief Gives the display label for a variogram model. */
 static const char* sp_kind_name(int k) {
   switch (k) {
   case DATAMUNGE_STATS_VARIOGRAM_SPHERICAL: return "spherical";
@@ -86,12 +116,14 @@ static const char* sp_kind_name(int k) {
   }
 }
 
+/** @brief Requires one pair of coordinates for each value, with at least one row. */
 static datamunge_status sp_check_coordinates(datamunge_cmat_f64 xy, size_t n, const char* who) {
   if (xy.cols != 2 || xy.rows != n || n == 0)
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "%s: need an n-by-2 coordinate matrix matching the values", who);
   return DATAMUNGE_OK;
 }
 
+/** @brief Checks that the weight matrix is square with one row per location. */
 static datamunge_status sp_check_weights(datamunge_cmat_f64 w, size_t n, const char* who) {
   if (w.rows != n || w.cols != n) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "%s: weights must be n-by-n", who);
   return DATAMUNGE_OK;
@@ -139,6 +171,7 @@ static datamunge_status sp_draw_cells(datamunge_plot_PlotBuilder* p, datamunge_c
   }
 }
 
+/** @brief Fits an equal-scale map to its data and adds optional space on the right. */
 static datamunge_status sp_finish_map(datamunge_plot_PlotBuilder* p, datamunge_cmat_f64 xy, double cell,
                                       double extra_right) {
   double b[4];
@@ -173,6 +206,7 @@ static datamunge_status sp_standardized_lag(const double* v, size_t n, datamunge
   return DATAMUNGE_OK;
 }
 
+/** @brief Selects the color for a local Moran quadrant. */
 static datamunge_plot_RGB sp_quadrant_color(int q) {
   switch (q) {
   case DATAMUNGE_STATS_LISA_HIGH_HIGH: return sp_rgb(215, 48, 39, 1.0);
@@ -185,6 +219,7 @@ static datamunge_plot_RGB sp_quadrant_color(int q) {
 
 /* ------------------------------------------------------------------ variogram */
 
+/** @brief Treats two missing azimuths as the same omnidirectional bin. */
 static bool sp_same_direction(double a, double b) { return (isnan(a) && isnan(b)) || a == b; }
 
 datamunge_status datamunge_stats_plot_variogram(datamunge_plot_PlotBuilder* p, const datamunge_stats_VariogramBin* bins,
@@ -260,8 +295,8 @@ datamunge_status datamunge_stats_plot_variogram(datamunge_plot_PlotBuilder* p, c
     if (st != DATAMUNGE_OK) goto done;
   }
   if (n_models == 1)
-    datamunge_text_appendf(&sub, "%s: nugget %.3g, partial sill %.3g, range %.3g; grey: sill", sp_kind_name(models[0].kind),
-                           models[0].nugget, models[0].partial_sill, models[0].range);
+    sp_append(&sub, "%s: nugget %.3g, partial sill %.3g, range %.3g; grey: sill", sp_kind_name(models[0].kind),
+              models[0].nugget, models[0].partial_sill, models[0].range);
   else if (n_models > 0)
     datamunge_text_appendf(&sub, "lines: fitted model per direction");
   if (show_pairs) {

@@ -6,6 +6,7 @@
 #include <datamunge/stats/survival.h>
 
 #include "../plot/detail/builder.hpp"
+#include "detail/cox_fit_view.hpp"
 
 #include <cstddef>
 #include <vector>
@@ -131,17 +132,22 @@ CoxPHFit cox_ph(const std::vector<SurvivalObservation>& observations,
   return fit;
 }
 
-double CoxPHFit::predict_survival(double time, const std::vector<double>& covariates) const {
+datamunge_stats_CoxPHFit detail::cox_ph_fit_view(const CoxPHFit& fit) noexcept {
   datamunge_stats_CoxPHFit f{};
   // A read-only view of this fit (the C function does not write through these pointers).
-  f.ties = static_cast<datamunge_stats_CoxTies>(ties);
-  f.p = coefficients.size();
-  f.coefficients = const_cast<double*>(coefficients.data());
-  f.standard_errors = const_cast<double*>(standard_errors.data());
-  f.reference = const_cast<double*>(reference.data());
-  f.n_event_times = event_times.size();
-  f.event_times = const_cast<double*>(event_times.data());
-  f.log_baseline_cumulative_hazard = const_cast<double*>(log_baseline_cumulative_hazard.data());
+  f.ties = static_cast<datamunge_stats_CoxTies>(fit.ties);
+  f.p = fit.coefficients.size();
+  f.coefficients = const_cast<double*>(fit.coefficients.data());
+  f.standard_errors = const_cast<double*>(fit.standard_errors.data());
+  f.reference = const_cast<double*>(fit.reference.data());
+  f.n_event_times = fit.event_times.size();
+  f.event_times = const_cast<double*>(fit.event_times.data());
+  f.log_baseline_cumulative_hazard = const_cast<double*>(fit.log_baseline_cumulative_hazard.data());
+  return f;
+}
+
+double CoxPHFit::predict_survival(double time, const std::vector<double>& covariates) const {
+  const auto f = detail::cox_ph_fit_view(*this);
   double out = 0;
   base::check(datamunge_stats_CoxPHFit_predict_survival(&f, time, covariates.data(), covariates.size(), &out));
   return out;

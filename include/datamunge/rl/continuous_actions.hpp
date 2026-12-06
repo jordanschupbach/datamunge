@@ -43,7 +43,7 @@ inline environments::Action ScaleAction(
     if (!std::isfinite(unit[i]) || !std::isfinite(space.low[i]) || !std::isfinite(space.high[i]) ||
         space.high[i] <= space.low[i] || !std::isfinite(space.high[i] - space.low[i]))
       throw std::invalid_argument("finite increasing action box and finite unit actions required");
-  std::vector<float> a(unit.size());
+  std::vector<float> a(static_cast<size_t>(space.dim));
   for (size_t i = 0; i < a.size(); ++i) {
     const float u = std::max(-1.f, std::min(1.f, unit[i]));
     a[i]          = space.low[i] + (u + 1) * 0.5f * (space.high[i] - space.low[i]);

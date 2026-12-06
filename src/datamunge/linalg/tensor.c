@@ -269,6 +269,10 @@ uint8_t* datamunge_linalg_Tensor_bool_data(Tensor* t) {
   return t->dtype == DATAMUNGE_LINALG_TENSOR_BOOL ? (uint8_t*)t->data : NULL;
 }
 
+const void* datamunge_linalg_Tensor_numeric_data(const Tensor* t) {
+  return t->dtype == DATAMUNGE_LINALG_TENSOR_STRING ? NULL : t->data;
+}
+
 /* ------------------------------------------------------------------ element access */
 
 static datamunge_status flat_index(const Tensor* t, const size_t* index, size_t rank, size_t* flat) {

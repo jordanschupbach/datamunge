@@ -56,6 +56,12 @@ DATAMUNGE_C_API datamunge_status datamunge_stats_detail_knn_nearest(datamunge_cm
 /** @brief Vote weight 1 / (d + 1e-12) when @p weighted, else 1. */
 DATAMUNGE_C_API double datamunge_stats_detail_knn_weight(double d, int weighted);
 
+/** @brief Caller-owned views for the neighbours of one query row. */
+typedef struct datamunge_stats_KNNNeighborOutput {
+  datamunge_vec_sz index;     /**< Training-row positions, nearest first. */
+  datamunge_vec_f64 distance; /**< Matching distances in fitted units. */
+} datamunge_stats_KNNNeighborOutput;
+
 DATAMUNGE_C_END
 
 #endif /* DATAMUNGE_STATS_DETAIL_KNN_COMMON_H */

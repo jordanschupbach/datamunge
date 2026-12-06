@@ -117,7 +117,7 @@ TEST(KNNClassifier, VoteSharesSumToOne) {
 TEST(KNNClassifier, PlotDecisionRegionsRequiresExactlyTwoPredictors) {
     KNNClassifier model(datamunge::datasets::iris(),
                         "Species ~ Sepal.Length + Sepal.Width + Petal.Length + Petal.Width");
-    EXPECT_THROW(model.plot_decision_regions("Sepal.Length", "Sepal.Width"), std::invalid_argument);
+    EXPECT_THROW((void)model.plot_decision_regions("Sepal.Length", "Sepal.Width"), std::invalid_argument);
 }
 
 // --- Regressor -------------------------------------------------------

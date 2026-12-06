@@ -15,8 +15,8 @@
 #define DATAMUNGE_C_END
 #endif
 
-/* The same objects go into libdatamunge_c and libdatamunge, so only the building side marks
- * symbols; callers need no dllimport for functions (the C API exports no data). */
+/* Only datamunge_c defines the C API symbols. Its callers need no dllimport for functions
+ * because the C API exports no data. */
 #if defined(_WIN32) || defined(__CYGWIN__)
 #if defined(DATAMUNGE_C_BUILDING)
 #define DATAMUNGE_C_API __declspec(dllexport)

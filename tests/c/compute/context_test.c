@@ -1,8 +1,10 @@
 /* C tests for compute/context.h: CPU contexts, buffers, and parallel_for (sums, failure
  * propagation, reentry). */
+#include <datamunge/base/alloc.h>
 #include <datamunge/compute/context.h>
 
 #include <stdatomic.h>
+#include <stdlib.h>
 
 #include "../check.h"
 
@@ -27,7 +29,52 @@ static datamunge_status reenter(void* user, size_t index) {
   return datamunge_compute_parallel_for(((Sum*)user)->context, 1, add_index, user);
 }
 
+typedef struct AllocationTrial {
+  size_t fail_at, attempts, live;
+} AllocationTrial;
+
+static void* trial_allocate(size_t bytes, void* user) {
+  AllocationTrial* trial = user;
+  if (++trial->attempts == trial->fail_at) return NULL;
+  void* memory = malloc(bytes);
+  if (memory) ++trial->live;
+  return memory;
+}
+
+static void* trial_resize(void* memory, size_t bytes, void* user) {
+  AllocationTrial* trial = user;
+  if (!memory) return trial_allocate(bytes, user);
+  if (++trial->attempts == trial->fail_at) return NULL;
+  return realloc(memory, bytes);
+}
+
+static void trial_release(void* memory, void* user) {
+  AllocationTrial* trial = user;
+  CHECK(trial->live > 0);
+  --trial->live;
+  free(memory);
+}
+
+static void test_partial_context_initialization(void) {
+  const datamunge_compute_Device cpu = {DATAMUNGE_COMPUTE_CPU, 0};
+  for (size_t fail_at = 1; fail_at < 32; ++fail_at) {
+    AllocationTrial trial = {.fail_at = fail_at};
+    datamunge_allocator allocator = {trial_allocate, trial_resize, trial_release, &trial};
+    datamunge_set_allocator(&allocator);
+    datamunge_compute_Context* context = NULL;
+    const datamunge_status status = datamunge_compute_Context_create(cpu, 4, &context);
+    CHECK((status == DATAMUNGE_OK) == (context != NULL));
+    datamunge_compute_Context_release(context);
+    datamunge_set_allocator(NULL);
+    CHECK(trial.live == 0);
+    if (status == DATAMUNGE_OK) return;
+    CHECK(status == DATAMUNGE_NO_MEMORY);
+  }
+  CHECK(0);
+}
+
 int main(void) {
+  test_partial_context_initialization();
   const char* name = NULL;
   CHECK_OK(datamunge_compute_backend_name(DATAMUNGE_COMPUTE_VULKAN, &name));
   CHECK_STR(name, "vulkan");

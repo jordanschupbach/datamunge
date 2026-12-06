@@ -6,6 +6,7 @@
 #include <datamunge/plot/diagram.hpp>
 
 #include <cstddef>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -32,17 +33,17 @@ public:
 
     /// @brief Number of indexed nodes.
     /// @return Positive node count.
-    [[nodiscard]] std::size_t size() const noexcept { return parents_.size(); }
+    [[nodiscard]] std::size_t size() const noexcept;
 
     /// @brief Returns the parents in ascending node order.
     /// @param node Node index.
     /// @return Borrowed sorted parent indices.
     /// @throws std::out_of_range Invalid node.
-    [[nodiscard]] const std::vector<std::size_t>& parents(std::size_t node) const { return parents_.at(node); }
+    [[nodiscard]] const std::vector<std::size_t>& parents(std::size_t node) const;
 
     /// @brief Returns the cached topological order.
     /// @return Borrowed order with each parent before its children.
-    [[nodiscard]] const std::vector<std::size_t>& order() const noexcept { return order_; }
+    [[nodiscard]] const std::vector<std::size_t>& order() const noexcept;
 
     /// @brief Checks graphical conditional independence by ancestral moralization.
     /// @param x First endpoint index.
@@ -112,8 +113,10 @@ public:
                                               const std::vector<std::string>& labels = {}) const;
 
 private:
-    std::vector<std::vector<std::size_t>> parents_; ///< Sorted incoming lists.
-    std::vector<std::size_t> order_; ///< Cached topological traversal.
+    struct Storage;
+    std::shared_ptr<const Storage> storage_; ///< Native graph and storage for the borrowed vector accessors.
+
+    friend struct DAGAccess;
 };
 
 /// @brief One path between two nodes of a DAG, ignoring edge directions, and its status.

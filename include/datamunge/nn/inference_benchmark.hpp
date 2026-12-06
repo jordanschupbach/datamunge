@@ -3,6 +3,9 @@
 /// @file inference_benchmark.hpp
 /// @brief Warmed CPU timing for inference calls over prepared batches.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/inference_benchmark.h>
+
 #include <algorithm>
 #include <chrono>
 #include <cstddef>
@@ -45,27 +48,18 @@ struct InferenceTiming {
 template<class Predict, class Batch>
 [[nodiscard]] InferenceTiming benchmark_inference(Predict&& predict, const std::vector<Batch>& batches,
     std::size_t batch_size, std::size_t warmups = 12, std::size_t samples = 100) {
-  if (batches.empty() || batch_size == 0 || samples == 0)
-    throw std::invalid_argument("benchmark_inference: expected batches and positive rows and samples");
-  for (std::size_t i = 0; i < warmups; ++i)
-    (void)std::invoke(predict, batches[i % batches.size()]);
-
-  using Clock = std::chrono::steady_clock;
-  std::vector<double> durations(samples);
-  double elapsed_us = 0.;
-  for (std::size_t i = 0; i < samples; ++i) {
-    const auto& batch = batches[i % batches.size()];
-    const auto start = Clock::now();
-    (void)std::invoke(predict, batch);
-    durations[i] = std::chrono::duration<double, std::micro>(Clock::now() - start).count();
-    elapsed_us += durations[i];
-  }
-  if (elapsed_us <= 0.)
-    throw std::runtime_error("benchmark_inference: duration below clock resolution");
-  std::ranges::sort(durations);
-  const auto p95 = samples - samples / 20 - 1;
-  return {(durations[(samples - 1) / 2] + durations[samples / 2]) * .5,
-          durations[p95], static_cast<double>(batch_size) * samples * 1e6 / elapsed_us};
+  struct Context {
+    std::remove_reference_t<Predict>* predict;
+    const std::vector<Batch>* batches;
+  } context{std::addressof(predict), &batches};
+  const auto run = [](void* user, std::size_t batch) noexcept {
+    const auto& ctx = *static_cast<const Context*>(user);
+    return base::guard([&] { (void)std::invoke(*ctx.predict, (*ctx.batches)[batch]); });
+  };
+  datamunge_nn_InferenceTiming timing{};
+  base::check(datamunge_nn_benchmark_inference(run, &context, batches.size(), batch_size,
+                                              warmups, samples, &timing));
+  return {timing.median_us, timing.p95_us, timing.examples_per_second};
 }
 
 } // namespace datamunge::nn

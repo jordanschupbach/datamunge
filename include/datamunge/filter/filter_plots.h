@@ -5,7 +5,7 @@
  *
  *  Matrices are passed as row views (datamunge_filter_Rows) so the C++ API's nested vectors pass
  *  without copies; a row shorter than the shape requires is rejected. Multi-panel figures take
- *  one builder per panel; the C++ wrapper lays them out in an RLayout.
+ *  one builder per panel. The native figure layout defines their arrangement and canvas size.
  *
  *  Errors: DATAMUNGE_INVALID_ARGUMENT (std::invalid_argument) with the C++ messages,
  *  DATAMUNGE_OUT_OF_RANGE (the C++ API's std::vector::at() failures), DATAMUNGE_NO_MEMORY; plot
@@ -25,6 +25,38 @@
 #include <stddef.h>
 
 DATAMUNGE_C_BEGIN
+
+/** @brief Kinds of filter figure with multiple panels. */
+typedef enum datamunge_filter_FigureKind {
+  DATAMUNGE_FILTER_FIGURE_INNOVATIONS, /**< Innovations, autocorrelation and NIS. */
+  DATAMUNGE_FILTER_FIGURE_GAINS,        /**< Kalman gain and variance traces. */
+  DATAMUNGE_FILTER_FIGURE_PARTICLES,   /**< Particle cloud, effective size and weight histograms. */
+  DATAMUNGE_FILTER_FIGURE_COMPARISON   /**< Error and NEES for multiple filters. */
+} datamunge_filter_FigureKind;
+
+/** @brief Native dimensions of a filter figure. The panels are ordered left to right in one row. */
+typedef struct datamunge_filter_FigureLayout {
+  size_t panels; /**< Number of panels. */
+  size_t width;  /**< Figure width in logical pixels. */
+  size_t height; /**< Figure height in logical pixels, including any title band. */
+  size_t panel_width; /**< Logical width at which to draw each panel. */
+  size_t panel_height; /**< Logical height at which to draw each panel. */
+} datamunge_filter_FigureLayout;
+
+/** @brief Looks up the defaults for a multi-panel filter figure.
+ *  @param kind Which figure to lay out.
+ *  @param titled Reserves the layout title band above the panels.
+ *  @param out Receives the panel count and canvas dimensions.
+ *  @return DATAMUNGE_OK or DATAMUNGE_INVALID_ARGUMENT for an unknown figure or missing output.
+ *  @par Example
+ *  @code{.c}
+ *  datamunge_filter_FigureLayout layout;
+ *  datamunge_filter_figure_layout(DATAMUNGE_FILTER_FIGURE_INNOVATIONS, true, &layout);
+ *  // layout.panels is 3; draw the panels into a 1450 by 460 canvas.
+ *  @endcode
+ */
+DATAMUNGE_C_API datamunge_status datamunge_filter_figure_layout(datamunge_filter_FigureKind kind,
+    bool titled, datamunge_filter_FigureLayout* out);
 
 /** @brief A borrowed matrix given row by row (rows may differ in length). */
 typedef struct datamunge_filter_Rows {

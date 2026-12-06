@@ -34,8 +34,8 @@ verify_install() {
   if [[ "$VERIFY_MODE" == bundled ]]; then
     local oct
     oct="$(find "$prefix" -name '__datamunge__.oct' | head -1)"
-    if ldd "$oct" | grep -q "libdatamunge\.so"; then die "bundled module still links libdatamunge.so"; fi
-    log "bundled module has no libdatamunge.so dependency"
+    if ldd "$oct" | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled module still links a datamunge shared library"; fi
+    log "bundled module has no datamunge shared library dependency"
   fi
 }
 

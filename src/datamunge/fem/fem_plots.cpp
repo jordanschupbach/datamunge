@@ -10,14 +10,17 @@
 
 namespace datamunge::fem {
 
+/// @brief Adapt borrowed C++ mesh storage and callable exact solutions.
 namespace {
 
 static_assert(sizeof(datamunge::geometry::Point2D) == sizeof(datamunge_geometry_Point2D));
 static_assert(sizeof(datamunge::geometry::Triangle) == sizeof(datamunge_geometry_Triangle));
 
+/// @brief Borrow mesh nodes for the duration of the native call.
 const datamunge_geometry_Point2D* cnodes(const Mesh2D& m) {
   return reinterpret_cast<const datamunge_geometry_Point2D*>(m.nodes.data());
 }
+/// @brief Borrow mesh triangles for the duration of the native call.
 const datamunge_geometry_Triangle* ctriangles(const Mesh2D& m) {
   return reinterpret_cast<const datamunge_geometry_Triangle*>(m.triangles.data());
 }
@@ -47,10 +50,11 @@ graphics::RLayout plot_fem_2d(const Mesh2D& m, const std::vector<double>& u, con
                                           o.exact ? exact_trampoline : nullptr,
                                           const_cast<std::function<double(double, double)>*>(&o.exact)));
   }
-  auto layout = graphics::RLayout::create(1, o.exact ? 3 : 2);
+  const auto dimensions = datamunge_fem_plot_fem_2d_layout(static_cast<bool>(o.exact));
+  auto layout = graphics::RLayout::create(1, dimensions.columns);
   layout.add(mesh).add(field);
   if (o.exact) layout.add(ep);
-  layout.title(o.title).size(o.exact ? 1600 : 1100, 560).fit_panels();
+  layout.title(o.title).size(dimensions.width, dimensions.height).fit_panels();
   return layout;
 }
 

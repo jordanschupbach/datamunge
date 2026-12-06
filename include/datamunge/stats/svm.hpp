@@ -6,6 +6,7 @@
 #include <datamunge/dstruct/dataframe.hpp>
 #include <datamunge/linalg/dense_matrix.hpp>
 #include <datamunge/stats/formula.hpp>
+#include <datamunge/stats/svm.h>
 #include <datamunge/plot/plot.hpp>
 
 #include <array>
@@ -13,6 +14,7 @@
 
 #include <cstddef>
 #include <iosfwd>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -309,65 +311,22 @@ class SVM {
         std::optional<std::array<double, 4>> limits = std::nullopt) const;
 
  private:
-    /// @brief Sparse prediction coefficients and full training diagnostics for one class pair.
-    struct PairModel {
-        std::size_t               class_i{0}; ///< Class with positive decision values.
-        std::size_t               class_j{0}; ///< votes for class_j when the decision value is negative
-        std::vector<std::size_t>  support_indices; ///< row indices into scaled_training_X_
-        std::vector<double>       support_alpha_y;  ///< alpha_k * y_k for each support vector
-        std::vector<std::size_t> members; ///< Retained training indices for every pair row.
-        std::vector<double> alpha; ///< All dual coefficients, including zeros.
-        std::vector<double> decisions; ///< Final unpruned training decision values.
-        double norm_squared{0.0}; ///< Squared feature-space normal norm.
-        double hinge_loss{0.0}; ///< Sum of hinge losses for this pair.
-        double dual{0.0}; ///< Dual objective at the returned iterate.
-        double equality_residual{0.0}; ///< Absolute dual equality constraint residual.
-        double max_kkt_violation{0.0}; ///< Largest box-aware functional-margin residual.
-        std::size_t sweeps{0}; ///< Total SMO sweeps, including no-change sweeps.
-        double                    bias{0.0}; ///< Binary intercept in scaled feature space.
-    };
-
-    /// @brief Evaluate one binary model at one scaled design row.
-    /// @param pair Binary model with sparse support coefficients.
-    /// @param x Scaled predictor vector in design order.
-    /// @return Functional margin, positive for pair.class_i.
-    double pair_decision(const PairModel& pair, const std::vector<double>& x) const;
-
-    /// @brief Resolves the formula, scales the design and fits each pair.
+    /// @brief Resolves the formula and builds the native classifier.
     /// @param data Training frame.
-    /// @param options Kernel and solver options.
-    void           fit(const dstruct::DataFrame& data, SVMOptions options);
-    /// @brief Evaluates the configured kernel.
-    /// @param a First scaled design row.
-    /// @param b Second scaled design row.
-    /// @return Kernel value.
-    double         kernel(const std::vector<double>& a, const std::vector<double>& b) const;
-    /// @brief Votes over binary models.
-    /// @param X Scaled design matrix.
-    /// @return Owned labels and votes.
-    SVMPrediction  classify(const linalg::DenseMatrix<double>& X) const;
-    /// @brief Applies training preprocessing to one row.
-    /// @param raw Unscaled design row.
-    /// @return Scaled row.
-    std::vector<double> scale_row(const std::vector<double>& raw) const;
+    /// @param options Kernel and solver controls.
+    void fit(const dstruct::DataFrame& data, SVMOptions options);
 
     Formula    formula_; ///< Original formula.
-    DesignInfo design_; ///< Resolved columns and training categorical levels.
-    SVMOptions options_; ///< Fitting settings.
-    double     effective_gamma_{1.0}; ///< Positive gamma after automatic selection.
+    DesignInfo design_; ///< Fitted formula encoding.
+    SVMOptions options_; ///< Settings for reports.
+    std::shared_ptr<const datamunge_stats_SVM> native_; ///< Immutable C fit.
 
     std::vector<std::string> classes_; ///< Sorted response labels.
     std::vector<std::string> predictor_names_; ///< Expanded design column names.
-    std::vector<double>      feature_mean_; ///< Training design means, zero if scaling disabled.
-    std::vector<double>      feature_scale_; ///< Training sample SDs, one for constant columns or disabled scaling.
-
-    linalg::DenseMatrix<double> scaled_training_X_; ///< Retained preprocessed training design.
-    std::vector<std::string>    training_labels_; ///< Response of each retained row.
-    std::vector<std::size_t> training_rows_; ///< Original input row of each retained design row.
-    std::vector<PairModel>      pair_models_; ///< Binary models in lexicographic class-pair order.
-
-    std::vector<std::string> fitted_classes_; ///< Retained-row resubstitution predictions.
-    std::size_t               observations_{0}; ///< Number of complete training rows.
+    std::vector<std::string> training_labels_; ///< True class per complete training row.
+    std::vector<std::size_t> training_rows_;   ///< Original frame row indices.
+    std::vector<std::string> fitted_classes_;  ///< Fitted labels in complete row order.
+    std::size_t observations_{0}; ///< Number of complete training rows.
 };
 
 } // namespace datamunge::stats

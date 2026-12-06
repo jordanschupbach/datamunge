@@ -265,7 +265,8 @@ datamunge_status datamunge_geometry_sample_disk_candidates(size_t trials, double
       st = datamunge_error(DATAMUNGE_OVERFLOW, "cone surface: widened arithmetic overflow");
       break;
     }
-    const long double h = hypotl((long double)x, (long double)y);
+    const long double lx = x, ly = y;
+    const long double h = hypotl(lx, ly);
     if (!isfinite(h)) {
       st = datamunge_error(DATAMUNGE_OVERFLOW, "cone surface: widened arithmetic overflow");
       break;

@@ -32,15 +32,6 @@ namespace datamunge::nn {
 /// @par References
 /// - Rendle (2010), Factorization Machines. https://doi.org/10.1109/ICDM.2010.127
 /// @see matmul(), square()
-inline Tensor factorized_interactions(const Tensor& features, const Tensor& factors) {
-  if (!features.defined() || !factors.defined() || features.dim() != 2 ||
-      factors.dim() != 2 || features.size(1) <= 0 || factors.size(1) <= 0 ||
-      features.size(1) != factors.size(0) || features.dtype() != factors.dtype() ||
-      !is_floating(features.dtype())) {
-    throw std::invalid_argument("factorized_interactions: incompatible feature and factor matrices");
-  }
-  return 0.5 * sum(square(matmul(features, factors)) -
-                   matmul(square(features), square(factors)), {1}, true);
-}
+Tensor factorized_interactions(const Tensor& features, const Tensor& factors);
 
 } // namespace datamunge::nn

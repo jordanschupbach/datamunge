@@ -7,9 +7,12 @@
 #include <datamunge/algorithms/adaboost.hpp>
 #include <datamunge/dstruct/dataframe.hpp>
 #include <datamunge/plot/plot.hpp>
+#include <datamunge/stats/adaboost_classifier.h>
 #include <datamunge/stats/formula.hpp>
 
 #include <cstddef>
+#include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -49,8 +52,10 @@ class AdaBoostClassifier {
     /// @param data Training rows.
     /// @param formula Response (a string column with exactly two classes) and numeric predictors.
     /// @param options Number of rounds.
-    /// @throws std::invalid_argument if the response does not have exactly two classes, or
-    ///         n_rounds is 0.
+    /// @throws std::invalid_argument If the response does not have exactly two classes,
+    ///         n_rounds is 0, or the resolved predictors include a NaN.
+    /// @par Example
+    /// See the AdaBoostClassifier class example.
     AdaBoostClassifier(const dstruct::DataFrame& data, const std::string& formula,
                        AdaBoostClassifierOptions options = {});
 
@@ -81,29 +86,39 @@ class AdaBoostClassifier {
 
     /// @brief The vote \f$F(x)=\sum_t\alpha_t h_t(x)\f$ for each row of @p newdata (NaN for rows with a
     ///        missing predictor); positive means positive_class().
+    /// @param newdata Frame with the predictor columns used during training.
     /// @param rounds Use only the first @p rounds stumps; 0 means all.
+    /// @return One score per input row, in input order.
     [[nodiscard]] std::vector<double> decision_function(const dstruct::DataFrame& newdata, std::size_t rounds = 0) const;
 
     /// @brief Predicted class of each row ("" for rows with a missing predictor).
+    /// @param newdata Frame with the predictor columns used during training.
+    /// @return One class label per input row, in input order. A zero vote predicts positive_class().
     [[nodiscard]] std::vector<std::string> predict(const dstruct::DataFrame& newdata) const;
 
     /// @brief Misclassification rate on the labelled rows of @p data.
+    /// @param data Frame with the predictors and response.
     /// @param rounds Use only the first @p rounds stumps; 0 means all.
+    /// @return Fraction misclassified among complete rows, or zero if none remain.
     /// @throws std::invalid_argument if @p data lacks the response column.
     [[nodiscard]] double error(const dstruct::DataFrame& data, std::size_t rounds = 0) const;
 
     /// @brief Misclassification rate on @p data after each round 1, 2, ..., n_rounds().
+    /// @param data Frame with the predictors and response.
+    /// @return One error per fitted stump, in training order.
     [[nodiscard]] std::vector<double> staged_error(const dstruct::DataFrame& data) const;
 
     /// @brief Normalized margins \f$y_i F(x_i)/\sum_t\alpha_t \in [-1, 1]\f$ of the labelled rows of
-    ///        @p data; a row is misclassified exactly when its margin is negative.
+    ///        @p data. A strictly negative margin represents a misclassification.
+    /// @param data Frame with the predictors and response.
     /// @param rounds Use only the first @p rounds stumps; 0 means all.
+    /// @return One margin per complete row, in input order. Zero total vote weight gives zero margins.
     [[nodiscard]] std::vector<double> margins(const dstruct::DataFrame& data, std::size_t rounds = 0) const;
     /// @brief The ±1 label of every labelled row of @p data and each stump's ±1 prediction for it.
     /// @param data Frame with the response and predictors; rows with a missing value are skipped.
     /// @param labels Receives +1 for positive_class() and −1 for the other class.
     /// @return Stump predictions, [round][labelled row].
-    /// @throws std::invalid_argument For a missing column or an unseen class.
+    /// @throws std::invalid_argument For a missing column or an unseen predictor level.
     /// @par Example
     /// @code
     /// const auto [train, test] = dm::stats::train_test_split(dm::datasets::breast_cancer(), 0.3, 1, "diagnosis");
@@ -140,20 +155,23 @@ class AdaBoostClassifier {
     [[nodiscard]] graphics::RPlot plot_decision_regions(const dstruct::DataFrame& data) const;
 
  private:
-    /// @brief Design rows (feature vectors) and +-1 labels (0 when unlabelled) of @p data.
-    void design(const dstruct::DataFrame& data, bool require_response, std::vector<std::vector<double>>& X,
-                std::vector<int>& y, std::vector<std::size_t>& rows) const;
-    /// @brief The vote of the first @p rounds stumps (all when 0) on one feature vector.
-    [[nodiscard]] double vote(const std::vector<double>& x, std::size_t rounds) const;
+    /// @brief Resolves complete labelled rows using the fitted design.
+    /// @param data Frame containing response and predictor columns.
+    /// @return Resolved predictors, string labels and original row indices.
+    /// @throws std::invalid_argument For missing response or incompatible predictor levels.
+    [[nodiscard]] ClassificationDesignData labelled_design(const dstruct::DataFrame& data) const;
+
+    /// @brief Codes the positive class as +1 and every other label as -1.
+    /// @param labels String labels in the current row order.
+    /// @return Encoded labels for the native model.
+    [[nodiscard]] std::vector<std::int32_t> encode(const std::vector<std::string>& labels) const;
 
     Formula                   formula_;              ///< The model formula.
     DesignInfo                design_;               ///< Resolved columns, for new data.
-    AdaBoostClassifierOptions options_;              ///< Fitting options.
     std::vector<std::string>  classes_;              ///< The two classes, sorted.
     std::vector<std::string>  predictor_names_;      ///< Design-matrix column names.
-    std::vector<double>       feature_min_;          ///< Training minimum of each predictor.
-    std::vector<double>       feature_max_;          ///< Training maximum of each predictor.
-    algorithms::AdaBoostModel model_;                ///< The fitted stumps.
+    std::shared_ptr<const datamunge_stats_AdaBoostClassifier> native_; ///< Shared immutable native fit.
+    algorithms::AdaBoostModel model_;                ///< Owning snapshot for model().
     std::size_t               observations_{0};      ///< Training rows used.
 };
 

@@ -98,10 +98,11 @@ graphics::RPlot LaplacianEigenmaps::plot_embedding(const std::size_t dimension_x
 graphics::RPlot LaplacianEigenmaps::plot_embedding(const std::vector<std::string>& group_labels,
                                                    const std::size_t dimension_x, const std::size_t dimension_y) const {
     const graphics::detail::TextArray labels(group_labels);
+    const datamunge_text empty{};
     graphics::RPlot plot;
     graphics::detail::Builder b(plot);
     base::check(datamunge_stats_laplacian_eigenmaps_plot(b.c(), cview(embedding_), dimension_x, dimension_y,
-                                                         labels.data(), labels.size()));
+                                                         labels.size() ? labels.data() : &empty, labels.size()));
     return plot;
 }
 

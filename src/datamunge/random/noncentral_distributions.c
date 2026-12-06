@@ -1,6 +1,8 @@
 /** @file noncentral_distributions.c
  *  @brief Literal C port of noncentral_distributions.cpp (Poisson mixtures, saddle points and
  *         log-scale bisection, in long double). */
+#include "../base/platform/floating_point.h"
+
 #include <datamunge/random/distributions.h>
 #include <datamunge/random/noncentral_distributions.h>
 
@@ -69,7 +71,7 @@ static long double component_at(const Component* c, size_t k) {
   if (!c->is_f) {
     if (c->shape == 0 && k == 0) return c->lower ? 1 : 0;
     const double s = (double)(c->shape + k);
-    const double a = s < DBL_TRUE_MIN ? DBL_TRUE_MIN : s; /* std::max(s, denorm_min) */
+    const double a = s < datamunge_double_true_min() ? datamunge_double_true_min() : s; /* std::max(s, denorm_min) */
     return datamunge_random_gamma_probability(c->scaled, a, c->lower);
   }
   const long double crossing = fmal(c->a, (long double)c->x - 1, -(long double)k) / (1 + c->ratio);
@@ -83,7 +85,7 @@ static long double poisson_mixture(long double mean, int lower, const Component*
   long double right = left;
   long double left_term = component_at(component, first), right_term = left_term;
   long double sum = left * left_term;
-  const long double resolution = DBL_TRUE_MIN;
+  const long double resolution = datamunge_double_true_min();
   for (;;) {
     const long double left_next = first == 0 ? 0.L : left * (first / mean);
     const long double right_next = right * (mean / (last + 1.L));
@@ -249,7 +251,7 @@ static double positive_at(long double log_value) {
 }
 
 static double invert_positive(const Reach* r) {
-  const long double log_min = logl((long double)DBL_TRUE_MIN);
+  const long double log_min = logl((long double)datamunge_double_true_min());
   const long double log_max = logl((long double)DBL_MAX);
   long double lo = 0, hi = 0;
   if (reaches(r, 1)) {
@@ -298,8 +300,8 @@ static datamunge_status quantile(double p, int lower, const Tail* tail, double* 
     *out = 0;
     return DATAMUNGE_OK;
   }
-  if ((double)tail_at(tail, DBL_TRUE_MIN, lower) == p) {
-    *out = DBL_TRUE_MIN;
+  if ((double)tail_at(tail, datamunge_double_true_min(), lower) == p) {
+    *out = datamunge_double_true_min();
     return DATAMUNGE_OK;
   }
   *out = invert_positive(&reach);

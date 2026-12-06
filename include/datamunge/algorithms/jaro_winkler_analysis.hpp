@@ -20,14 +20,7 @@ namespace datamunge::algorithms {
 /// std::print("{}\n",dm::algorithms::jaro_winkler_name_pairs()[0].first); // MARTHA
 /// @endcode
 /// @see jaro_winkler_run()
-inline std::vector<std::pair<std::string, std::string>> jaro_winkler_name_pairs() {
-  return {
-      {"MARTHA", "MARHTA"},
-      {"DIXON", "DICKSONX"},
-      {"DWAYNE", "DUANE"},
-      {"MARTHA", "MARDHA"},
-      {"abcde", "fghij"}};
-}
+std::vector<std::pair<std::string, std::string>> jaro_winkler_name_pairs();
 /// @brief Draw actual accepted match partners from a recorded byte-matching execution.
 /// Original first/second byte rows are aligned by index. Edges come only from
 /// accepted Candidate events; this is different from Order-event pairing.
@@ -49,50 +42,9 @@ inline std::vector<std::pair<std::string, std::string>> jaro_winkler_name_pairs(
 /// std::print("{}\n",dm::algorithms::jaro_winkler_match_diagram(t).to_svg().empty()); // false
 /// @endcode
 /// @see jaro_winkler_trace()
-inline graphics::Diagram jaro_winkler_match_diagram(
+graphics::Diagram jaro_winkler_match_diagram(
     const JaroWinklerTrace& trace,
-    std::size_t             max_total_bytes = 64) {
-  const auto n = trace.first.size(), m = trace.second.size();
-  if (n > std::numeric_limits<std::size_t>::max() - m ||
-      (max_total_bytes && n + m > max_total_bytes))
-    throw std::length_error("Jaro diagram complete byte cap");
-  if (!n || !m)
-    throw std::invalid_argument("Jaro diagram nonempty inputs");
-  std::vector<bool>                                used_a(n), used_b(m);
-  std::vector<std::pair<std::size_t, std::size_t>> edges;
-  for (const auto& e : trace.events)
-    if (e.phase == JaroWinklerPhase::Candidate && e.compared && e.equal) {
-      if (e.first_index >= n || e.second_index >= m || e.occupied || used_a[e.first_index] ||
-          used_b[e.second_index] ||
-          e.first_byte != static_cast<std::uint8_t>(trace.first[e.first_index]) ||
-          e.second_byte != static_cast<std::uint8_t>(trace.second[e.second_index]) ||
-          e.first_byte != e.second_byte)
-        throw std::invalid_argument("Jaro diagram accepted match metadata");
-      used_a[e.first_index]  = true;
-      used_b[e.second_index] = true;
-      edges.push_back({e.first_index, e.second_index});
-    }
-  if (edges.size() != trace.run.matches)
-    throw std::invalid_argument("Jaro diagram actual match count");
-  graphics::Diagram          d;
-  graphics::DiagramNodeStyle style;
-  style.width = 1.5;
-  for (std::size_t row = 0; row < 2; ++row) {
-    const auto& bytes = row ? trace.second : trace.first;
-    for (std::size_t i = 0; i < bytes.size(); ++i) {
-      const auto c     = static_cast<unsigned char>(bytes[i]);
-      const auto label = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
-                             ? std::string(1, char(c))
-                             : std::format("{:02X}", unsigned(c));
-      const auto id    = std::format("{}{}", row ? 'b' : 'a', i);
-      d.node(
-          id, {2. * i, row ? 0. : 3.}, std::format("{}[{}]\n{}", row ? 'b' : 'a', i, label), style);
-    }
-  }
-  for (const auto& [i, j] : edges)
-    d.edge(std::format("a{}", i), std::format("b{}", j));
-  return d;
-}
+    std::size_t             max_total_bytes = 64);
 /// @brief Complete candidate-count and input-byte policies for native name ranking.
 /// All candidates and query bytes are admitted before scoring/copying. Zero
 /// disables either optional cap. Excludes working scores/flags, returned name
@@ -148,42 +100,10 @@ struct JaroWinklerRankedName {
 /// std::print("{} {}\n",r[0].index,r[1].index); // 2 1
 /// @endcode
 /// @see jaro_winkler_run(), JaroWinklerRankLimits
-inline std::vector<JaroWinklerRankedName> jaro_winkler_rank(
+std::vector<JaroWinklerRankedName> jaro_winkler_rank(
     const std::vector<std::string>& candidates,
     const std::string&              query,
     std::size_t                     k            = 10,
     double                          prefix_scale = .1,
-    JaroWinklerRankLimits           limits       = {}) {
-  if (!std::isfinite(prefix_scale) || prefix_scale < 0 || prefix_scale > .25)
-    throw std::invalid_argument("Winkler rank scale");
-  if (limits.max_candidates && candidates.size() > limits.max_candidates)
-    throw std::length_error("Winkler complete candidate cap");
-  std::size_t total = query.size();
-  for (const auto& value : candidates) {
-    if (value.size() > std::numeric_limits<std::size_t>::max() - total)
-      throw std::length_error("Winkler rank byte count");
-    total += value.size();
-  }
-  if (limits.max_total_bytes && total > limits.max_total_bytes)
-    throw std::length_error("Winkler complete ranking bytes");
-  if (k == 0)
-    return {};
-  std::vector<JaroWinklerRankedName> scored;
-  scored.reserve(candidates.size());
-  for (std::size_t i = 0; i < candidates.size(); ++i)
-    scored.push_back({i, {}, jaro_winkler_run(query, candidates[i], prefix_scale, {0, 0})});
-  /// @brief Stable-by-index strict score ordering; every score is finite by construction.
-  /// @param a First actual scoring row.
-  /// @param b Second actual scoring row.
-  /// @return Decreasing Winkler score, then increasing original row index.
-  const auto order = [](const auto& a, const auto& b) {
-    return a.score.winkler != b.score.winkler ? a.score.winkler > b.score.winkler
-                                              : a.index < b.index;
-  };
-  std::sort(scored.begin(), scored.end(), order);
-  scored.resize(std::min(k, scored.size()));
-  for (auto& row : scored)
-    row.value = candidates[row.index];
-  return scored;
-}
+    JaroWinklerRankLimits           limits       = {});
 } // namespace datamunge::algorithms

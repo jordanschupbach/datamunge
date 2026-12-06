@@ -8,11 +8,13 @@
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/plot/diagram.hpp>
 #include <datamunge/random/random.hpp>
+#include <datamunge/stats/decision_tree_classifier.h>
 #include <datamunge/stats/formula.hpp>
 #include <datamunge/stats/tree_structure.hpp>
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <iosfwd>
 #include <string>
 #include <vector>
@@ -99,7 +101,7 @@ class DecisionTreeClassifier {
     [[nodiscard]] std::size_t                     observations() const { return observations_; }
 
     /// @brief Number of nodes, leaves included.
-    [[nodiscard]] std::size_t node_count() const { return nodes_.size(); }
+    [[nodiscard]] std::size_t node_count() const;
     /// @brief Number of leaves.
     [[nodiscard]] std::size_t leaf_count() const;
     /// @brief Depth of the deepest leaf (a lone root has depth 0).
@@ -246,65 +248,46 @@ class DecisionTreeClassifier {
                                                         std::size_t grid_resolution = 60) const;
 
  private:
-    /// @brief One node of the tree.
-    struct Node {
-        bool                 is_leaf{true};             ///< True for a leaf.
-        std::size_t          feature_index{0};          ///< Split predictor (internal nodes).
-        double               threshold{0.0};            ///< Split threshold; \f$x\le c\f$ goes left.
-        std::size_t          left{0};                   ///< Left child node index.
-        std::size_t          right{0};                  ///< Right child node index.
-        std::size_t          depth{0};                  ///< Depth (root 0).
-        std::size_t          n_samples{0};              ///< Training rows reaching the node.
-        double               impurity{0.0};             ///< Impurity of those rows.
-        std::vector<double>  class_counts;              ///< Rows per class, in classes() order.
-        std::size_t          predicted_class_index{0};  ///< Majority class.
-    };
+    friend class RandomForestClassifier; ///< Wraps existing native learners with their bag-specific formula designs.
 
-    /// @brief Resolves the formula and grows the tree.
-    /// @param data     Training data.
-    /// @param options  Tree options.
-    void        fit(const dstruct::DataFrame& data, DecisionTreeClassifierOptions options);
-    /// @brief Grows the subtree for @p rows and returns its root's index.
-    /// @param X            Training predictors.
-    /// @param class_index  Class index of every training row.
-    /// @param rows         Rows reaching this node.
-    /// @param depth        Depth of this node.
-    /// @return Index of the new node in nodes_.
-    std::size_t build_node(const linalg::DenseMatrix<double>& X, const std::vector<std::size_t>& class_index,
-                           std::vector<std::size_t> rows, std::size_t depth);
-    /// @brief Impurity of a node with @p class_counts over @p n rows.
-    /// @param class_counts  Rows per class.
-    /// @param n             Total rows.
-    /// @return Gini or entropy impurity.
-    double      impurity_of(const std::vector<double>& class_counts, std::size_t n) const;
-    /// @brief The leaf reached by @p x.
-    /// @param x  Predictor values in predictor_names() order.
-    /// @return Leaf node index.
-    std::size_t classify_row(const std::vector<double>& x) const;
-    /// @brief Writes the subtree at @p node_index as indented text.
-    /// @param os          Output stream.
-    /// @param node_index  Subtree root.
-    /// @param indent      Indentation level.
-    void        dump_node(std::ostream& os, std::size_t node_index, std::size_t indent) const;
-    /// @brief The predictors to try at a node: all, or a random max_features of them.
-    /// @param p  Number of predictors.
-    /// @return Predictor indices.
-    std::vector<std::size_t> feature_candidates(std::size_t p);
+    /// @brief Wraps an already-fitted classifier in the traditional formula and label interface.
+    /// @param formula Parsed formula.
+    /// @param design Resolved bag design.
+    /// @param options Tree controls used in the summary.
+    /// @param classes Labels in the tree's class-index order.
+    /// @param model Native fit shared with its owning forest.
+    DecisionTreeClassifier(const Formula& formula, const DesignInfo& design, DecisionTreeClassifierOptions options,
+                           std::vector<std::string> classes, std::shared_ptr<const datamunge_stats_DecisionTreeClassifier> model);
 
-    Formula    formula_;                        ///< The parsed formula.
-    DesignInfo design_;                         ///< Resolved design (columns, levels).
-    DecisionTreeClassifierOptions options_;     ///< Options as given.
-    random::SplitMix64 rng_{0};                 ///< Generator for predictor subsets.
+    /// @brief Copies native training labels and predictions for the C++ reference and plotting APIs.
+    void cache_training_results();
 
-    std::vector<std::string> classes_;          ///< Sorted class labels.
-    std::vector<std::string> predictor_names_;  ///< Design column names.
-    std::vector<double>      feature_min_;      ///< Per-predictor training minimum, for plots.
-    std::vector<double>      feature_max_;      ///< Per-predictor training maximum, for plots.
-    std::vector<Node>        nodes_;            ///< The nodes; nodes_[0] is the root.
+    /// @brief Resolves the formula, encodes labels, and fits the native tree.
+    /// @param data Training data.
+    /// @param options Tree options.
+    void fit(const dstruct::DataFrame& data, DecisionTreeClassifierOptions options);
 
-    std::vector<std::string> fitted_classes_;   ///< Resubstitution predictions.
-    std::vector<std::string> training_labels_;  ///< Class label per training row.
-    std::size_t               observations_{0}; ///< Training rows.
+    /// @brief Resolves prediction rows and restores their original row order.
+    /// @param data Prediction frame.
+    /// @param include_probabilities Whether to return per-class leaf shares.
+    /// @return Predictions and optional probabilities in original row order.
+    DecisionTreeClassifierPrediction predict_frame(const dstruct::DataFrame& data, bool include_probabilities) const;
+
+    /// @brief Writes a subtree as indented text.
+    /// @param os Output stream.
+    /// @param node_index Node index of the subtree root.
+    /// @param indent Indentation level.
+    void dump_node(std::ostream& os, std::size_t node_index, std::size_t indent) const;
+
+    Formula formula_;                      ///< Parsed formula.
+    DesignInfo design_;                    ///< Resolved columns and levels.
+    DecisionTreeClassifierOptions options_;///< Growth controls shown in the summary.
+    std::shared_ptr<const datamunge_stats_DecisionTreeClassifier> model_; ///< Native fit shared by copies.
+    std::vector<std::string> classes_;      ///< Sorted class labels.
+    std::vector<std::string> predictor_names_; ///< Design column names.
+    std::vector<std::string> fitted_classes_;  ///< Cached labels for reference-returning access.
+    std::vector<std::string> training_labels_;///< Reference labels used in diagnostic plots.
+    std::size_t observations_{0};            ///< Training rows.
 };
 
 } // namespace datamunge::stats

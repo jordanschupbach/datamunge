@@ -11,7 +11,7 @@
 #   documentation as odoc comments, read by odoc and mep's OCaml server).
 # - $out/lib/datamunge/dlldatamunge_stubs.so: the C++ stubs for bytecode and the toplevel
 #   (datamunge.cma -dllib); libdatamunge_stubs.a: the same for native programs, which also link
-#   libdatamunge (datamunge.cmxa records -ldatamunge with an rpath).
+#   libdatamunge (datamunge.cmxa records -ldatamunge_cpp and -ldatamunge_c with an rpath).
 #
 # Use with OCAMLPATH=$out/lib: `ocamlfind ocamlopt -package datamunge -linkpkg`, dune
 # `(libraries datamunge)`, or `#require "datamunge"` in the toplevel (CAML_LD_LIBRARY_PATH=$out/lib/datamunge).

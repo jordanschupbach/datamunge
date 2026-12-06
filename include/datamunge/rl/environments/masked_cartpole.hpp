@@ -2,6 +2,7 @@
 /// @file masked_cartpole.hpp
 /// @brief Source partial-observation CartPole adapter retaining position and angle only.
 #include <datamunge/rl/environments/classic_control.hpp>
+#include <datamunge/rl/environments/masked_cartpole.h>
 namespace datamunge::rl::environments {
 
 /// @brief Expose only position and pole angle from the source native CartPole.
@@ -144,7 +145,7 @@ class MaskedCartPole : public Env {
   /// @see CartPole
   StepResult step(const Action& a) override {
     StepResult r = inner_.step(a);
-    r.obs        = Mask(r.obs);
+    Mask(r.obs);
     return r;
   }
 
@@ -162,24 +163,27 @@ class MaskedCartPole : public Env {
   /// https://openreview.net/forum?id=r1lyTjAqYX; Sutton and Barto (2018),
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see CartPole
-  Obs Reset() override { return Mask(inner_.reset()); }
+  Obs Reset() override {
+    auto obs = inner_.reset();
+    Mask(obs);
+    return obs;
+  }
 
  private:
-  /// @brief Copy position and angle from one full CartPole observation.
+  /// @brief Retain position and angle in the owning CartPole observation.
   ///
   /// @param o Four-coordinate source observation.
-  /// @return Owning Float32 vector{o[0],o[2]}.
-  /// @throws std::invalid_argument Nonfinite values, incompatible geometry or explicit bounds are
-  /// invalid.
+  /// @throws std::invalid_argument The source observation width must be four.
   /// @par References
   /// - Kapturowski et al. (2019), Recurrent Experience Replay,
   /// https://openreview.net/forum?id=r1lyTjAqYX; Sutton and Barto (2018),
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see CartPole
-  static Obs Mask(const Obs& o) {
+  static void Mask(Obs& o) {
     if (o.size() != 4)
       throw std::invalid_argument("CartPole observation width4 required");
-    return {o[0], o[2]};
+    datamunge_rl_masked_cartpole_observe_impl(datamunge_cvec_f32_of(o.data(), o.size()), o.data());
+    o.resize(2);
   }
   CartPole inner_; ///< Owning source physics, episode counter and RNG.
 };

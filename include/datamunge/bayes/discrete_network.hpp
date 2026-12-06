@@ -1,11 +1,15 @@
 #pragma once
 
-/// @file discrete_network.hpp
+/// @file
 /// @brief Discrete Bayesian networks, exact queries and Chow–Liu tree fitting.
 
 #include <datamunge/causal/dag.hpp>
 #include <datamunge/linalg/dense_matrix.hpp>
 #include <cstdint>
+#include <memory>
+
+/// @brief Native categorical network defined in discrete_network.h.
+struct datamunge_bayes_DiscreteBayesianNetwork;
 
 namespace datamunge::bayes {
 
@@ -24,6 +28,7 @@ public:
     /// @param tables Flat tables in node order. Parent states are indexed in ascending parent
     /// node order with the last parent varying fastest, then the child state varies fastest.
     /// @throws std::invalid_argument Invalid dimensions or probabilities.
+    /// @throws std::length_error A conditional table exceeds addressable storage.
     /// @par Example
     /// @code
     /// const dm::bayes::DiscreteBayesianNetwork model(dm::causal::DAG(1), {2}, {{.3, .7}});
@@ -61,6 +66,7 @@ public:
     /// @param intervention Nodes and their fixed states, replacing their mechanisms.
     /// @return Draws in rows, nodes in columns.
     /// @throws std::invalid_argument Invalid interventions.
+    /// @throws std::length_error The sample matrix exceeds addressable storage.
     /// @par Example
     /// In the constructor example, `model.sample(100, 42)` draws 100 states.
     /// @see marginal()
@@ -68,15 +74,23 @@ public:
         const DiscreteAssignments& intervention = {}) const;
 
 private:
+    std::shared_ptr<const datamunge_bayes_DiscreteBayesianNetwork> native_; ///< Shared immutable C model.
     causal::DAG graph_; ///< Graph defining the parent order.
     std::vector<std::size_t> cardinalities_; ///< Positive state counts by node.
     std::vector<std::vector<double>> tables_; ///< Normalized probabilities by node.
 
-    /// @brief Locates the start of a conditional table row.
-    /// @param node Child variable.
-    /// @param state Joint assignment.
-    /// @return Offset for the supplied parent states.
-    [[nodiscard]] std::size_t offset(std::size_t node, const std::vector<std::size_t>& state) const;
+    /// @brief Takes a native model and builds the vector caches used by the reference accessors.
+    /// @param graph C++ graph matching the native structure.
+    /// @param native Owned immutable network.
+    DiscreteBayesianNetwork(causal::DAG graph, std::shared_ptr<const datamunge_bayes_DiscreteBayesianNetwork> native);
+
+    friend DiscreteBayesianNetwork fit_discrete_network(const causal::DAG&, const std::vector<std::size_t>&,
+        const linalg::DenseMatrix<std::size_t>&, double);
+    friend DiscreteBayesianNetwork fit_chow_liu(const linalg::DenseMatrix<std::size_t>&,
+        const std::vector<std::size_t>&, std::size_t, double);
+
+    /// @brief Lets the C++ figure wrappers borrow the native network.
+    friend struct DiscreteNetworkAccess;
 };
 
 /// @brief Fits a network on a supplied graph by Dirichlet smoothing of complete categorical observations.
@@ -86,6 +100,7 @@ private:
 /// @param alpha Symmetric Dirichlet prior concentration per child state, finite and positive.
 /// @return Network of posterior mean probabilities, suitable for single-case prediction.
 /// @throws std::invalid_argument Invalid cardinalities, dimensions, states or prior.
+/// @throws std::length_error A conditional table exceeds addressable storage.
 /// @par Example
 /// @code
 /// const dm::linalg::DenseMatrix<std::size_t> x(3, 2, {0, 0, 1, 1, 1, 1});
@@ -106,6 +121,7 @@ private:
 /// @param alpha Symmetric Dirichlet prior concentration per child state for the fitted tables.
 /// @return Discrete network with a spanning tree structure.
 /// @throws std::invalid_argument Invalid data, root, cardinalities or prior.
+/// @throws std::length_error A contingency or conditional table exceeds addressable storage.
 /// @par Example
 /// @code
 /// const dm::linalg::DenseMatrix<std::size_t> x(3, 2, {0, 0, 1, 1, 1, 1});

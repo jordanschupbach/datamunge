@@ -362,12 +362,25 @@ void Robot::set_joint(const std::string& name, double value) {
     impl_->coordinate(v.info.name, next);
   positions_ = std::move(next);
 }
-void Robot::set_measured_joint(const std::string& name,double value){set_measured_joints({{name,value}});}
-void Robot::set_measured_joints(const std::vector<std::pair<std::string,double>>& values){
- if(values.empty())return;auto next=positions_;std::set<std::string> seen;
- for(const auto& item:values){const auto& name=item.first;double value=item.second;auto i=impl_->by_name.find(name);ensure(i!=impl_->by_name.end(),"unknown joint "+name);const auto& j=impl_->joint_list[i->second].info;
- ensure(seen.insert(name).second,"duplicate measured joint "+name);ensure(j.type!=JointType::Fixed&&j.mimic.empty(),"joint is fixed or mimics another joint: "+name);ensure(std::isfinite(value)&&std::abs(value)<=1000,"invalid measured coordinate");next[name]=value;}
- for(const auto& v:impl_->joint_list)impl_->coordinate(v.info.name,next,false);positions_=std::move(next);measured_=true;
+void Robot::set_measured_joint(const std::string& name, double value) {
+  set_measured_joints({{name, value}});
+}
+void Robot::set_measured_joints(const std::vector<std::pair<std::string, double>>& values) {
+  if (values.empty()) return;
+  auto next = positions_;
+  std::set<std::string> seen;
+  for (const auto& [name, value] : values) {
+    const auto i = impl_->by_name.find(name);
+    ensure(i != impl_->by_name.end(), "unknown joint " + name);
+    const auto& j = impl_->joint_list[i->second].info;
+    ensure(seen.insert(name).second, "duplicate measured joint " + name);
+    ensure(j.type != JointType::Fixed && j.mimic.empty(), "joint is fixed or mimics another joint: " + name);
+    ensure(std::isfinite(value) && std::abs(value) <= 1000, "invalid measured coordinate");
+    next[name] = value;
+  }
+  for (const auto& v : impl_->joint_list) impl_->coordinate(v.info.name, next, false);
+  positions_ = std::move(next);
+  measured_ = true;
 }
 double Robot::joint_position(const std::string& name) const {
   return impl_->coordinate(name, positions_,!measured_);

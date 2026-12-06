@@ -2,6 +2,8 @@
  *  @brief Statistical and geometric chart layers over a plot builder (chart_layers.h): a
  *         literal port of the C++ RPlot chart verbs, writing through the plot.h verbs.
  */
+#include "../base/order_statistic.h"
+
 #include <datamunge/plot/chart_layers.h>
 
 #include <datamunge/algorithms/marching_squares.h>
@@ -218,31 +220,6 @@ static datamunge_plot_RGB bar_color(const datamunge_plot_RGB* colors, size_t nco
   return ncolors == 0 ? defaults[index % 6] : colors[index % ncolors];
 }
 
-/* Ascending stable merge sort of doubles by `<` (equal values keep their order). */
-static void merge_sort_rec(double* a, double* tmp, size_t n) {
-  if (n < 2) return;
-  if (n <= 16) {
-    for (size_t i = 1; i < n; ++i) {
-      const double v = a[i];
-      size_t j = i;
-      while (j > 0 && v < a[j - 1]) {
-        a[j] = a[j - 1];
-        --j;
-      }
-      a[j] = v;
-    }
-    return;
-  }
-  const size_t h = n / 2;
-  merge_sort_rec(a, tmp, h);
-  merge_sort_rec(a + h, tmp, n - h);
-  size_t i = 0, j = h, k = 0;
-  while (i < h && j < n) tmp[k++] = a[j] < a[i] ? a[j++] : a[i++];
-  while (i < h) tmp[k++] = a[i++];
-  while (j < n) tmp[k++] = a[j++];
-  memcpy(a, tmp, n * sizeof *a);
-}
-
 /* Sorted copy of a sample (stable). */
 static datamunge_status sorted_copy(const double* data, size_t n, double** out) {
   double* a = (double*)alloc_n(n, sizeof *a);
@@ -253,7 +230,7 @@ static datamunge_status sorted_copy(const double* data, size_t n, double** out) 
     return no_memory();
   }
   if (n) memcpy(a, data, n * sizeof *a);
-  merge_sort_rec(a, tmp, n);
+  datamunge_sort_ordered_f64(a, tmp, n);
   datamunge_free(tmp);
   *out = a;
   return DATAMUNGE_OK;

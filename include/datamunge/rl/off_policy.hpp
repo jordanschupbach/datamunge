@@ -7,6 +7,9 @@
 #include <span>
 #include <stdexcept>
 #include <vector>
+
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/rl/off_policy.h>
 /// @brief Explicit off-policy target algebra; callers own trajectories, replay and every learner
 /// loop.
 namespace datamunge::rl::off_policy {
@@ -25,13 +28,8 @@ namespace detail {
 /// https://openreview.net/forum?id=r1lyTjAqYX; Sutton and Barto (2018),
 /// http://incompleteideas.net/book/the-book-2nd.html .
 inline void Sequence(std::span<const float> reward, std::span<const float> done, float gamma) {
-  if (reward.size() != done.size() || reward.size() > 16000000 || !std::isfinite(gamma) ||
-      gamma < 0 || gamma > 1)
-    throw std::invalid_argument(
-        "aligned bounded rewards/terminality and discount in[0,1] required");
-  for (size_t t = 0; t < reward.size(); ++t)
-    if (!std::isfinite(reward[t]) || (done[t] != 0 && done[t] != 1))
-      throw std::invalid_argument("finite rewards and binary terminality required");
+  if (const auto* error = datamunge_rl_off_policy_sequence_error(base::cview(reward), base::cview(done), gamma))
+    throw std::invalid_argument(error);
 }
 
 /// @brief Validate finite caller-borrowed Float32 entries.
@@ -44,9 +42,8 @@ inline void Sequence(std::span<const float> reward, std::span<const float> done,
 /// https://openreview.net/forum?id=r1lyTjAqYX; Sutton and Barto (2018),
 /// http://incompleteideas.net/book/the-book-2nd.html .
 inline void Finite(std::span<const float> x) {
-  for (float v : x)
-    if (!std::isfinite(v))
-      throw std::invalid_argument("finite off-policy values required");
+  if (const auto* error = datamunge_rl_off_policy_finite_error(base::cview(x)))
+    throw std::invalid_argument(error);
 }
 } // namespace detail
 
@@ -89,37 +86,15 @@ inline std::vector<float> Retrace(
     std::span<const float> value,
     int                    A,
     float                  gamma) {
-  detail::Sequence(rewards, done, gamma);
-  size_t T = rewards.size();
-  if (A < 1 || A > 4096 || (T + 1) * size_t(A) > 64000000 || actions.size() != T ||
-      behavior.size() != T * size_t(A) || probability.size() != (T + 1) * size_t(A) ||
-      q.size() != probability.size() || value.size() != T + 1)
-    throw std::invalid_argument("aligned Retrace action/probability/value geometry required");
-  detail::Finite(behavior);
-  detail::Finite(probability);
-  detail::Finite(q);
-  detail::Finite(value);
-  for (size_t t = 0; t < T; ++t)
-    if (actions[t] < 0 || actions[t] >= A)
-      throw std::invalid_argument("Retrace action index");
-  for (float p : behavior)
-    if (p < 0 || p > 1)
-      throw std::invalid_argument("behavior probability range");
-  for (float p : probability)
-    if (p < 0 || p > 1)
-      throw std::invalid_argument("target probability range");
-  float              ret = value[T];
-  std::vector<float> qret(T);
-  for (int t = int(T) - 1; t >= 0; --t) {
-    if (done[t] > 0)
-      ret = 0;
-    ret           = rewards[t] + gamma * ret;
-    qret[t]       = ret;
-    int   a       = actions[t];
-    float rho_bar = std::min(1.f, probability[t * A + a] / std::max(behavior[t * A + a], 1e-8f));
-    ret           = rho_bar * (ret - q[t * A + a]) + value[t];
-  }
-  return qret;
+  const auto r = base::cview(rewards), d = base::cview(done);
+  const auto a = base::cview(actions);
+  const auto mu = base::cview(behavior), pi = base::cview(probability);
+  const auto target_q = base::cview(q), v = base::cview(value);
+  if (const auto* error = datamunge_rl_retrace_error(r, d, a, mu, pi, target_q, v, A, gamma))
+    throw std::invalid_argument(error);
+  std::vector<float> targets(rewards.size());
+  datamunge_rl_retrace_scan(r, d, a, mu, pi, target_q, v, static_cast<std::size_t>(A), gamma, base::view(targets));
+  return targets;
 }
 /// @brief Owning source-rounded V-trace value and policy-gradient targets.
 struct VTracePath {
@@ -160,25 +135,12 @@ inline VTracePath VTrace(
     std::span<const float> done,
     std::span<const float> logp_behavior,
     float                  gamma) {
-  detail::Sequence(rewards, done, gamma);
-  int T = int(rewards.size());
-  if (logp_pi.size() != size_t(T) || logp_behavior.size() != size_t(T) ||
-      value.size() != size_t(T) + 1)
-    throw std::invalid_argument("aligned V-trace log-probability/value geometry required");
-  detail::Finite(logp_pi);
-  detail::Finite(logp_behavior);
-  detail::Finite(value);
-  VTracePath path{std::vector<float>(T + 1), std::vector<float>(T)};
-  path.values[T] = value[T];
-  for (int t = T - 1; t >= 0; --t) {
-    float rho = std::min(1.f, std::exp(logp_pi[t] - logp_behavior[t])), c = rho, cont = 1 - done[t];
-    float delta    = rho * (rewards[t] + gamma * cont * value[t + 1] - value[t]);
-    path.values[t] = value[t] + delta + gamma * cont * c * (path.values[t + 1] - value[t + 1]);
-  }
-  for (int t = 0; t < T; ++t) {
-    float rho = std::min(1.f, std::exp(logp_pi[t] - logp_behavior[t])), cont = 1 - done[t];
-    path.advantages[t] = rho * (rewards[t] + gamma * cont * path.values[t + 1] - value[t]);
-  }
+  const auto pi = base::cview(logp_pi), v = base::cview(value), r = base::cview(rewards);
+  const auto d = base::cview(done), mu = base::cview(logp_behavior);
+  if (const auto* error = datamunge_rl_v_trace_error(pi, v, r, d, mu, gamma))
+    throw std::invalid_argument(error);
+  VTracePath path{std::vector<float>(value.size()), std::vector<float>(rewards.size())};
+  datamunge_rl_v_trace_scan(pi, v, r, d, mu, gamma, base::view(path.values), base::view(path.advantages));
   return path;
 }
 } // namespace datamunge::rl::off_policy

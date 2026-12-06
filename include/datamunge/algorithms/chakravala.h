@@ -4,7 +4,7 @@
  *  Starts at (floor(sqrt N), 1, k); each update picks the positive multiplier m with
  *  b m = -a (mod |k|) minimising |m^2 - N| (smaller on ties) and composes
  *  (a, b, k) -> ((a m + N b) / |k|, (a + b m) / |k|, (m^2 - N) / k). Square N yields the
- *  not-found sentinel. Requires the __int128 extension (GCC, Clang), like the C++ API.
+ *  not-found sentinel. Values use the shared signed 128-bit integer representation.
  *
  *  C++: datamunge/algorithms/chakravala.hpp wraps this API.
  *

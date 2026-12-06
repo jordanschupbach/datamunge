@@ -14,7 +14,7 @@
 namespace datamunge::stats {
 
 /// @brief Each observation's distance to its k-th nearest other observation (Euclidean).
-/// @param data Observations (rows).
+/// @param data Observations (rows). NaN distances rank after other distances.
 /// @param k Neighbour rank, 1 … rows − 1. For DBSCAN with min_samples counting the point itself, use k = min_samples − 1.
 /// @return One distance per row, in row order.
 /// @throws std::invalid_argument If k is out of range.
@@ -61,7 +61,8 @@ enum class DensityPointType {
 /// @brief Classifies every observation as a DBSCAN core, border or noise point (Euclidean).
 /// @param data Observations (rows).
 /// @param eps Radius (> 0).
-/// @param min_samples Neighbourhood size that makes a core point, counting the point itself (≥ 1).
+/// @param min_samples Neighbourhood size that makes a core point (≥ 1). A row counts itself
+///        when its self-distance is within the radius.
 /// @return One type per row.
 /// @throws std::invalid_argument For a non-positive eps or min_samples of 0.
 /// @par Example

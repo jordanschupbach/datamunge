@@ -451,7 +451,12 @@ datamunge_status datamunge_stats_gee_predict(int family, const double* coefficie
   if (!ok) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "GEE: invalid prediction shape or values");
   for (size_t i = 0; i < design.rows; ++i) {
     long double eta = offset_count == 0 ? 0 : offset[i];
-    for (size_t j = 0; j < design.cols; ++j) eta = fmal((long double)AT(design, i, j), coefficients[j], eta);
+    for (size_t j = 0; j < design.cols; ++j) {
+      /* Materialize the long-double operands before the call for TinyCC. */
+      const long double predictor = AT(design, i, j);
+      const long double coefficient = coefficients[j];
+      eta = fmal(predictor, coefficient, eta);
+    }
     long double mean;
     if (family == DATAMUNGE_STATS_GEE_GAUSSIAN) {
       mean = eta;
@@ -608,12 +613,15 @@ datamunge_status datamunge_stats_fit_gee(datamunge_cmat_f64 design, const double
     if (options->offset_count) problem.offset[i] = options->offset[i];
     const size_t trials = options->trials_count == 0 ? 1 : options->trials[i];
     if (binomial || options->family == DATAMUNGE_STATS_GEE_POISSON) {
-      if (y < 0 || trunc(y) != y || (binomial && (trials == 0 || y > (long double)trials))) {
+      const long double observed = y;
+      const long double total = trials;
+      if (y < 0 || trunc(y) != y || (binomial && (trials == 0 || observed > total))) {
         st = datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "GEE: counts outside their admissible domain");
         goto done;
       }
       problem.trials[i] = trials;
-      rough[i] = binomial ? logl(y + .5L) - logl(problem.trials[i] - y + .5L) : logl(y + .5L);
+      const long double log_count = logl(observed + .5L);
+      rough[i] = binomial ? log_count - logl(total - observed + .5L) : log_count;
     } else if (options->family == DATAMUNGE_STATS_GEE_GAMMA) {
       if (!(y > 0)) {
         st = datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "GEE: Gamma responses must be positive");

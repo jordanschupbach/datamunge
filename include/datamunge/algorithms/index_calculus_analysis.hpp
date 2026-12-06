@@ -43,26 +43,9 @@ struct IndexCalculusModelPoint {
 ///   Note 3.71, https://cacr.uwaterloo.ca/hac/about/chap3.pdf. L-model notation;
 ///   sqrt(2) preserves the original report's illustrative constant, not a fitted value.
 /// @see index_calculus_prepare()
-inline std::vector<IndexCalculusModelPoint> index_calculus_cost_models(
+std::vector<IndexCalculusModelPoint> index_calculus_cost_models(
     const std::vector<double>& bits,
-    double                     c = std::sqrt(2.)) {
-  if (!std::isfinite(c) || c <= 0)
-    throw std::invalid_argument("index model positive finite constant");
-  for (auto b : bits)
-    if (!std::isfinite(b) || b < 2)
-      throw std::invalid_argument("index model finite bits >=2");
-  std::vector<IndexCalculusModelPoint> out;
-  out.reserve(bits.size());
-  for (auto b : bits) {
-    const double ln      = b * std::log(2.);
-    const double ic      = c * std::sqrt(ln) * std::sqrt(std::log(ln)) / std::log(10.),
-                 generic = b * (std::log(2.) / (2 * std::log(10.)));
-    if (!std::isfinite(ic) || !std::isfinite(generic))
-      throw std::overflow_error("index model range");
-    out.push_back({b, ic, generic});
-  }
-  return out;
-}
+    double                     c = std::sqrt(2.));
 /// @brief Draw actual relation/stage/table summaries without replaying preparation.
 /// The first relation is explicitly labelled as a single selected example; all
 /// accepted/trial counts and all stages/base logs are shown. Complete display
@@ -83,50 +66,8 @@ inline std::vector<IndexCalculusModelPoint> index_calculus_cost_models(
 /// std::print("{}\n",dm::algorithms::index_calculus_preparation_diagram(t).to_svg().empty()); // false
 /// @endcode
 /// @see index_calculus_prepare_trace(), index_calculus_query()
-inline graphics::Diagram index_calculus_preparation_diagram(
+graphics::Diagram index_calculus_preparation_diagram(
     const IndexCalculusPreparationTrace& trace,
     std::size_t                          max_variables = 12,
-    std::size_t                          max_stages    = 16) {
-  const auto& t = trace.table;
-  const auto  k = t.factor_base.size();
-  if ((max_variables && k > max_variables) || (max_stages && trace.stages.size() > max_stages))
-    throw std::length_error("index complete diagram cap");
-  (void)index_calculus_query(t, 1, 0);
-  if (trace.relations.size() != t.work.accepted_relations)
-    throw std::invalid_argument("index diagram relation count");
-  std::size_t previous = 0;
-  for (const auto& r : trace.relations) {
-    if (r.powers.size() != k || r.attempt <= previous || r.attempt > t.work.relation_attempts ||
-        !r.exponent || r.exponent >= t.p - 1 || !r.residue || r.residue >= t.p)
-      throw std::invalid_argument("index diagram relation shape");
-    previous = r.attempt;
-  }
-  std::string relations =
-      std::format("Accepted {} / {} trials", trace.relations.size(), t.work.relation_attempts);
-  if (!trace.relations.empty()) {
-    const auto& r = trace.relations.front();
-    relations += std::format("\nFirst only:\n{}^{} mod {} = {}", t.g, r.exponent, t.p, r.residue);
-  }
-  std::string stages = "Actual linear stages";
-  for (const auto& s : trace.stages) {
-    if (s.prime < 2 || s.modulus < s.prime || s.rank > k ||
-        (!s.solution.empty() && s.solution.size() != k))
-      throw std::invalid_argument("index diagram stage shape");
-    stages += std::format("\nmod {}: rank {} / {}", s.modulus, s.rank, k);
-  }
-  std::string logs =
-      t.status == IndexCalculusStatus::ready ? "Verified CRT logs" : "Table not ready";
-  if (t.status == IndexCalculusStatus::ready)
-    for (std::size_t i = 0; i < k; ++i)
-      logs += std::format("\nlog({}) = {}", t.factor_base[i], t.logarithms[i]);
-  graphics::Diagram          d;
-  graphics::DiagramNodeStyle style;
-  style.width = 4.6;
-  d.node("relations", {0, 0}, relations, style)
-      .node("stages", {7, 0}, stages, style)
-      .node("logs", {14, 0}, logs, style)
-      .edge("relations", "stages")
-      .edge("stages", "logs");
-  return d;
-}
+    std::size_t                          max_stages    = 16);
 } // namespace datamunge::algorithms

@@ -3,7 +3,7 @@
 /// @file uci_sources.hpp
 /// @brief Internal metadata for pinned UCI single-table snapshots.
 
-#include <cstddef>
+#include "uci_sources.h"
 #include <span>
 #include <string>
 #include <string_view>
@@ -11,19 +11,7 @@
 namespace datamunge::datasets::detail {
 
 /// @brief One UCI table, with a verified source and attribution.
-struct UciSource {
-  unsigned id; ///< Stable repository identifier.
-  std::string_view slug; ///< Alternative name, without the uci_ prefix.
-  std::string_view title; ///< Original dataset title.
-  std::size_t rows; ///< Verified CSV data rows.
-  std::size_t columns; ///< Verified CSV field count.
-  std::size_t bytes; ///< Exact download size in bytes.
-  std::string_view sha256; ///< Lowercase digest of the original CSV.
-  std::string_view missing; ///< Optional UCI missing-value marker.
-  std::string_view license; ///< Explicit license shown on the official dataset page.
-  std::string_view doi; ///< DOI of the original dataset.
-  std::string_view creators; ///< Credited authors or donor organizations.
-};
+using UciSource = datamunge_datasets_UciSource;
 
 /// @brief All audited UCI snapshots in numerical ID order.
 /// @return A view of the immutable registry.

@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "datamunge/nn/gradcheck.h"
 #include "datamunge/nn/tensor.hpp"
 
 namespace datamunge::nn {

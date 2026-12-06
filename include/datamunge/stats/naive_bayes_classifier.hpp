@@ -9,10 +9,13 @@
 #include <datamunge/linalg/dense_matrix.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/stats/formula.hpp>
+#include <datamunge/stats/naive_bayes_classifier.h>
 
 #include <array>
 #include <cstddef>
 #include <iosfwd>
+#include <memory>
+#include <span>
 #include <optional>
 #include <string>
 #include <vector>
@@ -206,52 +209,37 @@ class NaiveBayesClassifier {
     /// @param require_response  Also require the class.
     /// @return Row indices.
     std::vector<std::size_t> filter_complete_rows(const dstruct::DataFrame& frame, bool require_response) const;
-    /// @brief Per-predictor coded values of one row: numeric value, or level index as a double.
-    /// @param frame  Data.
-    /// @param row    Row index.
-    /// @return One value per predictor.
-    std::vector<double> encode_row(const dstruct::DataFrame& frame, std::size_t row) const;
-    /// @brief Log prior plus log likelihoods of an encoded row, per class.
-    /// @param x  Encoded row.
-    /// @return Unnormalised log posteriors.
-    std::vector<double> log_posteriors(const std::vector<double>& x) const;
-    /// @brief Unnormalised log posteriors of training row @p i under the model fitted without it.
-    /// @param i  Training row.
-    /// @return Log posteriors (\f$-\infty\f$ for a class left empty).
-    std::vector<double> loo_log_posteriors(std::size_t i) const;
+    /// @brief Encodes a complete row as numeric values and zero-based level indices.
+    /// @param frame Input data.
+    /// @param row Original row index.
+    /// @param out One entry per fitted predictor.
+    /// @throws std::invalid_argument If a value has an unseen category.
+    void encode_row(const dstruct::DataFrame& frame, std::size_t row, std::span<double> out) const;
 
-    Formula                     formula_;  ///< The model formula.
+    /// @brief Calls the native parameter table accessor.
+    /// @param feature Predictor index.
+    /// @param label Class index.
+    /// @param level Category index, or zero for a Gaussian.
+    /// @return Report values for that parameter.
+    datamunge_stats_NaiveBayesParameter parameter(std::size_t feature, std::size_t label, std::size_t level = 0) const;
+
+    Formula                     formula_;  ///< Original formula.
     DesignInfo                  design_;   ///< Resolved predictor columns.
-    NaiveBayesClassifierOptions options_;  ///< Fitting options.
+    NaiveBayesClassifierOptions options_;  ///< Training options.
+    std::shared_ptr<const datamunge_stats_NaiveBayesClassifier> native_; ///< Shared native fit.
 
     std::vector<std::string> predictor_names_;           ///< Predictor columns.
     std::vector<bool>        predictor_is_categorical_;  ///< Categorical flag per predictor.
-    std::vector<int>         numeric_slot_;               ///< Per predictor: index into the numeric arrays, or -1.
-    std::vector<int>         categorical_slot_;           ///< Per predictor: index into the categorical arrays, or -1.
+    std::vector<std::vector<std::string>> levels_;        ///< Frozen levels in predictor order; empty for numeric.
 
     std::vector<std::string> classes_;       ///< Sorted class labels.
-    std::vector<double>      class_priors_;  ///< \f$\pi_c\f$.
-    std::vector<double>      class_count_;   ///< \f$n_c\f$.
-    double                   variance_floor_{0.0};  ///< Variance added to every per-class variance.
+    std::vector<double>      class_priors_;  ///< Fitted prior probabilities, cached for reference access.
+    double                   variance_floor_{0.0};  ///< Variance added to every Gaussian.
 
-    std::vector<std::vector<double>> numeric_mean_;      ///< [slot][class] mean.
-    std::vector<std::vector<double>> numeric_ss_;        ///< [slot][class] centred sum of squares.
-    std::vector<std::vector<double>> numeric_variance_;  ///< [slot][class] variance used (floor included).
-    std::vector<double>              numeric_all_mean_;  ///< [slot] overall mean.
-    std::vector<double>              numeric_all_ss_;    ///< [slot] overall centred sum of squares.
-    std::vector<double>              numeric_min_;       ///< [slot] minimum, for plot_decision_regions().
-    std::vector<double>              numeric_max_;       ///< [slot] maximum.
-
-    std::vector<std::vector<std::string>>         categorical_levels_;  ///< [slot] sorted levels.
-    std::vector<std::vector<std::vector<double>>> categorical_count_;   ///< [slot][class][level] counts.
-    std::vector<std::vector<std::vector<double>>> categorical_log_prob_;///< [slot][class][level] log probabilities.
-
-    std::vector<std::vector<double>> training_x_;        ///< Encoded training rows.
-    std::vector<std::size_t>         training_class_;    ///< Class index of each training row.
-    std::vector<std::string>         training_labels_;   ///< Class of each training row.
-    std::vector<std::string>         fitted_classes_;    ///< Resubstitution predictions.
-    std::vector<std::string>         loo_fitted_classes_;///< Leave-one-out predictions.
-    std::size_t                      observations_{0};   ///< Number of training rows.
+    std::vector<std::string> training_labels_;    ///< True class of each retained row.
+    std::vector<std::string> fitted_classes_;     ///< Resubstitution predictions.
+    std::vector<std::string> loo_fitted_classes_; ///< Leave-one-out predictions.
+    std::size_t              observations_{0};   ///< Number of complete training rows.
 };
 
 } // namespace datamunge::stats

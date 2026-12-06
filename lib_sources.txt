@@ -1,3 +1,4 @@
+datamunge/base/platform/affinity
 datamunge/datamunge
 datamunge/datamunge_c
 datamunge/algorithms/cycle_detection
@@ -87,6 +88,7 @@ datamunge/stats/silhouette
 datamunge/stats/gap_statistic
 datamunge/stats/consensus_clustering
 datamunge/stats/nested_cross_validation
+datamunge/stats/nested_cross_validation
 datamunge/stats/stability_selection
 datamunge/stats/knockoffs
 datamunge/stats/hodges_lehmann
@@ -170,6 +172,9 @@ datamunge/stats/gaussian_process_regression
 datamunge/stats/gbm_classifier
 datamunge/stats/gbm_regressor
 datamunge/stats/glm
+datamunge/stats/glm
+datamunge/stats/gam
+datamunge/stats/gam
 datamunge/stats/glmm
 datamunge/stats/inla_mixed_model
 datamunge/stats/kernel_regression
@@ -379,6 +384,8 @@ datamunge/stats/anova_test
 datamunge/stats/robust_summary
 datamunge/stats/robust_tests
 datamunge/stats/normality_tests
+datamunge/stats/normality_plots
+datamunge/stats/normality_plots
 datamunge/stats/kernel_density
 datamunge/stats/mean_shift
 datamunge/stats/sample_moments
@@ -439,6 +446,8 @@ datamunge/stats/umap
 datamunge/stats/bootstrap
 datamunge/stats/bootstrap_designs
 datamunge/stats/jackknife
+datamunge/stats/jackknife_analysis
+datamunge/stats/jackknife_analysis
 datamunge/stats/u_statistic
 datamunge/stats/v_statistic
 datamunge/stats/permutation_test
@@ -457,8 +466,10 @@ datamunge/nn/augment
 datamunge/nn/autograd
 datamunge/nn/batch_statistics
 datamunge/nn/blas
+datamunge/nn/blas
 datamunge/nn/blas_avx2
 datamunge/nn/blas_avx512
+datamunge/nn/blas_dispatch
 datamunge/nn/blas_generic
 datamunge/nn/boxes
 datamunge/nn/build_info
@@ -474,6 +485,7 @@ datamunge/nn/einsum
 datamunge/nn/elementwise
 datamunge/nn/fft
 datamunge/nn/frozen_graph
+datamunge/nn/gemm
 datamunge/nn/gemm
 datamunge/nn/gaussian_mixture
 datamunge/nn/gradcheck
@@ -497,6 +509,7 @@ datamunge/nn/optim
 datamunge/nn/optimizer_analysis
 datamunge/nn/mixed_precision
 datamunge/nn/parallel
+datamunge/nn/parallel
 datamunge/nn/params
 datamunge/nn/pooling_variants
 datamunge/nn/positional_variants
@@ -510,6 +523,7 @@ datamunge/nn/shape
 datamunge/nn/tape
 datamunge/nn/tensor
 datamunge/nn/training
+datamunge/nn/validation
 datamunge/nn/variance_scaling
 datamunge/nn/views
 datamunge/nn/weight_reparam
@@ -1029,8 +1043,11 @@ datamunge/stats/regression_plots
 datamunge/stats/model_selection_plots
 datamunge/stats/interpretation_plots
 datamunge/stats/linear_model_plots
+datamunge/stats/linear_model_plots
 datamunge/stats/glm_plots
 datamunge/stats/regularization_plots
+datamunge/stats/tree_plots
+datamunge/stats/tree_plots
 datamunge/stats/smoother_plots
 datamunge/stats/mixed_model_plots
 datamunge/stats/multivariate_plots

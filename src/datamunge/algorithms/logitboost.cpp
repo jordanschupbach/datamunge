@@ -3,6 +3,8 @@
 #include <datamunge/algorithms/logitboost.h>
 #include <datamunge/algorithms/logitboost.hpp>
 #include <datamunge/base/bridge.hpp>
+
+#include "logitboost_impl.hpp"
 namespace datamunge::algorithms {
 namespace {
 /// @brief Row-major copy of the features.
@@ -27,18 +29,6 @@ Flat flatten(const std::vector<std::vector<double>>& features, const std::vector
   }
   return f;
 }
-/// @brief Copies a C model.
-LogitBoostModel from_c(const datamunge_algorithms_LogitBoostModel& m) {
-  LogitBoostModel out;
-  out.stumps.reserve(m.round_count);
-  for (std::size_t k = 0; k < m.round_count; ++k) {
-    const auto& s = m.stumps[k];
-    out.stumps.push_back({s.feature, s.threshold, s.left_value, s.right_value});
-  }
-  if (m.round_count)
-    out.log_likelihood.assign(m.log_likelihood, m.log_likelihood + m.round_count);
-  return out;
-}
 } // namespace
 LogitBoostModel logitboost_train(
     const std::vector<std::vector<double>>& features,
@@ -52,7 +42,7 @@ LogitBoostModel logitboost_train(
   } o;
   base::check(datamunge_algorithms_logitboost_train(
       f.data.data(), features.size(), f.dim, labels.data(), labels.size(), num_rounds, max_response, &o.m));
-  return from_c(o.m);
+  return logitboost_detail::from_c(o.m);
 }
 LogitBoostTrace logitboost_trace(
     const std::vector<std::vector<double>>& features,
@@ -68,7 +58,7 @@ LogitBoostTrace logitboost_trace(
   base::check(datamunge_algorithms_logitboost_trace(f.data.data(), features.size(), f.dim, labels.data(),
                                                     labels.size(), num_rounds, max_response, max_entries, &o.t));
   LogitBoostTrace t;
-  t.model = from_c(o.t.model);
+  t.model = logitboost_detail::from_c(o.t.model);
   t.rounds.reserve(o.t.round_count);
   for (std::size_t k = 0; k < o.t.round_count; ++k) {
     const auto& r = o.t.rounds[k];

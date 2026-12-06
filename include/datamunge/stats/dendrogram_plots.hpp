@@ -21,7 +21,8 @@ using MergeHistory = std::vector<AgglomerativeClustering::Merge>;
 /// @param merges Merge history of @p leaves observations (leaves − 1 merges).
 /// @param leaves Number of observations.
 /// @return The leaves, left to right.
-/// @throws std::invalid_argument If the history does not have leaves − 1 merges or a child id is invalid.
+/// @throws std::invalid_argument If the history does not have leaves − 1 merges, a child id is invalid,
+///         or a node is used as a child more than once.
 /// @par Example
 /// @code
 /// const dm::stats::MergeHistory m{{2, 0, 1.0, 2}, {1, 3, 4.0, 3}};
@@ -32,7 +33,7 @@ using MergeHistory = std::vector<AgglomerativeClustering::Merge>;
 
 /// @brief Where add_dendrogram() puts the tree relative to its leaves.
 enum class DendrogramSide {
-  Left, ///< Leaves along the y axis at positions 0 … n−1 (bottom to top), tree growing to smaller x.
+  Left, ///< Leaves on the y axis with the first at the top, tree growing to smaller x.
   Top,  ///< Leaves along the x axis at positions 0 … n−1, tree growing to larger y.
   Bottom, ///< Leaves along the x axis, tree growing downward from the leaves (smaller y).
   Right   ///< Leaves along the y axis like Left, tree growing to larger x.
@@ -40,7 +41,7 @@ enum class DendrogramSide {
 
 /// @brief Draws a dendrogram as line segments on an existing plot.
 ///
-/// Leaf k of dendrogram_order() sits at position k (or n − 1 − k on the Left side, so the
+/// Leaf k of dendrogram_order() sits at position k (or n − 1 − k on the Left and Right sides, so the
 /// first leaf is at the top, matching a heatmap's first row). Merge heights are mapped
 /// linearly onto [@p base, @p base ± @p depth] in the growth direction. Each merge draws a bar
 /// between its children's positions and two legs down to the children's heights.
@@ -82,7 +83,8 @@ void add_dendrogram(graphics::RPlot& plot, const MergeHistory& merges, std::size
 ///        the merges above the cut in grey, and a grey line at the cut height.
 ///
 /// The cut height is midway between the heights of merges n − k and n − k + 1 (1-based), the
-/// band in which the tree has exactly k branches. The subtitle reads "k clusters at height H:
+/// band in which the tree has exactly k branches. For the singleton cut, the height is halfway
+/// from zero to the first merge. The subtitle reads "k clusters at height H:
 /// sizes a, b, …", followed by "; cophenetic correlation C" when @p cophenetic is given.
 /// @param merges Merge history.
 /// @param leaves Number of observations.
@@ -205,8 +207,8 @@ struct ClusteredHeatmapOptions {
 ///        cophenetic distances (the height at which each pair first joins) in @p merges.
 /// @param data Observations (rows), the ones the tree was built from.
 /// @param merges Merge history of those rows.
-/// @return Pearson correlation over all pairs; 1 means the tree preserves distances perfectly in rank and scale.
-/// @throws std::invalid_argument As dendrogram_order(), or for fewer than 3 rows.
+/// @return Pearson correlation over all pairs, or zero if either distance array has zero variance.
+/// @throws std::invalid_argument As dendrogram_order(), or for fewer than 3 rows or a ragged matrix.
 /// @par Example
 /// @code
 /// const std::vector<std::vector<double>> x{{0}, {1}, {10}};

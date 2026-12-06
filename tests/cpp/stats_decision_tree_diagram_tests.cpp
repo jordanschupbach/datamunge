@@ -17,7 +17,7 @@ datamunge::dstruct::DataFrame tiny() {
 TEST(DecisionTreeDiagram, ActualTinySplitAndCompleteNodeBudget) {
     const DecisionTreeClassifier model(tiny(),"label ~ x",{.max_depth=1});
     const auto prediction=model.fitted_classes();
-    EXPECT_THROW(model.plot_tree(2),std::length_error);
+    EXPECT_THROW((void)model.plot_tree(2),std::length_error);
     const auto svg=model.plot_tree(3).to_svg();
     EXPECT_EQ(svg,model.plot_tree(0).to_svg());
     EXPECT_NE(svg.find("≤ 3.5"),std::string::npos);
@@ -39,7 +39,7 @@ TEST(DecisionTreeDiagram, IrisDiagramOwnsActualModelWithoutRefitting) {
     EXPECT_NE(svg.find("setosa"),std::string::npos);
     EXPECT_EQ(model.summary(),before);
     EXPECT_EQ(model.node_count(),9);
-    EXPECT_THROW(model.plot_tree(8),std::length_error);
+    EXPECT_THROW((void)model.plot_tree(8),std::length_error);
     auto owned=[] {return DecisionTreeClassifier(tiny(),"label ~ x").plot_tree();}();
     EXPECT_NE(owned.to_svg().find("≤ 3.5"),std::string::npos);
 }
@@ -64,7 +64,7 @@ TEST(DecisionTreeDiagram, UnsplitMixedRootAndDeepTreeAreBothComplete) {
     const DecisionTreeClassifier full(datamunge::datasets::iris(),"Species ~ .",{.max_depth=30});
     EXPECT_EQ(full.node_count(),17);
     EXPECT_NO_THROW(full.plot_tree(17).to_svg());
-    EXPECT_THROW(full.plot_tree(16),std::length_error);
+    EXPECT_THROW((void)full.plot_tree(16),std::length_error);
 }
 
 TEST(DecisionTreeDiagram, GenericLayoutValidatesStructure) {
@@ -103,7 +103,7 @@ TEST(DecisionTreeDiagram, RegressionTreeShowsLeafMeans) {
     EXPECT_NE(svg.find("predict 1"),std::string::npos);
     EXPECT_NE(svg.find("predict 5"),std::string::npos);
     EXPECT_NE(svg.find("n = 6 · MSE 4"),std::string::npos);
-    EXPECT_THROW(model.plot_tree(2),std::length_error);
+    EXPECT_THROW((void)model.plot_tree(2),std::length_error);
 }
 TEST(DecisionTreeDiagram, Id3AndC45TreesWithRoutedCounts) {
     namespace a=datamunge::algorithms;

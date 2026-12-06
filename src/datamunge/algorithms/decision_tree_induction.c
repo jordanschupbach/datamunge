@@ -287,31 +287,47 @@ datamunge_status datamunge_algorithms_id3_train(const datamunge_algorithms_TreeF
   return s;
 }
 
-datamunge_status datamunge_algorithms_id3_predict(const dt_tree* tree, const int* x, size_t x_size, int* out) {
+datamunge_status datamunge_algorithms_id3_predict_visit(
+    const dt_tree* tree, const int* x, size_t x_size, datamunge_algorithms_ID3Visit visitor,
+    void* context, int* prediction, bool* fallback) {
   int idx = 0;
   for (size_t steps = 0; steps < tree->node_count; ++steps) {
-    if (idx < 0 || (size_t)idx >= tree->node_count)
+    if (idx < 0 || (size_t)idx >= tree->node_count || !tree->nodes)
       return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "id3_predict: invalid node index");
     const dt_node* node = &tree->nodes[idx];
     if (node->leaf) {
-      *out = node->prediction;
+      if (visitor) DATAMUNGE_TRY(visitor(context, (size_t)idx, node, -1, false));
+      *prediction = node->prediction;
+      if (fallback) *fallback = false;
       return DATAMUNGE_OK;
     }
-    if (node->feature >= x_size) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "id3_predict: short query");
+    if (node->feature >= x_size || !x)
+      return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "id3_predict: short query");
     const int v = x[node->feature];
-    size_t lo = node->child_begin, hi = node->child_begin + node->child_count;
+    const size_t begin = node->child_begin, count = node->child_count;
+    if (count && (!tree->child_values || !tree->child_nodes ||
+                  begin > tree->child_total || count > tree->child_total - begin))
+      return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "id3_predict: invalid child range");
+    size_t lo = begin, hi = begin + count;
     while (lo < hi) {
       const size_t mid = lo + (hi - lo) / 2;
       if (tree->child_values[mid] < v) lo = mid + 1;
       else hi = mid;
     }
-    if (lo == node->child_begin + node->child_count || tree->child_values[lo] != v) {
-      *out = node->prediction;
+    const bool unseen = lo == begin + count || tree->child_values[lo] != v;
+    if (visitor) DATAMUNGE_TRY(visitor(context, (size_t)idx, node, v, unseen));
+    if (unseen) {
+      *prediction = node->prediction;
+      if (fallback) *fallback = true;
       return DATAMUNGE_OK;
     }
     idx = tree->child_nodes[lo];
   }
   return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "id3_predict: empty tree or cycle");
+}
+
+datamunge_status datamunge_algorithms_id3_predict(const dt_tree* tree, const int* x, size_t x_size, int* out) {
+  return datamunge_algorithms_id3_predict_visit(tree, x, x_size, NULL, NULL, out, NULL);
 }
 
 /* ---------------------------------------------------------------- C4.5 */

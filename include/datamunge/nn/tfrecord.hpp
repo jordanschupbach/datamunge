@@ -29,6 +29,8 @@
 #include <cstring>
 #include <datamunge/image/detail/crc32.hpp>
 #include <datamunge/image/detail/zlib_codec.hpp>
+#include <datamunge/image/zlib_codec.h>
+#include <datamunge/nn/tfrecord.h>
 #include <datamunge/nn/ops.hpp>
 #include <filesystem>
 #include <map>
@@ -59,21 +61,7 @@ namespace datamunge::nn::data {
 /// - TensorFlow TFRecord framing, https://www.tensorflow.org/tutorials/load_data/tfrecord
 /// @see MaskedCrc()
 inline std::uint32_t Crc32c(const std::uint8_t* data, std::size_t size) {
-  // Immutable reflected Castagnoli lookup table; thread-safe static initialization.
-  static const auto table = [] {
-    std::array<std::uint32_t, 256> t{};
-    for (std::uint32_t i = 0; i < 256; ++i) {
-      std::uint32_t c = i;
-      for (int k = 0; k < 8; ++k)
-        c = c & 1 ? 0x82F63B78u ^ (c >> 1) : c >> 1;
-      t[i] = c;
-    }
-    return t;
-  }();
-  std::uint32_t crc = 0xFFFFFFFFu;
-  for (std::size_t i = 0; i < size; ++i)
-    crc = table[(crc ^ data[i]) & 0xFF] ^ (crc >> 8);
-  return crc ^ 0xFFFFFFFFu;
+  return datamunge_nn_crc32c(data, size);
 }
 /// @brief Apply TFRecord rotate-and-offset masking to CRC-32C.
 /// @param data Readable bytes, unchanged.
@@ -87,8 +75,7 @@ inline std::uint32_t Crc32c(const std::uint8_t* data, std::size_t size) {
 /// @endcode
 /// @see Crc32c()
 inline std::uint32_t MaskedCrc(const std::uint8_t* data, std::size_t size) {
-  const std::uint32_t crc = Crc32c(data, size);
-  return ((crc >> 15) | (crc << 17)) + 0xa282ead8u;
+  return datamunge_nn_tfrecord_masked_crc(data, size);
 }
 
 /// @brief Reject unsupported TFRecord compression names.
@@ -102,8 +89,7 @@ inline std::uint32_t MaskedCrc(const std::uint8_t* data, std::size_t size) {
 /// @endcode
 /// @see ReadTFRecords()
 inline void ValidateCompression(const std::string& compression) {
-  if (!compression.empty() && compression != "GZIP" && compression != "ZLIB")
-    throw std::invalid_argument("TFRecord compression must be empty, GZIP or ZLIB");
+  base::check(datamunge_nn_tfrecord_validate_compression(base::text(compression)));
 }
 
 /// @brief Byte-order and compression internals of the TFRecord codec.
@@ -114,8 +100,10 @@ namespace detail {
 /// @param value Unsigned integer.
 /// @param bytes Byte count from 0 through 8; internal precondition.
 inline void PutLE(Bytes& out, std::uint64_t value, int bytes) {
-  for (int i = 0; i < bytes; ++i)
-    out.push_back(static_cast<std::uint8_t>(value >> (8 * i)));
+  if (bytes <= 0) return;
+  std::uint8_t encoded[8];
+  datamunge_nn_tfrecord_put_le(encoded, value, static_cast<size_t>(bytes));
+  out.insert(out.end(), encoded, encoded + bytes);
 }
 /// @brief Read an unchecked little-endian integer after caller bounds checks.
 /// @param in Input bytes.
@@ -123,10 +111,25 @@ inline void PutLE(Bytes& out, std::uint64_t value, int bytes) {
 /// @param bytes Count from 0 through 8, within input bounds.
 /// @return Decoded value.
 inline std::uint64_t GetLE(const Bytes& in, std::size_t at, int bytes) {
-  std::uint64_t v = 0;
-  for (int i = 0; i < bytes; ++i)
-    v |= std::uint64_t(in[at + i]) << (8 * i);
-  return v;
+  return bytes > 0 ? datamunge_nn_tfrecord_get_le(in.data() + at, static_cast<size_t>(bytes)) : 0;
+}
+
+/// @brief Adopt bytes returned by the native compressor and convert them to the public vector.
+inline Bytes tf_owned_bytes(std::uint8_t* bytes, size_t size) {
+  const base::CBuffer<std::uint8_t> owned(bytes);
+  return size ? Bytes(bytes, bytes + size) : Bytes{};
+}
+
+/// @brief Preserve path context for an I/O error from the native file adapter.
+inline void tf_file_status(datamunge_status status, const std::filesystem::path& path) {
+  if (status == DATAMUNGE_IO_ERROR)
+    throw std::runtime_error(std::string(datamunge_last_error()) + " " + path.string());
+  base::check(status);
+}
+
+/// @brief Copy size-delimited bytes, including embedded NULs, into C++ storage.
+inline std::string tf_copy_text(datamunge_text value) {
+  return value.size ? std::string(value.data, value.size) : std::string{};
 }
 
 /// The raw DEFLATE stream inside a zlib stream (2-byte header, 4-byte trailer).
@@ -134,58 +137,30 @@ inline std::uint64_t GetLE(const Bytes& in, std::size_t at, int bytes) {
 /// @param raw Uncompressed bytes.
 /// @return Raw DEFLATE bytes.
 inline Bytes Deflate(const Bytes& raw) {
-  const auto z = datamunge::image::detail::zlib_compress(raw);
-  return Bytes(z.begin() + 2, z.end() - 4);
+  std::uint8_t* bytes = nullptr;
+  size_t size = 0;
+  base::check(datamunge_image_deflate_compress(raw.data(), raw.size(), 6, &bytes, &size));
+  return tf_owned_bytes(bytes, size);
 }
 
 /// @brief Wrap a DEFLATE stream with a deterministic gzip header and trailer.
 /// @param raw Uncompressed bytes.
 /// @return One gzip member with CRC-32 and size trailer.
 inline Bytes Gzip(const Bytes& raw) {
-  Bytes       out{0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 255}; // no flags, no mtime, unknown OS
-  const Bytes body = Deflate(raw);
-  out.insert(out.end(), body.begin(), body.end());
-  PutLE(out, datamunge::image::detail::crc32_update(0, raw.data(), raw.size()), 4);
-  PutLE(out, raw.size() & 0xFFFFFFFFu, 4);
-  return out;
+  std::uint8_t* bytes = nullptr;
+  size_t size = 0;
+  base::check(datamunge_nn_tfrecord_gzip(raw.data(), raw.size(), &bytes, &size));
+  return tf_owned_bytes(bytes, size);
 }
 
 /// @brief Decode one gzip member with bounds and trailer checks.
 /// @param b Complete gzip member.
 /// @return Uncompressed bytes; runtime_error on bad format or trailer.
 inline Bytes Gunzip(const Bytes& b) {
-  if (b.size() < 18 || b[0] != 0x1f || b[1] != 0x8b || b[2] != 8)
-    throw std::runtime_error("GZIP TFRecord: bad header");
-  const unsigned flags = b[3];
-  std::size_t    at    = 10;
-  if (flags & 0x04u) {
-    if (at + 2 > b.size())
-      throw std::runtime_error("GZIP TFRecord: truncated header");
-    at += 2 + (b[at] | (std::size_t(b[at + 1]) << 8));
-  }
-  for (unsigned bit : {0x08u, 0x10u}) {
-    if (!(flags & bit))
-      continue;
-    while (at < b.size() && b[at])
-      ++at;
-    ++at;
-  }
-  if (flags & 0x02u)
-    at += 2;
-  if (at + 8 > b.size())
-    throw std::runtime_error("GZIP TFRecord: truncated stream");
-  const std::size_t          trailer = b.size() - 8;
-  const auto                 crc     = static_cast<std::uint32_t>(GetLE(b, trailer, 4));
-  const std::size_t          isize   = static_cast<std::size_t>(GetLE(b, trailer + 4, 4));
-  std::vector<unsigned char> out;
-  try {
-    out = datamunge::image::detail::deflate_decompress(b.data() + at, trailer - at, isize);
-  } catch (const std::runtime_error& e) {
-    throw std::runtime_error(std::string("GZIP TFRecord: ") + e.what());
-  }
-  if (datamunge::image::detail::crc32_update(0, out.data(), out.size()) != crc)
-    throw std::runtime_error("GZIP TFRecord: CRC-32 mismatch");
-  return Bytes(out.begin(), out.end());
+  std::uint8_t* bytes = nullptr;
+  size_t size = 0;
+  base::check(datamunge_nn_tfrecord_gunzip(b.data(), b.size(), &bytes, &size));
+  return tf_owned_bytes(bytes, size);
 }
 
 } // namespace detail
@@ -212,24 +187,11 @@ inline void WriteTFRecords(
     const std::filesystem::path&    path,
     const std::vector<std::string>& records,
     const std::string&              compression = "") {
-  ValidateCompression(compression);
-  Bytes stream;
-  for (const auto& record : records) {
-    Bytes length;
-    detail::PutLE(length, record.size(), 8);
-    stream.insert(stream.end(), length.begin(), length.end());
-    detail::PutLE(stream, MaskedCrc(length.data(), 8), 4);
-    stream.insert(stream.end(), record.begin(), record.end());
-    detail::PutLE(
-        stream, MaskedCrc(reinterpret_cast<const std::uint8_t*>(record.data()), record.size()), 4);
-  }
-  if (compression == "GZIP")
-    stream = detail::Gzip(stream);
-  if (compression == "ZLIB") {
-    const auto z = datamunge::image::detail::zlib_compress(stream);
-    stream.assign(z.begin(), z.end());
-  }
-  WriteBinary(path, stream);
+  std::vector<datamunge_text> payloads;
+  payloads.reserve(records.size());
+  for (const auto& record : records) payloads.push_back(base::text(record));
+  detail::tf_file_status(
+      datamunge_nn_tfrecord_write(path.c_str(), payloads.data(), payloads.size(), base::text(compression)), path);
 }
 
 /// @brief Read a complete file and validate every frame checksum before returning payloads.
@@ -252,31 +214,13 @@ inline void WriteTFRecords(
 inline std::vector<std::string> ReadTFRecords(
     const std::filesystem::path& path,
     const std::string&           compression = "") {
-  ValidateCompression(compression);
-  Bytes stream = ReadBinary(path);
-  if (compression == "GZIP")
-    stream = detail::Gunzip(stream);
-  if (compression == "ZLIB") {
-    std::vector<unsigned char> z(stream.begin(), stream.end()), out;
-    out = datamunge::image::detail::zlib_decompress(z);
-    stream.assign(out.begin(), out.end());
-  }
   std::vector<std::string> records;
-  for (std::size_t at = 0; at < stream.size();) {
-    if (stream.size() - at < 12)
-      throw std::runtime_error("truncated TFRecord length header");
-    if (MaskedCrc(stream.data() + at, 8) != detail::GetLE(stream, at + 8, 4))
-      throw std::runtime_error("corrupted TFRecord length (CRC-32C mismatch)");
-    const std::uint64_t length = detail::GetLE(stream, at, 8);
-    at += 12;
-    if (length > stream.size() - at || stream.size() - at - length < 4)
-      throw std::runtime_error("truncated TFRecord payload");
-    const auto* data = stream.data() + at;
-    if (MaskedCrc(data, length) != detail::GetLE(stream, at + length, 4))
-      throw std::runtime_error("corrupted TFRecord payload (CRC-32C mismatch)");
-    records.emplace_back(reinterpret_cast<const char*>(data), length);
-    at += length + 4;
-  }
+  const auto emit = [](void* context, datamunge_text record) noexcept {
+    return base::guard([&] {
+      static_cast<std::vector<std::string>*>(context)->push_back(detail::tf_copy_text(record));
+    });
+  };
+  detail::tf_file_status(datamunge_nn_tfrecord_read(path.c_str(), base::text(compression), emit, &records), path);
   return records;
 }
 
@@ -364,11 +308,9 @@ namespace pb {
 /// @param out Destination bytes.
 /// @param v Value; signed int64 is encoded via unsigned conversion.
 inline void Varint(std::string& out, std::uint64_t v) {
-  while (v >= 0x80) {
-    out.push_back(static_cast<char>((v & 0x7F) | 0x80));
-    v >>= 7;
-  }
-  out.push_back(static_cast<char>(v));
+  std::uint8_t buffer[10];
+  const auto size = datamunge_nn_protobuf_write_varint(buffer, v);
+  out.append(reinterpret_cast<const char*>(buffer), size);
 }
 /// @brief Append a protobuf field/wire tag.
 /// @param out Destination bytes.
@@ -399,48 +341,57 @@ struct Reader {
   /// @return Decoded value.
   /// @throws std::invalid_argument On truncation or an overlong varint.
   std::uint64_t varint() {
-    std::uint64_t v = 0;
-    for (int shift = 0; shift < 64; shift += 7) {
-      if (at >= s.size())
-        throw std::invalid_argument("tf.Example: truncated varint");
-      const auto b = static_cast<std::uint8_t>(s[at++]);
-      v |= std::uint64_t(b & 0x7F) << shift;
-      if (!(b & 0x80))
-        return v;
-    }
-    throw std::invalid_argument("tf.Example: varint too long");
+    std::uint64_t value = 0;
+    base::check(datamunge_nn_protobuf_read_varint(base::text(s), &at, &value));
+    return value;
   }
   /// @brief Consume a length-delimited field.
   /// @return Owned field contents.
   /// @throws std::invalid_argument On bad length or truncation.
   std::string bytes() {
-    const auto n = varint();
-    if (n > s.size() - at)
-      throw std::invalid_argument("tf.Example: truncated field");
-    std::string out = s.substr(at, n);
-    at += n;
-    return out;
+    datamunge_text text{};
+    base::check(datamunge_nn_protobuf_read_bytes(base::text(s), &at, &text));
+    return detail::tf_copy_text(text);
   }
   /// @brief Skip one unknown supported field.
   /// @param wire Wire type 0, 1, 2 or 5.
   /// @throws std::invalid_argument On unsupported wire type or truncated data.
   void skip(int wire) {
-    if (wire == 0)
-      varint();
-    else if (wire == 1)
-      at += 8;
-    else if (wire == 2)
-      bytes();
-    else if (wire == 5)
-      at += 4;
-    else
-      throw std::invalid_argument("tf.Example: unsupported wire type");
-    if (at > s.size())
-      throw std::invalid_argument("tf.Example: truncated field");
+    base::check(datamunge_nn_protobuf_skip(base::text(s), &at, wire));
   }
 };
 
 } // namespace pb
+
+namespace detail {
+
+/// @brief Copy an active native list into the public C++ value.
+inline Feature copy_feature(const datamunge_nn_FeatureView& input) {
+  Feature output;
+  output.kind = static_cast<Feature::Kind>(input.kind);
+  if (!input.count) return output;
+  switch (output.kind) {
+    case Feature::Kind::kBytes: {
+      const auto* values = static_cast<const datamunge_text*>(input.values);
+      output.bytes.reserve(input.count);
+      for (size_t i = 0; i < input.count; ++i) output.bytes.push_back(tf_copy_text(values[i]));
+      break;
+    }
+    case Feature::Kind::kFloat: {
+      const auto* values = static_cast<const float*>(input.values);
+      output.floats.assign(values, values + input.count);
+      break;
+    }
+    case Feature::Kind::kInt64: {
+      const auto* values = static_cast<const std::int64_t*>(input.values);
+      output.ints.assign(values, values + input.count);
+      break;
+    }
+  }
+  return output;
+}
+
+} // namespace detail
 
 /// @brief Encode name-sorted typed lists as a tf.Example protobuf.
 /// @param example Feature map; only the vector selected by each kind is used.
@@ -456,40 +407,36 @@ struct Reader {
 /// - Protocol Buffers encoding, https://protobuf.dev/programming-guides/encoding/
 /// @see ParseExample()
 inline std::string SerializeExample(const Example& example) {
-  std::string features;
+  size_t byte_count = 0;
+  for (const auto& [key, feature] : example)
+    if (feature.kind == Feature::Kind::kBytes) byte_count += feature.bytes.size();
+  std::vector<datamunge_text> strings;
+  strings.reserve(byte_count);
+  std::vector<datamunge_nn_ExampleEntry> entries;
+  entries.reserve(example.size());
   for (const auto& [key, feature] : example) {
-    std::string list;
+    datamunge_nn_FeatureView view{static_cast<int>(feature.kind), feature.ints.size(), feature.ints.data()};
     if (feature.kind == Feature::Kind::kBytes) {
-      for (const auto& b : feature.bytes)
-        pb::Delimited(list, 1, b);
+      const auto at = strings.size();
+      for (const auto& value : feature.bytes) strings.push_back(base::text(value));
+      view.count = feature.bytes.size();
+      view.values = view.count ? strings.data() + at : nullptr;
     } else if (feature.kind == Feature::Kind::kFloat) {
-      if (!feature.floats.empty()) {
-        std::string packed(feature.floats.size() * 4, '\0');
-        for (std::size_t i = 0; i < feature.floats.size(); ++i) {
-          std::uint32_t bits;
-          std::memcpy(&bits, &feature.floats[i], 4);
-          for (int k = 0; k < 4; ++k)
-            packed[4 * i + k] = static_cast<char>(bits >> (8 * k));
-        }
-        pb::Delimited(list, 1, packed);
-      }
-    } else {
-      if (!feature.ints.empty()) {
-        std::string packed;
-        for (auto v : feature.ints)
-          pb::Varint(packed, static_cast<std::uint64_t>(v));
-        pb::Delimited(list, 1, packed);
-      }
+      view.count = feature.floats.size();
+      view.values = feature.floats.data();
     }
-    std::string value, entry;
-    pb::Delimited(value, static_cast<int>(feature.kind), list);
-    pb::Delimited(entry, 1, key);
-    pb::Delimited(entry, 2, value);
-    pb::Delimited(features, 1, entry);
+    entries.push_back({base::text(key), view});
   }
-  std::string out;
-  pb::Delimited(out, 1, features);
-  return out;
+  std::string result;
+  const auto buffer = [](void* context, size_t size, std::uint8_t** out) noexcept {
+    return base::guard([&] {
+      auto& str = *static_cast<std::string*>(context);
+      str.resize(size);
+      *out = reinterpret_cast<std::uint8_t*>(str.data());
+    });
+  };
+  base::check(datamunge_nn_serialize_example(entries.data(), entries.size(), buffer, &result));
+  return result;
 }
 
 /// @brief Decode one Feature protobuf, accepting packed or unpacked numeric fields.
@@ -504,68 +451,12 @@ inline std::string SerializeExample(const Example& example) {
 /// @endcode
 /// @see ParseExample()
 inline Feature ParseFeature(const std::string& s) {
-  Feature    f;
-  pb::Reader r{s};
-  while (!r.done()) {
-    const auto tag   = r.varint();
-    const int  field = int(tag >> 3), wire = int(tag & 7);
-    if (field < 1 || field > 3 || wire != 2) {
-      r.skip(wire);
-      continue;
-    }
-    f.kind = static_cast<Feature::Kind>(field);
-    f.bytes.clear(), f.floats.clear(), f.ints.clear();
-    const std::string list = r.bytes();
-    pb::Reader        lr{list};
-    while (!lr.done()) {
-      const auto ltag   = lr.varint();
-      const int  lfield = int(ltag >> 3), lwire = int(ltag & 7);
-      if (lfield != 1) {
-        lr.skip(lwire);
-        continue;
-      }
-      if (field == 1) {
-        if (lwire != 2)
-          throw std::invalid_argument("tf.Example: bad bytes_list");
-        f.bytes.push_back(lr.bytes());
-      } else if (field == 2) {
-        auto take = [&](const std::string& b, std::size_t at) {
-          std::uint32_t bits = 0;
-          for (int k = 0; k < 4; ++k)
-            bits |= std::uint32_t(static_cast<std::uint8_t>(b[at + k])) << (8 * k);
-          float v;
-          std::memcpy(&v, &bits, 4);
-          f.floats.push_back(v);
-        };
-        if (lwire == 2) {
-          const std::string packed = lr.bytes();
-          if (packed.size() % 4)
-            throw std::invalid_argument("tf.Example: bad packed float_list");
-          for (std::size_t i = 0; i < packed.size(); i += 4)
-            take(packed, i);
-        } else if (lwire == 5) {
-          if (lr.at + 4 > list.size())
-            throw std::invalid_argument("tf.Example: truncated float");
-          take(list, lr.at);
-          lr.at += 4;
-        } else {
-          throw std::invalid_argument("tf.Example: bad float_list");
-        }
-      } else {
-        if (lwire == 2) {
-          const std::string packed = lr.bytes();
-          pb::Reader        pr{packed};
-          while (!pr.done())
-            f.ints.push_back(static_cast<std::int64_t>(pr.varint()));
-        } else if (lwire == 0) {
-          f.ints.push_back(static_cast<std::int64_t>(lr.varint()));
-        } else {
-          throw std::invalid_argument("tf.Example: bad int64_list");
-        }
-      }
-    }
-  }
-  return f;
+  Feature result;
+  const auto emit = [](void* context, datamunge_text, const datamunge_nn_FeatureView* feature) noexcept {
+    return base::guard([&] { *static_cast<Feature*>(context) = detail::copy_feature(*feature); });
+  };
+  base::check(datamunge_nn_parse_feature(base::text(s), emit, &result));
+  return result;
 }
 
 /// Parses a serialized tf.Example; throws std::invalid_argument when malformed.
@@ -581,38 +472,14 @@ inline Feature ParseFeature(const std::string& s) {
 /// @endcode
 /// @see SerializeExample()
 inline Example ParseExample(const std::string& serialized) {
-  Example    example;
-  pb::Reader r{serialized};
-  while (!r.done()) {
-    const auto tag = r.varint();
-    if ((tag >> 3) != 1 || (tag & 7) != 2) {
-      r.skip(int(tag & 7));
-      continue;
-    }
-    const std::string features = r.bytes();
-    pb::Reader        fr{features};
-    while (!fr.done()) {
-      const auto ftag = fr.varint();
-      if ((ftag >> 3) != 1 || (ftag & 7) != 2) {
-        fr.skip(int(ftag & 7));
-        continue;
-      }
-      const std::string entry = fr.bytes();
-      pb::Reader        er{entry};
-      std::string       key;
-      Feature           value;
-      while (!er.done()) {
-        const auto etag = er.varint();
-        if ((etag >> 3) == 1 && (etag & 7) == 2)
-          key = er.bytes();
-        else if ((etag >> 3) == 2 && (etag & 7) == 2)
-          value = ParseFeature(er.bytes());
-        else
-          er.skip(int(etag & 7));
-      }
-      example[key] = std::move(value); // later entries win, as in protobuf maps
-    }
-  }
+  Example example;
+  const auto emit = [](void* context, datamunge_text key, const datamunge_nn_FeatureView* feature) noexcept {
+    return base::guard([&] {
+      auto& result = *static_cast<Example*>(context);
+      result.emplace_hint(result.end(), detail::tf_copy_text(key), detail::copy_feature(*feature));
+    });
+  };
+  base::check(datamunge_nn_parse_example(base::text(serialized), emit, &example));
   return example;
 }
 
@@ -656,30 +523,25 @@ struct DenseSpec {
 inline std::vector<Feature> ParseSingleExample(
     const std::string&            serialized,
     const std::vector<DenseSpec>& specs) {
-  const Example        example = ParseExample(serialized);
-  std::vector<Feature> out;
-  for (const auto& spec : specs) {
-    const auto it = example.find(spec.key);
-    if (it == example.end()) {
-      if (!spec.default_value)
-        throw std::invalid_argument(
-            "Feature: " + spec.key + " (data type) is required but could not be found.");
-      out.push_back(*spec.default_value);
-      continue;
-    }
-    const Feature& f = it->second;
-    const auto     n = f.kind == Feature::Kind::kBytes   ? f.bytes.size()
-                       : f.kind == Feature::Kind::kFloat ? f.floats.size()
-                                                         : f.ints.size();
-    if (f.kind != spec.kind)
-      throw std::invalid_argument("Feature: " + spec.key + " has the wrong data type");
-    if (std::int64_t(n) != spec.size)
-      throw std::invalid_argument(
-          "Feature: " + spec.key + " has " + std::to_string(n) + " values, expected " +
-          std::to_string(spec.size));
-    out.push_back(f);
-  }
-  return out;
+  std::vector<datamunge_nn_DenseSpec> requirements;
+  requirements.reserve(specs.size());
+  for (const auto& spec : specs)
+    requirements.push_back({base::text(spec.key), static_cast<int>(spec.kind), spec.size, spec.default_value.has_value()});
+  struct Output {
+    std::vector<Feature> features;
+    const std::vector<DenseSpec>& specs;
+  } result{{}, specs};
+  result.features.reserve(specs.size());
+  const auto emit = [](void* context, datamunge_text, const datamunge_nn_FeatureView* feature) noexcept {
+    return base::guard([&] {
+      auto& out = *static_cast<Output*>(context);
+      if (feature) out.features.push_back(detail::copy_feature(*feature));
+      else out.features.push_back(*out.specs[out.features.size()].default_value);
+    });
+  };
+  base::check(datamunge_nn_parse_single_example(
+      base::text(serialized), requirements.data(), requirements.size(), emit, &result));
+  return std::move(result.features);
 }
 
 } // namespace datamunge::nn::data

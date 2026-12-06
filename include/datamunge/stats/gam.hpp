@@ -7,6 +7,7 @@
 #include <datamunge/stats/glm.hpp>
 
 #include <cstddef>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -200,17 +201,17 @@ public:
 
     /// @brief Number of univariate terms (one per predictor column).
     /// @return Term count.
-    [[nodiscard]] std::size_t term_count() const noexcept { return terms_.size(); }
+    [[nodiscard]] std::size_t term_count() const noexcept;
 
     /// @brief Number of tensor-product interactions.
     /// @return Tensor term count.
-    [[nodiscard]] std::size_t tensor_count() const noexcept { return tensor_terms_.size(); }
+    [[nodiscard]] std::size_t tensor_count() const noexcept;
 
     /// @brief Whether a univariate term is a spline (rather than a linear term).
     /// @param term Zero-based predictor index.
     /// @return True for a cubic spline.
     /// @throws std::out_of_range If @p term is invalid.
-    [[nodiscard]] bool term_is_spline(std::size_t term) const { return terms_.at(term).spline; }
+    [[nodiscard]] bool term_is_spline(std::size_t term) const;
 
     /// @brief Borrows the training values of one predictor column.
     /// @param column Zero-based predictor index.
@@ -306,25 +307,6 @@ public:
     [[nodiscard]] std::vector<double> deviance_residuals() const;
 
 private:
-    /// @brief Owns one training basis and the column means removed from its evaluations.
-    struct Term {
-        fda::BSplineBasis basis; ///< Cubic basis when spline is true.
-        bool spline; ///< True for a cubic spline, false for a linear term.
-        std::vector<double> centers; ///< Mean of each included design column.
-        double lower; ///< Minimum training coordinate.
-        double upper; ///< Maximum training coordinate.
-        std::size_t offset; ///< Index of the first coefficient for this term.
-    };
-
-    /// @brief Owns the constrained marginal bases and empirical product centers.
-    struct TensorTerm {
-        std::vector<std::size_t> predictors; ///< Training columns in margin order.
-        std::vector<Term> margins;            ///< Centered cubic P-spline margins.
-        std::vector<std::size_t> strides;     ///< Successive strides for flattened tensor columns.
-        std::vector<double> centers;          ///< Means of the marginal basis products over training rows.
-        std::size_t offset;                    ///< First coefficient used by this interaction.
-    };
-
     /// @brief Fits a validated additive design with an optional diagonal group penalty.
     /// @param y Training response.
     /// @param predictors Predictor columns.
@@ -334,37 +316,9 @@ private:
     AdditiveModel(const std::vector<double>& y, const std::vector<std::vector<double>>& predictors,
                   const std::vector<std::string>& groups, double group_penalty, const GAMOptions& options);
 
-    /// @brief Evaluates the design columns for a single additive term.
-    /// @param term Stored training term.
-    /// @param x Finite coordinate.
-    /// @return Owned centered design row.
-    [[nodiscard]] static std::vector<double> term_row(const Term& term, double x);
-
-    /// @brief Builds a centered row of marginal basis products.
-    /// @param term Fitted tensor bases and centers.
-    /// @param columns Rectangular query columns in the tensor margin order.
-    /// @param row Query row index.
-    /// @return Tensor row in nested margin order, with the last margin varying fastest.
-    [[nodiscard]] static std::vector<double> tensor_row(const TensorTerm& term,
-        const std::vector<const std::vector<double>*>& columns, std::size_t row);
-
-    /// @brief Borrows only the columns used by one tensor interaction.
-    /// @param term Fitted tensor margins and their original predictor indices.
-    /// @param predictors Query columns in original training order.
-    /// @return Column pointers in the tensor margin order.
-    [[nodiscard]] static std::vector<const std::vector<double>*> tensor_columns(const TensorTerm& term,
-        const std::vector<std::vector<double>>& predictors);
-
-    /// @brief Applies fitted interaction coefficients to query rows.
-    /// @param term Fitted tensor margins, centers and coefficient offset.
-    /// @param columns Validated query columns in margin order.
-    /// @return Link-scale component in query row order.
-    [[nodiscard]] std::vector<double> tensor_contribution(const TensorTerm& term,
-        const std::vector<const std::vector<double>*>& columns) const;
-
     GLMFamily family_; ///< Fixed family and link.
-    std::vector<Term> terms_; ///< Additive terms in input order.
-    std::vector<TensorTerm> tensor_terms_; ///< Centered tensor interactions in option order.
+    struct Design;
+    std::shared_ptr<const Design> design_; ///< Shared immutable training bases and centers.
     std::vector<double> coefficients_; ///< Intercept, univariate terms, tensor terms, then optional group effects.
     std::vector<double> fitted_; ///< Fitted conditional means.
     std::vector<std::string> group_levels_; ///< Sorted observed group labels.

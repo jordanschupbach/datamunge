@@ -4,18 +4,18 @@
 #include <datamunge/algorithms/extended_euclidean.h>
 #include <datamunge/base/alloc.h>
 
+#include "../base/platform/wide_integer.h"
+
 #include <string.h>
 
 typedef datamunge_algorithms_int128 wide;
-typedef datamunge_algorithms_uint128 uwide;
 
-#define WIDE_MAX ((wide)(((uwide)1 << 127) - 1))
-#define WIDE_MIN (-WIDE_MAX - 1)
 
 static datamunge_status euclid_coefficient(wide value, int64_t* out) {
-  if (value < INT64_MIN || value > INT64_MAX)
+  if (dm_i128_cmp(value, dm_i128_word(INT64_MIN)) < 0 ||
+      dm_i128_cmp(value, dm_i128_word(INT64_MAX)) > 0)
     return datamunge_error(DATAMUNGE_OVERFLOW, "extended Euclid: final coefficient exceeds int64");
-  *out = (int64_t)value;
+  *out = dm_i128_narrow(value);
   return DATAMUNGE_OK;
 }
 
@@ -51,19 +51,22 @@ static void euclid_push(datamunge_algorithms_EuclidTrace* trace, wide r, wide s,
 
 static datamunge_status euclid_execute(int64_t a, int64_t b, datamunge_algorithms_EuclidTrace* trace, size_t cap,
                                        datamunge_algorithms_EuclidOutcome* result) {
-  wide old_r = a, r = b, old_s = 1, s = 0, old_t = 0, t = 1;
+  const wide zero = dm_i128_word(0), one = dm_i128_word(1);
+  wide old_r = dm_i128_word(a), r = dm_i128_word(b), old_s = one, s = zero, old_t = zero, t = one;
   datamunge_algorithms_EuclidOutcome out;
   size_t capacity = 0;
   memset(&out, 0, sizeof out);
   if (trace) {
     DATAMUNGE_TRY(euclid_admit(trace, 2, cap, &capacity));
-    euclid_push(trace, old_r, old_s, old_t, 0, false);
-    euclid_push(trace, r, s, t, 0, false);
+    euclid_push(trace, old_r, old_s, old_t, zero, false);
+    euclid_push(trace, r, s, t, zero, false);
   }
-  while (r != 0) {
+  while (dm_i128_cmp(r, zero) != 0) {
     DATAMUNGE_TRY(euclid_admit(trace, 1, cap, &capacity));
-    const wide q = old_r / r;
-    const wide next_r = old_r - q * r, next_s = old_s - q * s, next_t = old_t - q * t;
+    const wide q = dm_i128_div(old_r, r);
+    const wide next_r = dm_i128_sub(old_r, dm_i128_mul(q, r));
+    const wide next_s = dm_i128_sub(old_s, dm_i128_mul(q, s));
+    const wide next_t = dm_i128_sub(old_t, dm_i128_mul(q, t));
     ++out.work.divisions;
     out.work.coefficient_updates += 2;
     if (trace) euclid_push(trace, next_r, next_s, next_t, q, true);
@@ -74,13 +77,13 @@ static datamunge_status euclid_execute(int64_t a, int64_t b, datamunge_algorithm
     old_t = t;
     t = next_t;
   }
-  if (old_r < 0) {
-    old_r = -old_r;
-    old_s = -old_s;
-    old_t = -old_t;
+  if (dm_i128_negative(old_r)) {
+    old_r = dm_i128_neg(old_r);
+    old_s = dm_i128_neg(old_s);
+    old_t = dm_i128_neg(old_t);
     out.work.sign_normalized = true;
   }
-  out.certificate.gcd = (uint64_t)old_r;
+  out.certificate.gcd = datamunge_algorithms_uint128_low(datamunge_algorithms_int128_bits(old_r));
   DATAMUNGE_TRY(euclid_coefficient(old_s, &out.certificate.x));
   DATAMUNGE_TRY(euclid_coefficient(old_t, &out.certificate.y));
   *result = out;
@@ -161,9 +164,13 @@ bool datamunge_algorithms_bezout_certificate_valid(int64_t a, int64_t b,
                                                    const datamunge_algorithms_ExtendedGcdCertificate* c) {
   if (!c->gcd) return a == 0 && b == 0;
   if (euclid_magnitude(a) % c->gcd || euclid_magnitude(b) % c->gcd) return false;
-  const wide first = (wide)a * c->x, second = (wide)b * c->y;
-  if ((second > 0 && first > WIDE_MAX - second) || (second < 0 && first < WIDE_MIN - second)) return false;
-  return first + second == (wide)c->gcd;
+  const wide first = dm_i128_mul(dm_i128_word(a), dm_i128_word(c->x));
+  const wide second = dm_i128_mul(dm_i128_word(b), dm_i128_word(c->y));
+  const wide sum = dm_i128_add(first, second);
+  if (dm_i128_negative(first) == dm_i128_negative(second) &&
+      dm_i128_negative(sum) != dm_i128_negative(first))
+    return false;
+  return dm_i128_cmp(sum, datamunge_algorithms_int128_from_bits(dm_u128_word(c->gcd))) == 0;
 }
 
 datamunge_status datamunge_algorithms_modular_inverse(int64_t a, int64_t m, int64_t* out) {

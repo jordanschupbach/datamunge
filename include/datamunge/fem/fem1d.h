@@ -13,6 +13,7 @@
 
 #include <datamunge/base/export.h>
 #include <datamunge/base/status.h>
+#include <datamunge/fem/source_function.h>
 #include <stddef.h>
 
 DATAMUNGE_C_BEGIN
@@ -30,9 +31,6 @@ typedef struct datamunge_fem_BoundaryCondition1D {
   double value;              /**< Prescribed value, conormal or Robin reference. */
   double robin_coefficient;  /**< Robin alpha; ignored otherwise. */
 } datamunge_fem_BoundaryCondition1D;
-
-/** @brief Spatial source f(x) (C++ ScalarField1D::evaluate); writes the value to @p out. */
-typedef datamunge_status (*datamunge_fem_ScalarField1DFn)(void* self, double x, double* out);
 
 /** @brief Steady solve on the mesh @p nodes.
  *  @param nodes Mesh coordinates (@p n of them, at least one).  @param p Diffusion coefficient

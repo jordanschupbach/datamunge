@@ -52,6 +52,7 @@ namespace datamunge::nn {
 /// @param step  Distance between window starts (default 1).
 /// @return The view, of rank x.dim() + 1.
 /// @throws std::invalid_argument  For a bad axis, a size outside [1, n], or a step below 1.
+/// @throws std::overflow_error  For an unrepresentable window stride.
 [[nodiscard]] Tensor sliding_window(const Tensor& x, std::int64_t axis, std::int64_t size, std::int64_t step = 1);
 
 /// @brief Whether two tensors may share memory: the same storage buffer with overlapping element ranges.

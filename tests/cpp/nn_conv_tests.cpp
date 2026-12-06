@@ -340,6 +340,14 @@ TEST(NnPool, Gradients) {
   EXPECT_EQ(nn::avg_pool1d(seq, 3, 1, Padding::Same).shape(), (nn::Shape{2, 7, 3}));
 }
 
+TEST(NnPool, LocalResponseNormalizationRejectsUnrepresentableChannelPadding) {
+  const Tensor x = nn::ones({1, 4});
+  const auto max_radius = std::numeric_limits<std::int64_t>::max();
+  EXPECT_THROW((void)nn::local_response_normalization(x, -1), std::invalid_argument);
+  EXPECT_THROW((void)nn::local_response_normalization(x, max_radius), std::overflow_error);
+  EXPECT_THROW((void)nn::local_response_normalization(x, max_radius / 2), std::overflow_error);
+}
+
 // ---- batch norm -------------------------------------------------------------------------------
 
 TEST(NnBatchNorm, TrainMatchesComposition) {
@@ -742,4 +750,18 @@ TEST(NnConv, ConcatLayerCreatesTheSameParametersAsSeparateLayers) {
   o.activation = nn::Activation::None;
   nn::ParameterStore linear(17);
   EXPECT_EQ(nn::conv2d_concat(linear, {"e1", "e3"}, x, {4, 6}, {1, 3}, o).shape(), (nn::Shape{2, 5, 5, 10}));
+}
+
+TEST(NnConv, EmptyOutputFilterGradientClearsWorkspaceValues) {
+  const auto options = nn::conv_options(1, nn::Padding::Valid);
+  const nn::Shape filter{3, 1, 2, 3};
+  const auto image = nn::ones({1, 4, 1, 2});
+  const auto seed = nn::ones({1, 2, 1, 3});
+  const auto nonempty = nn::conv2d_backprop_filter(image, filter, seed, options);
+  EXPECT_EQ(nonempty.to_vector<float>(), std::vector<float>(18, 2.0f));
+
+  const auto cropped = nn::ones({1, 2, 1, 2});
+  const auto empty_seed = nn::empty({1, 0, 1, 3});
+  const auto no_contributions = nn::conv2d_backprop_filter(cropped, filter, empty_seed, options);
+  EXPECT_EQ(no_contributions.to_vector<float>(), std::vector<float>(18, 0.0f));
 }

@@ -5,6 +5,9 @@
 #include <datamunge/base/alloc.h>
 #include <datamunge/dstruct/containers.h>
 
+#include "../base/order_statistic.h"
+#include "detail/density_kernels.h"
+
 #include <float.h>
 #include <math.h>
 #include <stdint.h>
@@ -30,36 +33,6 @@ static datamunge_status distance(datamunge_cmat_f64 points, size_t i, size_t j, 
   return DATAMUNGE_OK;
 }
 
-/* k-th smallest (0-based) of v[0..n) by three-way quickselect (v is reordered; the value is the
- * one std::nth_element leaves at position k). */
-static double select_kth(double* v, size_t n, size_t k) {
-  size_t lo = 0, hi = n;
-  while (hi - lo > 1) {
-    const double pivot = v[lo + (hi - lo) / 2];
-    size_t lt = lo, i = lo, gt = hi;
-    while (i < gt) {
-      if (v[i] < pivot) {
-        const double t = v[lt];
-        v[lt++] = v[i];
-        v[i++] = t;
-      } else if (pivot < v[i]) {
-        const double t = v[--gt];
-        v[gt] = v[i];
-        v[i] = t;
-      } else {
-        ++i;
-      }
-    }
-    if (k < lt)
-      hi = lt;
-    else if (k >= gt)
-      lo = gt;
-    else
-      return pivot;
-  }
-  return v[k];
-}
-
 static datamunge_status core_distances(datamunge_cmat_f64 points, size_t rank, double* result) {
   const size_t n = points.rows;
   for (size_t i = 0; i < n; ++i) result[i] = 0;
@@ -70,7 +43,7 @@ static datamunge_status core_distances(datamunge_cmat_f64 points, size_t rank, d
   for (size_t i = 0; i < n && st == DATAMUNGE_OK; ++i) {
     for (size_t j = 0; j < n; ++j)
       if ((st = distance(points, i, j, &row[j])) != DATAMUNGE_OK) break;
-    if (st == DATAMUNGE_OK) result[i] = select_kth(row, n, rank - 1);
+    if (st == DATAMUNGE_OK) result[i] = datamunge_select_kth_f64(row, n, rank - 1);
   }
   datamunge_free(row);
   return st;

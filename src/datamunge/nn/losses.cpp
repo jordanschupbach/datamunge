@@ -1,91 +1,191 @@
+/// @file losses.cpp
+/// @brief C++ tensor workspace and primitive adapters for the native loss formulas.
 #include "datamunge/nn/losses.hpp"
 
+#include <array>
 #include <stdexcept>
+#include <utility>
 
+#include "datamunge/base/bridge.hpp"
 #include "datamunge/nn/ops.hpp"
 
 namespace datamunge::nn {
 
-Tensor reduce(const Tensor& loss, Reduction reduction) {
-  switch (reduction) {
-    case Reduction::None: return loss;
-    case Reduction::Mean: return mean(loss);
-    case Reduction::Sum: return sum(loss);
-  }
-  return loss;
-}
+static_assert(static_cast<int>(Reduction::None) == DATAMUNGE_NN_REDUCTION_NONE);
+static_assert(static_cast<int>(Reduction::Mean) == DATAMUNGE_NN_REDUCTION_MEAN);
+static_assert(static_cast<int>(Reduction::Sum) == DATAMUNGE_NN_REDUCTION_SUM);
 
+/// @brief Tensor backend private to this translation unit.
 namespace {
-void check_same_shape(const Tensor& a, const Tensor& b, const char* what) {
-  if (a.shape() != b.shape())
-    throw std::invalid_argument(std::string(what) + ": shapes " + shape_str(a.shape()) + " and " +
-                                shape_str(b.shape()) + " differ");
-}
-}  // namespace
 
-Tensor softmax_cross_entropy(const Tensor& logits, const Tensor& targets, Reduction reduction, double label_smoothing,
-                             std::int64_t axis) {
-  check_same_shape(logits, targets, "softmax_cross_entropy");
-  if (!(label_smoothing >= 0 && label_smoothing < 1))
-    throw std::invalid_argument("softmax_cross_entropy: label_smoothing must be in [0, 1)");
-  Tensor t = cast(targets, to_floating(logits.dtype()));
-  if (label_smoothing > 0) {
-    const double classes = static_cast<double>(logits.size(axis));
-    t                    = add(mul(t, 1.0 - label_smoothing), label_smoothing / classes);
+/// @brief Borrow the input tensors and own all temporary results of one call.
+struct LossWorkspace {
+  std::array<const Tensor*, 4>                    inputs; ///< Borrowed arguments by slot.
+  std::array<Tensor, DATAMUNGE_NN_LOSS_SLOTS - 4> temps;  ///< Caller-owned computed slots.
+
+  /// @brief Read a tensor without copying its handle.
+  const Tensor& read(std::size_t slot) const {
+    return slot < inputs.size() ? *inputs[slot] : temps[slot - inputs.size()];
   }
-  return reduce(neg(sum(mul(t, log_softmax(logits, axis)), {axis})), reduction);
+
+  /// @brief Dispatch exactly one native-scheduled tensor primitive.
+  Tensor apply(datamunge_nn_LossStep step) const {
+    const Tensor& a = read(step.a);
+    switch (step.op) {
+      case DATAMUNGE_NN_LOSS_OP_ADD:
+        return add(a, read(step.b));
+      case DATAMUNGE_NN_LOSS_OP_SUBTRACT:
+        return sub(a, read(step.b));
+      case DATAMUNGE_NN_LOSS_OP_MULTIPLY:
+        return mul(a, read(step.b));
+      case DATAMUNGE_NN_LOSS_OP_DIVIDE:
+        return div(a, read(step.b));
+      case DATAMUNGE_NN_LOSS_OP_ADD_NUMBER:
+        return add(a, step.number);
+      case DATAMUNGE_NN_LOSS_OP_SUB_NUMBER:
+        return sub(a, step.number);
+      case DATAMUNGE_NN_LOSS_OP_NUMBER_SUB:
+        return sub(step.number, a);
+      case DATAMUNGE_NN_LOSS_OP_SCALE:
+        return mul(a, step.number);
+      case DATAMUNGE_NN_LOSS_OP_CAST_LIKE:
+        return cast(a, to_floating(read(step.b).dtype()));
+      case DATAMUNGE_NN_LOSS_OP_ONE_HOT:
+        return one_hot(a, step.integer, 1.0, 0.0, to_floating(read(step.b).dtype()));
+      case DATAMUNGE_NN_LOSS_OP_LOG_SOFTMAX:
+        return log_softmax(a, step.integer);
+      case DATAMUNGE_NN_LOSS_OP_SUM_AXIS:
+        return sum(a, {step.integer});
+      case DATAMUNGE_NN_LOSS_OP_SUM:
+        return sum(a);
+      case DATAMUNGE_NN_LOSS_OP_MEAN:
+        return mean(a);
+      case DATAMUNGE_NN_LOSS_OP_NEGATE:
+        return neg(a);
+      case DATAMUNGE_NN_LOSS_OP_NONNEGATIVE:
+        return greater_equal(a, 0.0);
+      case DATAMUNGE_NN_LOSS_OP_WHERE:
+        return where(a, read(step.b), read(step.c));
+      case DATAMUNGE_NN_LOSS_OP_EXP:
+        return exp(a);
+      case DATAMUNGE_NN_LOSS_OP_LOG1P:
+        return log1p(a);
+      case DATAMUNGE_NN_LOSS_OP_ABS:
+        return abs(a);
+      case DATAMUNGE_NN_LOSS_OP_MINIMUM:
+        return minimum(a, scalar_like(step.number, a));
+      case DATAMUNGE_NN_LOSS_OP_SQUARE:
+        return square(a);
+      case DATAMUNGE_NN_LOSS_OP_SQUARE_DIFF:
+        return squared_difference(a, read(step.b));
+      case DATAMUNGE_NN_LOSS_OP_RELU:
+        return relu(a);
+    }
+    throw std::logic_error("loss: unrecognized tensor primitive");
+  }
+};
+
+/// @brief Evaluate a formula and move its output from the stack workspace.
+Tensor evaluate(
+    datamunge_nn_Loss            kind,
+    Reduction                    reduction,
+    std::array<const Tensor*, 4> inputs,
+    double                       parameter = 0,
+    std::int64_t                 axis      = -1) {
+  LossWorkspace                  workspace{inputs, {}};
+  const datamunge_nn_LossBackend backend = {
+      .user = &workspace,
+      .shape =
+          [](void* user, std::size_t slot, const std::int64_t** dims, std::size_t* rank) {
+            return base::guard([&] {
+              const auto& shape = static_cast<const LossWorkspace*>(user)->read(slot).shape();
+              *dims             = shape.data();
+              *rank             = shape.size();
+            });
+          },
+      .apply =
+          [](void* user, std::size_t dest, datamunge_nn_LossStep step) {
+            return base::guard([&] {
+              auto& state                             = *static_cast<LossWorkspace*>(user);
+              state.temps[dest - state.inputs.size()] = state.apply(step);
+            });
+          },
+      .discard =
+          [](void* user, std::size_t slot) {
+            auto& state                             = *static_cast<LossWorkspace*>(user);
+            state.temps[slot - state.inputs.size()] = Tensor{};
+          }};
+
+  std::size_t result;
+  base::check(
+      datamunge_nn_loss(kind, &backend, static_cast<int>(reduction), parameter, axis, &result));
+  if (result < inputs.size())
+    return *inputs[result];
+  return std::move(workspace.temps[result - inputs.size()]);
 }
 
-Tensor sparse_softmax_cross_entropy(const Tensor& logits, const Tensor& labels, Reduction reduction,
-                                    double label_smoothing) {
-  if (logits.dim() != labels.dim() + 1)
-    throw std::invalid_argument("sparse_softmax_cross_entropy: labels " + shape_str(labels.shape()) +
-                                " must have one axis fewer than logits " + shape_str(logits.shape()));
-  const Tensor targets = one_hot(labels, logits.shape().back(), 1.0, 0.0, to_floating(logits.dtype()));
-  return softmax_cross_entropy(logits, targets, reduction, label_smoothing, -1);
+} // namespace
+
+Tensor reduce(const Tensor& loss, Reduction reduction) {
+  return evaluate(DATAMUNGE_NN_LOSS_REDUCE, reduction, {&loss});
+}
+
+Tensor softmax_cross_entropy(
+    const Tensor& logits,
+    const Tensor& targets,
+    Reduction     reduction,
+    double        label_smoothing,
+    std::int64_t  axis) {
+  return evaluate(DATAMUNGE_NN_LOSS_SOFTMAX, reduction, {&logits, &targets}, label_smoothing, axis);
+}
+
+Tensor sparse_softmax_cross_entropy(
+    const Tensor& logits,
+    const Tensor& labels,
+    Reduction     reduction,
+    double        label_smoothing) {
+  return evaluate(DATAMUNGE_NN_LOSS_SPARSE, reduction, {&logits, &labels}, label_smoothing);
 }
 
 Tensor sigmoid_cross_entropy(const Tensor& logits, const Tensor& labels, Reduction reduction) {
-  const Tensor y                  = cast(labels, to_floating(logits.dtype()));
-  const Tensor positive           = greater_equal(logits, 0.0);
-  const Tensor negative_magnitude = where(positive, neg(logits), logits);
-  const Tensor linear             = where(positive, mul(logits, sub(1.0, y)), neg(mul(logits, y)));
-  return reduce(add(linear, log1p(exp(negative_magnitude))), reduction);
+  return evaluate(DATAMUNGE_NN_LOSS_SIGMOID, reduction, {&logits, &labels});
 }
 
+/// @brief Compute squared errors with the requested reduction.
 Tensor mse(const Tensor& prediction, const Tensor& target, Reduction reduction) {
-  return reduce(squared_difference(prediction, target), reduction);
+  return evaluate(DATAMUNGE_NN_LOSS_MSE, reduction, {&prediction, &target});
 }
 
+/// @brief Compute absolute errors with the requested reduction.
 Tensor mae(const Tensor& prediction, const Tensor& target, Reduction reduction) {
-  return reduce(abs(sub(prediction, target)), reduction);
+  return evaluate(DATAMUNGE_NN_LOSS_MAE, reduction, {&prediction, &target});
 }
 
 Tensor huber(const Tensor& error, double delta) {
-  if (!(delta > 0)) throw std::invalid_argument("huber: delta must be positive");
-  const Tensor d = abs(error);
-  const Tensor q = minimum(d, scalar_like(delta, d));
-  return add(mul(square(q), 0.5), mul(sub(d, q), delta));
+  return evaluate(DATAMUNGE_NN_LOSS_HUBER, Reduction::None, {&error}, delta);
 }
 
-Tensor huber_loss(const Tensor& prediction, const Tensor& target, double delta, Reduction reduction) {
-  return reduce(huber(sub(prediction, target), delta), reduction);
+/// @brief Apply Huber to the prediction error and reduce the resulting tensor.
+Tensor
+huber_loss(const Tensor& prediction, const Tensor& target, double delta, Reduction reduction) {
+  return evaluate(DATAMUNGE_NN_LOSS_HUBER_PAIR, reduction, {&prediction, &target}, delta);
 }
 
-Tensor kl_gaussian(const Tensor& mu_q, const Tensor& logvar_q, const Tensor& mu_p, const Tensor& logvar_p) {
-  // 0.5 (logvar_p - logvar_q + (exp(logvar_q) + (mu_q - mu_p)^2) / exp(logvar_p) - 1)
-  return mul(sub(add(sub(logvar_p, logvar_q), div(add(exp(logvar_q), squared_difference(mu_q, mu_p)), exp(logvar_p))),
-                 1.0),
-             0.5);
+Tensor kl_gaussian(
+    const Tensor& mu_q,
+    const Tensor& logvar_q,
+    const Tensor& mu_p,
+    const Tensor& logvar_p) {
+  return evaluate(
+      DATAMUNGE_NN_LOSS_KL_GAUSSIAN, Reduction::None, {&mu_q, &logvar_q, &mu_p, &logvar_p});
 }
 
 Tensor kl_standard_normal(const Tensor& mu, const Tensor& logvar) {
-  // 0.5 (exp(logvar) + mu^2 - 1 - logvar)
-  return mul(sub(sub(add(exp(logvar), square(mu)), 1.0), logvar), 0.5);
+  return evaluate(DATAMUNGE_NN_LOSS_KL_STANDARD, Reduction::None, {&mu, &logvar});
 }
 
 Tensor hinge(const Tensor& scores, const Tensor& labels, Reduction reduction) {
-  return reduce(relu(sub(1.0, mul(cast(labels, to_floating(scores.dtype())), scores))), reduction);
+  return evaluate(DATAMUNGE_NN_LOSS_HINGE, reduction, {&scores, &labels});
 }
 
-}  // namespace datamunge::nn
+} // namespace datamunge::nn

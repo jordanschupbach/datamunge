@@ -622,6 +622,36 @@ TEST(NnAutograd, DeepGraphsDoNotOverflowTheStack) {
   SUCCEED();
 }
 
+TEST(NnAutograd, PlannedNodesSurviveUpstreamEdgesClearedDuringRelease) {
+  class PruningNode final : public nn::Node {
+   public:
+    PruningNode(std::string name, std::vector<nn::Edge> edges, std::vector<std::string>& released)
+        : nn::Node(std::move(name), std::move(edges), {}, {nn::TensorMeta{}}, nullptr),
+          released_(released) {}
+
+    std::vector<Tensor> apply(const std::vector<Tensor>&) override { return {}; }
+
+    void release() override {
+      released_.push_back(name());
+      next_edges_.clear();
+      nn::Node::release();
+    }
+
+   private:
+    std::vector<std::string>& released_;
+  };
+
+  std::vector<std::string> released;
+  auto child = std::make_shared<PruningNode>("child", std::vector<nn::Edge>{}, released);
+  std::weak_ptr<nn::Node> weak_child = child;
+  auto output = nn::scalar(1.0).requires_grad_();
+  output.impl()->grad_fn =
+      std::make_shared<PruningNode>("root", std::vector<nn::Edge>{{std::move(child), 0}}, released);
+  output.backward();
+  EXPECT_EQ(released, (std::vector<std::string>{"root", "child"}));
+  EXPECT_TRUE(weak_child.expired());
+}
+
 TEST(NnAutograd, GradcheckMatchesFiniteDifferenceOnLoss) {
   // The tflow autodiff example's matrix check: loss = mean((xW + b - t)^2).
   const Tensor x = nn::tensor({{1, 2, 3}, {0, -1, 1}, {2, 2, 2}, {-1, 0, 1}}, DType::Float64);

@@ -11,6 +11,8 @@
 #include <utility>
 #include <vector>
 
+#include <datamunge/rl/map_elites.h>
+
 namespace datamunge::rl {
 
 /// @brief Retain the highest-scoring candidate in each behavior bin.
@@ -53,12 +55,10 @@ class MapElites {
   /// std::print("{}\n",archive.cells().size()); // 64
   /// @endcode
   MapElites(std::array<std::size_t,2> bins,std::array<double,2> widths)
-      : bins_(bins),widths_(widths) {
-    if (bins[0]==0 || bins[1]==0 || bins[0]>cells_.max_size()/bins[1] ||
-        !(widths[0]>0 && std::isfinite(widths[0]) && widths[1]>0 && std::isfinite(widths[1]))) {
-      throw std::invalid_argument("MapElites: expected positive bin counts and widths");
-    }
-    cells_.resize(bins[0]*bins[1]);
+      : bins_(bins), widths_(widths) {
+    if (!datamunge_rl_map_elites_geometry_valid(bins.data(), widths.data(), cells_.max_size()))
+      throw std::invalid_argument(DATAMUNGE_RL_MAP_ELITES_GEOMETRY_ERROR);
+    cells_.resize(bins[0] * bins[1]);
   }
 
   /// @brief Compare a candidate with the incumbent in its behavior cell.
@@ -77,25 +77,19 @@ class MapElites {
   /// @endcode
   std::pair<std::size_t,bool> insert(std::array<double,2> behavior,double score,
                                      std::vector<double> parameters) {
-    if (!(behavior[0]>=0 && std::isfinite(behavior[0]) &&
-          behavior[1]>=0 && std::isfinite(behavior[1]) && std::isfinite(score))) {
-      throw std::invalid_argument("MapElites: invalid descriptor or score");
-    }
-    if (next_id_==std::numeric_limits<std::size_t>::max()) {
-      throw std::overflow_error("MapElites: exhausted candidate IDs");
-    }
-    std::array<std::size_t,2> coordinates{};
-    for (std::size_t axis=0;axis<coordinates.size();++axis) {
-      const double index=behavior[axis]/widths_[axis];
-      coordinates[axis]=index>=static_cast<double>(bins_[axis]-1) ?
-          bins_[axis]-1 : static_cast<std::size_t>(index);
-    }
-    const auto cell=coordinates[0]*bins_[1]+coordinates[1];
-    auto& incumbent=cells_[cell];
-    const auto id=next_id_++;
-    if (incumbent && incumbent->score>=score) return {cell,false};
-    incumbent=Elite{std::move(parameters),score,id};
-    return {cell,true};
+    std::size_t cell = 0;
+    const auto status = datamunge_rl_map_elites_cell(
+        bins_.data(), widths_.data(), next_id_, behavior.data(), score, &cell);
+    if (status == DATAMUNGE_INVALID_ARGUMENT)
+      throw std::invalid_argument(DATAMUNGE_RL_MAP_ELITES_CANDIDATE_ERROR);
+    if (status == DATAMUNGE_OVERFLOW)
+      throw std::overflow_error(DATAMUNGE_RL_MAP_ELITES_CAPACITY_ERROR);
+    auto& incumbent = cells_[cell];
+    const auto id = datamunge_rl_map_elites_advance(&next_id_);
+    if (!datamunge_rl_map_elites_replaces(incumbent.has_value(), incumbent ? incumbent->score : 0, score))
+      return {cell, false};
+    incumbent = Elite{std::move(parameters), score, id};
+    return {cell, true};
   }
 
   /// @brief Access archive cells in row-major behavior order.

@@ -1,6 +1,5 @@
 /** @file linear_model_plots.c
- *  @brief Numeric kernels and single-panel figures of linear-model diagnostics
- *         (linear_model_plots.h; C port of part of linear_model_plots.cpp).
+ *  @brief Numeric kernels and editable panels for linear-model diagnostics.
  *
  *  Sorting uses private stable merge sorts: the Passing-Bablok slopes and the factorial medians
  *  give the same values as std::sort (only the sign of tied zeros can differ), and the influence
@@ -16,27 +15,31 @@
 #include <datamunge/plot/palette.h>
 #include <datamunge/random/distributions.h>
 #include <datamunge/stats/lm.h>
+#include <datamunge/stats/lowess.h>
 #include <datamunge/stats/minimum_covariance_determinant.h>
 #include <datamunge/stats/nonlinear_least_squares.h>
+#include <datamunge/stats/response_surface.h>
 #include <datamunge/stats/time_series.h>
 
 #include "detail/model_plot_helpers.h"
 
+#include <fenv.h>
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
 
+/** @brief Propagates an error through the function's shared cleanup. */
 #define TRY_GOTO(expr)                            \
   do {                                            \
     if ((st = (expr)) != DATAMUNGE_OK) goto done; \
   } while (0)
 
-static const datamunge_plot_RGB kBlue = DATAMUNGE_STATS_PLOT_BLUE;
-static const datamunge_plot_RGB kPoint = DATAMUNGE_STATS_PLOT_POINT;
-static const datamunge_plot_RGB kRed = DATAMUNGE_STATS_PLOT_RED;
-static const datamunge_plot_RGB kGrey = DATAMUNGE_STATS_PLOT_GREY;
-static const datamunge_plot_RGB kInk = DATAMUNGE_STATS_PLOT_INK;
-static const datamunge_text kEmpty = {"", 0};
+static const datamunge_plot_RGB kBlue = DATAMUNGE_STATS_PLOT_BLUE;   /**< Primary fitted series. */
+static const datamunge_plot_RGB kPoint = DATAMUNGE_STATS_PLOT_POINT; /**< Observed point color. */
+static const datamunge_plot_RGB kRed = DATAMUNGE_STATS_PLOT_RED;     /**< Flagged cases and comparison lines. */
+static const datamunge_plot_RGB kGrey = DATAMUNGE_STATS_PLOT_GREY;   /**< Reference lines. */
+static const datamunge_plot_RGB kInk = DATAMUNGE_STATS_PLOT_INK;     /**< Text and dark markings. */
+static const datamunge_text kEmpty = {"", 0};                        /**< Unlabeled series. */
 
 /** @brief Out-of-memory status. */
 static datamunge_status no_memory(void) {
@@ -194,49 +197,83 @@ static void expand(const double* x, size_t k, datamunge_stats_DesignModel model,
     for (i = 0; i < k; ++i) f[m++] = x[i] * x[i];
 }
 
-datamunge_status datamunge_stats_scaled_prediction_variance(datamunge_cmat_f64 runs, datamunge_stats_DesignModel model,
-                                                            const double* point, size_t n_point, double* out) {
+/** @brief Inverse model information and scratch for repeated scaled variance evaluations. */
+typedef struct DesignInformation {
+  double* inverse;              /**< Row-major inverse information. */
+  datamunge_cvec_f64* rows;      /**< Borrowed rows of the inverse. */
+  double* expanded;             /**< Expanded point scratch. */
+  size_t n;                     /**< Number of runs. */
+  size_t k;                     /**< Number of factors. */
+  size_t q;                     /**< Number of expanded terms. */
+  datamunge_stats_DesignModel model; /**< Expansion order. */
+} DesignInformation;
+
+/** @brief Releases the owned inverse and evaluation scratch. */
+static void clear_information(DesignInformation* info) {
+  datamunge_free(info->expanded);
+  datamunge_free(info->rows);
+  datamunge_free(info->inverse);
+}
+
+/** @brief Factorizes the model cross-product once for use at multiple predictor coordinates. */
+static datamunge_status prepare_information(datamunge_cmat_f64 runs, datamunge_stats_DesignModel model,
+    DesignInformation* info) {
   const size_t k = runs.cols, n = runs.rows;
-  size_t q, r, c;
-  double *f = NULL, *x = NULL, *g = NULL, *inv = NULL, *fp = NULL;
-  datamunge_cvec_f64 *views = NULL, *inv_views = NULL;
-  datamunge_status st = DATAMUNGE_OK;
-  if (n_point != k)
-    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "scaled_prediction_variance: one coordinate per factor");
-  q = expand_size(k, model);
-  if (n == 0 || n < q)
+  if (!n || k >= n)
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "scaled_prediction_variance: fewer runs than model terms");
-  f = (double*)(q <= SIZE_MAX / n ? alloc_array(n * q, sizeof *f) : NULL);
-  x = (double*)alloc_array(k, sizeof *x);
-  g = (double*)(q <= SIZE_MAX / q ? alloc_array(q * q, sizeof *g) : NULL);
-  inv = (double*)(g ? alloc_array(q * q, sizeof *inv) : NULL);
-  fp = (double*)alloc_array(q, sizeof *fp);
-  views = (datamunge_cvec_f64*)alloc_array(n, sizeof *views);
-  inv_views = (datamunge_cvec_f64*)alloc_array(q, sizeof *inv_views);
-  if (!f || !x || !g || !inv || !fp || !views || !inv_views) {
+  if (model != DATAMUNGE_STATS_DESIGN_FIRST_ORDER && k && k > (SIZE_MAX - 1) / k) return no_memory();
+  const size_t q = expand_size(k, model);
+  if (n < q)
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "scaled_prediction_variance: fewer runs than model terms");
+  if (q > SIZE_MAX / n || q > SIZE_MAX / q / sizeof(double)) return no_memory();
+  double* f = alloc_array(n * q, sizeof(*f));
+  double* x = alloc_array(k, sizeof(*x));
+  double* gram = alloc_array(q * q, sizeof(*gram));
+  datamunge_cvec_f64* views = alloc_array(n, sizeof(*views));
+  info->inverse = alloc_array(q * q, sizeof(*info->inverse));
+  info->expanded = alloc_array(q, sizeof(*info->expanded));
+  info->rows = alloc_array(q, sizeof(*info->rows));
+  info->n = n;
+  info->k = k;
+  info->q = q;
+  info->model = model;
+  datamunge_status st = DATAMUNGE_OK;
+  if (!f || !x || !gram || !views || !info->inverse || !info->expanded || !info->rows) {
     st = no_memory();
     goto done;
   }
-  for (r = 0; r < n; ++r) {
-    for (c = 0; c < k; ++c) x[c] = datamunge_cmat_f64_get(runs, r, c);
+  for (size_t r = 0; r < n; ++r) {
+    for (size_t c = 0; c < k; ++c) x[c] = datamunge_cmat_f64_get(runs, r, c);
     expand(x, k, model, f + r * q);
     views[r] = datamunge_cvec_f64_of(f + r * q, q);
   }
-  TRY_GOTO(datamunge_stats_detail_crossprod(views, n, g));
-  square_views(g, q, inv_views);
-  TRY_GOTO(datamunge_stats_detail_inverse(inv_views, q, "scaled_prediction_variance", inv));
-  square_views(inv, q, inv_views);
-  expand(point, k, model, fp);
-  *out = (double)n * datamunge_stats_detail_quad(inv_views, fp, q);
+  TRY_GOTO(datamunge_stats_detail_crossprod(views, n, gram));
+  square_views(gram, q, info->rows);
+  TRY_GOTO(datamunge_stats_detail_inverse(info->rows, q, "scaled_prediction_variance", info->inverse));
+  square_views(info->inverse, q, info->rows);
 done:
-  datamunge_free(f);
-  datamunge_free(x);
-  datamunge_free(g);
-  datamunge_free(inv);
-  datamunge_free(fp);
   datamunge_free(views);
-  datamunge_free(inv_views);
+  datamunge_free(gram);
+  datamunge_free(x);
+  datamunge_free(f);
   return st;
+}
+
+/** @brief Evaluates N times the quadratic form of one expanded predictor. */
+static double variance_at(const DesignInformation* info, const double* point) {
+  expand(point, info->k, info->model, info->expanded);
+  return (double)info->n * datamunge_stats_detail_quad(info->rows, info->expanded, info->q);
+}
+
+datamunge_status datamunge_stats_scaled_prediction_variance(datamunge_cmat_f64 runs, datamunge_stats_DesignModel model,
+    const double* point, size_t n_point, double* out) {
+  if (n_point != runs.cols)
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "scaled_prediction_variance: one coordinate per factor");
+  DesignInformation info = {0};
+  const datamunge_status status = prepare_information(runs, model, &info);
+  if (status == DATAMUNGE_OK) *out = variance_at(&info, point);
+  clear_information(&info);
+  return status;
 }
 
 /* ------------------------------------------------------------------ spread-level */
@@ -721,8 +758,8 @@ done:
   return st;
 }
 
-/** @brief Stable merge sort of the indices @p idx by descending |v| (@p tmp holds n more). */
-static void sort_by_abs_desc(size_t* idx, size_t* tmp, size_t n, const double* v) {
+/** @brief Stable merge sort of the indices @p idx by |v| (@p tmp holds n more). */
+static void sort_by_abs(size_t* idx, size_t* tmp, size_t n, const double* v, int descending) {
   size_t width, lo, i, j, k, mid, hi;
   size_t *src = idx, *dst = tmp, *swap;
   for (width = 1; width < n; width *= 2) {
@@ -730,7 +767,10 @@ static void sort_by_abs_desc(size_t* idx, size_t* tmp, size_t n, const double* v
       mid = lo + width < n ? lo + width : n;
       hi = lo + 2 * width < n ? lo + 2 * width : n;
       i = lo, j = mid, k = lo;
-      while (i < mid && j < hi) dst[k++] = fabs(v[src[j]]) > fabs(v[src[i]]) ? src[j++] : src[i++];
+      while (i < mid && j < hi) {
+        const double a = fabs(v[src[i]]), b = fabs(v[src[j]]);
+        dst[k++] = (descending ? b > a : b < a) ? src[j++] : src[i++];
+      }
       while (i < mid) dst[k++] = src[i++];
       while (j < hi) dst[k++] = src[j++];
     }
@@ -774,7 +814,7 @@ datamunge_status datamunge_stats_plot_influence_bubble(datamunge_plot_PlotBuilde
   top = n < 3 ? n : 3;
   for (mi = 0; mi < 3; ++mi) {
     for (i = 0; i < n; ++i) idx[i] = i;
-    sort_by_abs_desc(idx, idx + n, n, measures[mi]);
+    sort_by_abs(idx, idx + n, n, measures[mi], 1);
     for (i = 0; i < top; ++i) marked[idx[i]] = 1;
   }
   for (i = 0; i < n; ++i)
@@ -1205,17 +1245,32 @@ datamunge_status datamunge_stats_value_grid(const char* who, datamunge_text colu
   return DATAMUNGE_OK;
 }
 
+datamunge_status datamunge_stats_marginal_means_contrasts(datamunge_mat_f64 contrasts) {
+  const size_t k = contrasts.cols;
+  if (!contrasts.data || k < 2 || k - 1 > SIZE_MAX / k || contrasts.rows != k * (k - 1) / 2)
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "marginal_means_comparison: invalid contrast matrix");
+  for (size_t i = 0, r = 0; i < k; ++i)
+    for (size_t j = i + 1; j < k; ++j, ++r) {
+      for (size_t l = 0; l < k; ++l) *datamunge_mat_f64_at(contrasts, r, l) = 0;
+      *datamunge_mat_f64_at(contrasts, r, i) = 1;
+      *datamunge_mat_f64_at(contrasts, r, j) = -1;
+    }
+  return DATAMUNGE_OK;
+}
+
 datamunge_status datamunge_stats_marginal_means_arrows(size_t k, const double* contrast_estimate,
                                                        const double* contrast_se, double df, double level,
                                                        double* p_values, double* arrow) {
-  const size_t pairs = k * (k ? k - 1 : 0) / 2;
+  if (k < 2) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "marginal_means_comparison: need at least two levels");
+  if (k > SIZE_MAX / k) return no_memory();
+  const size_t pairs = k * (k - 1) / 2;
   const double mm = (double)pairs;
   double crit, *w = NULL, *a = NULL, *rhs = NULL, *inv = NULL;
   datamunge_cvec_f64* views = NULL;
   size_t i, j, r;
   datamunge_status st = DATAMUNGE_OK;
   DATAMUNGE_TRY(datamunge_random_student_t_quantile(1 - (1 - level) / (2 * mm), df, &crit));
-  w = (double*)(k > SIZE_MAX / k ? NULL : alloc_array(k * k, sizeof *w));
+  w = (double*)alloc_array(k * k, sizeof *w);
   a = (double*)(w ? alloc_array(k * k, sizeof *a) : NULL);
   inv = (double*)(w ? alloc_array(k * k, sizeof *inv) : NULL);
   rhs = (double*)alloc_array(k, sizeof *rhs);
@@ -1349,7 +1404,8 @@ typedef struct nls_refit {
   double* th;                    /**< Scratch parameter vector. */
   size_t* free_idx;              /**< Free parameter indices. */
   size_t n_free;                 /**< Their number. */
-  double* init;                  /**< Starting free values / fitted free values. */
+  double* init;                  /**< Starting free values followed by fitted values. */
+  datamunge_status curve_status; /**< Callback failure seen during the refit. */
   double* cov;                   /**< NLS covariance scratch. */
   double* fitted;                /**< NLS fitted scratch. */
   double* resid;                 /**< NLS residual scratch. */
@@ -1361,7 +1417,14 @@ static datamunge_status refit_mean(void* user, const double* b, size_t nb, doubl
   size_t k, i;
   memcpy(r->th, r->full, r->p * sizeof *r->th);
   for (k = 0; k < nb; ++k) r->th[r->free_idx[k]] = b[k];
-  for (i = 0; i < n; ++i) DATAMUNGE_TRY(r->model(r->user, r->x[i], r->th, r->p, &mean[i]));
+  if (r->curve_status == DATAMUNGE_UNSUPPORTED) return r->curve_status;
+  for (i = 0; i < n; ++i) {
+    const datamunge_status status = r->model(r->user, r->x[i], r->th, r->p, &mean[i]);
+    if (status != DATAMUNGE_OK) {
+      r->curve_status = status;
+      return status;
+    }
+  }
   return DATAMUNGE_OK;
 }
 
@@ -1397,14 +1460,20 @@ static datamunge_status refit(nls_refit* r, const size_t* fix_j, const double* f
   if (r->n_free == 0) return rss_at(r, r->full, rss);
   for (f = 0; f < r->n_free; ++f) r->init[f] = r->full[r->free_idx[f]];
   o.weights = r->weights, o.weights_size = r->weights ? r->n : 0;
-  if (datamunge_stats_nonlinear_least_squares(r->y, r->n, r->init, r->n_free, refit_mean, r, &o, r->init,
-                                              datamunge_mat_f64_of(r->cov, r->n_free, r->n_free), r->fitted,
-                                              r->resid, NULL, &summary) != DATAMUNGE_OK) {
-    *rss = NAN;
+  double* const solved = r->init + r->p;
+  r->curve_status = DATAMUNGE_OK;
+  const datamunge_status status = datamunge_stats_nonlinear_least_squares(r->y, r->n, r->init, r->n_free,
+      refit_mean, r, &o, solved, datamunge_mat_f64_of(r->cov, r->n_free, r->n_free), r->fitted,
+      r->resid, NULL, &summary);
+  if (r->curve_status == DATAMUNGE_UNSUPPORTED) return r->curve_status;
+  if (status != DATAMUNGE_OK || r->curve_status != DATAMUNGE_OK) {
+    *rss = fabs(NAN);
     return DATAMUNGE_OK;
   }
-  for (f = 0; f < r->n_free; ++f) r->full[r->free_idx[f]] = r->init[f];
-  if (rss_at(r, r->full, rss) != DATAMUNGE_OK) *rss = NAN;
+  for (f = 0; f < r->n_free; ++f) r->full[r->free_idx[f]] = solved[f];
+  const datamunge_status evaluated = rss_at(r, r->full, rss);
+  if (evaluated == DATAMUNGE_UNSUPPORTED) return evaluated;
+  if (evaluated != DATAMUNGE_OK) *rss = fabs(NAN);
   return DATAMUNGE_OK;
 }
 
@@ -1426,6 +1495,9 @@ datamunge_status datamunge_stats_nls_profile(const double* x, size_t nx, const d
   if (n != ny || n <= p || p == 0) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "nls_profile: sizes or residual df");
   if (n_weights && n_weights != n)
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "nls_profile: one weight per observation");
+  if (!out || !x || !y || !model || !parameters || !covariance.data || covariance.rows < p ||
+      covariance.cols < p || (n_weights && !weights) || (n_names == p && !names))
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "nls_profile: missing input or malformed covariance");
   pts = points < 5 ? 5 : points;
   if (pts % 2 == 0) ++pts;
   if (pts > SIZE_MAX / pts / p / p / sizeof(double)) return no_memory();
@@ -1442,7 +1514,7 @@ datamunge_status datamunge_stats_nls_profile(const double* x, size_t nx, const d
   ctx.full = (double*)alloc_array(p, sizeof *ctx.full);
   ctx.th = (double*)alloc_array(p, sizeof *ctx.th);
   ctx.free_idx = (size_t*)alloc_array(p, sizeof *ctx.free_idx);
-  ctx.init = (double*)alloc_array(p, sizeof *ctx.init);
+  ctx.init = (double*)alloc_array(p, 2 * sizeof *ctx.init);
   ctx.cov = (double*)alloc_array(p * p, sizeof *ctx.cov);
   ctx.fitted = (double*)alloc_array(n, sizeof *ctx.fitted);
   ctx.resid = (double*)alloc_array(n, sizeof *ctx.resid);
@@ -1475,10 +1547,7 @@ datamunge_status datamunge_stats_nls_profile(const double* x, size_t nx, const d
     const double se = sqrt(datamunge_cmat_f64_get(covariance, j, j));
     double* g = r.grid + j * pts;
     datamunge_stats_detail_linspace(parameters[j] - width * se, parameters[j] + width * se, pts, g);
-    for (k = 0; k < pts; ++k) {
-      r.tau[j * pts + k] = NAN;
-      memcpy(r.trace + (j * pts + k) * p, parameters, p * sizeof *parameters);
-    }
+    memcpy(r.trace + (j * pts + mid) * p, parameters, p * sizeof *parameters);
     r.tau[j * pts + mid] = 0.0;
     for (dir = -1; dir <= 1; dir += 2) {
       memcpy(start, parameters, p * sizeof *start);
@@ -1493,8 +1562,9 @@ datamunge_status datamunge_stats_nls_profile(const double* x, size_t nx, const d
       }
     }
   }
-  for (k = 0; k < cells; ++k) r.surface[k] = NAN;
-  for (j = 0; j < p; ++j)
+  for (j = 0; j < p; ++j) {
+    double* absent = r.surface + j * p * pts * pts;
+    for (k = 0; k < (j + 1) * pts * pts; ++k) absent[k] = fabs(NAN);
     for (l = j + 1; l < p; ++l) {
       double* z = r.surface + (j * p + l) * pts * pts;
       for (a = 0; a < pts; ++a)
@@ -1504,9 +1574,10 @@ datamunge_status datamunge_stats_nls_profile(const double* x, size_t nx, const d
           double rss, d;
           TRY_GOTO(refit(&ctx, fj, fv, 2, parameters, &rss));
           d = rss - s_hat;
-          z[a * pts + b] = isfinite(rss) ? sqrt(0.0 < d ? d : 0.0) / s : NAN;
+          z[a * pts + b] = isfinite(rss) ? sqrt(0.0 < d ? d : 0.0) / s : fabs(NAN);
         }
     }
+  }
   *out = r;
   memset(&r, 0, sizeof r);
 done:
@@ -1519,5 +1590,1154 @@ done:
   datamunge_free(ctx.cov);
   datamunge_free(ctx.fitted);
   datamunge_free(ctx.resid);
+  return st;
+}
+
+/* ------------------------------------------------------------------ diagnostic panels */
+
+/** @brief Sets a label formed by appending a literal suffix to a borrowed name. */
+static datamunge_status set_label_suffix(datamunge_plot_PlotBuilder* plot, datamunge_plot_TextField field,
+    datamunge_text name, const char* suffix) {
+  datamunge_text_buffer label = {0};
+  datamunge_text_append(&label, name);
+  datamunge_text_append(&label, datamunge_text_of(suffix));
+  return set_buffer(plot, field, &label);
+}
+
+datamunge_status datamunge_stats_plot_added_variable(datamunge_plot_PlotBuilder* p, const double* x_residual,
+    const double* y_residual, size_t n, double slope, datamunge_text term, datamunge_text response) {
+  char value[DATAMUNGE_PLOT_FORMAT_VALUE_SIZE];
+  datamunge_plot_format_value(slope, 4, value, sizeof(value));
+  DATAMUNGE_TRY(datamunge_plot_points(p, x_residual, n, y_residual, n, kEmpty, kPoint, 4.0));
+  DATAMUNGE_TRY(datamunge_plot_abline(p, 0, slope, kRed, 2.0));
+  DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_TITLE, term));
+  datamunge_text_buffer subtitle = {0};
+  datamunge_text_appendf(&subtitle, "slope %s", value);
+  DATAMUNGE_TRY(set_buffer(p, DATAMUNGE_PLOT_SUBTITLE, &subtitle));
+  DATAMUNGE_TRY(set_label_suffix(p, DATAMUNGE_PLOT_X_LABEL, term, " | others"));
+  return set_label_suffix(p, DATAMUNGE_PLOT_Y_LABEL, response, " | others");
+}
+
+datamunge_status datamunge_stats_plot_component_residual(datamunge_plot_PlotBuilder* p, const double* x,
+    const double* partial, size_t n, double slope, datamunge_text term) {
+  DATAMUNGE_TRY(datamunge_plot_points(p, x, n, partial, n, kEmpty, kPoint, 4.0));
+  DATAMUNGE_TRY(datamunge_plot_abline(p, 0, slope, kBlue, 2.0));
+  if (n >= 4) {
+    double* smooth = alloc_array(n, 2 * sizeof(*smooth));
+    if (!smooth) return no_memory();
+    datamunge_status st = datamunge_stats_lowess(x, partial, n, 2.0 / 3.0, 3, -1, smooth, smooth + n);
+    if (st == DATAMUNGE_OK)
+      st = datamunge_plot_line(p, smooth, n, smooth + n, n, datamunge_text_of("lowess"), kRed, 2.0);
+    datamunge_free(smooth);
+    DATAMUNGE_TRY(st);
+  }
+  const datamunge_text labels[] = {{"component", 9}, {"lowess", 6}};
+  const datamunge_plot_RGB colors[] = {kBlue, kRed};
+  DATAMUNGE_TRY(datamunge_plot_legend(p, labels, 2, colors, 2));
+  DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_TITLE, term));
+  DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_X_LABEL, term));
+  return set_str(p, DATAMUNGE_PLOT_Y_LABEL, "Partial residual");
+}
+
+/** @brief Draws the positive cutoff, optional negative cutoff, and zero reference line. */
+static datamunge_status index_references(datamunge_plot_PlotBuilder* p, double cut, int two) {
+  DATAMUNGE_TRY(datamunge_plot_abline(p, cut, 0, kRed, 1.2));
+  if (two) DATAMUNGE_TRY(datamunge_plot_abline(p, -cut, 0, kRed, 1.2));
+  return datamunge_plot_abline(p, 0, 0, kGrey, 0.8);
+}
+
+/** @brief Draws the grouped per-case coefficient influence spikes. */
+static datamunge_status dfbeta_panel(datamunge_plot_PlotBuilder* plot, const datamunge_stats_InfluenceView* m,
+    const double* zero, double* x, double* value) {
+  datamunge_plot_RGB* colors = alloc_array(m->p, sizeof(*colors));
+  if (!colors) return no_memory();
+  datamunge_status st = DATAMUNGE_OK;
+  for (size_t j = 0; j < m->p; ++j) {
+    colors[j] = datamunge_plot_class_color(j);
+    for (size_t i = 0; i < m->n; ++i) {
+      x[i] = (double)(i + 1) + 0.6 * (((double)j + 0.5) / (double)m->p - 0.5);
+      value[i] = m->dfbetas[i * m->p + j];
+    }
+    TRY_GOTO(datamunge_plot_segments(plot, x, m->n, zero, m->n, x, m->n, value, m->n, colors[j], 1.5));
+  }
+  TRY_GOTO(index_references(plot, 2 / sqrt((double)m->n), 1));
+  TRY_GOTO(datamunge_plot_legend(plot, m->names, m->p, colors, m->p));
+  st = set_texts(plot, "DFBETAS (±2/√n)", NULL, "Observation", "");
+done:
+  datamunge_free(colors);
+  return st;
+}
+
+datamunge_status datamunge_stats_plot_influence_index_panel(datamunge_plot_PlotBuilder* p,
+    const datamunge_stats_InfluenceView* m, size_t panel) {
+  if (!m->n) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_influence_index: no cases");
+  if (panel > 5) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_influence_index: panel out of range");
+  if (panel == 5)
+    return datamunge_stats_plot_influence_bubble(p, m->leverage, m->studentized, m->cooks, m->n, m->p, m->labels, m->n_labels);
+  double* buffer = datamunge_calloc(m->n, 3 * sizeof(*buffer));
+  if (!buffer) return no_memory();
+  double* x = buffer + m->n;
+  double* value = x + m->n;
+  datamunge_status st = DATAMUNGE_OK;
+  if (panel == 4) {
+    st = dfbeta_panel(p, m, buffer, x, value);
+  } else {
+    static const char* const titles[] = {"Cook's distance (4/n)", "DFFITS (±2√(p/n))", "Leverage (2p/n)",
+        "Studentized residuals (±2)"};
+    const double n = (double)m->n, columns = (double)m->p;
+    const double cuts[] = {4 / n, 2 * sqrt(columns / n), 2 * columns / n, 2.0};
+    const double* values[] = {m->cooks, m->dffits, m->leverage, m->studentized};
+    const int two = panel == 1 || panel == 3;
+    for (size_t i = 0; i < m->n; ++i) x[i] = (double)(i + 1);
+    TRY_GOTO(datamunge_plot_segments(p, x, m->n, buffer, m->n, x, m->n, values[panel], m->n, kBlue, 1.5));
+    TRY_GOTO(index_references(p, cuts[panel], two));
+    TRY_GOTO(datamunge_stats_detail_label_beyond(p, x, m->n, values[panel], m->n, cuts[panel], m->labels,
+        m->n_labels, two != 0, 5));
+    st = set_texts(p, titles[panel], NULL, "Observation", "");
+  }
+done:
+  datamunge_free(buffer);
+  return st;
+}
+
+/** @brief Draws one trace level, shifting category positions to separate their intervals. */
+static datamunge_status interaction_line(datamunge_plot_PlotBuilder* p, const datamunge_stats_InteractionView* v,
+    size_t i, datamunge_plot_RGB color, double* shifted) {
+  const size_t n = v->n_x;
+  const double* estimate = v->estimate + i * n;
+  const double* lower = v->lower + i * n;
+  const double* upper = v->upper + i * n;
+  if (v->categorical) {
+    const double offset = 0.2 * (((double)i + 0.5) / (double)v->n_trace - 0.5);
+    for (size_t j = 0; j < n; ++j) shifted[j] = v->x[j] + offset;
+    DATAMUNGE_TRY(datamunge_plot_error_bars(p, shifted, n, lower, n, upper, n, 0.08, color, 1.5));
+    DATAMUNGE_TRY(datamunge_plot_line(p, shifted, n, estimate, n, kEmpty, color, 2));
+    return datamunge_plot_points(p, shifted, n, estimate, n, kEmpty, color, 6.0);
+  }
+  datamunge_plot_RGB band = color;
+  band.alpha = 0.15;
+  DATAMUNGE_TRY(datamunge_plot_ribbon(p, v->x, n, lower, n, upper, n, band));
+  return datamunge_plot_line(p, v->x, n, estimate, n, kEmpty, color, 2.5);
+}
+
+datamunge_status datamunge_stats_plot_interaction(datamunge_plot_PlotBuilder* p, const datamunge_stats_InteractionView* v) {
+  double* shifted = alloc_array(v->categorical ? v->n_x : 0, sizeof(*shifted));
+  datamunge_plot_RGB* colors = alloc_array(v->n_trace, sizeof(*colors));
+  datamunge_status st = DATAMUNGE_OK;
+  if (!shifted || !colors) {
+    st = no_memory();
+    goto done;
+  }
+  for (size_t i = 0; i < v->n_trace; ++i) {
+    colors[i] = datamunge_plot_class_color(i);
+    TRY_GOTO(interaction_line(p, v, i, colors[i], shifted));
+  }
+  if (v->categorical) {
+    TRY_GOTO(datamunge_plot_x_ticks(p, v->x, v->n_x, v->x_levels, v->n_x_levels));
+    TRY_GOTO(datamunge_plot_PlotSettings_set_x_limits(datamunge_plot_settings(p), -0.5, (double)v->n_x - 0.5));
+  }
+  TRY_GOTO(datamunge_plot_legend(p, v->trace_levels, v->n_trace, colors, v->n_trace));
+  datamunge_text_buffer title = {0};
+  datamunge_text_append(&title, datamunge_text_of("Interaction of "));
+  datamunge_text_append(&title, v->x_name);
+  datamunge_text_append(&title, datamunge_text_of(" and "));
+  datamunge_text_append(&title, v->trace_name);
+  TRY_GOTO(set_buffer(p, DATAMUNGE_PLOT_TITLE, &title));
+  TRY_GOTO(datamunge_plot_set_text(p, DATAMUNGE_PLOT_X_LABEL, v->x_name));
+  st = datamunge_plot_set_text(p, DATAMUNGE_PLOT_Y_LABEL, v->response);
+done:
+  datamunge_free(shifted);
+  datamunge_free(colors);
+  return st;
+}
+
+/** @brief Adds a case label, defaulting to its one-based row number. */
+static datamunge_status label_case(datamunge_plot_PlotBuilder* p, const datamunge_text* labels, size_t nlabels,
+    size_t count, size_t i, double x, double y) {
+  char number[32];
+  datamunge_text label;
+  if (nlabels == count) label = labels[i];
+  else {
+    datamunge_text_snprintf(number, sizeof(number), "%zu", i + 1);
+    label = datamunge_text_of(number);
+  }
+  return datamunge_plot_text(p, x, y, label, kInk, 10, 0.5);
+}
+
+datamunge_status datamunge_stats_plot_robust_weights(datamunge_plot_PlotBuilder* p, const double* weights,
+    size_t n, const datamunge_text* labels, size_t n_labels) {
+  if (!n) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_robust_diagnostics: no cases");
+  double* zero = datamunge_calloc(n, 2 * sizeof(*zero));
+  if (!zero) return no_memory();
+  double* x = zero + n;
+  for (size_t i = 0; i < n; ++i) x[i] = (double)(i + 1);
+  datamunge_status st;
+  TRY_GOTO(datamunge_plot_segments(p, x, n, zero, n, x, n, weights, n, kBlue, 1.5));
+  TRY_GOTO(datamunge_plot_points(p, x, n, weights, n, kEmpty, kBlue, 4.0));
+  const double offset = datamunge_stats_detail_label_offset(x, n);
+  for (size_t i = 0; i < n; ++i)
+    if (weights[i] < 0.5) TRY_GOTO(label_case(p, labels, n_labels, n, i, x[i] + offset, weights[i]));
+  TRY_GOTO(datamunge_plot_PlotSettings_set_y_limits(datamunge_plot_settings(p), 0, 1.08));
+  st = set_texts(p, "Robustness weights", NULL, "Observation", "Weight");
+done:
+  datamunge_free(zero);
+  return st;
+}
+
+datamunge_status datamunge_stats_plot_robust_residuals(datamunge_plot_PlotBuilder* p,
+    const double* standardized_residuals, const double* robust_distances, size_t n,
+    double residual_cutoff, double distance_cutoff, const datamunge_text* labels, size_t n_labels) {
+  if (!n) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_robust_diagnostics: no cases");
+  double* gx = alloc_array(n, 4 * sizeof(*gx));
+  if (!gx) return no_memory();
+  double* gy = gx + n;
+  double* ox = gy + n;
+  double* oy = ox + n;
+  size_t good = 0, outliers = 0;
+  datamunge_status st;
+  const double offset = datamunge_stats_detail_label_offset(robust_distances, n);
+  for (size_t i = 0; i < n; ++i) {
+    const double r = standardized_residuals[i], d = robust_distances[i];
+    if (fabs(r) > residual_cutoff || d > distance_cutoff) {
+      ox[outliers] = d;
+      oy[outliers++] = r;
+      TRY_GOTO(label_case(p, labels, n_labels, n, i, d + offset, r));
+    } else {
+      gx[good] = d;
+      gy[good++] = r;
+    }
+  }
+  double lo, hi;
+  minmax(standardized_residuals, n, &lo, &hi);
+  if (-residual_cutoff < lo) lo = -residual_cutoff;
+  if (hi < residual_cutoff) hi = residual_cutoff;
+  const double pad = 0.08 * (hi - lo);
+  double xmax = robust_distances[argmax(robust_distances, n)];
+  if (xmax < distance_cutoff) xmax = distance_cutoff;
+  datamunge_plot_PlotSettings* settings = datamunge_plot_settings(p);
+  TRY_GOTO(datamunge_plot_PlotSettings_set_y_limits(settings, lo - pad, hi + pad));
+  TRY_GOTO(datamunge_plot_PlotSettings_set_x_limits(settings, 0, 1.12 * xmax));
+  TRY_GOTO(datamunge_plot_points(p, gx, good, gy, good, kEmpty, kPoint, 4.0));
+  if (outliers) TRY_GOTO(datamunge_plot_points(p, ox, outliers, oy, outliers, kEmpty, kRed, 5.0));
+  TRY_GOTO(datamunge_plot_abline(p, residual_cutoff, 0, kGrey, 1.0));
+  TRY_GOTO(datamunge_plot_abline(p, -residual_cutoff, 0, kGrey, 1.0));
+  TRY_GOTO(datamunge_plot_abline_v(p, distance_cutoff, kGrey, 1.0));
+  st = set_texts(p, "Residuals against robust distances", "red: beyond a residual or distance cut-off",
+      "Robust (MCD) distance of predictors", "Standardized robust residual");
+done:
+  datamunge_free(gx);
+  return st;
+}
+
+datamunge_status datamunge_stats_plot_quantile_process_panel(datamunge_plot_PlotBuilder* p,
+    const double* quantiles, size_t n_quantiles, const double* estimate, const double* lower,
+    const double* upper, datamunge_text name, const double* ols) {
+  DATAMUNGE_TRY(datamunge_plot_ribbon(p, quantiles, n_quantiles, lower, n_quantiles, upper, n_quantiles,
+      (datamunge_plot_RGB){37, 99, 235, 0.2}));
+  DATAMUNGE_TRY(datamunge_plot_line(p, quantiles, n_quantiles, estimate, n_quantiles, kEmpty, kBlue, 2.0));
+  DATAMUNGE_TRY(datamunge_plot_points(p, quantiles, n_quantiles, estimate, n_quantiles, kEmpty, kBlue, 3.5));
+  if (ols) {
+    const datamunge_plot_RGB limit = {220, 38, 38, 0.5};
+    DATAMUNGE_TRY(datamunge_plot_abline(p, ols[0], 0, kRed, 2.0));
+    DATAMUNGE_TRY(datamunge_plot_abline(p, ols[1], 0, limit, 1.0));
+    DATAMUNGE_TRY(datamunge_plot_abline(p, ols[2], 0, limit, 1.0));
+  }
+  DATAMUNGE_TRY(datamunge_plot_abline(p, 0, 0, kGrey, 0.8));
+  DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_TITLE, name));
+  DATAMUNGE_TRY(set_str(p, DATAMUNGE_PLOT_X_LABEL, "Quantile level τ"));
+  return set_str(p, DATAMUNGE_PLOT_Y_LABEL, "Coefficient");
+}
+
+datamunge_status datamunge_stats_plot_quantile_fan(datamunge_plot_PlotBuilder* p, const double* x, const double* y,
+    size_t n, const double* quantiles, size_t n_quantiles, const double* intercepts, const double* slopes,
+    double ls_intercept, double ls_slope, datamunge_text response, datamunge_text predictor) {
+  if (!n_quantiles) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_quantile_fan: no quantile levels");
+  if (n < 2) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_quantile_fan: fewer than two complete rows");
+  DATAMUNGE_TRY(datamunge_plot_points(p, x, n, y, n, kEmpty, (datamunge_plot_RGB){107, 114, 128, 0.6}, 4.0));
+  if (n_quantiles == SIZE_MAX) return no_memory();
+  typedef char QuantileLabel[DATAMUNGE_PLOT_FORMAT_VALUE_SIZE + 8];
+  QuantileLabel* numbers = alloc_array(n_quantiles, sizeof(*numbers));
+  datamunge_text* labels = alloc_array(n_quantiles + 1, sizeof(*labels));
+  datamunge_plot_RGB* colors = alloc_array(n_quantiles + 1, sizeof(*colors));
+  datamunge_status st = DATAMUNGE_OK;
+  if (!numbers || !labels || !colors) {
+    st = no_memory();
+    goto done;
+  }
+  double end[2];
+  minmax(x, n, &end[0], &end[1]);
+  for (size_t i = 0; i < n_quantiles; ++i) {
+    const double pos = n_quantiles > 1 ? (double)i / (double)(n_quantiles - 1) : 0.5;
+    colors[i] = (datamunge_plot_RGB){(unsigned char)(37 + pos * (220 - 37)),
+        (unsigned char)(99 - pos * (99 - 38)), (unsigned char)(235 - pos * (235 - 38)), 1};
+    const double values[] = {intercepts[i] + slopes[i] * end[0], intercepts[i] + slopes[i] * end[1]};
+    TRY_GOTO(datamunge_plot_line(p, end, 2, values, 2, kEmpty, colors[i], 2.0));
+    char number[DATAMUNGE_PLOT_FORMAT_VALUE_SIZE];
+    datamunge_plot_format_value(quantiles[i], 2, number, sizeof(number));
+    datamunge_text_snprintf(numbers[i], sizeof(numbers[i]), "τ = %s", number);
+    labels[i] = datamunge_text_of(numbers[i]);
+  }
+  const double least_squares[] = {ls_intercept + ls_slope * end[0], ls_intercept + ls_slope * end[1]};
+  TRY_GOTO(datamunge_plot_line(p, end, 2, least_squares, 2, kEmpty, kInk, 1.2));
+  labels[n_quantiles] = datamunge_text_of("least squares");
+  colors[n_quantiles] = kInk;
+  TRY_GOTO(datamunge_plot_legend(p, labels, n_quantiles + 1, colors, n_quantiles + 1));
+  datamunge_text_buffer title = {0};
+  datamunge_text_append(&title, datamunge_text_of("Regression quantiles of "));
+  datamunge_text_append(&title, response);
+  datamunge_text_append(&title, datamunge_text_of(" on "));
+  datamunge_text_append(&title, predictor);
+  TRY_GOTO(set_buffer(p, DATAMUNGE_PLOT_TITLE, &title));
+  TRY_GOTO(datamunge_plot_set_text(p, DATAMUNGE_PLOT_X_LABEL, predictor));
+  st = datamunge_plot_set_text(p, DATAMUNGE_PLOT_Y_LABEL, response);
+done:
+  datamunge_free(colors);
+  datamunge_free(labels);
+  datamunge_free(numbers);
+  return st;
+}
+
+/** @brief Evaluates the piecewise linear fit using the original segment order. */
+static double segmented_value(double x, double at, double value, const double* breaks, size_t n_breaks,
+    const double* slopes, size_t n_slopes) {
+  for (size_t j = 0; j < n_slopes; ++j) {
+    const double end = j < n_breaks ? breaks[j] : INFINITY;
+    const double to = end < x ? end : x;
+    if (to > at) {
+      value += slopes[j] * (to - at);
+      at = to;
+    }
+    if (x <= end) break;
+  }
+  return value;
+}
+
+/** @brief Describes each fitted breakpoint and its interval using the original significant digits. */
+static datamunge_status segmented_subtitle(datamunge_plot_PlotBuilder* p, const double* breaks, size_t count,
+    const double* lower, const double* upper, size_t intervals) {
+  datamunge_text_buffer text = {0};
+  const int previous = fegetround();
+  const int changed = previous >= 0 && previous != FE_TONEAREST && fesetround(FE_TONEAREST) == 0;
+  for (size_t j = 0; j < count; ++j) {
+    datamunge_text_appendf(&text, "%sbreakpoint %.3g", j ? "; " : "", breaks[j]);
+    if (j < intervals) datamunge_text_appendf(&text, " [%.3g, %.3g]", lower[j], upper[j]);
+  }
+  if (changed) (void)fesetround(previous);
+  return set_buffer(p, DATAMUNGE_PLOT_SUBTITLE, &text);
+}
+
+datamunge_status datamunge_stats_plot_segmented(datamunge_plot_PlotBuilder* p, const double* x, size_t nx,
+    const double* y, size_t ny, double origin, double value_at_origin, const double* breakpoints,
+    size_t n_breakpoints, const double* slopes, size_t n_slopes, const double* interval_lower,
+    const double* interval_upper, size_t n_intervals) {
+  if (!nx || nx != ny)
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_segmented: one response per predictor value");
+  if (n_breakpoints > SIZE_MAX - 2) return no_memory();
+  const size_t n = n_breakpoints + 2;
+  double* bx = alloc_array(n, 2 * sizeof(*bx));
+  if (!bx) return no_memory();
+  double* by = bx + n;
+  bx[0] = origin;
+  if (n_breakpoints) memcpy(bx + 1, breakpoints, n_breakpoints * sizeof(*bx));
+  bx[n - 1] = x[argmax(x, nx)];
+  for (size_t i = 0; i < n; ++i)
+    by[i] = segmented_value(bx[i], origin, value_at_origin, breakpoints, n_breakpoints, slopes, n_slopes);
+  double low, high;
+  minmax(y, ny, &low, &high);
+  const double ys[] = {low, low, high, high};
+  datamunge_status st;
+  for (size_t i = 0; i < n_intervals; ++i) {
+    const double xs[] = {interval_lower[i], interval_upper[i], interval_upper[i], interval_lower[i]};
+    TRY_GOTO(datamunge_plot_polygon(p, xs, 4, ys, 4, (datamunge_plot_RGB){220, 38, 38, 0.12}, true));
+  }
+  TRY_GOTO(datamunge_plot_points(p, x, nx, y, ny, kEmpty, kPoint, 4.0));
+  TRY_GOTO(datamunge_plot_line(p, bx, n, by, n, kEmpty, kBlue, 2.5));
+  for (size_t j = 0; j < n_breakpoints; ++j) TRY_GOTO(datamunge_plot_abline_v(p, breakpoints[j], kRed, 1.2));
+  TRY_GOTO(segmented_subtitle(p, breakpoints, n_breakpoints, interval_lower, interval_upper, n_intervals));
+  st = set_texts(p, "Segmented regression", NULL, "x", "y");
+done:
+  datamunge_free(bx);
+  return st;
+}
+
+/** @brief Evaluates the finite-difference gradient and its covariance at one plot coordinate. */
+static datamunge_status nls_band_point(datamunge_stats_CurveFn model, void* user, double x, const double* parameters,
+    size_t count, datamunge_cmat_f64 covariance, double* scratch, double* out, double* se) {
+  DATAMUNGE_TRY(model(user, x, parameters, count, out));
+  double* th = scratch;
+  double* grad = scratch + count;
+  for (size_t j = 0; j < count; ++j) {
+    memcpy(th, parameters, count * sizeof(*th));
+    const double magnitude = fabs(th[j]);
+    const double h = 1e-6 * (magnitude > 1.0 ? magnitude : 1.0);
+    th[j] += h;
+    double up, down;
+    DATAMUNGE_TRY(model(user, x, th, count, &up));
+    th[j] -= 2 * h;
+    DATAMUNGE_TRY(model(user, x, th, count, &down));
+    grad[j] = (up - down) / (2 * h);
+  }
+  double variance = 0;
+  for (size_t j = 0; j < count; ++j)
+    for (size_t k = 0; k < count; ++k) variance += grad[j] * datamunge_cmat_f64_get(covariance, j, k) * grad[k];
+  *se = sqrt(variance > 0 ? variance : 0.0);
+  return DATAMUNGE_OK;
+}
+
+datamunge_status datamunge_stats_plot_nls_fit(datamunge_plot_PlotBuilder* p, const double* x, size_t nx,
+    const double* y, size_t ny, datamunge_stats_CurveFn model, void* user, const double* parameters,
+    size_t n_parameters, datamunge_cmat_f64 covariance, double level) {
+  if (nx != ny || nx <= n_parameters)
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_nls_fit: sizes or residual df");
+  if (!model || (n_parameters && (!parameters || !covariance.data ||
+      covariance.rows < n_parameters || covariance.cols < n_parameters)))
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_nls_fit: missing curve or malformed covariance");
+  enum { points = 200 };
+  double grid[points], fitted[points], lower[points], upper[points], xmin, xmax, t;
+  minmax(x, nx, &xmin, &xmax);
+  datamunge_stats_detail_linspace(xmin, xmax, points, grid);
+  DATAMUNGE_TRY(datamunge_random_student_t_quantile(0.5 + level / 2, (double)(nx - n_parameters), &t));
+  double* scratch = alloc_array(n_parameters, 2 * sizeof(*scratch));
+  if (!scratch) return no_memory();
+  datamunge_status st = DATAMUNGE_OK;
+  for (size_t j = 0; j < points; ++j) {
+    double se = 0;
+    TRY_GOTO(nls_band_point(model, user, grid[j], parameters, n_parameters, covariance, scratch, &fitted[j], &se));
+    lower[j] = fitted[j] - t * se;
+    upper[j] = fitted[j] + t * se;
+  }
+  TRY_GOTO(datamunge_plot_ribbon(p, grid, points, lower, points, upper, points, (datamunge_plot_RGB){37, 99, 235, 0.2}));
+  TRY_GOTO(datamunge_plot_line(p, grid, points, fitted, points, kEmpty, kBlue, 2.5));
+  TRY_GOTO(datamunge_plot_points(p, x, nx, y, ny, kEmpty, kInk, 4.5));
+  datamunge_text_buffer subtitle = {0};
+  for (size_t j = 0; j < n_parameters; ++j) {
+    char value[DATAMUNGE_PLOT_FORMAT_VALUE_SIZE], error[DATAMUNGE_PLOT_FORMAT_VALUE_SIZE];
+    datamunge_plot_format_value(parameters[j], 4, value, sizeof(value));
+    datamunge_plot_format_value(sqrt(datamunge_cmat_f64_get(covariance, j, j)), 3, error, sizeof(error));
+    datamunge_text_appendf(&subtitle, "%sθ%zu = %s (SE %s)", j ? ", " : "", j + 1, value, error);
+  }
+  TRY_GOTO(set_buffer(p, DATAMUNGE_PLOT_SUBTITLE, &subtitle));
+  st = set_texts(p, "Nonlinear least-squares fit", NULL, "x", "y");
+done:
+  datamunge_free(scratch);
+  return st;
+}
+
+datamunge_status datamunge_stats_plot_anova_means(datamunge_plot_PlotBuilder* p,
+    const datamunge_text* levels, size_t k, const double* estimate, const double* lower, const double* upper,
+    const double* fitted, size_t n_fitted, double level, datamunge_text factor, datamunge_text response) {
+  double* x = alloc_array(k, sizeof(*x));
+  if (!x) return no_memory();
+  for (size_t i = 0; i < k; ++i) x[i] = (double)i;
+  datamunge_status st;
+  TRY_GOTO(datamunge_plot_error_bars(p, x, k, lower, k, upper, k, 0.15, kBlue, 2));
+  TRY_GOTO(datamunge_plot_points(p, x, k, estimate, k, kEmpty, kBlue, 7));
+  TRY_GOTO(datamunge_plot_abline(p, datamunge_stats_detail_finite_mean(fitted, n_fitted), 0, kGrey, 1));
+  TRY_GOTO(datamunge_plot_x_ticks(p, x, k, levels, k));
+  TRY_GOTO(datamunge_plot_PlotSettings_set_x_limits(datamunge_plot_settings(p), -0.5, (double)k - 0.5));
+
+  datamunge_text_buffer text = {0};
+  datamunge_text_append(&text, datamunge_text_of("Means of "));
+  datamunge_text_append(&text, factor);
+  TRY_GOTO(set_buffer(p, DATAMUNGE_PLOT_TITLE, &text));
+  const double percent = 100 * level;
+  const int previous = fegetround();
+  const int changed = previous >= 0 && previous != FE_TONEAREST && fesetround(FE_TONEAREST) == 0;
+  datamunge_text_appendf(&text, "%.0f%% intervals; grey line: mean fitted value", percent);
+  if (changed) (void)fesetround(previous);
+  TRY_GOTO(set_buffer(p, DATAMUNGE_PLOT_SUBTITLE, &text));
+  TRY_GOTO(datamunge_plot_set_text(p, DATAMUNGE_PLOT_X_LABEL, factor));
+  st = datamunge_plot_set_text(p, DATAMUNGE_PLOT_Y_LABEL, response);
+done:
+  datamunge_free(x);
+  return st;
+}
+
+/** @brief Writes an ANOVA label with its share of the total and optional p-value. */
+static void anova_label(datamunge_text_buffer* text, datamunge_text term, double percent, double p_value,
+    int residual) {
+  const int previous = fegetround();
+  const int changed = previous >= 0 && previous != FE_TONEAREST && fesetround(FE_TONEAREST) == 0;
+  datamunge_text_append(text, term);
+  datamunge_text_appendf(text, " (%.0f%%", percent);
+  if (!residual) {
+    if (p_value < 1e-4) datamunge_text_append(text, datamunge_text_of(", p < 0.0001"));
+    else datamunge_text_appendf(text, ", p = %.4f", p_value);
+  }
+  datamunge_text_append(text, datamunge_text_of(")"));
+  if (changed) (void)fesetround(previous);
+}
+
+datamunge_status datamunge_stats_plot_anova_sums(datamunge_plot_PlotBuilder* p, const datamunge_text* terms,
+    const double* sum_sq, const double* p_values, size_t n_rows) {
+  double* values = alloc_array(n_rows, sizeof(*values));
+  datamunge_text* labels = alloc_array(n_rows, sizeof(*labels));
+  datamunge_plot_RGB* colors = alloc_array(n_rows, sizeof(*colors));
+  datamunge_text_buffer* text = datamunge_calloc(n_rows, sizeof(*text));
+  datamunge_status st = DATAMUNGE_OK;
+  if (!values || !labels || !colors || !text) {
+    st = no_memory();
+    goto done;
+  }
+  double total = 0;
+  for (size_t i = 0; i < n_rows; ++i) total += sum_sq[i];
+  for (size_t i = 0; i < n_rows; ++i) {
+    const size_t row = n_rows - 1 - i;
+    const int residual = text_is(terms[row], "Residuals");
+    values[i] = sum_sq[row];
+    colors[i] = residual ? (datamunge_plot_RGB)DATAMUNGE_STATS_PLOT_LIGHT : kBlue;
+    anova_label(&text[i], terms[row], 100 * sum_sq[row] / total, residual ? 0 : p_values[row], residual);
+    if (text[i].failed) {
+      st = no_memory();
+      goto done;
+    }
+    labels[i] = datamunge_text_n(text[i].data, text[i].size);
+  }
+  TRY_GOTO(datamunge_stats_detail_hbars(p, values, n_rows, colors, n_rows));
+  TRY_GOTO(datamunge_stats_detail_label_rows(p, labels, n_rows));
+  TRY_GOTO(datamunge_plot_abline_v(p, 0, kInk, 1));
+  TRY_GOTO(set_texts(p, "Sums of squares (sequential)", NULL, "Sum of squares", ""));
+  st = datamunge_stats_detail_fit_row_labels(p, labels, n_rows, false);
+done:
+  if (text)
+    for (size_t i = 0; i < n_rows; ++i) datamunge_text_buffer_free(&text[i]);
+  datamunge_free(text);
+  datamunge_free(colors);
+  datamunge_free(labels);
+  datamunge_free(values);
+  return st;
+}
+
+datamunge_status datamunge_stats_plot_nls_profile_trace(datamunge_plot_PlotBuilder* p, const double* grid,
+    const double* tau, size_t n, double estimate, datamunge_text name) {
+  double* x = alloc_array(n, 2 * sizeof(*x));
+  if (!x) return no_memory();
+  double* y = x + n;
+  size_t count = 0;
+  for (size_t i = 0; i < n; ++i) {
+    if (!isfinite(tau[i])) continue;
+    x[count] = grid[i];
+    y[count++] = tau[i];
+  }
+  datamunge_status st;
+  TRY_GOTO(datamunge_plot_line(p, x, count, y, count, kEmpty, kBlue, 2.5));
+  TRY_GOTO(datamunge_plot_points(p, x, count, y, count, kEmpty, kBlue, 3.5));
+  TRY_GOTO(datamunge_plot_abline(p, 0, 0, kGrey, 0.8));
+  TRY_GOTO(datamunge_plot_abline_v(p, estimate, kGrey, 0.8));
+  const datamunge_plot_RGB guide = {220, 38, 38, 0.5};
+  TRY_GOTO(datamunge_plot_abline(p, -2, 0, guide, 1));
+  TRY_GOTO(datamunge_plot_abline(p, 2, 0, guide, 1));
+  datamunge_text_buffer title = {0};
+  datamunge_text_append(&title, datamunge_text_of("Profile τ: "));
+  datamunge_text_append(&title, name);
+  TRY_GOTO(set_buffer(p, DATAMUNGE_PLOT_TITLE, &title));
+  TRY_GOTO(datamunge_plot_set_text(p, DATAMUNGE_PLOT_X_LABEL, name));
+  st = set_str(p, DATAMUNGE_PLOT_Y_LABEL, "τ");
+done:
+  datamunge_free(x);
+  return st;
+}
+
+datamunge_status datamunge_stats_plot_nls_profile_pair(datamunge_plot_PlotBuilder* p,
+    const double* grid_x, size_t nx, const double* grid_y, size_t ny, const datamunge_cvec_f64* z, size_t nz,
+    const double* trace_y, const double* trace_x, double estimate_x, double estimate_y,
+    datamunge_text name_x, datamunge_text name_y) {
+  const datamunge_plot_RGB colors[] = {kBlue, {124, 58, 237, 1}, kRed, kGrey};
+  for (size_t j = 0; j < 3; ++j)
+    DATAMUNGE_TRY(datamunge_plot_contour(p, grid_x, nx, grid_y, ny, z, nz, (double)(j + 1), colors[j], 1.8));
+  DATAMUNGE_TRY(datamunge_plot_line(p, grid_x, nx, trace_y, nx, kEmpty, kGrey, 1.2));
+  DATAMUNGE_TRY(datamunge_plot_line(p, trace_x, ny, grid_y, ny, kEmpty, kGrey, 1.2));
+  DATAMUNGE_TRY(datamunge_plot_points(p, &estimate_x, 1, &estimate_y, 1, kEmpty, kInk, 6));
+  datamunge_plot_PlotSettings* settings = datamunge_plot_settings(p);
+  DATAMUNGE_TRY(datamunge_plot_PlotSettings_set_x_limits(settings, grid_x[0], grid_x[nx - 1]));
+  DATAMUNGE_TRY(datamunge_plot_PlotSettings_set_y_limits(settings, grid_y[0], grid_y[ny - 1]));
+  const datamunge_text labels[] = {datamunge_text_of("|τ| = 1"), datamunge_text_of("|τ| = 2"),
+      datamunge_text_of("|τ| = 3"), datamunge_text_of("profile traces")};
+  DATAMUNGE_TRY(datamunge_plot_legend(p, labels, 4, colors, 4));
+  datamunge_text_buffer title = {0};
+  datamunge_text_append(&title, name_x);
+  datamunge_text_append(&title, datamunge_text_of(" and "));
+  datamunge_text_append(&title, name_y);
+  DATAMUNGE_TRY(set_buffer(p, DATAMUNGE_PLOT_TITLE, &title));
+  DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_X_LABEL, name_x));
+  return datamunge_plot_set_text(p, DATAMUNGE_PLOT_Y_LABEL, name_y);
+}
+
+/** @brief Selects the supplied factor labels or the usual letters for a two-level design. */
+static datamunge_status factorial_panel_names(datamunge_cmat_f64 runs, size_t ny, const datamunge_text* names,
+    size_t count, datamunge_text* labels, char* letters) {
+  if (!runs.cols || runs.cols > 20 || runs.rows != ny || (count == runs.cols && !names))
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_factorial: one name and response per run column/row");
+  for (size_t j = 0; j < runs.cols; ++j) {
+    letters[j] = (char)('A' + j);
+    labels[j] = count == runs.cols ? names[j] : datamunge_text_n(letters + j, 1);
+  }
+  return DATAMUNGE_OK;
+}
+
+/** @brief Averages the observations at one level, optionally conditioning on a second factor. */
+static double factorial_level_mean(datamunge_cmat_f64 runs, const double* y, size_t column, double level,
+    size_t other, double other_level) {
+  double total = 0;
+  size_t n = 0;
+  for (size_t i = 0; i < runs.rows; ++i)
+    if (datamunge_cmat_f64_get(runs, i, column) == level &&
+        (other == SIZE_MAX || datamunge_cmat_f64_get(runs, i, other) == other_level)) {
+      total += y[i];
+      ++n;
+    }
+  return n ? total / (double)n : fabs(NAN);
+}
+
+/** @brief Draws the two level means as a line with endpoint markers. */
+static datamunge_status factorial_segment(datamunge_plot_PlotBuilder* p, const double* x, const double* y,
+    datamunge_plot_RGB color) {
+  DATAMUNGE_TRY(datamunge_plot_line(p, x, 2, y, 2, kEmpty, color, 2.5));
+  return datamunge_plot_points(p, x, 2, y, 2, kEmpty, color, 6);
+}
+
+datamunge_status datamunge_stats_plot_factorial_main(datamunge_plot_PlotBuilder* p, datamunge_cmat_f64 runs,
+    const double* y, size_t ny, const datamunge_text* names, size_t n_names) {
+  char letters[20];
+  datamunge_text labels[20];
+  double ticks[20];
+  DATAMUNGE_TRY(factorial_panel_names(runs, ny, names, n_names, labels, letters));
+  for (size_t j = 0; j < runs.cols; ++j) {
+    const double x0 = 3.0 * (double)j;
+    const double x[] = {x0, x0 + 1};
+    const double v[] = {factorial_level_mean(runs, y, j, -1, SIZE_MAX, 0),
+        factorial_level_mean(runs, y, j, 1, SIZE_MAX, 0)};
+    DATAMUNGE_TRY(factorial_segment(p, x, v, kBlue));
+    ticks[j] = x0 + 0.5;
+  }
+  DATAMUNGE_TRY(datamunge_plot_abline(p, datamunge_stats_detail_finite_mean(y, ny), 0, kGrey, 1));
+  DATAMUNGE_TRY(datamunge_plot_x_ticks(p, ticks, runs.cols, labels, runs.cols));
+  DATAMUNGE_TRY(datamunge_plot_PlotSettings_set_x_limits(datamunge_plot_settings(p), -0.6, 3.0 * (double)runs.cols - 1.4));
+  return set_texts(p, "Main effects", "each segment runs from the low to the high level", "Factor", "Mean response");
+}
+
+/** @brief Tests a stored effect's label against an ordered pair of named factors. */
+static int pair_label(const char* label, datamunge_text a, datamunge_text b, int single) {
+  const size_t n = strlen(label), separator = single ? 0 : 1;
+  if (a.size > n || separator > n - a.size || b.size != n - a.size - separator) return 0;
+  return (!a.size || memcmp(a.data, label, a.size) == 0) && (single || label[a.size] == ':') &&
+      (!b.size || memcmp(b.data, label + a.size + separator, b.size) == 0);
+}
+
+/** @brief Finds the greatest absolute named two-factor effect, retaining the first tie. */
+static void largest_pair(const datamunge_stats_FactorialEffects* e, const datamunge_text* labels,
+    size_t count, size_t* a, size_t* b) {
+  int single = 1;
+  for (size_t j = 0; j < count; ++j) single &= labels[j].size == 1;
+  double best = -1;
+  *a = 0;
+  *b = 1;
+  for (size_t i = 0; i < e->count; ++i)
+    for (size_t j = 0; j < count; ++j)
+      for (size_t k = j + 1; k < count; ++k) {
+        const double absolute = fabs(e->effects[i]);
+        if (absolute > best && pair_label(e->labels[i], labels[j], labels[k], single)) {
+          best = absolute;
+          *a = j;
+          *b = k;
+        }
+      }
+}
+
+/** @brief Describes the two lines by the low and high levels of the second factor. */
+static datamunge_status factorial_legend(datamunge_plot_PlotBuilder* p, datamunge_text name) {
+  datamunge_text_buffer text[2] = {{0}, {0}};
+  datamunge_text names[2];
+  const datamunge_plot_RGB colors[] = {kBlue, kRed};
+  for (size_t j = 0; j < 2; ++j) {
+    datamunge_text_append(&text[j], name);
+    datamunge_text_append(&text[j], datamunge_text_of(j ? " +" : " −"));
+    names[j] = datamunge_text_n(text[j].data, text[j].size);
+  }
+  const datamunge_status status = text[0].failed || text[1].failed ? no_memory() :
+      datamunge_plot_legend(p, names, 2, colors, 2);
+  datamunge_text_buffer_free(&text[0]);
+  datamunge_text_buffer_free(&text[1]);
+  return status;
+}
+
+datamunge_status datamunge_stats_plot_factorial_interaction(datamunge_plot_PlotBuilder* p,
+    datamunge_cmat_f64 runs, const double* y, size_t ny, const datamunge_text* names, size_t n_names,
+    const datamunge_stats_FactorialEffects* e) {
+  char letters[20];
+  datamunge_text labels[20];
+  DATAMUNGE_TRY(factorial_panel_names(runs, ny, names, n_names, labels, letters));
+  if (runs.cols < 2) return set_str(p, DATAMUNGE_PLOT_TITLE, "Interaction (needs two factors)");
+  size_t a, b;
+  largest_pair(e, labels, runs.cols, &a, &b);
+  const double x[] = {-1, 1};
+  const datamunge_text ticks[] = {datamunge_text_of("−"), datamunge_text_of("+")};
+  for (int level = -1; level <= 1; level += 2) {
+    const double v[] = {factorial_level_mean(runs, y, a, -1, b, (double)level),
+        factorial_level_mean(runs, y, a, 1, b, (double)level)};
+    DATAMUNGE_TRY(factorial_segment(p, x, v, level < 0 ? kBlue : kRed));
+  }
+  DATAMUNGE_TRY(factorial_legend(p, labels[b]));
+  DATAMUNGE_TRY(datamunge_plot_x_ticks(p, x, 2, ticks, 2));
+  DATAMUNGE_TRY(datamunge_plot_PlotSettings_set_x_limits(datamunge_plot_settings(p), -1.4, 1.4));
+  datamunge_text_buffer title = {0};
+  datamunge_text_append(&title, datamunge_text_of("Interaction "));
+  datamunge_text_append(&title, labels[a]);
+  datamunge_text_append(&title, datamunge_text_of(" × "));
+  datamunge_text_append(&title, labels[b]);
+  DATAMUNGE_TRY(set_buffer(p, DATAMUNGE_PLOT_TITLE, &title));
+  DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_X_LABEL, labels[a]));
+  return set_str(p, DATAMUNGE_PLOT_Y_LABEL, "Mean response");
+}
+
+/** @brief Returns the ascending absolute-effect order, using Yates order for ties. */
+static size_t* factorial_order(const datamunge_stats_FactorialEffects* e) {
+  size_t* order = alloc_array(e->count, 2 * sizeof(*order));
+  if (!order) return NULL;
+  for (size_t i = 0; i < e->count; ++i) order[i] = i;
+  sort_by_abs(order, order + e->count, e->count, e->effects, 0);
+  return order;
+}
+
+datamunge_status datamunge_stats_plot_factorial_half_normal(datamunge_plot_PlotBuilder* p,
+    const datamunge_stats_FactorialEffects* e) {
+  const size_t n = e->count;
+  size_t* order = factorial_order(e);
+  double* q = alloc_array(n, 2 * sizeof(*q));
+  datamunge_status st = DATAMUNGE_OK;
+  if (!order || !q) {
+    st = no_memory();
+    goto done;
+  }
+  double* a = q + n;
+  for (size_t i = 0; i < n; ++i) {
+    TRY_GOTO(datamunge_random_normal_quantile(0.5 + 0.5 * ((double)i + 0.5) / (double)n, 0, 1, &q[i]));
+    a[i] = fabs(e->effects[order[i]]);
+  }
+  TRY_GOTO(datamunge_plot_points(p, q, n, a, n, kEmpty, kBlue, 5));
+  const double offset = datamunge_stats_detail_label_offset(q, n);
+  for (size_t i = 0; i < n; ++i)
+    if (a[i] > e->margin)
+      TRY_GOTO(datamunge_plot_text(p, q[i] + offset, a[i], datamunge_text_of(e->labels[order[i]]), kInk, 11, 0.5));
+  if (e->pse > 0) TRY_GOTO(datamunge_plot_abline(p, 0, e->pse, kGrey, 1.0));
+  st = set_texts(p, "Half-normal plot of effects", "grey line: slope = Lenth PSE", "Half-normal quantile", "|effect|");
+done:
+  datamunge_free(q);
+  datamunge_free(order);
+  return st;
+}
+
+datamunge_status datamunge_stats_plot_factorial_pareto(datamunge_plot_PlotBuilder* p,
+    const datamunge_stats_FactorialEffects* e) {
+  const size_t n = e->count;
+  size_t* order = factorial_order(e);
+  double* values = alloc_array(n, sizeof(*values));
+  datamunge_text* labels = alloc_array(n, sizeof(*labels));
+  datamunge_plot_RGB* colors = alloc_array(n, sizeof(*colors));
+  datamunge_status st = DATAMUNGE_OK;
+  if (!order || !values || !labels || !colors) {
+    st = no_memory();
+    goto done;
+  }
+  for (size_t i = 0; i < n; ++i) {
+    const size_t j = order[i];
+    values[i] = fabs(e->effects[j]);
+    labels[i] = datamunge_text_of(e->labels[j]);
+    colors[i] = e->effects[j] >= 0 ? kBlue : kRed;
+  }
+  TRY_GOTO(datamunge_stats_detail_hbars(p, values, n, colors, n));
+  TRY_GOTO(datamunge_stats_detail_label_rows(p, labels, n));
+  TRY_GOTO(datamunge_plot_abline_v(p, e->margin, kInk, 1.2));
+  TRY_GOTO(datamunge_plot_abline_v(p, e->simultaneous_margin, kGrey, 1.2));
+
+  char me[DATAMUNGE_PLOT_FORMAT_VALUE_SIZE], sme[DATAMUNGE_PLOT_FORMAT_VALUE_SIZE];
+  datamunge_plot_format_value(e->margin, 3, me, sizeof(me));
+  datamunge_plot_format_value(e->simultaneous_margin, 3, sme, sizeof(sme));
+  datamunge_text_buffer subtitle = {0};
+  datamunge_text_appendf(&subtitle, "ME %s (black), SME %s (grey); blue positive, red negative", me, sme);
+  TRY_GOTO(set_buffer(p, DATAMUNGE_PLOT_SUBTITLE, &subtitle));
+  st = set_texts(p, "Pareto chart of effects", NULL, "|effect|", "");
+done:
+  datamunge_free(colors);
+  datamunge_free(labels);
+  datamunge_free(values);
+  datamunge_free(order);
+  return st;
+}
+
+/** @brief Overlays the experimental runs on the selected pair of axes. */
+static datamunge_status plot_runs(datamunge_plot_PlotBuilder* plot, datamunge_cmat_f64 runs,
+    size_t a, size_t b, int outlined) {
+  if (!runs.rows) return DATAMUNGE_OK;
+  double* x = alloc_array(runs.rows, 2 * sizeof(*x));
+  if (!x) return no_memory();
+  double* y = x + runs.rows;
+  for (size_t i = 0; i < runs.rows; ++i) {
+    x[i] = datamunge_cmat_f64_get(runs, i, a);
+    y[i] = datamunge_cmat_f64_get(runs, i, b);
+  }
+  datamunge_status st = DATAMUNGE_OK;
+  if (outlined)
+    TRY_GOTO(datamunge_plot_points(plot, x, runs.rows, y, runs.rows, kEmpty, (datamunge_plot_RGB){255, 255, 255, 1}, 7));
+  st = datamunge_plot_points(plot, x, runs.rows, y, runs.rows, kEmpty, kInk, outlined ? 4 : 5);
+done:
+  datamunge_free(x);
+  return st;
+}
+
+/** @brief Draws one square grid with a filled contour scale and a labeled color bar. */
+static datamunge_status draw_contour_grid(datamunge_plot_PlotBuilder* plot, const double* grid,
+    size_t n, const double* values, datamunge_text label, int fixed_levels, double low, double high) {
+  datamunge_cvec_f64* rows = alloc_array(n, sizeof(*rows));
+  if (!rows) return no_memory();
+  square_views(values, n, rows);
+  datamunge_plot_FilledContourOptions options = datamunge_plot_FilledContourOptions_default();
+  options.color_bar = true;
+  options.color_bar_label = label;
+  double* ticks = NULL;
+  double* levels = NULL;
+  datamunge_status st = DATAMUNGE_OK;
+  if (fixed_levels) {
+    size_t count = 0;
+    TRY_GOTO(datamunge_plot_pretty_ticks(low, high, 12, &ticks, &count));
+    if (count > SIZE_MAX - 2) {
+      st = no_memory();
+      goto done;
+    }
+    levels = alloc_array(count + 2, sizeof(*levels));
+    if (!levels) {
+      st = no_memory();
+      goto done;
+    }
+    size_t m = 0;
+    if (!count || ticks[0] > low) levels[m++] = low;
+    if (count) memcpy(levels + m, ticks, count * sizeof(*levels));
+    m += count;
+    if (levels[m - 1] < high) levels[m++] = high;
+    options.levels = levels;
+    options.n_levels = m;
+  }
+  st = datamunge_plot_add_filled_contours(plot, grid, n, grid, n, rows, n, &options);
+done:
+  datamunge_free(levels);
+  datamunge_free(ticks);
+  datamunge_free(rows);
+  return st;
+}
+
+/** @brief Marches along the gradient from the center of the displayed response surface. */
+static datamunge_status ascent_path(datamunge_plot_PlotBuilder* plot, const datamunge_stats_SurfaceView* s,
+    size_t a, size_t b, double radius, double* point) {
+  enum { steps = 4000 };
+  double* x = alloc_array(steps + 1, 2 * sizeof(*x));
+  if (!x) return no_memory();
+  double* y = x + steps + 1;
+  memset(point, 0, s->k * sizeof(*point));
+  x[0] = y[0] = 0;
+  size_t count = 1;
+  for (int i = 0; i < steps; ++i) {
+    double ga = s->linear[a], gb = s->linear[b];
+    for (size_t j = 0; j < s->k; ++j) {
+      ga += 2 * datamunge_cmat_f64_get(s->quadratic, a, j) * point[j];
+      gb += 2 * datamunge_cmat_f64_get(s->quadratic, b, j) * point[j];
+    }
+    const double norm = hypot(ga, gb);
+    if (norm < 1e-6) break;
+    point[a] += 0.005 * radius * ga / norm;
+    point[b] += 0.005 * radius * gb / norm;
+    if (fabs(point[a]) > radius || fabs(point[b]) > radius) break;
+    x[count] = point[a];
+    y[count++] = point[b];
+  }
+  const datamunge_status status = datamunge_plot_line(plot, x, count, y, count, kEmpty,
+      (datamunge_plot_RGB){255, 255, 255, 1}, 2.5);
+  datamunge_free(x);
+  return status;
+}
+
+/** @brief Sets the surface labels and describes the stationary point. */
+static datamunge_status surface_labels(datamunge_plot_PlotBuilder* p, const datamunge_stats_SurfaceView* s,
+    size_t a, size_t b, const datamunge_text* names, size_t count) {
+  static const char* const kinds[] = {"maximum", "minimum", "saddle point", "ridge"};
+  char fmt[DATAMUNGE_PLOT_FORMAT_VALUE_SIZE];
+  datamunge_text_buffer subtitle = {0};
+  datamunge_text_appendf(&subtitle, "stationary %s at (", kinds[s->kind % 4]);
+  for (size_t i = 0; i < s->n_stationary; ++i) {
+    datamunge_plot_format_value(s->stationary_point[i], 2, fmt, sizeof(fmt));
+    datamunge_text_appendf(&subtitle, "%s%s", i ? ", " : "", fmt);
+  }
+  datamunge_plot_format_value(s->stationary_response, 4, fmt, sizeof(fmt));
+  datamunge_text_appendf(&subtitle, "), predicted %s", fmt);
+  DATAMUNGE_TRY(set_buffer(p, DATAMUNGE_PLOT_SUBTITLE, &subtitle));
+  DATAMUNGE_TRY(set_str(p, DATAMUNGE_PLOT_TITLE, "Fitted response surface"));
+  const size_t axis[] = {a, b};
+  const datamunge_plot_TextField fields[] = {DATAMUNGE_PLOT_X_LABEL, DATAMUNGE_PLOT_Y_LABEL};
+  for (size_t i = 0; i < 2; ++i) {
+    if (axis[i] < count) DATAMUNGE_TRY(datamunge_plot_set_text(p, fields[i], names[axis[i]]));
+    else {
+      char name[32];
+      datamunge_text_snprintf(name, sizeof(name), "x%zu", axis[i] + 1);
+      DATAMUNGE_TRY(set_str(p, fields[i], name));
+    }
+  }
+  return DATAMUNGE_OK;
+}
+
+datamunge_status datamunge_stats_plot_response_surface(datamunge_plot_PlotBuilder* p,
+    const datamunge_stats_SurfaceView* s, datamunge_cmat_f64 runs, size_t a, size_t b,
+    double radius, const datamunge_text* names, size_t n_names) {
+  if (!s || a >= s->k || b >= s->k || a == b)
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_response_surface: factor index out of range");
+  enum { n = 61 };
+  double grid[n];
+  double* values = alloc_array(n * n, sizeof(*values));
+  double* point = datamunge_calloc(s->k, sizeof(*point));
+  datamunge_status st = DATAMUNGE_OK;
+  if (!values || !point) {
+    st = no_memory();
+    goto done;
+  }
+  datamunge_stats_detail_linspace(-radius, radius, n, grid);
+  double low = INFINITY, high = -INFINITY;
+  for (size_t i = 0; i < n; ++i)
+    for (size_t j = 0; j < n; ++j) {
+      point[a] = grid[i];
+      point[b] = grid[j];
+      double v;
+      TRY_GOTO(datamunge_stats_predict_quadratic_surface(s->intercept, s->linear, s->k,
+          s->quadratic, point, s->k, &v));
+      values[i * n + j] = v;
+      if (v < low) low = v;
+      if (v > high) high = v;
+    }
+  TRY_GOTO(draw_contour_grid(p, grid, n, values, datamunge_text_of("fitted"), 1, low, high));
+  if (runs.cols == s->k) TRY_GOTO(plot_runs(p, runs, a, b, 0));
+  TRY_GOTO(ascent_path(p, s, a, b, radius, point));
+  if (s->n_stationary == s->k) {
+    const double x = s->stationary_point[a], y = s->stationary_point[b];
+    if (fabs(x) <= radius && fabs(y) <= radius)
+      TRY_GOTO(datamunge_plot_points(p, &x, 1, &y, 1, kEmpty, kRed, 8));
+  }
+  st = surface_labels(p, s, a, b, names, n_names);
+done:
+  datamunge_free(point);
+  datamunge_free(values);
+  return st;
+}
+
+/** @brief Checks the named designs have a common nonempty factor space. */
+static datamunge_status check_named_designs(const datamunge_stats_NamedDesignView* designs, size_t n) {
+  if (!n || !designs) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_design_variance: no designs");
+  const size_t k = designs[0].runs.cols;
+  for (size_t i = 1; i < n; ++i)
+    if (designs[i].runs.cols != k)
+      return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_design_variance: factor counts differ");
+  if (!k) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_design_variance: need at least one factor");
+  return DATAMUNGE_OK;
+}
+
+/** @brief Draws the first design's variance surface or single-factor curve. */
+static datamunge_status variance_slice(datamunge_plot_PlotBuilder* plot, const DesignInformation* info,
+    datamunge_cmat_f64 runs, double radius) {
+  enum { surface_n = 41, curve_n = 101 };
+  const int surface = info->k >= 2;
+  const size_t count = surface ? surface_n : curve_n;
+  double grid[curve_n];
+  double* values = alloc_array(surface ? count * count : count, sizeof(*values));
+  double* point = datamunge_calloc(info->k, sizeof(*point));
+  datamunge_status st = DATAMUNGE_OK;
+  if (!values || !point) {
+    st = no_memory();
+    goto done;
+  }
+  datamunge_stats_detail_linspace(-radius, radius, count, grid);
+  for (size_t i = 0; i < count; ++i) {
+    point[0] = grid[i];
+    if (surface)
+      for (size_t j = 0; j < count; ++j) {
+        point[1] = grid[j];
+        values[i * count + j] = variance_at(info, point);
+      }
+    else values[i] = variance_at(info, point);
+  }
+  if (surface) {
+    TRY_GOTO(draw_contour_grid(plot, grid, count, values, datamunge_text_of("SPV"), 0, 0, 0));
+    st = plot_runs(plot, runs, 0, 1, 1);
+  } else st = datamunge_plot_line(plot, grid, count, values, count, kEmpty, kBlue, 2.5);
+done:
+  datamunge_free(point);
+  datamunge_free(values);
+  return st;
+}
+
+datamunge_status datamunge_stats_plot_design_variance_surface(datamunge_plot_PlotBuilder* p,
+    const datamunge_stats_NamedDesignView* designs, size_t n, datamunge_stats_DesignModel model, double radius) {
+  DATAMUNGE_TRY(check_named_designs(designs, n));
+  DesignInformation info = {0};
+  datamunge_status st = prepare_information(designs[0].runs, model, &info);
+  if (st == DATAMUNGE_OK) st = variance_slice(p, &info, designs[0].runs, radius);
+  clear_information(&info);
+  DATAMUNGE_TRY(st);
+
+  datamunge_text_buffer title = {0};
+  datamunge_text_append(&title, datamunge_text_of("Scaled prediction variance: "));
+  datamunge_text_append(&title, designs[0].name);
+  DATAMUNGE_TRY(set_buffer(p, DATAMUNGE_PLOT_TITLE, &title));
+  DATAMUNGE_TRY(set_str(p, DATAMUNGE_PLOT_X_LABEL, "x1"));
+  return set_str(p, DATAMUNGE_PLOT_Y_LABEL, designs[0].runs.cols > 1 ? "x2" : "SPV");
+}
+
+/** @brief Radical-inverse coordinate of an index in the specified base. */
+static double radical_inverse(size_t index, size_t base) {
+  double fraction = 1, value = 0;
+  while (index) {
+    fraction /= (double)base;
+    value += fraction * (double)(index % base);
+    index /= base;
+  }
+  return value;
+}
+
+/** @brief Evaluates a design on a Halton sample and orders its prediction variances. */
+static datamunge_status fds_values(datamunge_cmat_f64 runs, datamunge_stats_DesignModel model, double radius,
+    double* point, double* values, double* scratch, size_t n) {
+  static const size_t primes[] = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71};
+  DesignInformation info = {0};
+  const datamunge_status status = prepare_information(runs, model, &info);
+  if (status == DATAMUNGE_OK) {
+    for (size_t i = 0; i < n; ++i) {
+      for (size_t j = 0; j < info.k; ++j)
+        point[j] = radius * (2 * radical_inverse(i + 1, primes[j % (sizeof(primes) / sizeof(primes[0]))]) - 1);
+      values[i] = variance_at(&info, point);
+    }
+    sort_values(values, scratch, n);
+  }
+  clear_information(&info);
+  return status;
+}
+
+datamunge_status datamunge_stats_plot_fraction_design_space(datamunge_plot_PlotBuilder* p,
+    const datamunge_stats_NamedDesignView* designs, size_t n, datamunge_stats_DesignModel model, double radius) {
+  DATAMUNGE_TRY(check_named_designs(designs, n));
+  enum { samples = 2000 };
+  double* fraction = alloc_array(samples, 3 * sizeof(*fraction));
+  double* point = alloc_array(designs[0].runs.cols, sizeof(*point));
+  datamunge_text_buffer* text = datamunge_calloc(n, sizeof(*text));
+  datamunge_text* labels = alloc_array(n, sizeof(*labels));
+  datamunge_plot_RGB* colors = alloc_array(n, sizeof(*colors));
+  datamunge_status st = DATAMUNGE_OK;
+  if (!fraction || !point || !text || !labels || !colors) {
+    st = no_memory();
+    goto done;
+  }
+  double* values = fraction + samples;
+  for (size_t i = 0; i < samples; ++i) fraction[i] = ((double)i + 0.5) / (double)samples;
+  for (size_t i = 0; i < n; ++i) {
+    TRY_GOTO(fds_values(designs[i].runs, model, radius, point, values, values + samples, samples));
+    colors[i] = datamunge_plot_class_color(i);
+    TRY_GOTO(datamunge_plot_line(p, fraction, samples, values, samples, kEmpty, colors[i], 2.5));
+    datamunge_text_append(&text[i], designs[i].name);
+    datamunge_text_appendf(&text[i], " (N = %zu)", designs[i].runs.rows);
+    if (text[i].failed) {
+      st = no_memory();
+      goto done;
+    }
+    labels[i] = datamunge_text_n(text[i].data, text[i].size);
+  }
+  TRY_GOTO(datamunge_plot_legend(p, labels, n, colors, n));
+  st = set_texts(p, "Fraction of design space", NULL, "Fraction of region", "Scaled prediction variance");
+done:
+  if (text)
+    for (size_t i = 0; i < n; ++i) datamunge_text_buffer_free(&text[i]);
+  datamunge_free(colors);
+  datamunge_free(labels);
+  datamunge_free(text);
+  datamunge_free(point);
+  datamunge_free(fraction);
+  return st;
+}
+
+void datamunge_stats_ReferenceGrid_clear(datamunge_stats_ReferenceGrid* grid) {
+  if (!grid) return;
+  datamunge_free(grid->cells);
+  datamunge_free(grid->settings);
+  *grid = (datamunge_stats_ReferenceGrid){0};
+}
+
+/** @brief Computes the size of one Cartesian product and validates its fixed settings. */
+static datamunge_status reference_rows(const datamunge_stats_ReferenceColumn* columns, size_t count,
+    const datamunge_stats_ReferenceCell* cells, size_t* out) {
+  size_t rows = 1;
+  for (size_t j = 0; j < count; ++j) {
+    if (cells[j].kind == DATAMUNGE_STATS_REFERENCE_DEFAULT && columns[j].categorical) {
+      const size_t levels = columns[j].level_count;
+      if (levels && !columns[j].levels)
+        return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "reference_grid: missing factor levels");
+      if (levels && rows > SIZE_MAX / levels) return no_memory();
+      rows *= levels;
+    } else if ((unsigned)cells[j].kind > DATAMUNGE_STATS_REFERENCE_LABEL) {
+      return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "reference_grid: unknown cell kind");
+    }
+  }
+  *out = rows;
+  return DATAMUNGE_OK;
+}
+
+/** @brief Writes one expanded row, selecting from the last factor to the first. */
+static void reference_row(const datamunge_stats_ReferenceColumn* columns, size_t count,
+    const datamunge_stats_ReferenceCell* setting, size_t index, datamunge_stats_ReferenceCell* out) {
+  for (size_t j = count; j-- > 0;) {
+    if (setting[j].kind != DATAMUNGE_STATS_REFERENCE_DEFAULT) {
+      out[j] = setting[j];
+    } else if (columns[j].categorical) {
+      const size_t k = columns[j].level_count;
+      out[j] = (datamunge_stats_ReferenceCell){.kind = DATAMUNGE_STATS_REFERENCE_LABEL, .label = columns[j].levels[index % k]};
+      index /= k;
+    } else {
+      out[j] = (datamunge_stats_ReferenceCell){.kind = DATAMUNGE_STATS_REFERENCE_NUMBER, .number = columns[j].mean};
+    }
+  }
+}
+
+datamunge_status datamunge_stats_reference_grid(const datamunge_stats_ReferenceColumn* columns,
+    size_t column_count, const datamunge_stats_ReferenceCell* settings, size_t setting_count,
+    datamunge_stats_ReferenceGrid* out) {
+  if (!out) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "reference_grid: missing output");
+  *out = (datamunge_stats_ReferenceGrid){0};
+  if (column_count && (!columns || (setting_count && !settings)))
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "reference_grid: missing predictors or settings");
+  if (column_count && setting_count > SIZE_MAX / column_count) return no_memory();
+  size_t* sizes = alloc_array(setting_count, sizeof(*sizes));
+  if (!sizes) return no_memory();
+  datamunge_stats_ReferenceGrid grid = {0};
+  datamunge_status st = DATAMUNGE_OK;
+  for (size_t i = 0; i < setting_count; ++i) {
+    TRY_GOTO(reference_rows(columns, column_count, column_count ? settings + i * column_count : NULL, &sizes[i]));
+    if (sizes[i] > SIZE_MAX - grid.rows) {
+      st = no_memory();
+      goto done;
+    }
+    grid.rows += sizes[i];
+  }
+  if (column_count && grid.rows > SIZE_MAX / column_count) {
+    st = no_memory();
+    goto done;
+  }
+  grid.cells = alloc_array(grid.rows * column_count, sizeof(*grid.cells));
+  grid.settings = alloc_array(grid.rows, sizeof(*grid.settings));
+  if (!grid.cells || !grid.settings) {
+    st = no_memory();
+    goto done;
+  }
+  for (size_t i = 0, row = 0; i < setting_count; ++i)
+    for (size_t j = 0; j < sizes[i]; ++j, ++row) {
+      grid.settings[row] = i;
+      if (column_count) reference_row(columns, column_count, settings + i * column_count, j, grid.cells + row * column_count);
+    }
+  *out = grid;
+  grid = (datamunge_stats_ReferenceGrid){0};
+done:
+  datamunge_stats_ReferenceGrid_clear(&grid);
+  datamunge_free(sizes);
   return st;
 }

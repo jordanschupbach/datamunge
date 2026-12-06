@@ -73,8 +73,8 @@ JAVA
   if [[ "$VERIFY_MODE" == bundled ]]; then
     local lib
     lib="$(cd "$SCRATCH" && python3 -c 'import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); n = next(n for n in z.namelist() if "/native/" in n and not n.endswith("/")); open("jni.so", "wb").write(z.read(n)); print("jni.so")' "$JAR")"
-    if ldd "$SCRATCH/$lib" | grep -q "libdatamunge\.so"; then die "bundled JNI library still links libdatamunge.so"; fi
-    log "bundled JNI library has no libdatamunge.so dependency"
+    if ldd "$SCRATCH/$lib" | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled JNI library still links a datamunge shared library"; fi
+    log "bundled JNI library has no datamunge shared library dependency"
   fi
 }
 

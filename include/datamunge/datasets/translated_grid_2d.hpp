@@ -1,9 +1,11 @@
 #pragma once
 /// @file translated_grid_2d.hpp
 /// @brief Deterministic translated rectangular grids for native spatial examples.
-#include <cmath>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/datasets/translated_grid_2d.h>
+
+#include <algorithm>
 #include <cstddef>
-#include <limits>
 #include <stdexcept>
 #include <vector>
 namespace datamunge::datasets {
@@ -33,22 +35,28 @@ namespace datamunge::datasets {
 /// @see gaussian_blobs()
 inline std::vector<std::vector<double>> translated_grid_2d(const std::vector<std::vector<double>>& centres,
     std::size_t columns,std::size_t rows,double x_step,double y_step,double x_offset=0,double y_offset=0) {
-  if(!std::isfinite(x_step) || !std::isfinite(y_step) || !std::isfinite(x_offset) || !std::isfinite(y_offset))
-    throw std::invalid_argument("translated_grid_2d: nonfinite spacing/offset");
-  for(const auto& centre:centres)
-    if(centre.size()!=2 || !std::isfinite(centre[0]) || !std::isfinite(centre[1]))
-      throw std::invalid_argument("translated_grid_2d: invalid centre");
-  std::vector<std::vector<double>> out;
-  if(centres.empty() || !columns || !rows) return out;
-  const auto maximum=std::numeric_limits<std::size_t>::max();
-  if(rows>maximum/columns || centres.size()>maximum/(rows*columns))
-    throw std::length_error("translated_grid_2d: point count overflow");
-  out.reserve(centres.size()*rows*columns);
-  for(const auto& centre:centres) for(std::size_t row=0;row<rows;++row) for(std::size_t column=0;column<columns;++column) {
-    const double x=centre[0]+x_step*column+x_offset,y=centre[1]+y_step*row+y_offset;
-    if(!std::isfinite(x) || !std::isfinite(y)) throw std::overflow_error("translated_grid_2d: nonfinite coordinate");
-    out.push_back({x,y});
+  std::vector<double> packed;
+  const bool rectangular = std::all_of(centres.begin(), centres.end(),
+                                      [](const auto& centre) { return centre.size() == 2; });
+  if (rectangular) {
+    packed.reserve(centres.size() * 2);
+    for (const auto& centre : centres)
+      packed.insert(packed.end(), centre.begin(), centre.end());
   }
+  // A ragged input is reported through the same C validation as a wrong width.
+  const auto input = datamunge_cmat_f64_of(packed.data(), centres.size(), rectangular ? 2 : 0);
+  std::vector<std::vector<double>> out;
+  const bool exceeds_capacity = columns && rows && centres.size() > out.max_size() / columns / rows;
+  datamunge_mat_f64 points{};
+  // Validate the coordinates and spacing first, even when the C++ result cannot fit.
+  base::check(datamunge_datasets_translated_grid_2d(
+      input, columns, exceeds_capacity ? 0 : rows, x_step, y_step, x_offset, y_offset, &points));
+  const base::CBuffer<double> storage(points.data);
+  if (exceeds_capacity)
+    throw std::length_error("translated_grid_2d: point count overflow");
+  out.reserve(points.rows);
+  for (std::size_t i = 0; i < points.rows; ++i)
+    out.emplace_back(points.data + 2 * i, points.data + 2 * i + 2);
   return out;
 }
 } // namespace datamunge::datasets

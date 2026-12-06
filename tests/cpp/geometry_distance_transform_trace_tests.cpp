@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <locale>
 using namespace datamunge::geometry;
 namespace {
 const double inf=std::numeric_limits<double>::infinity();
@@ -103,4 +104,21 @@ TEST(DistanceFieldPlot, SupportsFiniteAndInfiniteCellsAndRejectsMalformedOrExces
  EXPECT_THROW((void)plot_distance_field(f),std::invalid_argument);
  f.distance={{1},{}};
  EXPECT_THROW((void)plot_distance_field(f),std::invalid_argument);
+}
+
+TEST(DistanceFieldPlot, LocalizesCellAndLegendLabelsForCppCallers) {
+  struct Comma : std::numpunct<char> {
+    char do_decimal_point() const override { return ','; }
+    char do_thousands_sep() const override { return '.'; }
+    std::string do_grouping() const override { return "\3"; }
+  };
+  const struct RestoreLocale {
+    std::locale previous;
+    ~RestoreLocale() { std::locale::global(previous); }
+  } restore{std::locale::global(std::locale(std::locale::classic(), new Comma))};
+  EuclideanDistanceField field;
+  field.distance = {{0, 9876.5, 25001}};
+  const auto svg = plot_distance_field(field, true).to_svg();
+  EXPECT_NE(svg.find(">9.876,5</text>"), std::string::npos);
+  EXPECT_NE(svg.find(">distance 2,5e+04</text>"), std::string::npos);
 }

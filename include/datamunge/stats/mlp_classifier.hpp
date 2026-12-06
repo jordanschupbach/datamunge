@@ -1,18 +1,24 @@
 #pragma once
 
+/// @file mlp_classifier.hpp
+/// @brief Formula and DataFrame interface to the native multilayer perceptron.
+
 #include <datamunge/dstruct/dataframe.hpp>
 #include <datamunge/linalg/dense_matrix.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/stats/formula.hpp>
+#include <datamunge/stats/mlp_classifier.h>
 
 #include <cstddef>
 #include <cstdint>
 #include <iosfwd>
+#include <memory>
 #include <string>
 #include <vector>
 
 namespace datamunge::stats {
 
+/// @brief Architecture, optimization and reproducibility controls.
 struct MLPClassifierOptions {
     /// @brief Widths of the hidden layers, input-to-output. Empty means no hidden layer at all --
     ///        a bare softmax, i.e. multinomial logistic regression with a linear decision boundary.
@@ -35,9 +41,10 @@ struct MLPClassifierOptions {
     bool standardize{true};
 };
 
+/// @brief Predicted classes and probabilities, indexed by the original input rows.
 struct MLPClassifierPrediction {
-    std::vector<std::string>         class_label;   // "" where predictors were missing
-    std::vector<std::vector<double>> probabilities; // [row][class], softmax outputs
+    std::vector<std::string>         class_label;   ///< Class label, empty for missing predictors.
+    std::vector<std::vector<double>> probabilities; ///< Softmax in class order, empty for missing predictors.
 };
 
 /// @brief A feed-forward neural network (multi-layer perceptron) classifier, trained by
@@ -49,8 +56,28 @@ struct MLPClassifierPrediction {
 ///        empty hidden-layer list it reduces exactly to multinomial logistic regression. Uses the
 ///        same formula + DataFrame constructor style as the other classifiers. Rows with a null
 ///        value in any model column are dropped before fitting.
+///
+/// @par Example
+/// @code
+/// const auto iris = dm::datasets::iris();
+/// const dm::stats::MLPClassifier model(iris, "Species ~ Petal.Length + Petal.Width", {.max_epochs = 40});
+/// const auto fit = model.predict_detail(iris);
+/// std::println("{}", fit.probabilities.size()); // 150
+/// @endcode
+///
+/// @par References
+/// - D. E. Rumelhart, G. E. Hinton, R. J. Williams (1986). Learning representations by
+///   back-propagating errors. Nature 323, 533–536. doi:10.1038/323533a0
+/// @see MLPClassifierOptions
 class MLPClassifier {
 public:
+    /// @brief Fits a classifier with the requested layer widths and training controls.
+    /// @param data Training frame.
+    /// @param formula Categorical response and predictor formula.
+    /// @param options Architecture, optimization and random seed.
+    /// @throws std::invalid_argument For incompatible inputs or invalid controls.
+    /// @par Example
+    /// See the MLPClassifier class example.
     MLPClassifier(const dstruct::DataFrame& data, const std::string& formula, MLPClassifierOptions options = {});
 
     /// @brief Fits the same model from a formula object, in R's `(formula, data)` argument order.
@@ -64,9 +91,13 @@ public:
     MLPClassifier(const Formula& formula, const dstruct::DataFrame& data, MLPClassifierOptions options = {})
         : MLPClassifier(data, formula.text(), std::move(options)) {}
 
+    /// @brief Original formula text.
     [[nodiscard]] const std::string&              formula_text() const { return formula_.text(); }
+    /// @brief Sorted fitted class labels.
     [[nodiscard]] const std::vector<std::string>& classes() const { return classes_; }
+    /// @brief Resolved predictor columns in design order.
     [[nodiscard]] const std::vector<std::string>& predictor_names() const { return predictor_names_; }
+    /// @brief Number of complete training rows.
     [[nodiscard]] std::size_t                     observations() const { return observations_; }
 
     /// @brief Layer widths including input and output, e.g. {2, 16, 3} for 2 features, one hidden
@@ -78,6 +109,7 @@ public:
     /// @brief Resubstitution predictions on the training data (the network does have a genuine
     ///        training phase, so unlike KNN this is a real, if optimistic, in-sample fit).
     [[nodiscard]] const std::vector<std::string>& fitted_classes() const { return fitted_classes_; }
+    /// @brief Fraction of training rows assigned their true class.
     [[nodiscard]] double                          training_accuracy() const;
     /// @brief Rows = actual class, columns = predicted class, both ordered as classes().
     [[nodiscard]] linalg::DenseMatrix<double> confusion_matrix() const;
@@ -91,48 +123,60 @@ public:
 
     /// @brief Mean cross-entropy loss on the training set after each epoch (length max_epochs).
     [[nodiscard]] const std::vector<double>& loss_curve() const { return loss_curve_; }
+    /// @brief Whether the final loss change was below tolerance or only one epoch was requested.
     [[nodiscard]] bool                       converged() const { return converged_; }
 
+    /// @brief Owned formatted report of the fitted classifier.
     [[nodiscard]] std::string summary() const;
+    /// @brief Writes summary() to the supplied stream.
+    /// @param os Destination stream.
     void                      print_summary(std::ostream& os) const;
+    /// @brief Writes summary() to standard output.
     void                      print_summary() const;
 
+    /// @brief Predicts the most probable class for each complete row.
+    /// @param newdata Frame containing the fitted predictor columns.
+    /// @return One label per input row, empty for incomplete rows.
     [[nodiscard]] std::vector<std::string> predict(const dstruct::DataFrame& newdata) const;
+    /// @brief Predicts classes and their softmax probabilities.
+    /// @param newdata Frame containing the fitted predictor columns.
+    /// @return Class labels and probability vectors in input row order.
+    /// @par Example
+    /// See the MLPClassifier class example.
     [[nodiscard]] MLPClassifierPrediction  predict_detail(const dstruct::DataFrame& newdata) const;
-    /// @brief Accuracy on labeled newdata (its formula response column must be present).
+    /// @brief Accuracy on labeled newdata.
+    /// @param newdata Frame containing the fitted predictors and response.
+    /// @return Fraction correct among complete rows. Unknown response labels count as mismatches.
     [[nodiscard]] double accuracy(const dstruct::DataFrame& newdata) const;
 
-    /// @brief Background grid of predicted class regions in the (x_feature, y_feature) plane over
-    ///        the training points; only valid for a two-predictor model.
+    /// @brief Shows a grid of fitted class regions for a two-predictor model.
+    /// @param x_feature Predictor on the horizontal axis.
+    /// @param y_feature Predictor on the vertical axis.
+    /// @param grid_resolution Number of points sampled on each axis, default 80.
+    /// @return One tinted layer per fitted class.
+    /// @throws std::invalid_argument For incompatible axes or if a class has no grid points.
     [[nodiscard]] graphics::RPlot plot_decision_regions(const std::string& x_feature, const std::string& y_feature,
                                                     std::size_t grid_resolution = 80) const;
     /// @brief The training loss curve versus epoch.
     [[nodiscard]] graphics::RPlot plot_loss_curve() const;
 
 private:
-    void                fit(const dstruct::DataFrame& data);
-    std::vector<double> forward_probs(const std::vector<double>& x_std) const; // softmax class probabilities
+    /// @brief Resolves the training frame and fits the immutable C network.
+    /// @param data Training frame.
+    void fit(const dstruct::DataFrame& data);
 
-    Formula              formula_;
-    DesignInfo           design_;
-    MLPClassifierOptions options_;
+    Formula              formula_;          ///< Original formula.
+    DesignInfo           design_;           ///< Fitted predictor encoding.
+    MLPClassifierOptions options_;          ///< Original training controls.
+    std::shared_ptr<const datamunge_stats_MLPClassifier> native_; ///< Shared C model.
 
-    std::vector<std::string> classes_;
-    std::vector<std::string> predictor_names_;
-    std::vector<double>      feature_mean_;
-    std::vector<double>      feature_scale_;
-    std::vector<double>      feature_min_;
-    std::vector<double>      feature_max_;
-
-    // Parameters: weights_[l] is (units_l x units_{l-1}), biases_[l] is (units_l), for each layer l.
-    std::vector<linalg::DenseMatrix<double>> weights_;
-    std::vector<std::vector<double>>          biases_;
-
-    std::vector<std::string> training_labels_;
-    std::vector<std::string> fitted_classes_;
-    std::vector<double>      loss_curve_;
-    bool                     converged_{false};
-    std::size_t              observations_{0};
+    std::vector<std::string> classes_;       ///< Sorted class strings.
+    std::vector<std::string> predictor_names_; ///< Encoded predictor names.
+    std::vector<std::string> training_labels_; ///< Complete training labels.
+    std::vector<std::string> fitted_classes_;  ///< Training predictions for reference access.
+    std::vector<double>      loss_curve_;      ///< Epoch losses for reference access.
+    bool                     converged_{false}; ///< Cached native convergence flag.
+    std::size_t              observations_{0};  ///< Complete training rows.
 };
 
 } // namespace datamunge::stats

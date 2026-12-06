@@ -348,7 +348,12 @@ datamunge_status datamunge_stats_firth_logistic_predict(const double* coefficien
   if (!valid) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "firth_logistic: invalid prediction design or coefficients");
   for (size_t i = 0; i < design.rows; ++i) {
     long double eta = 0;
-    for (size_t j = 0; j < design.cols; ++j) eta = fmal((long double)AT(design, i, j), coefficients[j], eta);
+    for (size_t j = 0; j < design.cols; ++j) {
+      /* Materialize both long-double arguments before the call for TinyCC. */
+      const long double predictor = AT(design, i, j);
+      const long double coefficient = coefficients[j];
+      eta = fmal(predictor, coefficient, eta);
+    }
     if (!isfinite(eta)) return datamunge_error(DATAMUNGE_OVERFLOW, "firth_logistic: nonfinite query linear predictor");
     out[i] = (double)probability(eta);
   }

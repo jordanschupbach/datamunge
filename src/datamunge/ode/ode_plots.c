@@ -10,7 +10,7 @@
 #include <datamunge/plot/log_axis.h>
 #include <datamunge/plot/palette.h>
 
-#include <complex.h>
+#include "../base/platform/complex.h"
 #include <math.h>
 #include <stdarg.h>
 #include <stdint.h>
@@ -672,22 +672,36 @@ done:
 /* ------------------------------------------------------------------ stability */
 
 datamunge_status datamunge_ode_stability_function(int method, double re, double im, double* out_re, double* out_im) {
-  const double _Complex z = CMPLX(re, im);
-  double _Complex r;
+  const datamunge_complex z = datamunge_complex_make(re, im);
+  datamunge_complex r;
   switch (method) {
-    case DATAMUNGE_ODE_EULER: r = 1.0 + z; break;
-    case DATAMUNGE_ODE_MIDPOINT: r = 1.0 + z + z * z / 2.0; break;
-    case DATAMUNGE_ODE_RK4: r = 1.0 + z + z * z / 2.0 + z * z * z / 6.0 + z * z * z * z / 24.0; break;
+    case DATAMUNGE_ODE_EULER:
+      r = datamunge_complex_add_real(1.0, z);
+      break;
+    case DATAMUNGE_ODE_MIDPOINT:
+    case DATAMUNGE_ODE_RK4:
     case DATAMUNGE_ODE_RK45: {
-      const double _Complex z2 = z * z, z3 = z2 * z, z4 = z3 * z, z5 = z4 * z, z6 = z5 * z;
-      r = 1.0 + z + z2 / 2.0 + z3 / 6.0 + z4 / 24.0 + z5 / 120.0 + z6 / 600.0;
+      const datamunge_complex z2 = datamunge_complex_mul(z, z);
+      r = datamunge_complex_add(datamunge_complex_add_real(1.0, z), datamunge_complex_div_real(z2, 2.0));
+      if (method != DATAMUNGE_ODE_MIDPOINT) {
+        const datamunge_complex z3 = datamunge_complex_mul(z2, z);
+        const datamunge_complex z4 = datamunge_complex_mul(z3, z);
+        r = datamunge_complex_add(r, datamunge_complex_div_real(z3, 6.0));
+        r = datamunge_complex_add(r, datamunge_complex_div_real(z4, 24.0));
+        if (method == DATAMUNGE_ODE_RK45) {
+          const datamunge_complex z5 = datamunge_complex_mul(z4, z);
+          const datamunge_complex z6 = datamunge_complex_mul(z5, z);
+          r = datamunge_complex_add(r, datamunge_complex_div_real(z5, 120.0));
+          r = datamunge_complex_add(r, datamunge_complex_div_real(z6, 600.0));
+        }
+      }
       break;
     }
     default:
       return datamunge_error(DATAMUNGE_INVALID_ARGUMENT,
                              "stability_function: only one-step methods have a stability function here");
   }
-  *out_re = creal(r), *out_im = cimag(r);
+  *out_re = datamunge_complex_re(r), *out_im = datamunge_complex_im(r);
   return DATAMUNGE_OK;
 }
 

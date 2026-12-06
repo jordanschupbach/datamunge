@@ -3404,7 +3404,7 @@ class DataFrame {
     }
 
     const bool merged_key = left_key == right_key;
-    const auto [left_plan, right_plan] = build_join_plans(right, left_key, right_key, merged_key, left_suffix, right_suffix);
+    const auto [left_plan, right_plan] = build_join_plans(right, right_key, merged_key, left_suffix, right_suffix);
 
     DataFrame result;
     for (const auto& [source_name, output_name] : left_plan) {
@@ -4298,14 +4298,12 @@ class DataFrame {
   ///        present on both sides (other than the merged key, when `merged_key` is true) is
   ///        suffixed on both sides so join() never produces duplicate output names.
   /// @param right  Right-hand frame.
-  /// @param left_key  Left key column.
   /// @param right_key  Right key column.
   /// @param merged_key  Whether the keys share a name, in which case right's key is dropped.
   /// @param left_suffix  Suffix for clashing left names.
   /// @param right_suffix  Suffix for clashing right names.
   /// @return  (left plan, right plan), each a list of (source name, output name) pairs.
   [[nodiscard]] std::pair<join_plan_type, join_plan_type> build_join_plans(const DataFrame& right,
-                                                                           const std::string& left_key,
                                                                            const std::string& right_key,
                                                                            const bool merged_key,
                                                                            const std::string& left_suffix,

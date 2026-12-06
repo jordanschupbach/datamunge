@@ -48,8 +48,8 @@ ADA
     { tail -40 "$SCRATCH/build.log" >&2; die "alr build failed"; }
   expect_smoke "$(./bin/consumer)"
   if [[ "$VERIFY_MODE" == bundled ]]; then
-    if ldd "$ADA_STAGED/build/native/libdatamunge_ada.so" | grep -q "libdatamunge\.so"; then die "bundled library still links libdatamunge.so"; fi
-    log "bundled C++ part has no libdatamunge.so dependency"
+    if ldd "$ADA_STAGED/build/native/libdatamunge_ada.so" | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled library still links a datamunge shared library"; fi
+    log "bundled C++ part has no datamunge shared library dependency"
   fi
 }
 

@@ -154,14 +154,6 @@ class KNNRegressor {
     /// @brief Builds the design, the scaling and the leave-one-out predictions.
     /// @param data  Training data.
     void fit(const dstruct::DataFrame& data);
-    /// @brief The (weighted) mean response of the k nearest training rows to a raw query point.
-    /// @param query        Raw predictor values.
-    /// @param exclude_row  Training row to skip (leave-one-out), or `SIZE_MAX`.
-    /// @param mult         Per-predictor multipliers; empty for the fitted \f$1/s_j\f$.
-    /// @return The prediction (NaN if there are no neighbours).
-    double predict_one(const std::vector<double>& query, std::size_t exclude_row = SIZE_MAX,
-                       const std::vector<double>& mult = {}) const;
-
     Formula             formula_;  ///< The model formula.
     DesignInfo          design_;   ///< Resolved predictor columns.
     KNNRegressorOptions options_;  ///< Fitting options.

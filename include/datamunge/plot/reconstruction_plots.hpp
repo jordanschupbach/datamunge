@@ -41,7 +41,8 @@ struct ReconstructionOptions {
 /// @see plot_reconstructions()
 [[nodiscard]] std::vector<double> reconstruction_errors(const std::vector<std::vector<double>>& inputs, const std::vector<std::vector<double>>& outputs);
 
-/// @brief Indices of the samples chosen by @p select from @p errors (ties: lower index first).
+/// @brief Indices chosen by @p select from @p errors. Ascending ranks keep input order on
+///        ties, and worst-first reverses that order.
 /// @param errors Per-sample errors.
 /// @param count Samples wanted (capped at the number of samples).
 /// @param select Selection rule.

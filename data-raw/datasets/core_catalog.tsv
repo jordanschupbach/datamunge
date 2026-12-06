@@ -1,0 +1,25 @@
+name	rows	columns	storage	size_mb	alias	description
+air_passengers	144	3	built-in	0	AirPassengers	Monthly airline passengers, 1949-1960 (Box & Jenkins, R)
+airquality	153	6	built-in	0		New York daily air quality, May-Sep 1973 (R)
+breast_cancer	569	31	built-in	0		Wisconsin diagnostic breast cancer, malignant vs benign
+california_housing	20640	10	download	1.4		1990 California census housing by block group
+cifar10	60000	3072	stream	163		32x32 color images in 10 classes
+cifar100	60000	3072	stream	161		32x32 color images in 100 fine / 20 coarse classes
+diabetes	442	11	built-in	0		Diabetes progression after one year (Efron et al. 2004)
+diamonds	53940	10	download	2.7		Price, carat, cut, color and clarity of diamonds (ggplot2)
+digits	1797	65	built-in	0		8x8 handwritten digit images (UCI)
+eight_schools	8	3	built-in	0		SAT coaching effects in 8 schools (Rubin 1981)
+faithful	272	2	built-in	0		Old Faithful geyser eruption and waiting times (R)
+fashion_mnist	70000	784	stream	30		28x28 grayscale clothing images in 10 classes
+iris	150	5	built-in	0		Fisher's iris flower measurements, 3 species (R)
+karate_club	78	2	graph	0.000970		Zachary friendship topology:34nodes/78edges; karate_club(), no faction labels
+misra1a	14	2	built-in	0		NIST Misra1a monomolecular adsorption, observed pressure and volume
+mnist	70000	784	stream	11		28x28 grayscale handwritten digits
+mtcars	32	12	built-in	0		Motor Trend 1974 road tests of 32 cars (R)
+orthodont	108	4	built-in	0	Orthodont	Orthodontic growth of 27 children, ages 8-14 (Potthoff & Roy 1964)
+penguins	344	8	built-in	0		Palmer Archipelago penguin measurements, 3 species
+sudoku	156	4	download	0.014		Norvig's Sudoku puzzles: easy, hard and hardest
+titanic	891	12	built-in	0		Titanic passengers and survival (Kaggle training set)
+tooth_growth	60	3	built-in	0	ToothGrowth	Guinea pig tooth growth vs vitamin C dose (R)
+volcano	5307	3	built-in	0		Maunga Whau (Mt Eden) elevations on a 10 m grid (R)
+wine	178	14	built-in	0		Chemical analysis of wines from 3 cultivars (UCI)

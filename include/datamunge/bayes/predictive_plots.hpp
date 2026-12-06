@@ -36,7 +36,8 @@ using PredictiveStatistic = std::function<double(const std::vector<double>&)>;
 /// @param discrete Treat the values as counts (rounded to integers).
 /// @return The plot.
 /// @throws std::invalid_argument If y has fewer than 2 values, there are no replicates, or a
-///         replicate differs in length.
+///         replicate differs in length. Discrete mode also requires the values to round to
+///         representable integers.
 /// @par Example
 /// @code
 /// const std::vector<double> y{0, 1, 1, 2, 3};
@@ -64,7 +65,8 @@ using PredictiveStatistic = std::function<double(const std::vector<double>&)>;
 /// @param statistic Test statistic.
 /// @param name Name of the statistic.
 /// @return The plot.
-/// @throws std::invalid_argument As plot_ppc_density(), or for an empty statistic.
+/// @throws std::invalid_argument If the observations or replicate sizes are invalid, the statistic
+///         is empty, or its computed values or range are nonfinite.
 /// @par Example
 /// @code
 /// const auto mx = [](const std::vector<double>& v) { return *std::ranges::max_element(v); };
@@ -192,7 +194,8 @@ using PredictiveStatistic = std::function<double(const std::vector<double>&)>;
 /// @param names One name per parameter.
 /// @param alpha Level of the simultaneous ECDF band.
 /// @return A K × 2 layout.
-/// @throws std::invalid_argument If the names do not match or there are no ranks.
+/// @throws std::invalid_argument If the names do not match, ranks are empty or outside the fitted
+///         range, or alpha is outside (0, 1).
 /// @par Example
 /// @code
 /// dm::bayes::SbcResult r;

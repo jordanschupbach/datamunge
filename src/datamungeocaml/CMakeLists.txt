@@ -64,7 +64,7 @@ if(NOT DATAMUNGE_INSTALLED_INCLUDE_DIRS)
   )
   set(DATAMUNGE_INSTALLED_INCLUDE_DIRS "${DATAMUNGE_REPO_INCLUDE_DIR}")
 endif()
-# The directory of libdatamunge itself: native programs link it (-ldatamunge, with an rpath)
+# The directory of libdatamunge itself: native programs link it (datamunge_cpp and datamunge_c, with an rpath)
 # through the flags recorded in datamunge.cmxa.
 get_target_property(DATAMUNGE_LIBRARY_LOCATION datamunge::datamunge LOCATION)
 get_filename_component(DATAMUNGE_LIBRARY_DIR "${DATAMUNGE_LIBRARY_LOCATION}" DIRECTORY)
@@ -116,7 +116,7 @@ set(ocaml_outputs
     "${pkg}/datamunge.cmx" "${pkg}/datamunge.o" "${pkg}/datamunge.cmxa" "${pkg}/datamunge.a"
 )
 set(native_link_flags
-    -cclib -ldatamunge_stubs -ccopt "-L${DATAMUNGE_LIBRARY_DIR}" -cclib -ldatamunge -ccopt
+    -cclib -ldatamunge_stubs -ccopt "-L${DATAMUNGE_LIBRARY_DIR}" -cclib -ldatamunge_cpp -cclib -ldatamunge_c -ccopt
     "-Wl,-rpath,${DATAMUNGE_LIBRARY_DIR}" -cclib "-l${DATAMUNGE_OCAML_CXX_RUNTIME}"
 )
 add_custom_command(

@@ -55,8 +55,8 @@ DART
     local so
     so="$(find "$SCRATCH/consumer/.dart_tool" -name 'libdatamunge_dart.so' | head -1)"
     [[ -n "$so" ]] || die "no code asset libdatamunge_dart.so"
-    if ldd "$so" | grep -q "libdatamunge\.so"; then die "bundled code asset still links libdatamunge.so"; fi
-    log "bundled code asset has no libdatamunge.so dependency"
+    if ldd "$so" | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled code asset still links a datamunge shared library"; fi
+    log "bundled code asset has no datamunge shared library dependency"
   fi
 }
 

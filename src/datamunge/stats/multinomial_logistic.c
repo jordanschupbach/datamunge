@@ -100,7 +100,10 @@ static datamunge_status model_evaluate(void* user, const long double* beta, size
       const double cnt = AT(m->counts, i, c);
       const long double prob = m->mass[c] / norm;
       const long double opposite_mass = c == largest ? rest : norm - m->mass[c];
-      const long double residual = c == largest ? cnt * (rest / norm) - other_count * prob : cnt - total * prob;
+      /* Stage both counts as long double before subtracting; TinyCC can reverse the mixed-type expression. */
+      const long double observed_count = c == largest ? cnt * (rest / norm) : cnt;
+      const long double expected_count = (c == largest ? other_count : total) * prob;
+      const long double residual = observed_count - expected_count;
       for (size_t j = 0; j < p; ++j) sc[a * p + j] += m->weights[i] * residual * xi[j];
       for (size_t b = 0; b <= a; ++b) {
         const long double class_covariance = prob * (a == b ? opposite_mass / norm : -m->mass[m->others[b]] / norm);
@@ -197,8 +200,12 @@ datamunge_status datamunge_stats_multinomial_logistic_predict(const int64_t* cla
     for (size_t c = 0; c < class_count; ++c) {
       if (c == reference) continue;
       long double value = 0;
-      for (size_t j = 0; j < design.cols; ++j)
-        value = fmal((long double)AT(design, i, j), (long double)AT(coefficients, a, j), value);
+      for (size_t j = 0; j < design.cols; ++j) {
+        /* Convert before the call so TinyCC passes separate long-double operands. */
+        const long double predictor = AT(design, i, j);
+        const long double coefficient = AT(coefficients, a, j);
+        value = fmal(predictor, coefficient, value);
+      }
       if (!isfinite(value)) {
         st = datamunge_error(DATAMUNGE_OVERFLOW, "multinomial_logistic: query logit exceeds finite working range");
         goto done;

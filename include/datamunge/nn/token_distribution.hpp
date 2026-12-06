@@ -1,6 +1,9 @@
 #pragma once
 /// @file token_distribution.hpp
 /// @brief Deterministic temperature/top-k/nucleus filtering and one caller-supplied uniform draw.
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/token_distribution.h>
+
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -56,47 +59,15 @@ inline TokenDistribution FilterTokens(
     double                     temperature = 1,
     int                        top_k       = 0,
     double                     top_p       = 1) {
-  if (logits.empty() || !std::isfinite(temperature) || temperature <= 0 || top_k < 0 ||
-      !std::isfinite(top_p) || top_p <= 0 || top_p > 1)
-    throw std::invalid_argument("valid logits/temperature/top-k/top-p required");
-  double maximum = -INFINITY;
-  for (double x : logits) {
-    if (std::isnan(x) || x == INFINITY)
-      throw std::invalid_argument("finite or negative-infinity logits required");
-    maximum = std::max(maximum, x);
-  }
-  if (!std::isfinite(maximum))
-    throw std::invalid_argument("at least one finite logit required");
-  std::vector<double> probabilities(logits.size());
-  double              mass = 0;
-  for (std::size_t i = 0; i < logits.size(); ++i) {
-    probabilities[i] = std::exp((logits[i] - maximum) / temperature);
-    mass += probabilities[i];
-  }
-  for (auto& x : probabilities)
-    x /= mass;
-  std::vector<int> order(logits.size());
-  std::iota(order.begin(), order.end(), 0);
-  std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return logits[a] > logits[b]; });
-  if (top_k > 0 && top_k < static_cast<int>(order.size()))
-    order.resize(static_cast<std::size_t>(top_k));
-  double available = 0;
-  for (int i : order)
-    available += probabilities[static_cast<std::size_t>(i)];
-  std::vector<int> retained;
-  double           cumulative = 0;
-  for (int i : order) {
-    if (probabilities[static_cast<std::size_t>(i)] == 0)
-      continue;
-    retained.push_back(i);
-    cumulative += probabilities[static_cast<std::size_t>(i)];
-    if (top_p < 1 && cumulative >= top_p * available)
-      break;
-  }
-  std::vector<double> result(logits.size(), 0);
-  for (int i : retained)
-    result[static_cast<std::size_t>(i)] = probabilities[static_cast<std::size_t>(i)] / cumulative;
-  return {result, retained, cumulative};
+  TokenDistribution result{std::vector<double>(logits.size()), std::vector<int>(logits.size()), 0};
+  std::size_t kept;
+  base::check(datamunge_nn_filter_tokens(logits.data(), logits.size(), temperature, top_k, top_p,
+                                       result.probability.data(), result.retained.data(), &kept,
+                                       &result.retained_mass));
+  result.retained.resize(kept);
+  if (kept < logits.size() / 2)
+    result.retained.shrink_to_fit();
+  return result;
 }
 
 /// Inverse-CDF draw: the first index whose cumulative probability exceeds `uniform`.
@@ -115,26 +86,9 @@ inline TokenDistribution FilterTokens(
 /// @endcode
 /// @see FilterTokens()
 inline int DrawToken(const std::vector<double>& p, double uniform) {
-  if (!std::isfinite(uniform) || uniform < 0 || uniform >= 1 || p.empty())
-    throw std::invalid_argument("uniform in [0,1) and nonempty probability vector required");
-  double mass = 0;
-  int    last = -1;
-  for (std::size_t i = 0; i < p.size(); ++i) {
-    if (!std::isfinite(p[i]) || p[i] < 0)
-      throw std::invalid_argument("nonnegative finite probabilities required");
-    mass += p[i];
-    if (p[i] > 0)
-      last = static_cast<int>(i);
-  }
-  if (std::abs(mass - 1) > 1e-9 || last < 0)
-    throw std::invalid_argument("normalized probability vector required");
-  double cumulative = 0;
-  for (std::size_t i = 0; i < p.size(); ++i) {
-    cumulative += p[i];
-    if (uniform < cumulative)
-      return static_cast<int>(i);
-  }
-  return last;
+  int token;
+  base::check(datamunge_nn_draw_token(p.data(), p.size(), uniform, &token));
+  return token;
 }
 
 /// @brief Draw a token by visiting the retained IDs in ranked order.
@@ -149,21 +103,10 @@ inline int DrawToken(const std::vector<double>& p, double uniform) {
 /// auto token = dm::nn::models::DrawRankedToken(d, 0.25);
 /// @endcode
 inline int DrawRankedToken(const TokenDistribution& distribution, double uniform) {
-  std::vector<bool> seen(distribution.probability.size(), false);
-  std::vector<double> ranked;
-  ranked.reserve(distribution.retained.size());
-  for (const int id : distribution.retained) {
-    if (id < 0 || static_cast<std::size_t>(id) >= seen.size() || seen[id]) {
-      throw std::invalid_argument("invalid ranked token IDs");
-    }
-    seen[id] = true;
-    ranked.push_back(distribution.probability[id]);
-  }
-  for (std::size_t i = 0; i < seen.size(); ++i) {
-    if (!seen[i] && distribution.probability[i] != 0.0)
-      throw std::invalid_argument("ranked distribution omits a positive-mass token");
-  }
-  return distribution.retained[DrawToken(ranked, uniform)];
+  int token;
+  base::check(datamunge_nn_draw_ranked_token(distribution.probability.data(), distribution.probability.size(),
+                                           distribution.retained.data(), distribution.retained.size(), uniform, &token));
+  return token;
 }
 
 /// Largest logit (lowest index on ties).
@@ -178,7 +121,9 @@ inline int DrawRankedToken(const TokenDistribution& distribution, double uniform
 /// @endcode
 /// @see FilterTokens()
 inline int GreedyToken(const std::vector<double>& logits) {
-  return FilterTokens(logits).retained.front();
+  int token;
+  base::check(datamunge_nn_greedy_token(logits.data(), logits.size(), &token));
+  return token;
 }
 
 /// @brief Caller-owned history-to-logits callable for report-owned decoding/search loops.

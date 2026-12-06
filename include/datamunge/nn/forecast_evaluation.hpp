@@ -3,6 +3,8 @@
 /// @file forecast_evaluation.hpp
 /// @brief Leakage-free rolling-origin scores for naive forecasts.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/forecast_evaluation.h>
 #include <datamunge/nn/tensor.hpp>
 
 #include <algorithm>
@@ -58,85 +60,25 @@ struct NaiveForecastBacktest {
     const Tensor& series, const std::vector<std::int64_t>& origins,
     std::int64_t season, std::int64_t leads, std::int64_t draws) {
   if (!series.defined() || series.dim() != 1 || series.device().backend != compute::Backend::CPU ||
-      (series.dtype() != DType::Float32 && series.dtype() != DType::Float64) ||
-      origins.empty() || season <= 0 || leads <= 0 || leads > season || draws <= 0 ||
-      !std::ranges::is_sorted(origins) || std::adjacent_find(origins.begin(), origins.end()) != origins.end())
+      !is_floating(series.dtype()))
     throw std::invalid_argument("naive_forecast_backtest: invalid series or window specification");
   const auto size = series.size(0);
-  for (auto origin : origins)
-    if (origin <= season || origin > size - leads || draws > origin - season - (leads - 1))
-      throw std::invalid_argument("naive_forecast_backtest: origin has insufficient history or targets");
-  const auto values = series.to_vector<double>();
-  if (!std::ranges::all_of(values, [](double x) { return std::isfinite(x); }))
-    throw std::invalid_argument("naive_forecast_backtest: expected finite observations");
+  base::check(datamunge_nn_naive_forecast_check_windows(size, origins.data(), origins.size(), season, leads, draws));
+  const Tensor values = series.detach().to(DType::Float64).contiguous();
+  const auto* data = values.data_ptr<double>();
+  base::check(datamunge_nn_naive_forecast_check_series(data, size));
 
   const auto rows = static_cast<std::int64_t>(origins.size());
   NaiveForecastBacktest out{
       empty({rows, 1, leads}, DType::Float64), empty({rows, 2, leads}, DType::Float64),
       empty({rows, 1, 1}, DType::Float64), empty({rows, 2, leads, draws}, DType::Float64),
-      zeros({2, leads}, DType::Float64), zeros({2, leads}, DType::Float64), zeros({2, leads}, DType::Float64)};
-  auto* actual = out.actual.data_ptr<double>();
-  auto* point = out.point.data_ptr<double>();
-  auto* scale = out.scale.data_ptr<double>();
-  auto* ensemble = out.draws.data_ptr<double>();
-  auto* mase = out.mase.data_ptr<double>();
-  auto* smape = out.smape.data_ptr<double>();
-  auto* crps = out.crps.data_ptr<double>();
-  /// @brief Retrieve the unadjusted naive forecast using pre-origin observations.
-  auto predict = [&](int model, std::int64_t origin, std::int64_t lead) {
-    return values[model == 0 ? origin - 1 : origin - season + lead];
-  };
-  std::int64_t cursor = season;
-  double seasonal_error = 0.;
-  std::vector<double> sorted(draws);
-  for (std::int64_t r = 0; r < rows; ++r) {
-    const auto origin = origins[r];
-    for (; cursor < origin; ++cursor)
-      seasonal_error += std::abs(values[cursor] - values[cursor - season]);
-    const double denominator = seasonal_error / (origin - season);
-    if (!(denominator > 0. && std::isfinite(denominator)))
-      throw std::invalid_argument("naive_forecast_backtest: undefined MASE scale");
-    scale[r] = denominator;
-    for (std::int64_t lead = 0; lead < leads; ++lead) {
-      const double y = values[origin + lead];
-      actual[r * leads + lead] = y;
-      for (int model = 0; model < 2; ++model) {
-        const auto score = model * leads + lead;
-        const auto pos = r * (2 * leads) + score;
-        const double forecast = predict(model, origin, lead);
-        point[pos] = forecast;
-        const double error = std::abs(forecast - y);
-        const double magnitude = std::abs(forecast) + std::abs(y);
-        mase[score] += error / denominator;
-        if (magnitude > 0.) smape[score] += 200. * (error / magnitude);
-
-        double deviation = 0.;
-        for (std::int64_t j = 0; j < draws; ++j) {
-          const auto past = origin - lead - draws + j;
-          sorted[j] = forecast + (values[past + lead] - predict(model, past, lead));
-          if (!std::isfinite(sorted[j]))
-            throw std::invalid_argument("naive_forecast_backtest: nonfinite residual draw");
-          ensemble[pos * draws + j] = sorted[j];
-          deviation += std::abs(sorted[j] - y);
-        }
-        std::ranges::sort(sorted);
-        double spread = 0.;
-        for (std::int64_t j = 1; j < draws; ++j)
-          spread += (sorted[j] - sorted[j - 1]) * double(j) * double(draws - j);
-        const double empirical = deviation / draws - spread / draws / draws;
-        if (!std::isfinite(empirical))
-          throw std::invalid_argument("naive_forecast_backtest: undefined CRPS");
-        crps[score] += std::max(0., empirical);
-      }
-    }
-  }
-  for (std::int64_t i = 0; i < 2 * leads; ++i) {
-    mase[i] /= rows;
-    smape[i] /= rows;
-    crps[i] /= rows;
-    if (!std::isfinite(mase[i]) || !std::isfinite(smape[i]) || !std::isfinite(crps[i]))
-      throw std::invalid_argument("naive_forecast_backtest: nonfinite score");
-  }
+      empty({2, leads}, DType::Float64), empty({2, leads}, DType::Float64), empty({2, leads}, DType::Float64)};
+  const datamunge_nn_NaiveForecastBacktest buffers{
+      out.actual.data_ptr<double>(), out.point.data_ptr<double>(), out.scale.data_ptr<double>(),
+      out.draws.data_ptr<double>(), out.mase.data_ptr<double>(), out.smape.data_ptr<double>(),
+      out.crps.data_ptr<double>()};
+  base::check(datamunge_nn_naive_forecast_backtest(
+      data, size, origins.data(), origins.size(), season, leads, draws, &buffers));
   return out;
 }
 

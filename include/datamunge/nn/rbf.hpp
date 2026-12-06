@@ -2,6 +2,7 @@
 /// @file rbf.hpp
 /// @brief Native differentiable Gaussian radial-basis features for explicit tensor model training.
 #include <cstddef>
+#include <datamunge/nn/rbf.h>
 #include <datamunge/nn/tensor.hpp>
 /// @brief Canonical differentiable tensor computations.
 namespace datamunge::nn {

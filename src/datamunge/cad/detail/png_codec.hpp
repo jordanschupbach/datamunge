@@ -1,46 +1,45 @@
-// Ported from mep; MIT license: third_party_licenses/mep-cad-LICENSE.
+// Ported from mep. MIT license in third_party_licenses/mep-cad-LICENSE.
 #pragma once
 
-// mep's own in-house PNG decoder/encoder -- see
-// STB_IMAGE_REMOVAL_PLAN.md for the full writeup. Replaces stb_image.h's
-// PNG path (a subset of gfx/backend_native_renderer2d.cpp's/
-// image_doc.cpp's stbi_load*) and stb_image_write.h's stbi_write_png*.
-// Decoding always produces RGBA8 output regardless of the source PNG's
-// own color type/bit depth, matching every real call site's own
-// `desired_channels=4` request (see that plan's Phase 1 survey -- no
-// caller ever reads the original channel count back). Compression uses
-// deflate.h's zlib-wrapped codec (Scoping decision 1: PNG's IDAT chunks
-// are RFC 1950 zlib streams, the exact format MINIZ_REMOVAL_PLAN.md's
-// codec already produces/consumes).
-//
-// Supports: color types 0/2/3/4/6 (grayscale, truecolor, indexed,
-// grayscale+alpha, truecolor+alpha), bit depths 1/2/4/8/16, tRNS
-// transparency (both the indexed per-palette-entry form and the
-// grayscale/truecolor single-transparent-value form), multi-chunk IDAT
-// concatenation. Does NOT support Adam7 interlacing (rejected with an
-// error -- see that plan's Scoping decision, no real-world fixture
-// needs it).
+/// @file png_codec.hpp
+/// @brief C++ adapters for the private in-memory PNG codec.
 
 #include <cstddef>
 #include <string>
 
+/// @brief PNG and APNG scanline operations for CAD.
 namespace datamunge::cad::detail::png {
 
-// Decodes a PNG file's bytes into freshly-malloc'd RGBA8 pixels
-// (row-major, no row padding -- width*4 bytes per row). Returns nullptr
-// on failure with `*out_error` set; caller frees a non-null result with
-// std::free (matches stbi_image_free's contract).
+/// @brief Decodes non-interlaced PNG to tightly packed, row-major RGBA8.
+/// @param data PNG bytes.
+/// @param len Number of bytes.
+/// @param width Receives the image width on success.
+/// @param height Receives the image height on success.
+/// @param out_error Receives the failure message on error if supplied.
+/// @return A buffer owned by the caller, who releases it with std::free, or nullptr on failure.
+/// @throws std::length_error If the decoded data size overflows.
 unsigned char *Decode(const unsigned char *data, size_t len, int *width, int *height, std::string *out_error);
 
-// Encodes pixel data (row-major, `stride_bytes` per row, `comp` channels
-// per pixel: 1=gray, 2=gray+alpha, 3=RGB, 4=RGBA, all at 8 bits/channel)
-// into a complete, ready-to-write PNG file. Empty string on failure
-// (width/height <= 0).
+/// @brief Encodes an 8-bit PNG with adaptive scanline filters.
+/// @param width Image width in pixels.
+/// @param height Image height in pixels.
+/// @param comp Channels per pixel (1 gray, 2 gray-alpha, 3 RGB, or 4 RGBA).
+/// @param pixels Row-major input bytes.
+/// @param stride_bytes Nonnegative distance in bytes between row starts.
+/// @return Complete PNG bytes, or an empty string for invalid input.
+/// @throws std::length_error If the image exceeds the supported byte count.
+/// @throws std::bad_alloc If the encoded result cannot be allocated.
 std::string Encode(int width, int height, int comp, const unsigned char *pixels, int stride_bytes);
 
-// The zlib-compressed, filtered scanline data of the same image -- the payload
-// Encode() puts in IDAT. Animated PNG frames reuse it for IDAT/fdAT chunks.
-// Empty string on failure.
+/// @brief Encodes the zlib-compressed scanlines shared by PNG and APNG.
+/// @param width Image width in pixels.
+/// @param height Image height in pixels.
+/// @param comp Channels per pixel (1 gray, 2 gray-alpha, 3 RGB, or 4 RGBA).
+/// @param pixels Row-major input bytes.
+/// @param stride_bytes Nonnegative distance in bytes between row starts.
+/// @return Compressed scanlines, or an empty string for invalid input.
+/// @throws std::length_error If the image exceeds the supported byte count.
+/// @throws std::bad_alloc If the encoded result cannot be allocated.
 std::string EncodeImageData(int width, int height, int comp, const unsigned char *pixels, int stride_bytes);
 
-}  // namespace png
+} // namespace datamunge::cad::detail::png

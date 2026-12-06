@@ -31,9 +31,11 @@ static long double si_lerp(long double a, long double b, long double t) {
 /** @brief Finite double point at widened parameter @p t on line pq. */
 static datamunge_status si_point(datamunge_geometry_Point2D p, datamunge_geometry_Point2D q, long double t,
                                  datamunge_geometry_Point2D* out) {
-  const long double x = si_lerp((long double)p.x, (long double)q.x, t),
-                    y = si_lerp((long double)p.y, (long double)q.y, t);
-  if (!isfinite(x) || !isfinite(y) || fabsl(x) > DBL_MAX || fabsl(y) > DBL_MAX)
+  const long double px = p.x, qx = q.x, py = p.y, qy = q.y;
+  const long double x = si_lerp(px, qx, t);
+  const long double y = si_lerp(py, qy, t);
+  const long double abs_x = fabsl(x), abs_y = fabsl(y);
+  if (!isfinite(x) || !isfinite(y) || abs_x > DBL_MAX || abs_y > DBL_MAX)
     return datamunge_error(DATAMUNGE_OVERFLOW, "line intersection: finite coordinate range");
   out->x = (double)x;
   out->y = (double)y;

@@ -9,8 +9,8 @@
  *  @brief Private: the embedded Computer Modern (CMU Serif Roman) outlines, advance widths and
  *         pair kerning, as C tables (defined in cmu_serif_font_data.c).
  *
- *  Used by the text layout (detail/text.h) and the SVG/raster backends (render.cpp,
- *  diagram.cpp, through detail/font.hpp). Not installed.
+ *  Used by the native text layout, plot SVG and raster backends, and diagram renderer.
+ *  This header is private to the plot implementation.
  */
 #ifndef DATAMUNGE_PLOT_CMU_SERIF_FONT_DATA_H
 #define DATAMUNGE_PLOT_CMU_SERIF_FONT_DATA_H

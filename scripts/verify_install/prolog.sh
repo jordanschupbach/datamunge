@@ -27,8 +27,8 @@ verify_install() {
   if [[ "$VERIFY_MODE" == bundled ]]; then
     local so
     so="$(find "$packs" -name 'libdatamunge_prolog.so' | head -1)"
-    if ldd "$so" | grep -q "libdatamunge\.so"; then die "bundled library still links libdatamunge.so"; fi
-    log "bundled library has no libdatamunge.so dependency"
+    if ldd "$so" | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled library still links a datamunge shared library"; fi
+    log "bundled library has no datamunge shared library dependency"
   fi
 }
 

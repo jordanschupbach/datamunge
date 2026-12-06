@@ -365,6 +365,24 @@ void TestBlender248() {
     }
 }
 
+void TestAppend() {
+    const std::string path = Fixture("blend/cube_v502_zstd.blend");
+    blend::Scene scene = Load("blend/cube_v502_zstd.blend");
+    CHECK(scene.parts.size() == 1 && scene.materials.size() == 1 && !scene.warnings.empty());
+    if (scene.parts.size() != 1 || scene.materials.size() != 1) return;
+    const auto warnings = scene.warnings;
+    std::string error;
+    CHECK(blend::ReadScene(path, &scene, &error));
+    CHECK(scene.parts.size() == 2 && scene.materials.size() == 2);
+    if (scene.parts.size() == 2) {
+        CHECK(scene.parts[0].material == 0 && scene.parts[1].material == 1);
+        CHECK(scene.parts[0].indices == scene.parts[1].indices);
+    }
+    CHECK(scene.warnings == warnings);
+    CHECK(!blend::ReadSceneFromBytes("bad header", "", &scene, &error));
+    CHECK(scene.parts.size() == 2 && scene.materials.size() == 2 && scene.warnings == warnings);
+}
+
 void TestErrors() {
     blend::Scene s;
     std::string err;
@@ -433,6 +451,7 @@ int main() {
     TestBlender33();
     TestBlender279();
     TestBlender248();
+    TestAppend();
     TestErrors();
     if (g_failures) {
         std::fprintf(stderr, "%d check(s) failed\n", g_failures);

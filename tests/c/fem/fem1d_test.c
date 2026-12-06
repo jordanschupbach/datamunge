@@ -3,7 +3,7 @@
 #include "../check.h"
 
 #include <datamunge/base/alloc.h>
-#include <datamunge/fem/fem1d.h>
+#include <datamunge/fem/fem.h>
 
 #include <math.h>
 

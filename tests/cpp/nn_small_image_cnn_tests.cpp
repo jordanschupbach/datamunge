@@ -134,7 +134,15 @@ TEST(SmallImageCnn, InvalidModelGeometryAndDtypesRejectBeforeCreatingAnyLeaf) {
 }
 TEST(SmallImageCnn, ExplicitTensorAdamLearnsBarsAndUpdatesSharedConvolutionWeights) {
   n::BarImageOptions options;options.side=8;options.noise_stddev=.02;const auto data=n::make_bar_images(16,7,options);m::SmallImageCnnConfig c;c.filters=4;c.hidden=8;c.global_pool=true;n::ParameterStore p(1);(void)m::SmallImageCnn(p,data.images,c);const auto initial_kernel=p.at("cnn/conv/W").to_vector<float>();const auto initial=n::sparse_softmax_cross_entropy(m::SmallImageCnn(p,data.images,c).logits,data.labels).item();n::OptimizerConfig config;config.kind=n::OptimizerKind::Adam;n::Optimizer optimizer(p,.02,config);
-  for(int step=0;step<80;++step)optimizer.minimize(n::sparse_softmax_cross_entropy(m::SmallImageCnn(p,data.images,c).logits,data.labels));n::NoGradGuard guard;const auto logits=m::SmallImageCnn(p,data.images,c).logits;const auto final=n::sparse_softmax_cross_entropy(logits,data.labels).item();EXPECT_LT(final,.5*initial);EXPECT_GE(n::accuracy(logits,data.labels),.9);EXPECT_NE(initial_kernel,p.at("cnn/conv/W").to_vector<float>());
+  for (int step = 0; step < 80; ++step) {
+    optimizer.minimize(n::sparse_softmax_cross_entropy(m::SmallImageCnn(p, data.images, c).logits, data.labels));
+  }
+  n::NoGradGuard guard;
+  const auto logits = m::SmallImageCnn(p, data.images, c).logits;
+  const auto final = n::sparse_softmax_cross_entropy(logits, data.labels).item();
+  EXPECT_LT(final, .5 * initial);
+  EXPECT_GE(n::accuracy(logits, data.labels), .9);
+  EXPECT_NE(initial_kernel, p.at("cnn/conv/W").to_vector<float>());
 }
 TEST(SmallImageCnn, NativeImageDiagramRetainsSquareCellsAndRejectsInvalidPresentationData) {
   const auto picture=n::diagram_tensor_images(n::tensor({0,.25,.5,.75,1,2},{1,2,3,1}),1,{"six pixels"});const auto svg=picture.to_svg();std::smatch match;ASSERT_TRUE(std::regex_search(svg,match,std::regex("<polygon points=\"([^\"]+)\"")));auto coordinates=match[1].str();std::replace(coordinates.begin(),coordinates.end(),',',' ');std::istringstream input(coordinates);std::vector<double> points;for(double value;input>>value;)points.push_back(value);ASSERT_EQ(points.size(),8u);EXPECT_GT(std::fabs(points[2]-points[0]),0);EXPECT_NEAR(std::fabs(points[2]-points[0]),std::fabs(points[5]-points[3]),1e-10);EXPECT_NE(svg.find("six pixels"),std::string::npos);EXPECT_EQ(svg.find("data:image"),std::string::npos);

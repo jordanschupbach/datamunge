@@ -2,6 +2,7 @@
 /// @brief CART classification tree: sort-and-sweep split search, prediction, summaries and plots.
 
 #include <datamunge/stats/decision_tree_classifier.hpp>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/stats/classifier_plots.hpp>
 #include <datamunge/plot/diagnostic_panels.hpp>
 #include <datamunge/plot/palette.hpp>
@@ -10,13 +11,14 @@
 
 #include <algorithm>
 #include <cmath>
-#include <format>
+#include "../plot/detail/builder.hpp"
+#include "../plot/detail/diagram.hpp"
 #include <iomanip>
 #include <iostream>
 #include <limits>
-#include <numeric>
 #include <optional>
 #include <sstream>
+#include <span>
 #include <stdexcept>
 
 namespace datamunge::stats {
@@ -35,8 +37,10 @@ std::string format_stat(double v, int precision = 4) {
     return oss.str();
 }
 
-/// @brief Series colours for the plots, one per class.
-const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
+/// @brief Borrows a resolved numeric design.
+datamunge_cmat_f64 matrix_view(const linalg::DenseMatrix<double>& x) {
+    return datamunge_cmat_f64_of(x.data().data(), x.rows(), x.cols());
+}
 
 } // namespace
 
@@ -46,201 +50,74 @@ DecisionTreeClassifier::DecisionTreeClassifier(const dstruct::DataFrame& data, c
     fit(data, std::move(options));
 }
 
-double DecisionTreeClassifier::impurity_of(const std::vector<double>& class_counts, std::size_t n) const {
-    if (n == 0) return 0.0;
-    double impurity = 0.0;
-    if (options_.criterion == SplitCriterion::Gini) {
-        double sum_sq = 0.0;
-        for (const double count : class_counts) {
-            const double p = count / static_cast<double>(n);
-            sum_sq += p * p;
-        }
-        impurity = 1.0 - sum_sq;
-    } else {
-        for (const double count : class_counts) {
-            if (count <= 0.0) continue;
-            const double p = count / static_cast<double>(n);
-            impurity -= p * std::log2(p);
-        }
+DecisionTreeClassifier::DecisionTreeClassifier(const Formula& formula, const DesignInfo& design,
+    DecisionTreeClassifierOptions options, std::vector<std::string> classes,
+    std::shared_ptr<const datamunge_stats_DecisionTreeClassifier> model)
+    : formula_(formula), design_(design), options_(options), model_(std::move(model)), classes_(std::move(classes)) {
+    predictor_names_ = design_.coefficient_names;
+    cache_training_results();
+}
+
+void DecisionTreeClassifier::cache_training_results() {
+    const auto fitted = datamunge_stats_DecisionTreeClassifier_view(model_.get()).fitted;
+    const auto actual = datamunge_stats_DecisionTreeClassifier_responses(model_.get());
+    observations_ = fitted.size;
+    fitted_classes_.reserve(fitted.size);
+    training_labels_.reserve(fitted.size);
+    for (std::size_t i = 0; i < fitted.size; ++i) {
+        fitted_classes_.push_back(classes_[fitted.data[i]]);
+        training_labels_.push_back(classes_[actual.data[i]]);
     }
-    return impurity;
 }
 
 void DecisionTreeClassifier::fit(const dstruct::DataFrame& data, DecisionTreeClassifierOptions options) {
     options_ = options;
-    rng_     = random::SplitMix64(options_.random_seed);
-    design_  = formula_.resolve(data, ResponseKind::Categorical);
-
-    auto              cd = design_.build_classification_matrix(data);
-    const std::size_t n  = cd.X.rows();
-
+    design_ = formula_.resolve(data, ResponseKind::Categorical);
+    auto cd = design_.build_classification_matrix(data);
     predictor_names_ = design_.coefficient_names;
-    observations_    = n;
-    training_labels_ = cd.labels;
-
-    classes_.clear();
-    for (const auto& label : cd.labels)
-        if (std::find(classes_.begin(), classes_.end(), label) == classes_.end()) classes_.push_back(label);
-    std::sort(classes_.begin(), classes_.end());
-    if (classes_.size() < 2)
-        throw std::invalid_argument("DecisionTreeClassifier: response must have at least 2 distinct classes, found "
-                                    + std::to_string(classes_.size()));
-    if (options_.max_depth == 0)
-        throw std::invalid_argument("DecisionTreeClassifier: max_depth must be at least 1");
-
-    std::vector<std::size_t> class_index(n);
-    for (std::size_t i = 0; i < n; ++i)
-        class_index[i] = static_cast<std::size_t>(std::lower_bound(classes_.begin(), classes_.end(), cd.labels[i])
-                                                  - classes_.begin());
-
-    const std::size_t p = cd.X.cols();
-    feature_min_.assign(p, std::numeric_limits<double>::infinity());
-    feature_max_.assign(p, -std::numeric_limits<double>::infinity());
-    for (std::size_t i = 0; i < n; ++i)
-        for (std::size_t j = 0; j < p; ++j) {
-            feature_min_[j] = std::min(feature_min_[j], cd.X(i, j));
-            feature_max_[j] = std::max(feature_max_[j], cd.X(i, j));
-        }
-
-    nodes_.clear();
-    std::vector<std::size_t> all_rows(n);
-    for (std::size_t i = 0; i < n; ++i) all_rows[i] = i;
-    build_node(cd.X, class_index, std::move(all_rows), 0);
-
-    std::vector<std::string> fitted(n);
-    for (std::size_t i = 0; i < n; ++i) {
-        std::vector<double> row(cd.X.cols());
-        for (std::size_t j = 0; j < cd.X.cols(); ++j) row[j] = cd.X(i, j);
-        fitted[i] = classes_[nodes_[classify_row(row)].predicted_class_index];
-    }
-    fitted_classes_ = std::move(fitted);
-}
-
-std::vector<std::size_t> DecisionTreeClassifier::feature_candidates(std::size_t p) {
-    std::vector<std::size_t> all(p);
-    std::iota(all.begin(), all.end(), 0);
-    if (options_.max_features == 0 || options_.max_features >= p) return all;
-    for (std::size_t i = 0; i < options_.max_features; ++i) {
-        const std::size_t j = i + static_cast<std::size_t>(rng_.next_u64() % (p - i));
-        std::swap(all[i], all[j]);
-    }
-    all.resize(options_.max_features);
-    return all;
-}
-
-std::size_t DecisionTreeClassifier::build_node(const linalg::DenseMatrix<double>& X,
-                                               const std::vector<std::size_t>& class_index,
-                                               std::vector<std::size_t> rows, std::size_t depth) {
-    const std::size_t k = classes_.size();
-    const std::size_t p = X.cols();
-
-    Node node;
-    node.depth     = depth;
-    node.n_samples = rows.size();
-    node.class_counts.assign(k, 0.0);
-    for (const auto r : rows) node.class_counts[class_index[r]] += 1.0;
-    node.predicted_class_index =
-        static_cast<std::size_t>(std::max_element(node.class_counts.begin(), node.class_counts.end())
-                                 - node.class_counts.begin());
-    node.impurity = impurity_of(node.class_counts, rows.size());
-
-    const std::size_t my_index = nodes_.size();
-    nodes_.push_back(node);
-
-    const std::size_t num_nonzero_classes =
-        static_cast<std::size_t>(std::count_if(node.class_counts.begin(), node.class_counts.end(),
-                                               [](const double c) { return c > 0.0; }));
-    if (depth >= options_.max_depth || rows.size() < options_.min_samples_split || num_nonzero_classes <= 1)
-        return my_index;
-
-    double      best_gain      = 0.0;
-    std::size_t best_feature   = 0;
-    double      best_threshold = 0.0;
-    bool        found          = false;
-
-    // Each candidate threshold is the midpoint between two consecutive distinct values. Sorting
-    // the rows once per feature and sweeping them left to right gives every threshold's class
-    // counts in O(n log n), instead of recounting all rows per threshold.
-    std::vector<std::size_t> order(rows.size());
-    for (const auto feature : feature_candidates(p)) {
-        std::iota(order.begin(), order.end(), std::size_t{0});
-        std::sort(order.begin(), order.end(),
-                  [&](std::size_t a, std::size_t b) { return X(rows[a], feature) < X(rows[b], feature); });
-
-        std::vector<double> left_counts(k, 0.0), right_counts = node.class_counts;
-        std::size_t         left_n = 0, right_n = rows.size();
-        for (std::size_t s = 0; s + 1 < order.size(); ++s) {
-            const std::size_t r     = rows[order[s]];
-            const double      value = X(r, feature);
-            left_counts[class_index[r]] += 1.0;
-            right_counts[class_index[r]] -= 1.0;
-            ++left_n;
-            --right_n;
-            const double next = X(rows[order[s + 1]], feature);
-            if (!(next > value)) continue; // not the last row of a run of equal values
-            const double threshold = 0.5 * (value + next);
-            if (!(threshold < next)) continue; // adjacent doubles: no threshold separates them
-            if (left_n < options_.min_samples_leaf || right_n < options_.min_samples_leaf) continue;
-
-            const double weighted = (static_cast<double>(left_n) * impurity_of(left_counts, left_n)
-                                    + static_cast<double>(right_n) * impurity_of(right_counts, right_n))
-                                   / static_cast<double>(rows.size());
-            const double gain = node.impurity - weighted;
-            if (gain > best_gain + 1e-12) {
-                best_gain      = gain;
-                best_feature   = feature;
-                best_threshold = threshold;
-                found          = true;
-            }
-        }
-    }
-
-    if (!found || best_gain <= options_.min_impurity_decrease) return my_index;
-
-    std::vector<std::size_t> left_rows, right_rows;
-    for (const auto r : rows) (X(r, best_feature) <= best_threshold ? left_rows : right_rows).push_back(r);
-
-    const std::size_t left_index  = build_node(X, class_index, std::move(left_rows), depth + 1);
-    const std::size_t right_index = build_node(X, class_index, std::move(right_rows), depth + 1);
-
-    nodes_[my_index].is_leaf       = false;
-    nodes_[my_index].feature_index = best_feature;
-    nodes_[my_index].threshold     = best_threshold;
-    nodes_[my_index].left          = left_index;
-    nodes_[my_index].right         = right_index;
-
-    return my_index;
-}
-
-std::size_t DecisionTreeClassifier::classify_row(const std::vector<double>& x) const {
-    std::size_t index = 0;
-    while (!nodes_[index].is_leaf)
-        index = (x[nodes_[index].feature_index] <= nodes_[index].threshold) ? nodes_[index].left : nodes_[index].right;
-    return index;
+    observations_ = cd.X.rows();
+    classes_ = cd.labels;
+    std::ranges::sort(classes_);
+    classes_.erase(std::unique(classes_.begin(), classes_.end()), classes_.end());
+    std::vector<std::size_t> class_index(observations_);
+    for (std::size_t i = 0; i < observations_; ++i)
+        class_index[i] = static_cast<std::size_t>(std::ranges::lower_bound(classes_, cd.labels[i]) - classes_.begin());
+    const datamunge_stats_DecisionTreeClassifierOptions controls{options.max_depth, options.min_samples_split,
+        options.min_samples_leaf, options.min_impurity_decrease,
+        options.criterion == SplitCriterion::Gini ? DATAMUNGE_STATS_SPLIT_GINI : DATAMUNGE_STATS_SPLIT_ENTROPY,
+        options.max_features, options.random_seed};
+    datamunge_stats_DecisionTreeClassifier* ptr = nullptr;
+    base::check(datamunge_stats_DecisionTreeClassifier_create(matrix_view(cd.X),
+        datamunge_cvec_sz_of(class_index.data(), class_index.size()), classes_.size(), &controls, &ptr));
+    model_ = std::shared_ptr<const datamunge_stats_DecisionTreeClassifier>(ptr, datamunge_stats_DecisionTreeClassifier_free);
+    const auto fitted = datamunge_stats_DecisionTreeClassifier_view(model_.get()).fitted;
+    fitted_classes_.reserve(fitted.size);
+    for (std::size_t i = 0; i < fitted.size; ++i) fitted_classes_.push_back(classes_[fitted.data[i]]);
+    training_labels_ = std::move(cd.labels);
 }
 
 std::size_t DecisionTreeClassifier::predict_row(const std::vector<double>& x) const {
-    if (x.size() != predictor_names_.size())
-        throw std::invalid_argument("DecisionTreeClassifier::predict_row: expected " + std::to_string(predictor_names_.size())
-                                    + " predictor values, got " + std::to_string(x.size()));
-    return nodes_[classify_row(x)].predicted_class_index;
+    std::size_t out = 0;
+    base::check(datamunge_stats_DecisionTreeClassifier_predict_row(model_.get(), base::cview(x), &out));
+    return out;
 }
 
 dstruct::DataFrame DecisionTreeClassifier::node_frame() const {
     std::vector<double>                id, depth, left, right, n, impurity;
     std::vector<std::optional<double>> threshold;
     std::vector<std::string>           feature, cls;
-    for (std::size_t i = 0; i < nodes_.size(); ++i) {
-        const auto& node = nodes_[i];
+    const auto tree = datamunge_stats_DecisionTreeClassifier_view(model_.get());
+    for (std::size_t i = 0; i < tree.node_count; ++i) {
+        const auto& node = tree.nodes[i];
         id.push_back(static_cast<double>(i));
         depth.push_back(static_cast<double>(node.depth));
-        feature.push_back(node.is_leaf ? "" : predictor_names_[node.feature_index]);
-        threshold.push_back(node.is_leaf ? std::nullopt : std::optional<double>(node.threshold));
-        left.push_back(node.is_leaf ? -1.0 : static_cast<double>(node.left));
-        right.push_back(node.is_leaf ? -1.0 : static_cast<double>(node.right));
-        n.push_back(static_cast<double>(node.n_samples));
+        feature.push_back(node.leaf ? "" : predictor_names_[node.feature]);
+        threshold.push_back(node.leaf ? std::nullopt : std::optional<double>(node.threshold));
+        left.push_back(node.leaf ? -1.0 : static_cast<double>(node.left));
+        right.push_back(node.leaf ? -1.0 : static_cast<double>(node.right));
+        n.push_back(static_cast<double>(node.samples));
         impurity.push_back(node.impurity);
-        cls.push_back(classes_[node.predicted_class_index]);
+        cls.push_back(classes_[static_cast<std::size_t>(node.value)]);
     }
     dstruct::DataFrame frame;
     frame.add_column("node", id);
@@ -255,98 +132,64 @@ dstruct::DataFrame DecisionTreeClassifier::node_frame() const {
     return frame;
 }
 
+std::size_t DecisionTreeClassifier::node_count() const {
+    return datamunge_stats_DecisionTreeClassifier_view(model_.get()).node_count;
+}
+
 std::size_t DecisionTreeClassifier::leaf_count() const {
-    return static_cast<std::size_t>(std::count_if(nodes_.begin(), nodes_.end(), [](const Node& n) { return n.is_leaf; }));
+    return datamunge_stats_DecisionTreeClassifier_view(model_.get()).leaf_count;
+}
+
+std::size_t DecisionTreeClassifier::depth() const {
+    return datamunge_stats_DecisionTreeClassifier_view(model_.get()).depth;
 }
 
 std::vector<BinaryTreeNode> DecisionTreeClassifier::tree_nodes() const {
+    const auto tree = datamunge_stats_DecisionTreeClassifier_view(model_.get());
     std::vector<BinaryTreeNode> out;
-    out.reserve(nodes_.size());
-    for (const auto& n : nodes_)
-        out.push_back({.leaf = n.is_leaf, .feature = n.feature_index, .threshold = n.threshold, .left = n.left, .right = n.right,
-                       .depth = n.depth, .samples = n.n_samples, .value = static_cast<double>(n.predicted_class_index),
-                       .impurity = n.impurity, .class_counts = n.class_counts});
+    out.reserve(tree.node_count);
+    for (const auto& node : std::span(tree.nodes, tree.node_count))
+        out.push_back({.leaf = node.leaf != 0, .feature = node.feature, .threshold = node.threshold, .left = node.left,
+                       .right = node.right, .depth = node.depth, .samples = node.samples, .value = node.value,
+                       .impurity = node.impurity, .class_counts = {node.class_counts, node.class_counts + node.class_count}});
     return out;
 }
 
 graphics::Diagram DecisionTreeClassifier::plot_tree(std::size_t max_nodes) const {
-    if (nodes_.empty()) throw std::logic_error("DecisionTreeClassifier::plot_tree: no fitted nodes");
-    if (max_nodes && nodes_.size()>max_nodes)
-        throw std::length_error("DecisionTreeClassifier::plot_tree: complete-node cap exceeded");
-    const auto& palette=graphics::tree_diagram_palette();
-    const char* criterion=options_.criterion==SplitCriterion::Gini?"Gini":"entropy";
-    std::vector<graphics::TreeDiagramNode> picture(nodes_.size());
-    for (std::size_t i=0;i<nodes_.size();++i) {
-        const auto& node=nodes_[i];
-        auto& out=picture[i];
-        out.detail=std::format("n = {} · {} {:.3f}",node.n_samples,criterion,node.impurity);
-        out.shares=node.class_counts;
-        if (node.is_leaf) {
-            out.heading=classes_[node.predicted_class_index];
-            out.fill=graphics::tint(palette[node.predicted_class_index%palette.size()],0.8);
-        } else {
-            const auto cut=graphics::tree_diagram_number(node.threshold);
-            out.heading=predictor_names_[node.feature_index];
-            out.children={node.left,node.right};
-            out.branch_labels={"≤ "+cut,"> "+cut};
-        }
-    }
-    return graphics::tree_diagram(picture,{.legend=classes_,.max_nodes=0});
-}
-
-std::size_t DecisionTreeClassifier::depth() const {
-    std::size_t max_depth = 0;
-    for (const auto& node : nodes_)
-        if (node.is_leaf) max_depth = std::max(max_depth, node.depth);
-    return max_depth;
+    const graphics::detail::TextArray features(predictor_names_), labels(classes_);
+    datamunge_plot_Diagram* diagram = nullptr;
+    base::check(datamunge_stats_DecisionTreeClassifier_plot_tree(model_.get(), features.data(), labels.data(),
+                                                              max_nodes, &diagram));
+    return graphics::DiagramAccess::adopt(diagram);
 }
 
 std::vector<double> DecisionTreeClassifier::feature_importance() const {
-    std::vector<double> importance(predictor_names_.size(), 0.0);
-    const double         total = static_cast<double>(observations_);
-    for (const auto& node : nodes_) {
-        if (node.is_leaf) continue;
-        const auto& left  = nodes_[node.left];
-        const auto& right = nodes_[node.right];
-        const double weighted_child =
-            (static_cast<double>(left.n_samples) * left.impurity + static_cast<double>(right.n_samples) * right.impurity)
-            / static_cast<double>(node.n_samples);
-        importance[node.feature_index] += (static_cast<double>(node.n_samples) / total) * (node.impurity - weighted_child);
-    }
-    const double sum = std::accumulate(importance.begin(), importance.end(), 0.0);
-    if (sum > 0.0)
-        for (double& v : importance) v /= sum;
-    return importance;
+    std::vector<double> out(predictor_names_.size());
+    if (model_) base::check(datamunge_stats_DecisionTreeClassifier_feature_importance(model_.get(), base::view(out)));
+    return out;
 }
 
 double DecisionTreeClassifier::training_accuracy() const {
-    std::size_t correct = 0;
-    for (std::size_t i = 0; i < fitted_classes_.size(); ++i)
-        if (fitted_classes_[i] == training_labels_[i]) ++correct;
-    return static_cast<double>(correct) / static_cast<double>(fitted_classes_.size());
+    return datamunge_stats_DecisionTreeClassifier_view(model_.get()).accuracy;
 }
 
 linalg::DenseMatrix<double> DecisionTreeClassifier::confusion_matrix() const {
     const std::size_t k = classes_.size();
-    linalg::DenseMatrix<double> matrix(k, k, 0.0);
-    for (std::size_t i = 0; i < training_labels_.size(); ++i) {
-        const auto actual_it    = std::lower_bound(classes_.begin(), classes_.end(), training_labels_[i]);
-        const auto predicted_it = std::lower_bound(classes_.begin(), classes_.end(), fitted_classes_[i]);
-        matrix(static_cast<std::size_t>(actual_it - classes_.begin()),
-               static_cast<std::size_t>(predicted_it - classes_.begin())) += 1.0;
-    }
-    return matrix;
+    linalg::DenseMatrix<double> out(k, k, 0.0);
+    if (model_) base::check(datamunge_stats_DecisionTreeClassifier_confusion_matrix(model_.get(),
+        datamunge_mat_f64_of(out.data().data(), k, k)));
+    return out;
 }
 
 void DecisionTreeClassifier::dump_node(std::ostream& os, std::size_t index, std::size_t indent) const {
-    const auto& node = nodes_[index];
+    const auto& node = datamunge_stats_DecisionTreeClassifier_view(model_.get()).nodes[index];
     os << std::string(indent * 2, ' ');
-    if (node.is_leaf) {
-        os << "* class=" << classes_[node.predicted_class_index] << "  n=" << node.n_samples
+    if (node.leaf) {
+        os << "* class=" << classes_[static_cast<std::size_t>(node.value)] << "  n=" << node.samples
            << "  impurity=" << format_stat(node.impurity, 3) << "\n";
         return;
     }
-    os << predictor_names_[node.feature_index] << " <= " << format_stat(node.threshold, 3) << "?  (n=" << node.n_samples
+    os << predictor_names_[node.feature] << " <= " << format_stat(node.threshold, 3) << "?  (n=" << node.samples
        << ", impurity=" << format_stat(node.impurity, 3) << ")\n";
     dump_node(os, node.left, indent + 1);
     dump_node(os, node.right, indent + 1);
@@ -364,7 +207,7 @@ std::string DecisionTreeClassifier::summary() const {
     out << "\n\n";
 
     out << "Tree: " << node_count() << " nodes, " << leaf_count() << " leaves, depth " << depth() << "\n\n";
-    dump_node(out, 0, 0);
+    if (model_) dump_node(out, 0, 0);
 
     out << "\nFeature importance:\n";
     const auto importance = feature_importance();
@@ -382,28 +225,34 @@ void DecisionTreeClassifier::print_summary(std::ostream& os) const { os << summa
 void DecisionTreeClassifier::print_summary() const { print_summary(std::cout); }
 
 std::vector<std::string> DecisionTreeClassifier::predict(const dstruct::DataFrame& newdata) const {
-    return predict_detail(newdata).class_label;
+    return predict_frame(newdata, false).class_label;
 }
 
 DecisionTreeClassifierPrediction DecisionTreeClassifier::predict_detail(const dstruct::DataFrame& newdata) const {
+    return predict_frame(newdata, true);
+}
+
+DecisionTreeClassifierPrediction DecisionTreeClassifier::predict_frame(const dstruct::DataFrame& newdata,
+                                                                      bool include_probabilities) const {
     design_.validate_categorical_levels(newdata, "DecisionTreeClassifier::predict");
     const auto dm = design_.build_matrix(newdata, /*require_response=*/false);
 
     DecisionTreeClassifierPrediction result;
     result.class_label.assign(newdata.nrows(), "");
-    result.probability.assign(newdata.nrows(), {});
-    for (std::size_t i = 0; i < dm.used_row_indices.size(); ++i) {
-        std::vector<double> row(dm.X.cols());
-        for (std::size_t j = 0; j < dm.X.cols(); ++j) row[j] = dm.X(i, j);
-        const auto& leaf = nodes_[classify_row(row)];
-
-        std::vector<double> probability(classes_.size());
-        for (std::size_t c = 0; c < classes_.size(); ++c)
-            probability[c] = leaf.class_counts[c] / static_cast<double>(leaf.n_samples);
-
-        const auto original_row              = dm.used_row_indices[i];
-        result.class_label[original_row]      = classes_[leaf.predicted_class_index];
-        result.probability[original_row]      = std::move(probability);
+    const std::size_t n = dm.X.rows(), k = include_probabilities ? classes_.size() : 0;
+    std::vector<std::size_t> labels(n);
+    if (k && n > std::vector<double>().max_size() / k)
+        throw std::length_error("DecisionTreeClassifier::predict: output is too large");
+    std::vector<double> probabilities(n * k);
+    const auto shares = include_probabilities ? datamunge_mat_f64_of(probabilities.data(), n, k) : datamunge_mat_f64{};
+    base::check(datamunge_stats_DecisionTreeClassifier_predict(model_.get(), matrix_view(dm.X),
+        datamunge_vec_sz_of(labels.data(), n), shares));
+    if (include_probabilities) result.probability.resize(newdata.nrows());
+    for (std::size_t i = 0; i < n; ++i) {
+        const std::size_t row = dm.used_row_indices[i];
+        result.class_label[row] = classes_[labels[i]];
+        if (include_probabilities)
+            result.probability[row].assign(probabilities.data() + i * k, probabilities.data() + (i + 1) * k);
     }
     return result;
 }
@@ -461,38 +310,11 @@ graphics::RPlot DecisionTreeClassifier::plot_decision_regions(const std::string&
                                     "the model's two predictors (" + predictor_names_[0] + ", " + predictor_names_[1]
                                     + ")");
 
-    double x_min = feature_min_[xi], x_max = feature_max_[xi];
-    double y_min = feature_min_[yi], y_max = feature_max_[yi];
-    const double x_pad = std::max(1e-6, (x_max - x_min) * 0.1);
-    const double y_pad = std::max(1e-6, (y_max - y_min) * 0.1);
-    x_min -= x_pad;
-    x_max += x_pad;
-    y_min -= y_pad;
-    y_max += y_pad;
-
+    const graphics::detail::TextArray features(predictor_names_), labels(classes_);
     auto plot = graphics::RPlot::create();
-    std::vector<std::vector<double>> grid_x(classes_.size()), grid_y(classes_.size());
-    for (std::size_t gx = 0; gx < grid_resolution; ++gx) {
-        for (std::size_t gy = 0; gy < grid_resolution; ++gy) {
-            const double x = x_min + (x_max - x_min) * static_cast<double>(gx) / static_cast<double>(grid_resolution - 1);
-            const double y = y_min + (y_max - y_min) * static_cast<double>(gy) / static_cast<double>(grid_resolution - 1);
-            std::vector<double> point(2);
-            point[xi] = x;
-            point[yi] = y;
-            const auto predicted_class = nodes_[classify_row(point)].predicted_class_index;
-            grid_x[predicted_class].push_back(x);
-            grid_y[predicted_class].push_back(y);
-        }
-    }
-    for (std::size_t c = 0; c < classes_.size(); ++c) {
-        auto color = graphics::class_color(c);
-        color.r    = static_cast<std::uint8_t>(std::min(255, color.r + (255 - color.r) * 3 / 4));
-        color.g    = static_cast<std::uint8_t>(std::min(255, color.g + (255 - color.g) * 3 / 4));
-        color.b    = static_cast<std::uint8_t>(std::min(255, color.b + (255 - color.b) * 3 / 4));
-        plot.points(grid_x[c], grid_y[c], classes_[c] + " region", color, 3.0);
-    }
-
-    plot.title("Decision Tree Regions").x_label(x_feature).y_label(y_feature);
+    graphics::detail::Builder builder(plot);
+    base::check(datamunge_stats_DecisionTreeClassifier_plot_decision_regions(model_.get(), xi, yi,
+        features.data(), labels.data(), grid_resolution, builder.c()));
     return plot;
 }
 

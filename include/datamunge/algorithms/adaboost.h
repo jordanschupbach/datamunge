@@ -49,14 +49,15 @@ DATAMUNGE_C_INLINE int datamunge_algorithms_DecisionStump_classify(const datamun
  *
  *  Each feature's examples are sorted once (stable, so equal values keep row order) and the
  *  thresholds swept in increasing order: O(n log n) per feature.
- *  @param features Row-major rows x cols matrix.
+ *  @param features Row-major rows x cols matrix without NaN predictors.
  *  @param rows Number of examples (at least 1 when cols > 0).
  *  @param cols Number of features.
  *  @param labels Labels; positive counts as +1.
  *  @param weights Example weights.
  *  @param out Receives the best stump (alpha 0).
  *  @param best_error Receives its weighted error (+inf when cols is 0).
- *  @return DATAMUNGE_OK or DATAMUNGE_NO_MEMORY. */
+ *  @return DATAMUNGE_OK, DATAMUNGE_INVALID_ARGUMENT for a NaN predictor,
+ *          DATAMUNGE_LENGTH_ERROR for an oversized design, or DATAMUNGE_NO_MEMORY. */
 DATAMUNGE_C_API datamunge_status datamunge_algorithms_adaboost_train_stump(const double* features, size_t rows,
                                                                            size_t cols, const int* labels,
                                                                            const double* weights,
@@ -69,15 +70,15 @@ DATAMUNGE_C_API datamunge_status datamunge_algorithms_adaboost_train_stump(const
  *  midpoints between consecutive distinct values, and the maximum; ties keep the first stump
  *  (by feature, threshold, then polarity +1 before -1). Equal feature values are visited in
  *  row order.
- *  @param features Row-major rows x cols design matrix (may be NULL when rows is 0).
+ *  @param features Row-major rows x cols design matrix without NaN predictors (may be NULL when rows is 0).
  *  @param rows Number of examples.
  *  @param cols Number of features.
  *  @param labels Labels, +1 or -1 (positive counts as +1).
  *  @param label_count Number of labels; must equal rows.
  *  @param num_rounds Maximum number of boosting rounds.
  *  @param out Receives the model (zeroed on failure); release with datamunge_algorithms_AdaBoostModel_free().
- *  @return DATAMUNGE_OK; DATAMUNGE_INVALID_ARGUMENT ("adaboost: size mismatch") when
- *          label_count != rows; DATAMUNGE_NO_MEMORY. */
+ *  @return DATAMUNGE_OK, DATAMUNGE_INVALID_ARGUMENT for a label count mismatch or a NaN predictor,
+ *          DATAMUNGE_LENGTH_ERROR for an oversized design, or DATAMUNGE_NO_MEMORY. */
 DATAMUNGE_C_API datamunge_status datamunge_algorithms_adaboost_train(const double* features, size_t rows, size_t cols,
                                                                      const int* labels, size_t label_count,
                                                                      size_t num_rounds,

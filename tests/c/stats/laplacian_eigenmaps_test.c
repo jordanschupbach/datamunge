@@ -80,5 +80,13 @@ int main(void) {
   CHECK_STATUS(datamunge_stats_laplacian_eigenmaps_fit(values, valid, 2, 13, &o, &r), DATAMUNGE_INVALID_ARGUMENT);
   CHECK_STR(datamunge_last_error(),
             "LaplacianEigenmaps: isolated point in neighbor graph; increase n_neighbors or heat_kernel_t");
+
+  CHECK_STATUS(datamunge_stats_laplacian_eigenmaps_check(1, NULL), DATAMUNGE_INVALID_ARGUMENT);
+  CHECK_STATUS(datamunge_stats_laplacian_eigenmaps_fit(values, valid, 2, 13, &o, NULL), DATAMUNGE_INVALID_ARGUMENT);
+  CHECK_STATUS(datamunge_stats_laplacian_eigenmaps_fit(NULL, valid, 2, 13, &o, &r), DATAMUNGE_INVALID_ARGUMENT);
+  CHECK(!r.kept_rows && !r.eigenvalues && !r.embedding);
+  CHECK_STATUS(datamunge_stats_laplacian_eigenmaps_fit(values, valid, 2, SIZE_MAX, &o, &r), DATAMUNGE_LENGTH_ERROR);
+  CHECK_STATUS(datamunge_stats_laplacian_eigenmaps_plot(NULL, datamunge_cmat_f64_of(NULL, 12, 2),
+      0, 1, NULL, 0), DATAMUNGE_INVALID_ARGUMENT);
   return check_finish();
 }

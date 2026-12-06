@@ -2,9 +2,14 @@
 /// @brief Eager gradient recording, reverse graph traversal, checkpointing, and reversible blocks.
 
 #include "datamunge/nn/autograd.hpp"
+#include <datamunge/base/bridge.hpp>
+
+#include <datamunge/nn/autograd_graph.h>
+#include <datamunge/nn/autograd_saved.h>
+
+#include "autograd_saved_impl.h"
 
 #include <algorithm>
-#include <atomic>
 #include <stdexcept>
 #include <unordered_set>
 
@@ -25,13 +30,6 @@ bool compatible_context(const Tensor& tensor,const compute::Context& context) {
   return (tensor.device().backend==compute::Backend::CPU && context.device().backend==compute::Backend::CPU) ||
     tensor.context().shares_with(context);
 }
-/// @brief Whether this thread records differentiable operations; restored by grad guards.
-thread_local bool grad_enabled = true;
-/// @brief Nesting depth of checkpoint/reversible forward recomputations on this thread.
-thread_local int recompute_depth = 0;
-/// @brief Process-wide source of node creation IDs; relaxed atomic increments keep IDs unique.
-std::atomic<std::uint64_t> next_sequence_nr{1};
-
 /// @brief Non-owning identity of a gradient destination, used while graph ownership exists elsewhere.
 struct EdgeKey {
   /// @brief Receiving backward node; this key does not retain it.
@@ -73,8 +71,8 @@ struct Collector {
 thread_local Collector* collector = nullptr;
 }  // namespace
 
-bool is_grad_enabled() { return grad_enabled; }
-void set_grad_enabled(bool enabled) { grad_enabled = enabled; }
+bool is_grad_enabled() { return datamunge_nn_autograd_grad_enabled(); }
+void set_grad_enabled(bool enabled) { datamunge_nn_autograd_set_grad_enabled(enabled); }
 
 // ---- Node ---------------------------------------------------------------------------
 
@@ -85,7 +83,7 @@ Node::Node(std::string name, std::vector<Edge> next_edges, std::vector<TensorMet
       input_meta_(std::move(input_meta)),
       output_meta_(std::move(output_meta)),
       fn_(std::move(fn)),
-      sequence_nr_(next_sequence_nr.fetch_add(1, std::memory_order_relaxed)) {}
+      sequence_nr_(datamunge_nn_autograd_next_sequence()) {}
 
 Node::~Node() {
   // Take ownership of the upstream nodes before the backward closure (which
@@ -124,7 +122,7 @@ std::vector<Tensor> Node::apply(const std::vector<Tensor>& grad_outputs) {
   outputs.reserve(saved_outputs_.size());
   for (std::size_t i = 0; i < saved_outputs_.size(); ++i) {
     const Tensor& s = saved_outputs_[i];
-    if (s.impl()->storage->version != saved_versions_[i])
+    if (!datamunge_nn_saved_version_matches(saved_versions_[i], s.impl()->storage->version))
       throw std::logic_error("autograd: an output of '" + name_ +
                              "' that its gradient needs was modified in place after it was computed");
     // Re-attach this node as the output's history so a create_graph pass can
@@ -234,7 +232,7 @@ SavedTensor::SavedTensor(Tensor tensor) : tensor_(std::move(tensor)) {
 }
 
 const Tensor& SavedTensor::get() const {
-  if (tensor_.defined() && tensor_.impl()->storage->version != version_)
+  if (tensor_.defined() && !datamunge_nn_saved_version_matches(version_, tensor_.impl()->storage->version))
     throw std::logic_error("autograd: a tensor saved for backward was modified in place after it was saved");
   return tensor_;
 }
@@ -243,86 +241,26 @@ const Tensor& SavedTensor::get() const {
 
 namespace {
 
-/// @brief Invocation-local execution state for one reachable backward node.
-/// Dense records avoid mutating the shared graph and support recursive checkpoints.
-struct BackwardNode {
-  /// @brief Owned graph node retained until this backward traversal finishes.
-  std::shared_ptr<Node> node;
-  /// @brief Start of this node's gradient slots in the traversal's flat buffer array.
-  std::size_t offset{0};
-  bool needed{false}; ///< Whether this node contributes to a requested gradient.
-  bool captured{false}; ///< Whether an incoming gradient here is an explicit capture target.
-  bool received{false}; ///< Whether any defined gradient has arrived in this node's slots.
+using BackwardRoots = std::vector<std::pair<Edge, Tensor>>;
+
+/// @brief Supplies borrowed identities and retains discovered C++ graph nodes.
+struct BackwardReader {
+  const BackwardRoots& roots;
+  const std::vector<Edge>* captures;
+  const std::shared_ptr<Node>* current{nullptr};
+  std::vector<std::shared_ptr<Node>> pinned;
+
+  Node* borrow(const Edge& edge) noexcept {
+    current = &edge.node;
+    return current->get();
+  }
 };
 
-/// @brief Dense node records indexed by an invocation-local open-addressed hash table.
-/// The hash table retains indices rather than pointers into the resizable record vector.
-class BackwardGraph {
- public:
-  /// @brief Sentinel for an absent node or an unoccupied hash bucket.
-  static constexpr std::size_t missing = static_cast<std::size_t>(-1);
-  /// @brief Node records in first-discovery order, retained for the whole traversal.
-  std::vector<BackwardNode> nodes;
-
-  /// @brief Returns a node's record index, or missing for null/unregistered nodes.
-  std::size_t find(Node* node) const {
-    if (!node || buckets_.empty()) return missing;
-    auto bucket = hash(node) & (buckets_.size() - 1);
-    while (buckets_[bucket] != missing) {
-      const auto index = buckets_[bucket];
-      if (nodes[index].node.get() == node) return index;
-      bucket = (bucket + 1) & (buckets_.size() - 1);
-    }
-    return missing;
-  }
-
-  /// @brief Registers a non-null node and returns its index plus whether it was newly inserted.
-  std::pair<std::size_t, bool> insert(const std::shared_ptr<Node>& node) {
-    const auto existing = find(node.get());
-    if (existing != missing) return {existing, false};
-    if (buckets_.empty() || (nodes.size() + 1) > buckets_.size() / 2)
-      rehash(buckets_.empty() ? 64 : buckets_.size() * 2);
-    const auto index = nodes.size();
-    nodes.push_back({node});
-    auto bucket = hash(node.get()) & (buckets_.size() - 1);
-    while (buckets_[bucket] != missing) bucket = (bucket + 1) & (buckets_.size() - 1);
-    buckets_[bucket] = index;
-    return {index, true};
-  }
-
-  /// @brief Returns whether a registered node is marked as contributing to requested gradients.
-  bool needed(Node* node) const {
-    const auto index = find(node);
-    return index != missing && nodes[index].needed;
-  }
-
- private:
-  /// @brief Mixes a live node's unique sequence number for use in power-of-two bucket arrays.
-  static std::size_t hash(const Node* node) {
-    // Sequence numbers avoid the zero low bits of aligned pointer hashes.
-    auto key = node->sequence_nr();
-    key = (key ^ (key >> 30)) * 0xbf58476d1ce4e5b9ULL;
-    key = (key ^ (key >> 27)) * 0x94d049bb133111ebULL;
-    return static_cast<std::size_t>(key ^ (key >> 31));
-  }
-  /// @brief Rebuilds bucket indices at a nonzero power-of-two capacity large enough for all nodes.
-  void rehash(std::size_t capacity) {
-    std::vector<std::size_t> buckets(capacity, missing);
-    for (std::size_t index = 0; index < nodes.size(); ++index) {
-      auto bucket = hash(nodes[index].node.get()) & (capacity - 1);
-      while (buckets[bucket] != missing) bucket = (bucket + 1) & (capacity - 1);
-      buckets[bucket] = index;
-    }
-    buckets_.swap(buckets);
-  }
-  /// @brief Power-of-two array of indices into nodes, with missing marking unused buckets.
-  std::vector<std::size_t> buckets_;
+/// @brief Owns the native plan for a single invocation.
+struct BackwardPlan {
+  datamunge_nn_BackwardPlan graph{};
+  ~BackwardPlan() { datamunge_nn_backward_plan_free(&graph); }
 };
-
-/// @brief Orders destination identities by node pointer and then slot for capture lookup.
-bool edge_less(const EdgeKey& a, const EdgeKey& b) {
-  return a.node == b.node ? a.slot < b.slot : std::less<Node*>{}(a.node, b.node);
-}
 
 /// @brief Adds defined contributions, treating an undefined gradient as additive zero.
 Tensor accumulate(const Tensor& a, const Tensor& b) {
@@ -330,6 +268,52 @@ Tensor accumulate(const Tensor& a, const Tensor& b) {
   if (!b.defined()) return a;
   return add(a, b);
 }
+
+/// @brief Typed gradient values and backward rule calls for the native executor.
+struct BackwardValues {
+  const BackwardRoots& roots;
+  std::vector<Tensor> buffers, captured, grads, input_grads;
+
+  void receive(std::size_t first, std::size_t count) {
+    grads.clear();
+    grads.reserve(count);
+    for (std::size_t i = 0; i < count; ++i)
+      grads.push_back(std::move(buffers[first + i]));
+  }
+
+  bool apply(Node& node) {
+    bool any = false;
+    for (std::size_t i = 0; i < grads.size(); ++i) {
+      if (grads[i].defined()) {
+        any = true;
+      } else {
+        const auto& meta = node.output_meta()[i];
+        grads[i] = meta.context ? zeros(meta.shape, meta.dtype, *meta.context) : zeros(meta.shape, meta.dtype);
+      }
+    }
+    if (any) {
+      ProfileScope profile(node.name(), "backward");
+      input_grads = node.apply(grads);
+    }
+    return any;
+  }
+
+  bool send(const Node& node, std::size_t input, std::size_t destination) {
+    const Tensor& supplied = input_grads[input];
+    if (!supplied.defined())
+      return false;
+    const auto& meta = node.input_meta()[input];
+    if (supplied.shape() != meta.shape)
+      throw std::logic_error("autograd: backward of '" + node.name() + "' returned a gradient of shape " +
+                             shape_str(supplied.shape()) + " for input " + std::to_string(input) +
+                             " of shape " + shape_str(meta.shape));
+    if (meta.context ? !compatible_context(supplied, *meta.context) : supplied.device().backend != compute::Backend::CPU)
+      throw std::logic_error("autograd: backward returned a gradient on the wrong device context");
+    const Tensor value = supplied.dtype() == meta.dtype ? supplied : cast(supplied, meta.dtype);
+    buffers[destination] = accumulate(buffers[destination], value);
+    return true;
+  }
+};
 
 /// Shared implementation of grad() and backward(). In capture mode the
 /// gradients arriving at `capture` edges are returned and leaf accumulators
@@ -341,14 +325,12 @@ std::vector<Tensor> run_backward(const std::vector<Tensor>& outputs, const std::
                                  bool allow_unused, std::uint64_t stop_before = 0) {
   if (collector)
     throw std::logic_error("autograd: grad/backward was called inside a checkpointed function, which is not supported");
-  // Nodes created before recomputation are capture boundaries rather than nodes to execute.
-  auto is_boundary = [stop_before](const Node* n) { return stop_before != 0 && n->sequence_nr() < stop_before; };
   if (!grad_outputs.empty() && grad_outputs.size() != outputs.size())
     throw std::invalid_argument("grad: got " + std::to_string(grad_outputs.size()) + " grad_outputs for " +
                                 std::to_string(outputs.size()) + " outputs");
 
   // Roots and their seeds.
-  std::vector<std::pair<Edge, Tensor>> roots;
+  BackwardRoots roots;
   for (std::size_t i = 0; i < outputs.size(); ++i) {
     const Tensor& out = outputs[i];
     if (!out.defined() || !out.requires_grad())
@@ -372,166 +354,109 @@ std::vector<Tensor> run_backward(const std::vector<Tensor>& outputs, const std::
     roots.emplace_back(gradient_edge(out), seed);
   }
 
-  // Capture targets are usually small, immutable and may contain duplicates.
-  // Sorted contiguous entries retain all duplicate input positions.
-  std::vector<std::pair<EdgeKey, std::size_t>> capture_index;
-  if (capture) {
-    capture_index.reserve(capture->size());
-    for (std::size_t i = 0; i < capture->size(); ++i) {
-      const Edge& e = (*capture)[i];
-      if (e.node) capture_index.push_back({{e.node.get(), e.input_nr}, i});
-    }
-    std::sort(capture_index.begin(), capture_index.end(),
-        [](const auto& a, const auto& b) { return edge_less(a.first, b.first); });
-  }
+  BackwardReader reader{roots, capture, nullptr, {}};
+  const datamunge_nn_BackwardReader native{
+      &reader,
+      [](void* user, std::size_t i) noexcept -> void* {
+        auto& reader = *static_cast<BackwardReader*>(user);
+        return reader.borrow(reader.roots[i].first);
+      },
+      [](void* user, std::size_t i) noexcept {
+        const auto& e = (*static_cast<BackwardReader*>(user)->captures)[i];
+        return datamunge_nn_BackwardCapture{e.node.get(), e.input_nr};
+      },
+      [](void*, const void* identity) noexcept {
+        const auto& node = *static_cast<const Node*>(identity);
+        return datamunge_nn_BackwardInfo{node.sequence_nr(), node.next_edges().size(), node.output_meta().size()};
+      },
+      [](void* user, const void* identity, std::size_t i) noexcept -> void* {
+        return static_cast<BackwardReader*>(user)->borrow(static_cast<const Node*>(identity)->next_edges()[i]);
+      },
+      [](void* user, const void*) noexcept {
+        return base::guard([&] {
+          auto& reader = *static_cast<BackwardReader*>(user);
+          reader.pinned.push_back(*reader.current);
+        });
+      }};
+  BackwardPlan plan;
+  auto& graph = plan.graph;
+  const auto capture_count = capture ? capture->size() : 0;
+  base::check(datamunge_nn_backward_plan_build(native, roots.size(), capture_count,
+                                               capture != nullptr, stop_before, &graph));
 
-  // Discover with iterative DFS, then execute in reverse postorder. Complete
-  // each root's DFS before the next so ancestor roots retain correct ordering.
-  BackwardGraph graph;
-  std::vector<std::size_t> postorder;
-  postorder.reserve(32);
-  {
-    std::vector<std::pair<std::size_t, std::size_t>> stack;
-    for (auto& r : roots) {
-      if (!r.first.node) continue;
-      const auto root = graph.insert(r.first.node);
-      if (!root.second) continue;
-      stack.emplace_back(root.first, 0);
-      while (!stack.empty()) {
-        auto& [index, next] = stack.back();
-        Node* node = graph.nodes[index].node.get();
-        if (next < node->next_edges().size() && !is_boundary(node)) {
-          const Edge& e = node->next_edges()[next++];
-          if (e.node) {
-            const auto child = graph.insert(e.node);
-            if (child.second) stack.emplace_back(child.first, 0);
-          }
-          continue;
-        }
-        postorder.push_back(index);
-        stack.pop_back();
-      }
-    }
-  }
-  for (const auto& target : capture_index) {
-    const auto index = graph.find(target.first.node);
-    if (index != BackwardGraph::missing) graph.nodes[index].captured = true;
-  }
-  std::size_t slots = 0;
-  for (auto index : postorder) {  // children come before parents
-    auto& state = graph.nodes[index];
-    Node* n = state.node.get();
-    state.needed = !capture || state.captured;
-    if (!state.needed && !is_boundary(n))
-      for (const Edge& e : n->next_edges())
-        if (graph.needed(e.node.get())) {
-          state.needed = true;
-          break;
-        }
-    state.offset = slots;
-    if (state.needed) slots += n->output_meta().size();
-  }
+  BackwardValues values{roots, std::vector<Tensor>(graph.slots), std::vector<Tensor>(capture_count), {}, {}};
+  const datamunge_nn_BackwardExecutor executor{
+      &values,
+      [](void* user, std::size_t i) noexcept {
+        const auto& edge = static_cast<BackwardValues*>(user)->roots[i].first;
+        return datamunge_nn_BackwardCapture{edge.node.get(), edge.input_nr};
+      },
+      [](void* user, std::size_t i, std::size_t destination) noexcept {
+        return base::guard([&] {
+          auto& state = *static_cast<BackwardValues*>(user);
+          auto& target = state.buffers[destination];
+          target = accumulate(target, state.roots[i].second);
+        });
+      },
+      [](void* user, const void* identity, std::size_t first, std::size_t count) noexcept {
+        const auto& node = *static_cast<const Node*>(identity);
+        if (count != node.output_meta().size())
+          return datamunge_error(DATAMUNGE_LOGIC_ERROR, "autograd: output arity changed during backward");
+        return base::guard([&] { static_cast<BackwardValues*>(user)->receive(first, count); });
+      },
+      [](void* user, std::size_t position, std::uint32_t slot) noexcept {
+        auto& state = *static_cast<BackwardValues*>(user);
+        state.captured[position] = state.grads[slot];
+        return DATAMUNGE_OK;
+      },
+      [](void*, const void* identity) noexcept {
+        return dynamic_cast<const AccumulateGrad*>(static_cast<const Node*>(identity)) != nullptr;
+      },
+      [](void* user, void* identity, std::size_t* count, bool* ran) noexcept {
+        return base::guard([&] {
+          auto& state = *static_cast<BackwardValues*>(user);
+          *ran = state.apply(*static_cast<Node*>(identity));
+          *count = state.input_grads.size();
+        });
+      },
+      [](void*, void* identity) noexcept {
+        return base::guard([&] { static_cast<Node*>(identity)->release(); });
+      },
+      [](void*, const void* identity) noexcept { return static_cast<const Node*>(identity)->next_edges().size(); },
+      [](void*, const void* identity, std::size_t i) noexcept {
+        const auto& edge = static_cast<const Node*>(identity)->next_edges()[i];
+        return datamunge_nn_BackwardCapture{edge.node.get(), edge.input_nr};
+      },
+      [](void*, const void* identity) noexcept { return static_cast<const Node*>(identity)->name().c_str(); },
+      [](void* user, const void* identity, std::size_t i, std::size_t destination, bool* received) noexcept {
+        return base::guard([&] {
+          *received = static_cast<BackwardValues*>(user)->send(*static_cast<const Node*>(identity), i, destination);
+        });
+      },
+      [](void* user) noexcept { static_cast<BackwardValues*>(user)->input_grads.clear(); }};
+  base::check(datamunge_nn_backward_seed(&graph, roots.size(), &executor));
 
-  // All pending gradient handles share one allocation. Reuse the call vector
-  // rather than allocating a separate vector/hash node for every graph node.
-  std::vector<Tensor> buffers(slots);
-  // Add a contribution to its already-discovered destination and mark the node ready for work.
-  auto add_to_buffer = [&](Node* node, std::uint32_t slot, const Tensor& g) {
-    auto& state = graph.nodes[graph.find(node)];
-    Tensor& value = buffers[state.offset + slot];
-    value = accumulate(value, g);
-    state.received = true;
+  const auto execute = [&] {
+    const auto status = datamunge_nn_backward_execute(&graph, retain_graph, &executor);
+    values.input_grads.clear();
+    values.grads.clear();
+    base::check(status);
   };
-  for (auto& r : roots)
-    if (graph.needed(r.first.node.get())) add_to_buffer(r.first.node.get(), r.first.input_nr, r.second);
-
-  std::vector<Tensor> captured(capture ? capture->size() : 0);
-
-  // Process in reverse postorder: every node runs after all its consumers.
-  bool previous_mode = is_grad_enabled();
-  set_grad_enabled(create_graph);
-  try {
-    std::vector<Tensor> grads;
-    for (auto it = postorder.rbegin(); it != postorder.rend(); ++it) {
-      auto& state = graph.nodes[*it];
-      Node* node = state.node.get();
-      if (!state.needed) continue;
-      if (!state.received) {
-        if (!retain_graph) node->release();
-        continue;  // nothing flowed here
-      }
-      grads.clear();
-      grads.reserve(node->output_meta().size());
-      for (std::size_t slot = 0; slot < node->output_meta().size(); ++slot)
-        grads.push_back(std::move(buffers[state.offset + slot]));
-
-      if (capture) {
-        if (state.captured) for (std::uint32_t slot = 0; slot < grads.size(); ++slot) {
-          const EdgeKey key{node, slot};
-          auto c = std::lower_bound(capture_index.begin(), capture_index.end(), key,
-              [](const auto& entry, const EdgeKey& target) { return edge_less(entry.first, target); });
-          for (; c != capture_index.end() && c->first == key; ++c)
-            captured[c->second] = grads[slot];
-        }
-        if (dynamic_cast<AccumulateGrad*>(node) || is_boundary(node)) continue;
-        bool upstream = false;
-        for (const Edge& e : node->next_edges())
-          if (e.node && graph.needed(e.node.get())) upstream = true;
-        if (!upstream) {
-          if (!retain_graph) node->release();
-          continue;
-        }
-      }
-
-      bool any = false;
-      for (std::size_t s = 0; s < grads.size(); ++s) {
-        if (grads[s].defined()) {
-          any = true;
-        } else {
-          const auto& m = node->output_meta()[s];
-          grads[s]      = m.context ? zeros(m.shape,m.dtype,*m.context) : zeros(m.shape,m.dtype);
-        }
-      }
-      if (!any) continue;
-
-      std::vector<Tensor> input_grads;
-      {
-        ProfileScope profile(node->name(), "backward");
-        input_grads = node->apply(grads);
-      }
-      if (!retain_graph) node->release();
-      const auto& edges = node->next_edges();
-      if (!input_grads.empty() && input_grads.size() != edges.size())
-        throw std::logic_error("autograd: backward of '" + node->name() + "' returned " +
-                               std::to_string(input_grads.size()) + " gradients for " +
-                               std::to_string(edges.size()) + " inputs");
-      for (std::size_t i = 0; i < input_grads.size(); ++i) {
-        const Edge& e = edges[i];
-        if (!e.node || !graph.needed(e.node.get()) || !input_grads[i].defined()) continue;
-        const auto& meta = node->input_meta()[i];
-        Tensor      g    = input_grads[i];
-        if (g.shape() != meta.shape)
-          throw std::logic_error("autograd: backward of '" + node->name() + "' returned a gradient of shape " +
-                                 shape_str(g.shape()) + " for input " + std::to_string(i) + " of shape " +
-                                 shape_str(meta.shape));
-        if(meta.context ? !compatible_context(g,*meta.context) : g.device().backend!=compute::Backend::CPU)
-          throw std::logic_error("autograd: backward returned a gradient on the wrong device context");
-        if (g.dtype() != meta.dtype) g = cast(g, meta.dtype);
-        add_to_buffer(e.node.get(), e.input_nr, g);
-      }
-    }
-  } catch (...) {
-    set_grad_enabled(previous_mode);
-    throw;
+  if (create_graph) {
+    EnableGradGuard mode;
+    execute();
+  } else {
+    NoGradGuard mode;
+    execute();
   }
-  set_grad_enabled(previous_mode);
 
+  auto& captured = values.captured;
   if (capture && !allow_unused)
     for (std::size_t i = 0; i < captured.size(); ++i)
       if (!captured[i].defined())
         throw std::invalid_argument("grad: input " + std::to_string(i) +
                                     " is not used by the outputs (pass allow_unused to get an undefined gradient)");
-  return captured;
+  return std::move(captured);
 }
 
 }  // namespace
@@ -614,7 +539,7 @@ std::vector<Tensor> apply_function(const std::string& name, const std::vector<Te
 
 // ---- gradient checkpointing ------------------------------------------------------------
 
-bool in_recompute() { return recompute_depth > 0; }
+bool in_recompute() { return datamunge_nn_autograd_in_recompute(); }
 
 namespace {
 
@@ -622,9 +547,9 @@ namespace {
 class RecomputeScope {
  public:
   /// @brief Marks entry into recomputation; the member guard has already enabled recording.
-  RecomputeScope() { ++recompute_depth; }
+  RecomputeScope() { datamunge_nn_autograd_begin_recompute(); }
   /// @brief Removes this recomputation level before the member guard restores recording mode.
-  ~RecomputeScope() { --recompute_depth; }
+  ~RecomputeScope() { datamunge_nn_autograd_end_recompute(); }
   /// @brief Disallowed to keep recomputation depth increments and decrements balanced.
   RecomputeScope(const RecomputeScope&)            = delete;
   /// @brief Disallowed because an active recomputation scope cannot transfer its depth ownership.
@@ -739,7 +664,7 @@ bool has_edges(const std::vector<Edge>& edges) {
 void check_leaves(const std::vector<LeafVersion>& leaves, const std::string& what) {
   for (const auto& leaf : leaves)
     if (auto var = leaf.variable.lock())
-      if (var->storage->version != leaf.version)
+      if (!datamunge_nn_saved_version_matches(leaf.version, var->storage->version))
         throw std::logic_error(what + ": a tensor it reads was modified in place after the forward pass "
                                       "(for example an optimizer step before backward)");
 }
@@ -820,7 +745,7 @@ class CheckpointNode : public Node {
     const bool          create = is_grad_enabled();
     std::vector<Tensor> ins;
     for (const auto& s : inputs_) ins.push_back(s.get());
-    const std::uint64_t stop = next_sequence_nr.load(std::memory_order_relaxed);
+    const std::uint64_t stop = datamunge_nn_autograd_sequence_boundary();
     std::vector<Tensor> outs;
     {
       RecomputeScope scope;
@@ -889,7 +814,7 @@ class ReversibleNode : public Node {
       throw std::invalid_argument("reversible_sequence: create_graph (second order) is not supported; use checkpoint");
     check_leaves(leaves_, "reversible_sequence");
     for (std::size_t i = 0; i < saved_outputs_.size(); ++i)
-      if (saved_outputs_[i].impl()->storage->version != saved_versions_[i])
+      if (!datamunge_nn_saved_version_matches(saved_versions_[i], saved_outputs_[i].impl()->storage->version))
         throw std::logic_error("reversible_sequence: an output was modified in place before backward");
     Tensor              y1 = saved_outputs_[0], y2 = saved_outputs_[1];
     Tensor              dy1 = grad_outputs[0], dy2 = grad_outputs[1];
@@ -908,7 +833,7 @@ class ReversibleNode : public Node {
     for (std::size_t b = blocks_.size(); b-- > 0;) {
       const auto& block = blocks_[b];
       // y2 = x2 + g(y1): backprop g, then x2 = y2 - g(y1).
-      std::uint64_t stop = next_sequence_nr.load(std::memory_order_relaxed);
+      std::uint64_t stop = datamunge_nn_autograd_sequence_boundary();
       Tensor        z1   = y1.detach();
       z1.requires_grad_();
       Tensor gz;
@@ -920,7 +845,7 @@ class ReversibleNode : public Node {
       Tensor x2  = sub(y2, gz.detach());
       gz         = Tensor();
       // y1 = x1 + f(x2): backprop f, then x1 = y1 - f(x2).
-      stop       = next_sequence_nr.load(std::memory_order_relaxed);
+      stop       = datamunge_nn_autograd_sequence_boundary();
       Tensor x2l = x2.detach();
       x2l.requires_grad_();
       Tensor fx;

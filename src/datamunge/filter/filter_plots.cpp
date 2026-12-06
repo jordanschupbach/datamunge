@@ -57,20 +57,22 @@ struct CovarianceViews {
 
 /// @brief Several plots and their builders.
 struct Panels {
+  datamunge_filter_FigureLayout geometry{};
   std::vector<g::RPlot> plots;
   std::vector<std::unique_ptr<g::detail::Builder>> builders;
-  explicit Panels(std::size_t n) {
-    plots.reserve(n);
-    for (std::size_t i = 0; i < n; ++i) plots.push_back(g::RPlot::create());
+  Panels(datamunge_filter_FigureKind kind, const std::string& title) {
+    base::check(datamunge_filter_figure_layout(kind, !title.empty(), &geometry));
+    plots.reserve(geometry.panels);
+    for (std::size_t i = 0; i < geometry.panels; ++i) plots.push_back(g::RPlot::create());
     for (auto& p : plots) builders.push_back(std::make_unique<g::detail::Builder>(p));
   }
   datamunge_plot_PlotBuilder* operator[](std::size_t i) { return builders[i]->c(); }
   /// @brief Ends the builders and lays the plots out in one row.
-  g::RLayout layout(const std::string& title, std::size_t w, std::size_t h) {
+  g::RLayout layout(const std::string& title) {
     builders.clear();
     auto l = g::RLayout::create(1, plots.size());
-    for (auto& p : plots) l.add(p);
-    l.title(title).size(w, h).fit_panels();
+    l.title(title).size(geometry.width, geometry.height);
+    for (auto& p : plots) l.add(p.size(geometry.panel_width, geometry.panel_height));
     return l;
   }
 };
@@ -132,9 +134,9 @@ std::vector<double> normalized_innovation_squared(const Innovations& in) {
 g::RLayout plot_innovations(const Innovations& in, std::size_t max_lag, const std::string& title) {
   const RowViews nu(in.nu);
   const CovarianceViews S(in.S);
-  Panels p(3);
+  Panels p(DATAMUNGE_FILTER_FIGURE_INNOVATIONS, title);
   base::check(datamunge_filter_plot_innovations(p[0], p[1], p[2], nu.c(), S.c.data(), S.c.size(), max_lag));
-  return p.layout(title, 1450, 460);
+  return p.layout(title);
 }
 
 CovarianceEllipse state_ellipse(const std::string& name, const KalmanState& s, std::size_t i, std::size_t j) {
@@ -186,10 +188,10 @@ g::RLayout plot_gain_traces(const std::vector<Matrix>& gains, const std::vector<
   std::vector<datamunge_text> cn;
   cn.reserve(names.size());
   for (const auto& s : names) cn.push_back(base::text(s));
-  Panels p(2);
+  Panels p(DATAMUNGE_FILTER_FIGURE_GAINS, title);
   base::check(datamunge_filter_plot_gain_traces(p[0], p[1], K.c.data(), K.c.size(), f.states.data(), f.states.size(), pr.states.data(),
                                                 pr.states.size(), cn.data(), cn.size()));
-  return p.layout(title, 1200, 460);
+  return p.layout(title);
 }
 
 ParticleStep particle_step(const ParticleFilter& pf, std::size_t coordinate) {
@@ -215,9 +217,9 @@ g::RLayout plot_particle_filter(const std::vector<ParticleStep>& steps, const Pa
                                           o.histogram_steps.data(),
                                           o.histogram_steps.size(),
                                           base::text(o.y_label)};
-  Panels p(3);
+  Panels p(DATAMUNGE_FILTER_FIGURE_PARTICLES, o.title);
   base::check(datamunge_filter_plot_particle_filter(p[0], p[1], p[2], c.data(), c.size(), &co));
-  return p.layout(o.title, 1450, 470);
+  return p.layout(o.title);
 }
 
 g::RLayout plot_filter_comparison(const std::vector<FilterRun>& runs, const std::vector<double>& truth, std::size_t c, const std::string& title) {
@@ -229,9 +231,9 @@ g::RLayout plot_filter_comparison(const std::vector<FilterRun>& runs, const std:
     views.push_back(std::make_unique<StateViews>(r.states));
     cr.push_back({base::text(r.name), views.back()->states.data(), views.back()->states.size()});
   }
-  Panels p(2);
+  Panels p(DATAMUNGE_FILTER_FIGURE_COMPARISON, title);
   base::check(datamunge_filter_plot_filter_comparison(p[0], p[1], cr.data(), cr.size(), truth.data(), truth.size(), c));
-  return p.layout(title, 1300, 480);
+  return p.layout(title);
 }
 
 }  // namespace datamunge::filter

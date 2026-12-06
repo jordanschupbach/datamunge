@@ -5,13 +5,14 @@
  *  C++: datamunge/algorithms/chinese_remainder.hpp wraps this API (datamunge::algorithms::crt_normalize,
  *  crt_residue_satisfies, chinese_remainder, chinese_remainder_with_options, chinese_remainder_trace).
  *
- *  Requires a compiler with the __int128 extension (GCC, Clang).
+ *  Uses the shared signed 128-bit integer representation.
  *
  *  Reference: D. E. Knuth (1997), The Art of Computer Programming, Vol. 2, 3rd ed., section 4.3.2.
  */
 #ifndef DATAMUNGE_ALGORITHMS_CHINESE_REMAINDER_H
 #define DATAMUNGE_ALGORITHMS_CHINESE_REMAINDER_H
 
+#include <datamunge/algorithms/integer_arithmetic.h>
 #include <datamunge/base/export.h>
 #include <datamunge/base/status.h>
 #include <stdbool.h>
@@ -21,7 +22,7 @@
 DATAMUNGE_C_BEGIN
 
 /** @brief Signed 128-bit integer used for intermediate CRT values. */
-__extension__ typedef __int128 datamunge_algorithms_crt_wide;
+typedef datamunge_algorithms_int128 datamunge_algorithms_crt_wide;
 
 /** @brief Solution x = remainder (mod modulus); the inconsistent sentinel is {false, 0, 0}. */
 typedef struct datamunge_algorithms_CrtSolution {

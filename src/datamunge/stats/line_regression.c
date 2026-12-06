@@ -84,7 +84,11 @@ static datamunge_status median_line(const double* x, const double* y, size_t n, 
     return datamunge_error(DATAMUNGE_OVERFLOW, "line regression: slope exceeds finite double range");
   long double* intercepts = (long double*)datamunge_alloc(n * sizeof(long double));
   if (!intercepts) return no_memory();
-  for (size_t i = 0; i < n; ++i) intercepts[i] = fmal(-slope, (long double)x[i], y[i]);
+  for (size_t i = 0; i < n; ++i) {
+    // Materialize both operands for TinyCC's long-double call convention.
+    const long double xi = x[i], yi = y[i];
+    intercepts[i] = fmal(-slope, xi, yi);
+  }
   const long double intercept = median(intercepts, n);
   datamunge_free(intercepts);
   if (!representable(intercept))

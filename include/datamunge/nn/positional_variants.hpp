@@ -18,10 +18,10 @@
 #include "datamunge/nn/ops.hpp"
 #include "datamunge/nn/params.hpp"
 
-#include <algorithm>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/positional_variants.h>
+
 #include <cstdint>
-#include <limits>
-#include <stdexcept>
 #include <vector>
 
 namespace datamunge::nn {
@@ -52,18 +52,11 @@ namespace datamunge::nn {
 inline Tensor clipped_relative_position_bias(ParameterStore& store, const std::string& name,
                                             std::int64_t heads, std::int64_t queries,
                                             std::int64_t keys, std::int64_t radius) {
-  if (heads < 1 || queries < 1 || keys < 1 || radius < 0)
-    throw std::invalid_argument("clipped_relative_position_bias: invalid dimensions");
-  constexpr auto limit = std::numeric_limits<std::int64_t>::max();
-  if (radius > (limit - 1) / 2 || queries > limit / keys ||
-      queries * keys > limit / heads || 2 * radius + 1 > limit / heads)
-    throw std::length_error("clipped_relative_position_bias: tensor size overflow");
-  std::vector<std::int64_t> buckets(queries * keys);
-  for (std::int64_t q = 0; q < queries; ++q)
-    for (std::int64_t k = 0; k < keys; ++k)
-      buckets[q * keys + k] = std::clamp(k - q, -radius, radius) + radius;
-  const auto indices = from_vector(buckets, {queries, keys});
-  const auto table = store.get(name + "/bias", {2 * radius + 1, heads}, init::normal(0.02));
+  std::int64_t buckets = 0;
+  base::check(datamunge_nn_relative_bias_buckets(heads, queries, keys, radius, &buckets));
+  Tensor indices = empty({queries, keys}, DType::Int64);
+  base::check(datamunge_nn_relative_bias_lookup(queries, keys, radius, indices.data_ptr<std::int64_t>()));
+  const auto table = store.get(name + "/bias", {buckets, heads}, init::normal(0.02));
   return transpose(gather(table, indices, 0), {2, 0, 1});
 }
 

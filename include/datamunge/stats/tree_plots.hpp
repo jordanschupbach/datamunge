@@ -18,7 +18,8 @@ namespace datamunge::stats {
 struct TreePartitionOptions {
     std::size_t x_feature{0};         ///< Predictor on the horizontal axis.
     std::size_t y_feature{1};         ///< Predictor on the vertical axis.
-    /// Values of the other predictors, indexed like the feature names, used to follow their
+
+    /// @brief Values of the other predictors, indexed like the feature names, used to follow their
     /// splits (entries for the two plotted predictors are ignored). Required only when the tree
     /// splits on another predictor.
     std::vector<double> fixed;
@@ -103,7 +104,8 @@ struct TreePartitionOptions {
 struct TreeDecisionPath {
     std::vector<std::size_t> nodes;      ///< Visited node indices, root first, leaf last.
     std::vector<std::string> conditions; ///< One condition per internal node on the path, e.g. "Temp > 82.5".
-    /// The path as one rule: conditions on the same predictor merged into an interval, joined by
+
+    /// @brief The path as one rule: conditions on the same predictor merged into an interval, joined by
     /// "and", then "→" and the prediction, e.g. "82.5 < Temp ≤ 87.5 and Wind ≤ 8.9 → 72.31".
     std::string rule;
     double prediction{};                 ///< Leaf value: mean response or class index.

@@ -6,6 +6,7 @@
 #include <datamunge/dstruct/dataframe.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <datamunge/stats/formula.hpp>
+#include <datamunge/stats/linear_model_plots.h>
 
 #include "../plot/detail/builder.hpp"
 #include "detail/model_plot_helpers.h"
@@ -18,6 +19,7 @@
 #include <numeric>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -182,43 +184,76 @@ using Setting = std::map<std::string, Cell>;
 ///
 /// Each setting fixes some predictors; other numeric predictors are held at their means and
 /// every level of the other factors is crossed with equal weight.
-/// @return The grid frame and the group label of each row (the setting index).
-inline std::pair<dstruct::DataFrame, std::vector<std::string>> reference_grid(const dstruct::DataFrame& data,
-                                                                       const DesignInfo& info,
-                                                                       const std::vector<Setting>& settings) {
+/// @tparam Group Group identifier type, either a size_t index or its string label.
+/// @return The grid frame and the setting identifier of each row.
+template <class Group = std::string>
+inline std::pair<dstruct::DataFrame, std::vector<Group>> reference_grid(const dstruct::DataFrame& data,
+    const DesignInfo& info, const std::vector<Setting>& settings) {
   const auto preds = predictor_columns(info);
-  std::vector<Setting> rows;
-  std::vector<std::string> groups;
-  for (std::size_t s = 0; s < settings.size(); ++s) {
-    std::vector<Setting> expanded{settings[s]};
-    for (const auto& col : preds) {
-      if (settings[s].contains(col)) continue;
-      if (const auto it = info.categorical_levels.find(col); it != info.categorical_levels.end()) {
-        std::vector<Setting> next;
-        for (const auto& e : expanded)
-          for (const auto& lv : it->second) {
-            auto copy = e;
-            copy[col] = lv;
-            next.push_back(std::move(copy));
-          }
-        expanded = std::move(next);
+  const auto width = preds.size();
+  std::vector<datamunge_stats_ReferenceCell> fixed;
+  if (width && settings.size() > fixed.max_size() / width)
+    throw std::length_error("reference_grid: too many settings");
+  fixed.resize(width * settings.size());
+  std::vector<datamunge_stats_ReferenceColumn> defaults(width);
+  std::vector<std::vector<datamunge_text>> levels(width);
+  for (std::size_t j = 0; j < width; ++j) {
+    const auto& col = preds[j];
+    bool needs_default = false;
+    for (std::size_t i = 0; i < settings.size(); ++i) {
+      auto& cell = fixed[i * width + j];
+      const auto value = settings[i].find(col);
+      if (value == settings[i].end()) {
+        needs_default = true;
+      } else if (const auto* number = std::get_if<double>(&value->second)) {
+        cell.kind = DATAMUNGE_STATS_REFERENCE_NUMBER;
+        cell.number = *number;
       } else {
-        const double m = finite_mean(present_values(data, col));
-        for (auto& e : expanded) e[col] = m;
+        cell.kind = DATAMUNGE_STATS_REFERENCE_LABEL;
+        cell.label = base::text(std::get<std::string>(value->second));
       }
     }
-    for (auto& e : expanded) rows.push_back(std::move(e)), groups.push_back(std::to_string(s));
+    const auto factor = info.categorical_levels.find(col);
+    if (factor != info.categorical_levels.end()) {
+      for (const auto& label : factor->second) levels[j].push_back(base::text(label));
+      defaults[j] = {0, levels[j].data(), levels[j].size(), true};
+    } else if (needs_default) {
+      defaults[j].mean = finite_mean(present_values(data, col));
+    }
+  }
+  datamunge_stats_ReferenceGrid native{};
+  const base::Handle<datamunge_stats_ReferenceGrid, datamunge_stats_ReferenceGrid_clear> guard(&native);
+  base::check(datamunge_stats_reference_grid(defaults.data(), width, fixed.data(), settings.size(), &native));
+  std::vector<Group> groups;
+  if constexpr (std::is_same_v<Group, std::size_t>) {
+    if (native.rows) groups.assign(native.settings, native.settings + native.rows);
+  } else {
+    static_assert(std::is_same_v<Group, std::string>);
+    groups.reserve(native.rows);
+    for (std::size_t i = 0; i < native.rows; ++i) groups.push_back(std::to_string(native.settings[i]));
   }
   dstruct::DataFrame grid;
-  for (const auto& col : preds) {
-    if (std::holds_alternative<std::string>(rows.front().at(col))) {
-      std::vector<std::string> v;
-      for (const auto& r : rows) v.push_back(std::get<std::string>(r.at(col)));
-      grid.add_column(col, v);
+  for (std::size_t j = 0; j < width; ++j) {
+    const bool categorical = native.rows ? native.cells[j].kind == DATAMUNGE_STATS_REFERENCE_LABEL
+                                        : defaults[j].categorical;
+    if (categorical) {
+      std::vector<std::string> values;
+      values.reserve(native.rows);
+      for (std::size_t i = 0; i < native.rows; ++i) {
+        const auto& cell = native.cells[i * width + j];
+        if (cell.kind != DATAMUNGE_STATS_REFERENCE_LABEL) throw std::bad_variant_access();
+        values.emplace_back(cell.label.data, cell.label.size);
+      }
+      grid.add_column(preds[j], values);
     } else {
-      std::vector<double> v;
-      for (const auto& r : rows) v.push_back(std::get<double>(r.at(col)));
-      grid.add_column(col, v);
+      std::vector<double> values;
+      values.reserve(native.rows);
+      for (std::size_t i = 0; i < native.rows; ++i) {
+        const auto& cell = native.cells[i * width + j];
+        if (cell.kind != DATAMUNGE_STATS_REFERENCE_NUMBER) throw std::bad_variant_access();
+        values.push_back(cell.number);
+      }
+      grid.add_column(preds[j], values);
     }
   }
   return {std::move(grid), std::move(groups)};

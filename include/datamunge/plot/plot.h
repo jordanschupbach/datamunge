@@ -401,6 +401,23 @@ DATAMUNGE_C_API datamunge_status datamunge_plot_set_col(datamunge_plot_PlotBuild
 DATAMUNGE_C_API datamunge_status datamunge_plot_plot(datamunge_plot_PlotBuilder* p, const double* x, size_t nx,
                                                     const double* y, size_t ny, datamunge_text type,
                                                     datamunge_text label, datamunge_plot_RGB color);
+/** @brief Adds equal-width histogram bars without changing the plot headings.
+ *  @param p Destination builder.
+ *  @param data Borrowed finite observations.
+ *  @param n Number of observations, positive.
+ *  @param bins Number of bins, positive.
+ *  @param label Optional legend label.
+ *  @param color Bar fill.
+ *  @return As datamunge_plot_hist().
+ *  @par Example
+ *  @code{.c}
+ *  const double data[] = {0, 1, 2};
+ *  datamunge_plot_hist_layer(&builder, data, 3, 2, datamunge_text_of("n"),
+ *      (datamunge_plot_RGB){96, 165, 250, 1});
+ *  @endcode
+ */
+DATAMUNGE_C_API datamunge_status datamunge_plot_hist_layer(datamunge_plot_PlotBuilder* p, const double* data,
+    size_t n, size_t bins, datamunge_text label, datamunge_plot_RGB color);
 /** @brief RPlot::hist: equal-width bins over the data range. */
 DATAMUNGE_C_API datamunge_status datamunge_plot_hist(datamunge_plot_PlotBuilder* p, const double* data, size_t n,
                                                     size_t bins, datamunge_text label, datamunge_plot_RGB color);

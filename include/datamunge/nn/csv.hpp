@@ -22,11 +22,14 @@
 /// @brief Quoted CSV tables and training-only fitted feature transformations.
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
+#include <datamunge/nn/csv.h>
 #include <datamunge/nn/ops.hpp>
 #include <limits>
 #include <locale>
+#include <memory>
 #include <optional>
 #include <set>
 #include <sstream>
@@ -37,6 +40,15 @@
 #include "datamunge/nn/binary.hpp"
 
 namespace datamunge::nn::data {
+
+namespace detail {
+
+/// @brief Copy one size-delimited cell or name from native storage.
+inline std::string csv_string(datamunge_text text) {
+  return text.size ? std::string(text.data, text.size) : std::string{};
+}
+
+} // namespace detail
 
 /// @brief Owned rectangular string table with a unique nonempty header.
 ///
@@ -59,12 +71,7 @@ struct CsvTable {
             /// @param name Case-sensitive name.
             /// @return Zero-based header index.
             /// @throws std::invalid_argument If the name is absent.
-  size_t Column(const std::string& name) const {
-    for (size_t i = 0; i < header.size(); ++i)
-      if (header[i] == name)
-        return i;
-    throw std::invalid_argument("missing CSV column: " + name);
-  }
+  size_t Column(const std::string& name) const;
   /// @brief Access one cell without numeric coercion.
   /// @param row Zero-based data row.
   /// @param column Zero-based column.
@@ -72,6 +79,68 @@ struct CsvTable {
   /// @throws std::out_of_range On an invalid position.
   const std::string& At(size_t row, size_t column) const { return rows.at(row).at(column); }
 };
+
+namespace detail {
+
+/// @brief Keep native header views alive and borrow cells from the mutable C++ table on demand.
+class CsvAdapter {
+ public:
+  /// @brief Borrow an existing C++ CSV table.
+  explicit CsvAdapter(const CsvTable& table) : table_(table) {
+    if (table.header.size() > local_.size()) overflow_.resize(table.header.size());
+    auto* header = overflow_.empty() ? local_.data() : overflow_.data();
+    for (size_t i = 0; i < table.header.size(); ++i) header[i] = base::text(table.header[i]);
+  }
+
+  /// @brief Native header and cell reader for the duration of the adapter.
+  datamunge_nn_CsvView view() const {
+    return {overflow_.empty() ? local_.data() : overflow_.data(),
+            table_.header.size(), table_.rows.size(), read_cell, &table_};
+  }
+
+ private:
+  /// @brief Preserve the C++ table's bounds diagnostics across the native call.
+  static datamunge_status read_cell(
+      const void* context, size_t row, size_t column, datamunge_text* out) noexcept {
+    return base::guard([&] {
+      const auto& value = static_cast<const CsvTable*>(context)->At(row, column);
+      *out = base::text(value);
+    });
+  }
+
+  const CsvTable& table_;                ///< Original table, borrowed.
+  std::array<datamunge_text, 8> local_;  ///< Header views for a small table.
+  std::vector<datamunge_text> overflow_; ///< Header views for a wider table.
+};
+
+/// @brief Copy a parsed native table into the public C++ value and release native storage.
+inline CsvTable own_csv(datamunge_nn_CsvTable* table) {
+  base::Handle<datamunge_nn_CsvTable, datamunge_nn_CsvTable_free> handle(table);
+  const auto view = datamunge_nn_CsvTable_view(handle.get());
+  CsvTable result;
+  result.header.reserve(view.columns);
+  result.rows.reserve(view.rows);
+  for (size_t c = 0; c < view.columns; ++c) result.header.push_back(csv_string(view.headers[c]));
+  for (size_t r = 0; r < view.rows; ++r) {
+    auto& row = result.rows.emplace_back();
+    row.reserve(view.columns);
+    for (size_t c = 0; c < view.columns; ++c) {
+      datamunge_text cell{};
+      base::check(view.cell(view.table, r, c, &cell));
+      row.push_back(csv_string(cell));
+    }
+  }
+  return result;
+}
+
+} // namespace detail
+
+inline size_t CsvTable::Column(const std::string& name) const {
+  const detail::CsvAdapter input(*this);
+  size_t column = 0;
+  base::check(datamunge_nn_csv_column(input.view(), base::text(name), &column));
+  return column;
+}
 
 /// @brief Parse quoted CSV with preserved field whitespace.
 ///
@@ -93,76 +162,9 @@ struct CsvTable {
 /// - Shafranovich (2005), RFC 4180, https://www.rfc-editor.org/rfc/rfc4180
 /// @see LoadCsv()
 inline CsvTable ParseCsv(std::string_view text, char delimiter = ',') {
-  if (delimiter == '"' || delimiter == '\n' || delimiter == '\r' || delimiter == '\0')
-    throw std::invalid_argument("invalid CSV delimiter");
-  if (text.substr(0, 3) == "\xef\xbb\xbf")
-    text.remove_prefix(3);
-  std::vector<std::vector<std::string>> records;
-  std::vector<std::string>              row;
-  std::string                           field;
-  bool                                  quoted = false, closed = false, started = false;
-  auto                                  end_field = [&] {
-    row.push_back(std::move(field));
-    field.clear();
-    closed = started = false;
-  };
-  for (size_t i = 0; i < text.size(); ++i) {
-    const char c = text[i];
-    if (c == '\0')
-      throw std::invalid_argument("NUL in CSV");
-    if (quoted) {
-      if (c == '"') {
-        if (i + 1 < text.size() && text[i + 1] == '"') {
-          field.push_back('"');
-          ++i;
-        } else {
-          quoted = false;
-          closed = true;
-        }
-      } else
-        field.push_back(c);
-      continue;
-    }
-    if (c == delimiter)
-      end_field();
-    else if (c == '\n' || c == '\r') {
-      if (c == '\r') {
-        if (i + 1 == text.size() || text[i + 1] != '\n')
-          throw std::invalid_argument("bare CR outside quoted field");
-        ++i;
-      }
-      end_field();
-      records.push_back(std::move(row));
-      row.clear();
-    } else if (c == '"' && !started && !closed) {
-      quoted = started = true;
-    } else {
-      if (closed || c == '"')
-        throw std::invalid_argument("invalid CSV quote placement");
-      field.push_back(c);
-      started = true;
-    }
-  }
-  if (quoted)
-    throw std::invalid_argument("unterminated CSV quote");
-  if (started || closed || !row.empty()) {
-    end_field();
-    records.push_back(std::move(row));
-  }
-  if (records.empty())
-    throw std::invalid_argument("CSV requires a header");
-  CsvTable result;
-  result.header = std::move(records[0]);
-  std::set<std::string> names;
-  for (const auto& name : result.header)
-    if (name.empty() || !names.insert(name).second)
-      throw std::invalid_argument("empty or duplicate CSV header");
-  for (size_t i = 1; i < records.size(); ++i) {
-    if (records[i].size() != result.header.size())
-      throw std::invalid_argument("CSV record width mismatch at record " + std::to_string(i + 1));
-    result.rows.push_back(std::move(records[i]));
-  }
-  return result;
+  datamunge_nn_CsvTable* table = nullptr;
+  base::check(datamunge_nn_csv_parse(base::text(text), delimiter, &table));
+  return detail::own_csv(table);
 }
 
 /// @brief Read at most 128 MiB and parse a CSV table.
@@ -178,8 +180,12 @@ inline CsvTable ParseCsv(std::string_view text, char delimiter = ',') {
 /// @endcode
 /// @see ParseCsv()
 inline CsvTable LoadCsv(const std::filesystem::path& path, char delimiter = ',') {
-  const auto bytes = ReadBinary(path, 128ull * 1024 * 1024);
-  return ParseCsv(std::string(bytes.begin(), bytes.end()), delimiter);
+  datamunge_nn_CsvTable* table = nullptr;
+  const auto status = datamunge_nn_csv_load(path.c_str(), delimiter, &table);
+  if (status == DATAMUNGE_IO_ERROR)
+    throw std::runtime_error(std::string(datamunge_last_error()) + " " + path.string());
+  base::check(status);
+  return detail::own_csv(table);
 }
 
 /// @brief Parse one finite number or recognise an empty numeric cell.
@@ -194,24 +200,10 @@ inline CsvTable LoadCsv(const std::filesystem::path& path, char delimiter = ',')
 /// @endcode
 /// @see FeatureColumns
 inline std::optional<double> Numeric(std::string_view text) {
-  const auto start = text.find_first_not_of(" \t\r\n");
-  if (start == std::string_view::npos)
-    return std::nullopt;
-  text = text.substr(start, text.find_last_not_of(" \t\r\n") - start + 1);
-  if (text.front() == '+') {
-    text.remove_prefix(1);
-    if (text.empty() || text.front() == '+' || text.front() == '-')
-      throw std::invalid_argument("invalid numeric sign");
-  }
   double value = 0;
-  // std::from_chars for double is unavailable before macOS 26, so parse with
-  // the classic locale and no whitespace skipping (strict, like from_chars).
-  std::istringstream input{std::string(text)};
-  input.imbue(std::locale::classic());
-  input >> std::noskipws >> value;
-  if (!input || input.peek() != std::char_traits<char>::eof() || !std::isfinite(value))
-    throw std::invalid_argument("invalid finite numeric field: " + std::string(text));
-  return value;
+  bool present = false;
+  base::check(datamunge_nn_csv_numeric(base::text(text), &value, &present));
+  return present ? std::optional<double>{value} : std::nullopt;
 }
 
 /// @brief Numeric standardisation or exact-string categorical one-hot encoding.
@@ -289,45 +281,19 @@ class FeatureColumns {
       const CsvTable&                 table,
       const std::vector<size_t>&      training_rows,
       const std::vector<FeatureSpec>& specs) {
-    if (training_rows.empty() || specs.empty())
-      throw std::invalid_argument("feature fitting needs training rows and columns");
-    FeatureColumns        result;
-    std::set<std::string> unique;
-    for (const auto& spec : specs) {
-      if (!unique.insert(spec.name).second)
-        throw std::invalid_argument("duplicate feature column");
-      const size_t  column = table.Column(spec.name);
-      FittedFeature fit{spec, 0, 1, {}};
-      if (spec.kind == FeatureKind::kNumeric) {
-        size_t count = 0;
-        double m2    = 0;
-        for (size_t row : training_rows)
-          if (const auto value = Numeric(table.At(row, column))) {
-            ++count;
-            const double delta = *value - fit.mean;
-            fit.mean += delta / count;
-            m2 += delta * (*value - fit.mean);
-          }
-        if (count && m2 > 0)
-          fit.scale = std::sqrt(m2 / count);
-        if (!std::isfinite(fit.mean) || !std::isfinite(fit.scale))
-          throw std::invalid_argument("numeric statistics overflow");
-        result.names_.push_back(spec.name + ":value");
-        result.names_.push_back(spec.name + ":missing");
-      } else if (spec.kind == FeatureKind::kCategorical) {
-        std::set<std::string> values;
-        for (size_t row : training_rows)
-          if (!table.At(row, column).empty())
-            values.insert(table.At(row, column));
-        fit.vocabulary.assign(values.begin(), values.end());
-        result.names_.push_back(spec.name + ":missing");
-        result.names_.push_back(spec.name + ":unknown");
-        for (const auto& value : values)
-          result.names_.push_back(spec.name + ":category=" + value);
-      } else
-        throw std::invalid_argument("invalid feature kind");
-      result.features_.push_back(std::move(fit));
-    }
+    const detail::CsvAdapter input(table);
+    std::array<datamunge_nn_FeatureSpec, 8> local;
+    std::vector<datamunge_nn_FeatureSpec> overflow;
+    if (specs.size() > local.size()) overflow.resize(specs.size());
+    auto* options = overflow.empty() ? local.data() : overflow.data();
+    for (size_t i = 0; i < specs.size(); ++i)
+      options[i] = {base::text(specs[i].name), static_cast<int>(specs[i].kind)};
+    datamunge_nn_FeatureColumns* native = nullptr;
+    base::check(datamunge_nn_FeatureColumns_fit(
+        input.view(), training_rows.data(), training_rows.size(), options, specs.size(), &native));
+    FeatureColumns result;
+    NativeFitted handle(native);
+    result.state_ = std::make_shared<State>(std::move(handle));
     return result;
   }
   /// @brief Apply fitted preprocessing without changing moments or vocabulary.
@@ -346,47 +312,58 @@ class FeatureColumns {
   /// @endcode
   /// @see Fit()
   datamunge::nn::Tensor Transform(const CsvTable& table, const std::vector<size_t>& rows) const {
-    if (features_.empty())
-      throw std::logic_error("feature columns are not fitted");
-    const std::size_t  width = names_.size();
-    std::vector<float> result(rows.size() * width, 0.f);
-    size_t             offset = 0;
-    for (const auto& feature : features_) {
-      const size_t column = table.Column(feature.spec.name);
-      for (size_t r = 0; r < rows.size(); ++r) {
-        const auto& value = table.At(rows[r], column);
-        if (feature.spec.kind == FeatureKind::kNumeric) {
-          const auto   numeric    = Numeric(value);
-          const double normalized = numeric ? (*numeric - feature.mean) / feature.scale : 0;
-          if (!std::isfinite(normalized) ||
-              std::abs(normalized) > std::numeric_limits<float>::max())
-            throw std::invalid_argument("normalized feature overflows float32");
-          result[r * width + offset]     = static_cast<float>(normalized);
-          result[r * width + offset + 1] = numeric ? 0.f : 1.f;
-        } else {
-          size_t     index = value.empty() ? 0 : 1;
-          const auto it =
-              std::lower_bound(feature.vocabulary.begin(), feature.vocabulary.end(), value);
-          if (!value.empty() && it != feature.vocabulary.end() && *it == value)
-            index = 2 + (it - feature.vocabulary.begin());
-          result[r * width + offset + index] = 1;
-        }
-      }
-      offset += feature.spec.kind == FeatureKind::kNumeric ? 2 : feature.vocabulary.size() + 2;
-    }
-    return datamunge::nn::from_vector(result, {std::int64_t(rows.size() * width)})
-        .reshape({std::int64_t(rows.size()), std::int64_t(width)});
+    if (!state_) throw std::logic_error("feature columns are not fitted");
+    const detail::CsvAdapter input(table);
+    auto result = datamunge::nn::empty(
+        {static_cast<std::int64_t>(rows.size()), static_cast<std::int64_t>(state_->names.size())}, DType::Float32);
+    base::check(datamunge_nn_FeatureColumns_transform(
+        state_->native.get(), input.view(), rows.data(), rows.size(), rows.empty() ? nullptr : result.data_ptr<float>()));
+    return result;
   }
   /// @brief Inspect fitted state without modifying it.
   /// @return Borrowed state in specification order, valid for the object lifetime.
-  const std::vector<FittedFeature>& features() const { return features_; }
+  const std::vector<FittedFeature>& features() const {
+    static const std::vector<FittedFeature> empty;
+    return state_ ? state_->features : empty;
+  }
   /// @brief Inspect the stable encoded output-column names.
-  /// @return Borrowed output names, valid for the object lifetime.
-  const std::vector<std::string>& names() const { return names_; }
+  /// @return Borrowed state in specification order, valid for the object lifetime.
+  const std::vector<std::string>& names() const {
+    static const std::vector<std::string> empty;
+    return state_ ? state_->names : empty;
+  }
 
  private:
-  std::vector<FittedFeature> features_; ///< Immutable fitted states in specification order.
-  std::vector<std::string>   names_;    ///< Flattened encoded output names.
+  /// @brief Owns the native fitted handle until all C++ copies are released.
+  using NativeFitted = base::Handle<datamunge_nn_FeatureColumns, datamunge_nn_FeatureColumns_free>;
+
+  /// @brief Keep the C++ metadata and native fitted state together across copies and assignments.
+  struct State {
+    /// @brief Materialize the C++ interface's feature and name vectors from native state.
+    explicit State(NativeFitted handle) : native(std::move(handle)) {
+      size_t count = 0;
+      const auto* native_features = datamunge_nn_FeatureColumns_features(native.get(), &count);
+      features.reserve(count);
+      for (size_t i = 0; i < count; ++i) {
+        const auto& feature = native_features[i];
+        FittedFeature copy{{detail::csv_string(feature.spec.name), static_cast<FeatureKind>(feature.spec.kind)},
+                           feature.mean, feature.scale, {}};
+        copy.vocabulary.reserve(feature.vocabulary_size);
+        for (size_t v = 0; v < feature.vocabulary_size; ++v)
+          copy.vocabulary.push_back(detail::csv_string(feature.vocabulary[v]));
+        features.push_back(std::move(copy));
+      }
+      const auto* native_names = datamunge_nn_FeatureColumns_names(native.get(), &count);
+      names.reserve(count);
+      for (size_t i = 0; i < count; ++i) names.push_back(detail::csv_string(native_names[i]));
+    }
+
+    NativeFitted native;                  ///< Canonical fitted state.
+    std::vector<FittedFeature> features;  ///< Borrowable C++ feature descriptions.
+    std::vector<std::string> names;       ///< Borrowable C++ output names.
+  };
+
+  std::shared_ptr<const State> state_; ///< Shared metadata and native state, absent until fitting.
 };
 
 } // namespace datamunge::nn::data

@@ -44,8 +44,8 @@ int main(void) {
   datamunge_plot_RPlot_view(rp, &v);
   CHECK(text_is(v.title, "Mean shift"));
   CHECK(text_is(v.subtitle, "bandwidth 0.5: 2 modes holding 2, 2 observations; paths take up to 7 steps"));
-  CHECK(text_is(v.series[v.n_series - 1].label, "modes") && v.series[v.n_series - 1].nx == 2);
-  CHECK(text_is(v.series[v.n_series - 3].label, "mode 1 basin (2)"));
+  CHECK(v.n_series >= 3 && text_is(v.series[v.n_series - 1].label, "modes") && v.series[v.n_series - 1].nx == 2);
+  CHECK(v.n_series >= 3 && text_is(v.series[v.n_series - 3].label, "mode 1 basin (2)"));
   CHECK(v.settings->x_min == -0.5 && v.settings->x_max == 3.6);
   CHECK_STATUS(datamunge_stats_plot_mean_shift(&b, datamunge_cmat_f64_of(data, 2, 4), 0.5, &o), DATAMUNGE_INVALID_ARGUMENT);
   CHECK_STR(datamunge_last_error(), "plot_mean_shift: data must have two columns");

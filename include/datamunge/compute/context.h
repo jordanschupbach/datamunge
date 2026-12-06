@@ -42,9 +42,12 @@ typedef enum datamunge_compute_MatrixType {
 
 /** @brief Shape of C = op(A) op(B) for datamunge_compute_matmul(). */
 typedef struct datamunge_compute_MatrixProduct {
-  size_t rows, columns, inner;       /**< m, n and k. */
-  datamunge_compute_MatrixType type; /**< Precision. */
-  int transpose_a, transpose_b;      /**< Stored A is [k,m] / stored B is [n,k]. */
+  size_t rows;                        /**< Product rows (m). */
+  size_t columns;                     /**< Product columns (n). */
+  size_t inner;                       /**< Inner dimension (k). */
+  datamunge_compute_MatrixType type;   /**< Precision. */
+  int transpose_a;                    /**< Nonzero when stored A is [k,m]. */
+  int transpose_b;                    /**< Nonzero when stored B is [n,k]. */
 } datamunge_compute_MatrixProduct;
 
 /** @brief A native kernel and its launch layout. */
@@ -79,10 +82,31 @@ typedef datamunge_status (*datamunge_compute_IndexFn)(void* user, size_t index);
 
 /** @brief "cpu", "cuda" or "vulkan" ("unknown compute backend" otherwise). */
 DATAMUNGE_C_API datamunge_status datamunge_compute_backend_name(datamunge_compute_Backend backend, const char** out);
-/** @brief Devices of @p backend (CPU: 1; GPU backends: DATAMUNGE_UNSUPPORTED from C). */
+/** @brief Count the devices visible to the selected backend.
+ *  @param backend CPU, or CUDA and Vulkan in builds with the respective backend enabled.
+ *  @param out Receives the count on success. CPU has one device.
+ *  @return DATAMUNGE_OK, DATAMUNGE_UNSUPPORTED when unavailable, DATAMUNGE_INVALID_ARGUMENT
+ *          for an unknown backend, or DATAMUNGE_RUNTIME_ERROR on a driver failure.
+ *  @par Example
+ *  @code{.c}
+ *  uint32_t devices = 0;
+ *  datamunge_compute_device_count(DATAMUNGE_COMPUTE_CUDA, &devices);
+ *  @endcode
+ *  @see datamunge_compute_Context_create() */
 DATAMUNGE_C_API datamunge_status datamunge_compute_device_count(datamunge_compute_Backend backend, uint32_t* out);
 
-/** @brief Creates a context with @p workers lanes (the caller plus workers - 1 threads). */
+/** @brief Create an owning context on the selected CPU or enabled GPU.
+ *  @param device Backend and ordinal.
+ *  @param workers Positive lane count for CPU, including the caller. GPU contexts use one lane.
+ *  @param out Receives a context released through datamunge_compute_Context_release().
+ *  @return DATAMUNGE_OK or an argument, availability, driver or allocation error.
+ *  @par Example
+ *  @code{.c}
+ *  datamunge_compute_Context* context = NULL;
+ *  datamunge_compute_Context_create((datamunge_compute_Device){DATAMUNGE_COMPUTE_CPU, 0}, 1, &context);
+ *  datamunge_compute_Context_release(context);
+ *  @endcode
+ *  @see datamunge_compute_device_count() */
 DATAMUNGE_C_API datamunge_status datamunge_compute_Context_create(datamunge_compute_Device device, size_t workers,
                                                                  datamunge_compute_Context** out);
 /** @brief Adds a reference. */

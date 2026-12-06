@@ -248,7 +248,7 @@ static datamunge_status cq_tail_side(datamunge_plot_PlotBuilder* p, int upper, s
     const double rho = cq_at(fit->correlation, first, second);
     const int gaussian = fit->family == DATAMUNGE_STATS_COPULA_GAUSSIAN;
     datamunge_plot_RGB color = datamunge_plot_class_color(f);
-    datamunge_status st;
+    datamunge_status st = DATAMUNGE_OK;
     if (!gaussian) {
       double r2[4];
       cq_pair_correlation(fit, first, second, r2);

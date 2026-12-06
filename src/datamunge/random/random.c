@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "../base/platform/int128.h"
+#include "random_impl.h"
 
 static uint64_t rotl64(uint64_t value, int shift) { return (value << shift) | (value >> (64 - shift)); }
 
@@ -349,17 +350,7 @@ void datamunge_random_mt19937_64_fill(uint64_t seed, uint64_t state[312]) {
 }
 
 uint64_t datamunge_random_mt19937_64_next(uint64_t state[312], size_t* index) {
-  if (*index == 312) {
-    uint64_t steps[4];
-    for (size_t i = 0; i < 312; ++i) {
-      datamunge_random_mt19937_64_twist(state[i], state[(i + 1) % 312], state[(i + 156) % 312], steps);
-      state[i] = steps[3];
-    }
-    *index = 0;
-  }
-  uint64_t tempered[5];
-  datamunge_random_mt19937_64_temper(state[(*index)++], tempered);
-  return tempered[4];
+  return datamunge_random_mt64_next_inline(state, index);
 }
 
 void datamunge_random_MersenneTwister64_seed(datamunge_random_MersenneTwister64* e, uint64_t seed) {
@@ -461,16 +452,7 @@ datamunge_status datamunge_random_Xoshiro256StarStar_set(datamunge_random_Xoshir
 }
 
 uint64_t datamunge_random_Xoshiro256StarStar_next(datamunge_random_Xoshiro256StarStar* e) {
-  uint64_t* s = e->state;
-  const uint64_t result = rotl64(s[1] * 5ULL, 7) * 9ULL;
-  const uint64_t t = s[1] << 17U;
-  s[2] ^= s[0];
-  s[3] ^= s[1];
-  s[1] ^= s[2];
-  s[0] ^= s[3];
-  s[2] ^= t;
-  s[3] = rotl64(s[3], 45);
-  return result;
+  return datamunge_random_xoshiro_next_inline(e);
 }
 
 void datamunge_random_Xoshiro256StarStar_jump(datamunge_random_Xoshiro256StarStar* e, int long_jump) {
@@ -591,19 +573,7 @@ void datamunge_random_MersenneTwister32_seed(datamunge_random_MersenneTwister32*
 }
 
 uint32_t datamunge_random_MersenneTwister32_next(datamunge_random_MersenneTwister32* e) {
-  if (e->index >= 624) {
-    for (size_t i = 0; i < 624; ++i) {
-      const uint32_t y = (e->state[i] & 0x80000000u) | (e->state[(i + 1) % 624] & 0x7fffffffu);
-      e->state[i] = e->state[(i + 397) % 624] ^ (y >> 1) ^ ((y & 1u) ? 0x9908b0dfu : 0u);
-    }
-    e->index = 0;
-  }
-  uint32_t y = e->state[e->index++];
-  y ^= y >> 11;
-  y ^= (y << 7) & 0x9d2c5680u;
-  y ^= (y << 15) & 0xefc60000u;
-  y ^= y >> 18;
-  return y;
+  return datamunge_random_mt32_next_inline(e);
 }
 
 static datamunge_status mt32_source_next(void* engine, uint64_t* out) {

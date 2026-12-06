@@ -1,9 +1,11 @@
-/* C tests for filter/filter_plots.h (expected values from the C++ documentation examples). */
+/** @file filter_plots_test.c
+ *  @brief Verifies filter figure geometry, statistics, and validation. */
 #include <datamunge/filter/filter_plots.h>
 
 #include <datamunge/base/alloc.h>
 
 #include <math.h>
+#include <stdint.h>
 #include <string.h>
 
 #include "../check.h"
@@ -37,6 +39,31 @@ static void plots_close(Plots* p) {
 int main(void) {
   Plots P;
   datamunge_plot_PlotView v;
+  {
+    const datamunge_filter_FigureLayout expected[] = {
+      {3,1450,460,483,420},{2,1200,460,600,420},{3,1450,470,483,430},{2,1300,480,650,440}
+    };
+    for (size_t i = 0; i < sizeof(expected)/sizeof(*expected); ++i) {
+      datamunge_filter_FigureLayout layout = {0};
+      CHECK_OK(datamunge_filter_figure_layout((datamunge_filter_FigureKind)i, true, &layout));
+      CHECK(layout.panels == expected[i].panels && layout.width == expected[i].width &&
+            layout.height == expected[i].height);
+      CHECK(layout.panel_width == expected[i].panel_width && layout.panel_height == expected[i].panel_height);
+      CHECK_OK(datamunge_filter_figure_layout((datamunge_filter_FigureKind)i, false, &layout));
+      CHECK(layout.panel_height == layout.height);
+    }
+    CHECK_STATUS(datamunge_filter_figure_layout(DATAMUNGE_FILTER_FIGURE_INNOVATIONS, false, NULL), DATAMUNGE_INVALID_ARGUMENT);
+    datamunge_filter_FigureLayout layout = {0};
+    CHECK_STATUS(datamunge_filter_figure_layout((datamunge_filter_FigureKind)35, false, &layout), DATAMUNGE_INVALID_ARGUMENT);
+
+    const datamunge_cvec_f64 excessive = cv(NULL, SIZE_MAX / 2 + 1);
+    const datamunge_filter_Rows innovation = {&excessive, 1};
+    const datamunge_filter_Rows covariance = {NULL, excessive.size};
+    double result;
+    CHECK_STATUS(datamunge_filter_normalized_innovation_squared(innovation, &covariance, 1, &result), DATAMUNGE_NO_MEMORY);
+    CHECK_STATUS(datamunge_filter_plot_filter_comparison(NULL, NULL, NULL, SIZE_MAX / 4 + 1, NULL,
+        SIZE_MAX / 4 + 1, 0), DATAMUNGE_NO_MEMORY);
+  }
 
   /* filter_track: {{1, 2}, {{4, 0}, {0, 1}}} -> mean 1, sd 2. */
   {
@@ -75,6 +102,16 @@ int main(void) {
     CHECK_STR(datamunge_last_error(), "plot_filter_track: band_z must be non-negative");
     CHECK_STATUS(datamunge_filter_plot_filter_track(&b, NULL, 0, &o), DATAMUNGE_INVALID_ARGUMENT);
     CHECK_STR(datamunge_last_error(), "plot_filter_track: no tracks");
+    datamunge_plot_RPlot_free(rp);
+
+    CHECK_OK(datamunge_plot_RPlot_create(&rp));
+    b = datamunge_plot_RPlot_builder(rp);
+    o.band_z = 2;
+    t.name = datamunge_text_n("f\0x", 3);
+    CHECK_OK(datamunge_filter_plot_filter_track(&b, &t, 1, &o));
+    datamunge_plot_RPlot_view(rp, &v);
+    const char subtitle[] = "RMSE (share inside \xC2\xB1" "2 sd): f\0x 2.121 (50%)";
+    CHECK(v.subtitle.size == sizeof(subtitle)-1 && memcmp(v.subtitle.data, subtitle, sizeof(subtitle)-1) == 0);
     datamunge_plot_RPlot_free(rp);
   }
 

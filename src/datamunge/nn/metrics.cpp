@@ -1,215 +1,173 @@
 /// @file metrics.cpp
-/// @brief Confusion-matrix aggregation and tensor/ranking classification metric calculations.
-
+/// @brief C++ count-row ownership, tensor packing and shape adapters for native classification metrics.
 #include "datamunge/nn/metrics.hpp"
 
-#include <algorithm>
-#include <cmath>
-#include <limits>
-#include <numeric>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/metrics.h>
+
 #include <stdexcept>
 
 #include "datamunge/nn/autograd.hpp"
 #include "datamunge/nn/ops.hpp"
+#include "metrics_impl.h"
 
 namespace datamunge::nn {
 
-/// @brief Zero-safe ratios, integer label validation, and shared score ranking.
 namespace {
 
-/// @brief Returns n/d, defining the result as zero for a zero denominator.
-double ratio(double n, double d) { return d ? n / d : 0.0; }
+using CountRows = std::vector<std::vector<std::uint64_t>>;
 
-/// @brief Copies Int32/Int64 tensor labels to a flat vector; rejects other dtypes with an operation name.
-std::vector<std::int64_t> integer_values(const Tensor& t, const char* what) {
-  if (!is_integral(t.dtype()))
-    throw std::invalid_argument(std::string(what) + ": expected an int32 or int64 tensor, got " +
-                                dtype_name(t.dtype()));
-  return t.to_vector<std::int64_t>();
+/// @brief Borrow a C++ count row for the duration of a readonly native operation.
+const std::uint64_t* read_row(const void* context, std::size_t i) noexcept {
+  return (*static_cast<const CountRows*>(context))[i].data();
 }
 
-/// @brief One validated score/binary-label pair for ordered threshold sweeps.
-struct Ranked {
-  /// @brief Finite classifier score, with larger values ranking ahead of smaller ones.
-  double score;
-  /// @brief Binary ground-truth label, either zero or one.
-  int    label;
-};
+/// @brief Borrow a C++ count row for a native update.
+std::uint64_t* write_row(void* context, std::size_t i) noexcept {
+  return (*static_cast<CountRows*>(context))[i].data();
+}
 
-/// @brief Validates nonempty paired binary labels/finite scores and stably sorts by descending score.
-/// @throws std::invalid_argument For empty/different lengths, non-binary labels, or non-finite scores.
-std::vector<Ranked> rank(const std::vector<int>& truth, const std::vector<double>& scores) {
-  if (truth.empty() || truth.size() != scores.size()) throw std::invalid_argument("ranking: invalid inputs");
-  std::vector<Ranked> ranked;
-  for (std::size_t i = 0; i < truth.size(); ++i) {
-    if ((truth[i] != 0 && truth[i] != 1) || !std::isfinite(scores[i]))
-      throw std::invalid_argument("ranking: needs binary labels and finite scores");
-    ranked.push_back({scores[i], truth[i]});
-  }
-  std::stable_sort(ranked.begin(), ranked.end(), [](const Ranked& a, const Ranked& b) { return a.score > b.score; });
-  return ranked;
+/// @brief Create a readonly view without copying the owned count rows.
+datamunge_nn_ConfusionMatrixView view(const CountRows& counts) {
+  return {&counts, counts.size(), read_row};
+}
+
+/// @brief Create a writable view without copying the owned count rows.
+datamunge_nn_ConfusionMatrixBuffer buffer(CountRows& counts) {
+  return {&counts, counts.size(), write_row};
+}
+
+/// @brief Pack CPU input, preserving the diagnostic for the former to_vector entry point.
+Tensor packed(const Tensor& tensor) {
+  if (tensor.device().backend != compute::Backend::CPU)
+    throw std::logic_error("to_vector: transfer GPU tensors to an explicit CPU context first");
+  return tensor.contiguous();
+}
+
+/// @brief Check integer tensor dtype before packing labels.
+Tensor packed_labels(const Tensor& tensor, const char* operation) {
+  if (!is_integral(tensor.dtype()))
+    throw std::invalid_argument(std::string(operation) + ": expected an int32 or int64 tensor, got " +
+                                dtype_name(tensor.dtype()));
+  return packed(tensor);
+}
+
+/// @brief Borrow the packed logical range at its tensor storage offset.
+const uint8_t* packed_values(const Tensor& tensor) {
+  const auto* data = tensor.impl()->storage->bytes.host_data();
+  return data ? data + tensor.offset() * dtype_size(tensor.dtype()) : nullptr;
+}
+
+/// @brief Map the storage type to its native counterpart.
+datamunge_nn_DType dtype(const Tensor& tensor) {
+  return static_cast<datamunge_nn_DType>(tensor.dtype());
+}
+
+/// @brief Convert the native POD to the public C++ result type.
+ClassMetrics wrap_metrics(datamunge_nn_ClassMetrics native) {
+  return {native.precision, native.recall, native.f1, native.iou, native.support};
 }
 
 }  // namespace
 
-// ---- ConfusionMatrix -----------------------------------------------------------------
-
-ConfusionMatrix::ConfusionMatrix(std::size_t classes) : cells_(classes, std::vector<std::uint64_t>(classes)) {
+ConfusionMatrix::ConfusionMatrix(std::size_t classes)
+    : cells_(classes, std::vector<std::uint64_t>(classes)) {
   if (!classes) throw std::invalid_argument("ConfusionMatrix: need at least one class");
 }
 
 void ConfusionMatrix::add(std::size_t truth, std::size_t prediction) {
-  if (truth >= cells_.size() || prediction >= cells_.size())
+  if (!datamunge_nn_confusion_add_inline(buffer(cells_), truth, prediction))
     throw std::out_of_range("ConfusionMatrix: class label out of range");
-  ++cells_[truth][prediction];
 }
 
 void ConfusionMatrix::add(const Tensor& truth, const Tensor& prediction) {
-  const auto t = integer_values(truth, "ConfusionMatrix::add");
-  const auto p = integer_values(prediction, "ConfusionMatrix::add");
-  if (t.size() != p.size()) throw std::invalid_argument("ConfusionMatrix::add: truth and prediction sizes differ");
-  for (std::size_t i = 0; i < t.size(); ++i) {
-    if (t[i] < 0 || p[i] < 0) throw std::out_of_range("ConfusionMatrix: class label out of range");
-    add(static_cast<std::size_t>(t[i]), static_cast<std::size_t>(p[i]));
-  }
+  const auto t = packed_labels(truth, "ConfusionMatrix::add");
+  const auto p = packed_labels(prediction, "ConfusionMatrix::add");
+  if (t.numel() != p.numel())
+    throw std::invalid_argument("ConfusionMatrix::add: truth and prediction sizes differ");
+  base::check(datamunge_nn_ConfusionMatrix_add_labels(
+      buffer(cells_), packed_values(t), dtype(t), packed_values(p), dtype(p), static_cast<std::size_t>(t.numel())));
 }
 
-ClassMetrics ConfusionMatrix::per_class(std::size_t c) const {
-  if (c >= cells_.size()) throw std::out_of_range("ConfusionMatrix: class label out of range");
-  std::uint64_t support = 0, predicted = 0;
-  for (std::size_t i = 0; i < cells_.size(); ++i) {
-    support += cells_[c][i];
-    predicted += cells_[i][c];
-  }
-  const auto   tp       = cells_[c][c];
-  const auto   combined = support + predicted;
-  ClassMetrics m;
-  m.precision = ratio(static_cast<double>(tp), static_cast<double>(predicted));
-  m.recall    = ratio(static_cast<double>(tp), static_cast<double>(support));
-  m.f1        = ratio(2.0 * static_cast<double>(tp), static_cast<double>(combined));
-  m.iou       = combined > tp ? ratio(static_cast<double>(tp), static_cast<double>(combined - tp))
-                              : std::numeric_limits<double>::quiet_NaN();
-  m.support   = support;
-  return m;
-}
-
-double ConfusionMatrix::accuracy() const {
-  std::uint64_t correct = 0, count = 0;
-  for (std::size_t i = 0; i < cells_.size(); ++i) {
-    correct += cells_[i][i];
-    count += std::accumulate(cells_[i].begin(), cells_[i].end(), std::uint64_t{0});
-  }
-  if (!count) throw std::logic_error("ConfusionMatrix: accuracy needs observations");
-  return ratio(static_cast<double>(correct), static_cast<double>(count));
-}
-
-ClassMetrics ConfusionMatrix::macro() const {
-  ClassMetrics result;
-  std::size_t  present = 0;
-  for (std::size_t i = 0; i < cells_.size(); ++i) {
-    const auto m = per_class(i);
-    result.precision += m.precision;
-    result.recall += m.recall;
-    result.f1 += m.f1;
-    result.support += m.support;
-    if (std::isfinite(m.iou)) {
-      result.iou += m.iou;
-      ++present;
-    }
-  }
-  const double n = static_cast<double>(cells_.size());
-  result.precision /= n;
-  result.recall /= n;
-  result.f1 /= n;
-  result.iou = present ? result.iou / static_cast<double>(present) : std::numeric_limits<double>::quiet_NaN();
+ConfusionMatrix ConfusionMatrix::from_counts(const Tensor& counts) {
+  if (!counts.defined() || counts.dim() != 2 || counts.size(0) < 1 ||
+      counts.size(0) != counts.size(1) || !is_integral(counts.dtype()))
+    throw std::invalid_argument("ConfusionMatrix::from_counts: need a nonempty square integer tensor");
+  const Tensor source = packed(counts);
+  ConfusionMatrix result(static_cast<std::size_t>(source.size(0)));
+  base::check(datamunge_nn_confusion_set_inline(buffer(result.cells_), packed_values(source), dtype(source)));
   return result;
 }
 
-Tensor ConfusionMatrix::to_tensor() const {
-  const auto                n = static_cast<std::int64_t>(cells_.size());
-  std::vector<std::int64_t> values;
-  values.reserve(static_cast<std::size_t>(n * n));
-  for (const auto& row : cells_)
-    for (auto v : row) values.push_back(static_cast<std::int64_t>(v));
-  return from_vector(values, {n, n});
+ClassMetrics ConfusionMatrix::per_class(std::size_t index) const {
+  if (index >= cells_.size()) throw std::out_of_range("ConfusionMatrix: class label out of range");
+  return wrap_metrics(datamunge_nn_confusion_per_class_inline(view(cells_), index));
 }
 
-// ---- tensor metrics ---------------------------------------------------------------------
+double ConfusionMatrix::accuracy() const {
+  double out;
+  if (!datamunge_nn_confusion_accuracy_inline(view(cells_), &out))
+    throw std::logic_error("ConfusionMatrix: accuracy needs observations");
+  return out;
+}
+
+ClassMetrics ConfusionMatrix::macro() const {
+  if (cells_.size() <= 64) {
+    std::uint64_t workspace[128];
+    return wrap_metrics(datamunge_nn_confusion_macro_inline(view(cells_), workspace));
+  }
+  datamunge_nn_ClassMetrics out;
+  base::check(datamunge_nn_ConfusionMatrix_macro(view(cells_), &out));
+  return wrap_metrics(out);
+}
+
+Tensor ConfusionMatrix::to_tensor() const {
+  const auto n = static_cast<std::int64_t>(cells_.size());
+  Tensor result = empty({n, n}, DType::Int64);
+  base::check(datamunge_nn_confusion_copy_inline(view(cells_), result.data_ptr<std::int64_t>()));
+  return result;
+}
 
 double accuracy(const Tensor& scores_or_predictions, const Tensor& labels) {
   NoGradGuard guard;
-  Tensor      predictions = scores_or_predictions.detach();
+  Tensor predictions = scores_or_predictions.detach();
   if (predictions.dim() == labels.dim() + 1) predictions = argmax(predictions, -1);
   if (predictions.numel() != labels.numel()) throw std::invalid_argument("accuracy: prediction and label sizes differ");
   if (labels.numel() == 0) throw std::invalid_argument("accuracy: no labels");
-  const auto p = predictions.to_vector<double>();
-  const auto t = labels.to_vector<double>();
-  std::size_t correct = 0;
-  for (std::size_t i = 0; i < p.size(); ++i) correct += p[i] == t[i];
-  return static_cast<double>(correct) / static_cast<double>(p.size());
+  const auto p = packed(predictions);
+  const auto t = packed(labels);
+  double out;
+  base::check(datamunge_nn_accuracy_packed(
+      packed_values(p), dtype(p), packed_values(t), dtype(t), static_cast<std::size_t>(p.numel()), &out));
+  return out;
 }
 
 double top_k_accuracy(const Tensor& scores, const Tensor& labels, std::int64_t k) {
   if (scores.dim() != 2) throw std::invalid_argument("top_k_accuracy: scores must be [N, C]");
-  const std::int64_t n = scores.shape()[0], classes = scores.shape()[1];
-  const auto         truth = integer_values(labels, "top_k_accuracy");
-  if (n == 0 || static_cast<std::int64_t>(truth.size()) != n || k <= 0)
-    throw std::invalid_argument("top_k_accuracy: invalid inputs");
+  const auto rows = scores.size(0), classes = scores.size(1);
+  const auto truth = packed_labels(labels, "top_k_accuracy");
+  if (rows == 0 || truth.numel() != rows || k <= 0) throw std::invalid_argument("top_k_accuracy: invalid inputs");
   if (k > classes) throw std::invalid_argument("top_k_accuracy: k exceeds number of classes");
-  const auto  s       = scores.detach().to_vector<double>();
-  std::size_t correct = 0;
-  for (std::int64_t i = 0; i < n; ++i) {
-    const std::int64_t label = truth[static_cast<std::size_t>(i)];
-    if (label < 0 || label >= classes) throw std::invalid_argument("top_k_accuracy: label out of range");
-    const double*      row    = s.data() + i * classes;
-    std::int64_t       higher = 0;
-    for (std::int64_t c = 0; c < classes; ++c) {
-      if (!std::isfinite(row[c])) throw std::invalid_argument("top_k_accuracy: scores must be finite");
-      higher += row[c] > row[label];
-    }
-    correct += higher < k;
-  }
-  return static_cast<double>(correct) / static_cast<double>(n);
+  const auto values = packed(scores.detach());
+  double out;
+  base::check(datamunge_nn_top_k_accuracy_packed(
+      packed_values(values), dtype(values), packed_values(truth), dtype(truth),
+      static_cast<std::size_t>(rows), static_cast<std::size_t>(classes), static_cast<std::size_t>(k), &out));
+  return out;
 }
 
 double roc_auc(const std::vector<int>& truth, const std::vector<double>& scores) {
-  const auto   ranked    = rank(truth, scores);
-  const double positives = static_cast<double>(std::count(truth.begin(), truth.end(), 1));
-  const double negatives = static_cast<double>(truth.size()) - positives;
-  if (!positives || !negatives) throw std::invalid_argument("roc_auc: needs positive and negative labels");
-  double higher_positives = 0, wins = 0;
-  for (std::size_t i = 0; i < ranked.size();) {
-    std::size_t j = i;
-    double      p = 0, neg = 0;
-    while (j < ranked.size() && ranked[j].score == ranked[i].score) {
-      p += ranked[j].label;
-      neg += 1 - ranked[j].label;
-      ++j;
-    }
-    wins += neg * (higher_positives + .5 * p);
-    higher_positives += p;
-    i = j;
-  }
-  return wins / (positives * negatives);
+  if (truth.size() != scores.size()) throw std::invalid_argument("ranking: invalid inputs");
+  double out;
+  base::check(datamunge_nn_roc_auc(truth.data(), scores.data(), truth.size(), &out));
+  return out;
 }
 
 double average_precision(const std::vector<int>& truth, const std::vector<double>& scores) {
-  const auto   ranked    = rank(truth, scores);
-  const double positives = static_cast<double>(std::count(truth.begin(), truth.end(), 1));
-  if (!positives) return 0;
-  double tp = 0, area = 0;
-  for (std::size_t i = 0; i < ranked.size();) {
-    std::size_t j     = i;
-    double      added = 0;
-    while (j < ranked.size() && ranked[j].score == ranked[i].score) {
-      added += ranked[j].label;
-      ++j;
-    }
-    tp += added;
-    area += added / positives * tp / static_cast<double>(j);
-    i = j;
-  }
-  return area;
+  if (truth.size() != scores.size()) throw std::invalid_argument("ranking: invalid inputs");
+  double out;
+  base::check(datamunge_nn_average_precision(truth.data(), scores.data(), truth.size(), &out));
+  return out;
 }
 
 }  // namespace datamunge::nn

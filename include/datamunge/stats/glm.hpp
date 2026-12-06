@@ -15,6 +15,9 @@
 
 namespace datamunge::stats {
 
+/// @brief Internal GLM view needed by the native diagnostic plots.
+struct GLMPlotAccess;
+
 /// @brief Response family determining the variance and default link.
 /// @see GLM
 enum class GLMFamily {
@@ -504,6 +507,9 @@ class GLM {
   void save_diagnostic_plots(const std::string& path_prefix) const;
 
  private:
+  /// @brief Borrows the fitted inverse information for a probability plot.
+  friend struct GLMPlotAccess;
+
   /// @brief Validates inputs, fits IRLS and computes inference in place.
   /// @param data Training frame.
   /// @param options Fit configuration.

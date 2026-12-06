@@ -2,6 +2,7 @@
 /// @file kernel_regression.hpp
 /// @brief Nadaraya-Watson local means, inspectable smoothing weights and coverage-aware CV.
 #include <cstddef>
+#include <memory>
 #include <datamunge/dstruct/dataframe.hpp>
 #include <datamunge/linalg/dense_matrix.hpp>
 #include <datamunge/plot/plot.hpp>
@@ -9,6 +10,8 @@
 #include <iosfwd>
 #include <string>
 #include <vector>
+
+struct datamunge_stats_KernelRegression;
 
 namespace datamunge::stats {
 /// @brief Radial kernel of Euclidean distance in the resolved predictor design.
@@ -335,31 +338,11 @@ class KernelRegression {
   [[nodiscard]] graphics::RPlot plot_cv_curve() const;
 
  private:
-  /// @brief One query's owned normalized weights and resulting diagnostics.
-  struct LocalFit {
-    std::vector<double> weights;     ///< Normalized retained-row weights, NaN if unsupported.
-    double              prediction;  ///< Local mean or NaN.
-    double              effective_n; ///< 1/sum(w^2), NaN if unsupported.
-    double      nearest_distance;    ///< Nearest distance in design units, before division by h.
-    std::size_t positive_weights;    ///< Positive numerically represented kernel weights.
-  };
-  /// @brief Fits geometry, searches h and caches chosen-h training diagnostics.
+  /// @brief Resolves the training design and creates the native fit.
   /// @param data Training frame.
   void fit(const dstruct::DataFrame& data);
-  /// @brief Computes relative kernel weights and a local mean without response-dependent geometry.
-  /// @param query Finite standardized query coordinates, length p.
-  /// @param h Positive finite bandwidth.
-  /// @param exclude Training row omitted; SIZE_MAX omits none.
-  /// @return Owned local result; an unsupported compact window has NaN weights/prediction.
-  LocalFit local_fit(const std::vector<double>& query, double h, std::size_t exclude = SIZE_MAX)
-      const;
-  /// @brief Evaluates one original query row using frozen design and scaling.
-  /// @param data Query frame.
-  /// @param row Original query index.
-  /// @param status Receives ok/missing_predictor/nonfinite_predictor.
-  /// @return Standardized coordinates, or empty for invalid row.
-  std::vector<double>
-             query_row(const dstruct::DataFrame& data, std::size_t row, std::string& status) const;
+
+  std::shared_ptr<const datamunge_stats_KernelRegression> model_; ///< Immutable native fit shared by copies.
   Formula    formula_; ///< Owned parsed formula.
   DesignInfo design_;  ///< Frozen transforms/levels and no-intercept design schema.
   KernelRegressionOptions     options_;           ///< Owned validated controls.
@@ -367,22 +350,12 @@ class KernelRegression {
   std::vector<std::size_t>    kept_rows_;         ///< Original training indices.
   std::vector<double>         feature_mean_;      ///< Frozen design centring values.
   std::vector<double>         feature_scale_;     ///< Frozen positive design scales.
-  std::vector<double>         feature_min_;       ///< Training design minima.
-  std::vector<double>         feature_max_;       ///< Training design maxima.
-  linalg::DenseMatrix<double> training_X_std_;    ///< Owned finite n-by-p design.
-  std::vector<double>         training_y_;        ///< Retained finite responses.
-  double                      training_mean_{0};  ///< Training-only response baseline.
   double                      bandwidth_used_{0}; ///< Positive chosen bandwidth.
   bool bandwidth_was_selected_{false};            ///< Negative input bandwidth triggered search.
   std::vector<double> bandwidth_grid_;            ///< Candidate bandwidths in caller/default order.
   std::vector<double> cv_mse_;                    ///< Complete-coverage candidate objectives.
-  std::vector<double> cv_conditional_mse_;        ///< Candidate losses on finite deletion rows.
-  std::vector<double> cv_counts_;                 ///< Covered deletion row counts per candidate.
   std::vector<double> fitted_;                    ///< Chosen-bandwidth deletion predictions.
   std::vector<double> full_fitted_;               ///< Ordinary full-sample training predictions.
-  std::vector<double> leverage_;                  ///< Chosen-bandwidth smoother diagonal.
-  std::vector<double> effective_n_;               ///< Full-sample weight effective sizes.
-  std::vector<double> loo_effective_n_;           ///< Deletion weight effective sizes.
   std::size_t         observations_{0};           ///< Retained training count.
 };
 } // namespace datamunge::stats

@@ -2,10 +2,9 @@
 /// @brief Differentiable rectangular multiplication from sparse COO entries.
 #pragma once
 
+#include <array>
 #include <datamunge/nn/ops.hpp>
 #include <datamunge/nn/tensor.hpp>
-
-#include <array>
 #include <stdexcept>
 #include <utility>
 
@@ -37,34 +36,14 @@ namespace datamunge::nn {
 /// // output contains 20, 0, 0.
 /// @endcode
 /// @par References
-/// - TensorFlow, SparseTensorDenseMatMul, https://www.tensorflow.org/api_docs/python/tf/raw_ops/SparseTensorDenseMatMul
+/// - TensorFlow, SparseTensorDenseMatMul,
+/// https://www.tensorflow.org/api_docs/python/tf/raw_ops/SparseTensorDenseMatMul
 /// @see gather(), index_add()
-inline Tensor coo_matmul(const Tensor &coordinates, const Tensor &weights,
-                         std::array<std::int64_t, 2> dimensions, const Tensor &features,
-                         bool transpose = false) {
-  const auto [rows, columns] = dimensions;
-  const auto input_rows = transpose ? rows : columns;
-  const auto output_rows = transpose ? columns : rows;
-  if (rows <= 0 || columns <= 0 || coordinates.dim() != 2 || coordinates.size(1) != 2 ||
-      (coordinates.dtype() != DType::Int32 && coordinates.dtype() != DType::Int64) ||
-      weights.dim() != 1 || weights.size(0) != coordinates.size(0) ||
-      (weights.dtype() != DType::Float32 && weights.dtype() != DType::Float64) ||
-      features.dim() != 2 || features.size(0) != input_rows || features.size(1) <= 0 ||
-      features.dtype() != weights.dtype())
-    throw std::invalid_argument("coo_matmul: incompatible coordinates, weights or features");
-
-  const auto input = select(coordinates, 1, transpose ? 0 : 1);
-  const auto output = select(coordinates, 1, transpose ? 1 : 0);
-  for (const auto &[indices, extent] :
-       {std::pair{input, input_rows}, std::pair{output, output_rows}}) {
-    // Check before gather because the general indexing API wraps negative indices.
-    const auto ids = indices.to_vector<std::int64_t>();
-    for (const auto id : ids)
-      if (id < 0 || id >= extent)
-        throw std::out_of_range("coo_matmul: coordinate outside declared shape");
-  }
-  const auto messages = gather(features, input) * expand_dims(weights, 1);
-  return index_add(zeros({output_rows, features.size(1)}, features.dtype(), features.context()), 0, output, messages);
-}
+Tensor coo_matmul(
+    const Tensor&               coordinates,
+    const Tensor&               weights,
+    std::array<std::int64_t, 2> dimensions,
+    const Tensor&               features,
+    bool                        transpose = false);
 
 } // namespace datamunge::nn

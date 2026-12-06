@@ -123,7 +123,9 @@ TEST(CanopyTrace, SufficientMetricConditionAcrossRandomInputsAndOrders) {
     const auto summary=a::canopy_coverage(points.size(),a::canopy_clustering(points,tight+radius,tight));
     for(std::size_t i=0;i<points.size();++i) for(std::size_t j=i+1;j<points.size();++j) {
       const auto dx=points[i][0]-points[j][0],dy=points[i][1]-points[j][1];
-      if(dx*dx+dy*dy<radius*radius) EXPECT_TRUE(std::binary_search(summary.shared_pairs.begin(),summary.shared_pairs.end(),std::pair{i,j}));
+      if(dx*dx+dy*dy<radius*radius) {
+        EXPECT_TRUE(std::binary_search(summary.shared_pairs.begin(),summary.shared_pairs.end(),std::pair{i,j}));
+      }
     }
   }
 }
@@ -132,7 +134,8 @@ TEST(CanopyTrace, LooseRadiusKeepsSeedsAndIncreasesMembership) {
   std::vector<std::size_t> seeds;std::set<std::pair<std::size_t,std::size_t>> previous;
   for(double loose:{1.5,2.5,4.5,8.0}) {
     const auto c=a::canopy_clustering(p,loose,1.5);std::vector<std::size_t> current;for(const auto& canopy:c)current.push_back(canopy.center);
-    if(seeds.empty())seeds=current;EXPECT_EQ(seeds,current);
+    if(seeds.empty())seeds=current;
+    EXPECT_EQ(seeds,current);
     const auto s=a::canopy_coverage(p.size(),c);const std::set<std::pair<std::size_t,std::size_t>> pairs(s.shared_pairs.begin(),s.shared_pairs.end());
     EXPECT_TRUE(std::includes(pairs.begin(),pairs.end(),previous.begin(),previous.end()));previous=pairs;
   }

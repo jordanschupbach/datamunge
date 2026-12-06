@@ -670,8 +670,12 @@ TEST(Plot, LongManualAndAutomaticLegendsFitWithoutDroppingText) {
       EXPECT_GT(x, 70.0);
       EXPECT_LE(font, 12.0);
       EXPECT_GT(font, 0.0);
-      if (length == 400) EXPECT_LT(font, 12.0);
-      if (length == 60) EXPECT_LT(x, 300.0);
+      if (length == 400) {
+        EXPECT_LT(font, 12.0);
+      }
+      if (length == 60) {
+        EXPECT_LT(x, 300.0);
+      }
     }
   }
   std::filesystem::remove(path);

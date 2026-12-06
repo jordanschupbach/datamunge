@@ -20,7 +20,7 @@ void datamunge_algorithms_TDPredictionRun_free(datamunge_algorithms_TDPrediction
 
 static datamunge_status no_memory(void) { return datamunge_error(DATAMUNGE_NO_MEMORY, "TD: out of memory"); }
 
-static datamunge_status finite(double x, double* out) {
+static datamunge_status check_finite(double x, double* out) {
   if (!isfinite(x)) return datamunge_error(DATAMUNGE_OVERFLOW, "TD arithmetic");
   *out = x;
   return DATAMUNGE_OK;
@@ -130,14 +130,14 @@ static datamunge_status execute(const datamunge_algorithms_TabularEnvironment* e
         goto fail;
       }
       double before = 0, successor = 0, target = 0, error = 0, after = 0, tmp = 0;
-      if ((st = finite(total + sr.reward, &total)) != DATAMUNGE_OK) goto fail;
+      if ((st = check_finite(total + sr.reward, &total)) != DATAMUNGE_OK) goto fail;
       before = r->value[state];
       successor = sr.terminal ? 0 : r->value[sr.next_state];
-      if ((st = finite(p.discount * successor, &tmp)) != DATAMUNGE_OK ||
-          (st = finite(sr.reward + tmp, &target)) != DATAMUNGE_OK ||
-          (st = finite(target - before, &error)) != DATAMUNGE_OK ||
-          (st = finite(p.learning_rate * error, &tmp)) != DATAMUNGE_OK ||
-          (st = finite(before + tmp, &after)) != DATAMUNGE_OK)
+      if ((st = check_finite(p.discount * successor, &tmp)) != DATAMUNGE_OK ||
+          (st = check_finite(sr.reward + tmp, &target)) != DATAMUNGE_OK ||
+          (st = check_finite(target - before, &error)) != DATAMUNGE_OK ||
+          (st = check_finite(p.learning_rate * error, &tmp)) != DATAMUNGE_OK ||
+          (st = check_finite(before + tmp, &after)) != DATAMUNGE_OK)
         goto fail;
       r->value[state] = after;
       ++taken;
@@ -235,7 +235,7 @@ datamunge_status datamunge_algorithms_td_random_walk_rmse(const double* values, 
   for (size_t i = 0; i < n; ++i)
     if (!isfinite(values[i])) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "walk RMSE finite values");
   double norm = 0;
-  for (size_t i = 1; i <= 5; ++i) DATAMUNGE_TRY(finite(hypot(norm, values[i] - (double)i / 6), &norm));
+  for (size_t i = 1; i <= 5; ++i) DATAMUNGE_TRY(check_finite(hypot(norm, values[i] - (double)i / 6), &norm));
   *out = norm / sqrt(5.);
   return DATAMUNGE_OK;
 }

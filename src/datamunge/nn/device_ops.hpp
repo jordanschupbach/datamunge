@@ -6,11 +6,12 @@
 /// tensors here. These paths are forward-only: with gradients enabled, a GPU input
 /// that requires gradients is rejected, so inference runs under NoGradGuard.
 /// Vulkan tensors are rejected with a diagnostic; there is no host fallback.
-#include <datamunge/nn/tensor.hpp>
-
 #include <cstdint>
+#include <datamunge/nn/tensor.hpp>
 #include <utility>
 #include <vector>
+
+#include "device_ops.h"
 namespace datamunge::nn::detail {
 /// @brief True for a defined tensor whose storage is not host memory.
 /// @param tensor Any tensor, including an undefined one.
@@ -18,14 +19,7 @@ namespace datamunge::nn::detail {
 bool is_native(const Tensor& tensor);
 
 /// @brief Resolved 2-D NHWC convolution geometry, as computed by conv2d's validation.
-struct DeviceConvGeometry {
-  std::int64_t n, h, w, c;     ///< Input batch, height, width and channels.
-  std::int64_t kh, kw, o;      ///< Filter height, width and output channels.
-  std::int64_t oh, ow;         ///< Output height and width.
-  std::int64_t sh, sw, dh, dw; ///< Strides and dilations.
-  std::int64_t pt, pl;         ///< Top and left zero padding.
-  std::int64_t groups;         ///< Channel groups; the device path requires one.
-};
+using DeviceConvGeometry = datamunge_nn_DeviceConvGeometry;
 
 /// @brief a + b for equal shapes or b broadcast over a's trailing axes (either order).
 /// @throws std::logic_error Unsupported broadcast, backend or gradient request.
@@ -33,8 +27,8 @@ struct DeviceConvGeometry {
 Tensor device_add(const Tensor& a, const Tensor& b);
 /// @brief max(x, 0) elementwise, with NaN mapped to zero like the CPU kernel.
 Tensor device_relu(const Tensor& x);
-/// @brief NHWC convolution with an HWIO filter: im2col patches times a cuBLAS GEMM.
-/// @throws std::logic_error Grouped convolution or a build without cuBLAS.
+/// @brief NHWC convolution with an HWIO filter: im2col patches times the context’s native GEMM.
+/// @throws std::logic_error Grouped convolution or a context without native GEMM.
 Tensor device_conv2d(const Tensor& x, const Tensor& filter, const DeviceConvGeometry& g);
 /// @brief Inference batch norm over the last axis using moving statistics.
 Tensor device_batch_norm_infer(
@@ -53,15 +47,12 @@ Tensor device_concat(const std::vector<Tensor>& tensors, std::int64_t axis, cons
 /// @brief Constant padding (any finite or infinite value) of a rank <= 4 tensor.
 /// @throws std::logic_error Rank above four, unsupported backend/dtype or gradient request.
 Tensor device_pad_constant(
-    const Tensor& x, const std::vector<std::pair<std::int64_t, std::int64_t>>& paddings,
-    double value);
+    const Tensor&                                             x,
+    const std::vector<std::pair<std::int64_t, std::int64_t>>& paddings,
+    double                                                    value);
 
 /// @brief Resolved NHWC pooling geometry, as computed by max_pool2d's validation.
-struct DevicePoolGeometry {
-  std::int64_t n, h, w, c;     ///< Input batch, height, width and channels.
-  std::int64_t kh, kw, sh, sw; ///< Window and strides.
-  std::int64_t oh, ow, pt, pl; ///< Output size and top/left padding (padded taps are skipped).
-};
+using DevicePoolGeometry = datamunge_nn_DevicePoolGeometry;
 /// @brief NHWC max pooling with the CPU kernel's tie and NaN rules.
 Tensor device_max_pool2d(const Tensor& x, const DevicePoolGeometry& g);
 } // namespace datamunge::nn::detail

@@ -9,11 +9,30 @@
 
 #include <algorithm>
 #include <cmath>
+#include <datamunge/rl/environments/bandit.h>
 #include <datamunge/rl/environments/interface.hpp>
 #include <string>
 #include <vector>
 
 namespace datamunge::rl::environments {
+
+/// @brief Random draw adapters for the C kernels.
+namespace bandit_detail {
+
+/// @brief Adapt the constructor's persistent distribution and generator to the shared draw loop.
+struct NormalDraws {
+  std::mt19937_64 engine; ///< Independent model initialization stream.
+  std::normal_distribution<float> distribution{0.f, 1.f}; ///< Keeps the next normal variate.
+
+  /// @brief Draw from this stream, preserving the distribution's cached variate.
+  static float Draw(void* user) {
+    auto& self = *static_cast<NormalDraws*>(user);
+    return self.distribution(self.engine);
+  }
+};
+
+} // namespace bandit_detail
+
 
 /// @brief Return owning labels arm0 through arm(count-1).
 /// @param arms Caller-supplied arms in the owning simulation geometry/units.
@@ -92,12 +111,8 @@ class MultiArmedBandit : public EnvBase {
   /// @see Env, StepResult
   MultiArmedBandit(std::vector<float> means, float stddev)
       : kind_(kGaussian), means_(std::move(means)), stddev_(stddev) {
-    CheckedCount(int(means_.size()));
-    if (!std::isfinite(stddev) || stddev < 0)
-      throw std::invalid_argument("finite nonnegative reward deviation");
-    for (float v : means_)
-      if (!std::isfinite(v))
-        throw std::invalid_argument("finite arm means required");
+    interface_detail::check(datamunge_rl_bandit_check_means_impl(
+        datamunge_cvec_f32_of(means_.data(), means_.size()), stddev));
   }
   // Bernoulli arms: reward is 1 with probability p[arm], else 0.
   /// @brief Create one-step Bernoulli arms from probabilities in[0,1].
@@ -122,9 +137,8 @@ class MultiArmedBandit : public EnvBase {
   /// @see Env, StepResult
   static MultiArmedBandit Bernoulli(std::vector<float> probs) {
     MultiArmedBandit b(std::move(probs), 0.f);
-    for (float v : b.means_)
-      if (v < 0 || v > 1)
-        throw std::invalid_argument("Bernoulli probabilities outside[0,1]");
+    interface_detail::check(datamunge_rl_bandit_check_probabilities_impl(
+        datamunge_cvec_f32_of(b.means_.data(), b.means_.size())));
     b.kind_ = kBernoulli;
     return b;
   }
@@ -151,12 +165,11 @@ class MultiArmedBandit : public EnvBase {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   static MultiArmedBandit Testbed(int k, uint64_t seed) {
-    std::mt19937_64                 rng(seed);
-    std::normal_distribution<float> n(0.f, 1.f);
-    std::vector<float>              means(CheckedCount(k));
-    for (float& m : means)
-      m = n(rng);
-    return MultiArmedBandit(means, 1.f);
+    bandit_detail::NormalDraws draws{std::mt19937_64(seed)};
+    std::vector<float> means(CheckedCount(k));
+    datamunge_rl_bandit_fill_impl(
+        means.data(), means.size(), 1.f, bandit_detail::NormalDraws::Draw, &draws);
+    return MultiArmedBandit(std::move(means), 1.f);
   }
 
   /// @brief Return the stable human-readable simulation name.
@@ -291,7 +304,7 @@ class MultiArmedBandit : public EnvBase {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   float mean(int arm) const {
-    if (arm < 0 || arm >= num_arms())
+    if (!datamunge_rl_bandit_valid_arm_impl(arm, num_arms()))
       throw std::out_of_range("bandit arm");
     return means_[arm];
   }
@@ -316,7 +329,7 @@ class MultiArmedBandit : public EnvBase {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   int best_arm() const {
-    return static_cast<int>(std::max_element(means_.begin(), means_.end()) - means_.begin());
+    return datamunge_rl_bandit_best_mean_impl(means_.data(), num_arms());
   }
   /// @brief Return the true mean of the best arm.
   /// @return Owning value or borrowed reference exactly as indicated by the return type;
@@ -419,11 +432,11 @@ class MultiArmedBandit : public EnvBase {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   float Pull(int arm) {
-    if (arm < 0 || arm >= num_arms())
+    if (!datamunge_rl_bandit_valid_arm_impl(arm, num_arms()))
       throw std::out_of_range("bandit arm");
     if (kind_ == kGaussian)
       return Normal(means_[arm], stddev_);
-    return Uniform(0, 1) < means_[arm] ? 1.f : 0.f;
+    return datamunge_rl_bandit_binary_impl(Uniform(0, 1), means_[arm]);
   }
 
  private:
@@ -479,13 +492,12 @@ class ContextualBandit : public EnvBase {
         arms_(num_arms),
         w_(CheckedCount(num_arms, 4096), std::vector<float>(CheckedCount(context_dim, 4096))),
         b_(CheckedCount(num_arms, 4096)) {
-    std::mt19937_64                 rng(seed);
-    std::normal_distribution<float> n(0.f, 1.f);
+    bandit_detail::NormalDraws draws{std::mt19937_64(seed)};
     for (auto& row : w_)
-      for (float& v : row)
-        v = n(rng);
-    for (float& v : b_)
-      v = 0.5f * n(rng);
+      datamunge_rl_bandit_fill_impl(
+          row.data(), row.size(), 1.f, bandit_detail::NormalDraws::Draw, &draws);
+    datamunge_rl_bandit_fill_impl(
+        b_.data(), b_.size(), .5f, bandit_detail::NormalDraws::Draw, &draws);
   }
   /// @brief Return the stable human-readable simulation name.
   /// @return Owning value or borrowed reference exactly as indicated by the return type;
@@ -615,8 +627,9 @@ class ContextualBandit : public EnvBase {
   Obs Reset() override {
     BeginEpisode();
     context_.resize(dim_);
-    for (float& v : context_)
-      v = Normal(0, 1);
+    datamunge_rl_bandit_fill_impl(
+        context_.data(), context_.size(), 1.f,
+        [](void* user) { return static_cast<ContextualBandit*>(user)->Normal(0, 1); }, this);
     return context_;
   }
   /// @brief Borrow the current Float32 context until the next reset or object mutation.
@@ -665,14 +678,11 @@ class ContextualBandit : public EnvBase {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   float ExpectedReward(int arm) const {
-    if (arm < 0 || arm >= arms_)
+    if (!datamunge_rl_bandit_valid_arm_impl(arm, arms_))
       throw std::out_of_range("contextual arm");
     if (context_.size() != size_t(dim_))
       throw std::logic_error("reset contextual bandit before reward query");
-    float z = b_[arm];
-    for (int i = 0; i < dim_; ++i)
-      z += w_[arm][i] * context_[i];
-    return 1.f / (1.f + std::exp(-z));
+    return datamunge_rl_bandit_probability_impl(b_[arm], w_[arm].data(), context_.data(), dim_);
   }
   /// @brief Return the first arm maximizing expected reward for the current context.
   /// @return Owning value or borrowed reference exactly as indicated by the return type;
@@ -695,11 +705,10 @@ class ContextualBandit : public EnvBase {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Env, StepResult
   int BestArm() const {
-    int best = 0;
-    for (int a = 1; a < arms_; ++a)
-      if (ExpectedReward(a) > ExpectedReward(best))
-        best = a;
-    return best;
+    return datamunge_rl_bandit_best_contextual_impl(
+        arms_, [](const void* self, int arm) {
+          return static_cast<const ContextualBandit*>(self)->ExpectedReward(arm);
+        }, this);
   }
   /// @brief Advance the mutable simulation once, returning observation, reward and distinct
   /// terminal/time-limit flags.
@@ -728,7 +737,8 @@ class ContextualBandit : public EnvBase {
   StepResult step(const Action& action) override {
     ValidateAction(action_space(), action);
     StepResult r;
-    r.reward     = Uniform(0, 1) < ExpectedReward(action.discrete) ? 1.f : 0.f;
+    const float draw = Uniform(0, 1);
+    r.reward     = datamunge_rl_bandit_binary_impl(draw, ExpectedReward(action.discrete));
     r.terminated = true;
     return r;
   }

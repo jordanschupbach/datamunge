@@ -159,6 +159,29 @@ DATAMUNGE_C_API void datamunge_algorithms_DecisionTree_free(datamunge_algorithms
 DATAMUNGE_C_API datamunge_status datamunge_algorithms_id3_predict(const datamunge_algorithms_DecisionTree* tree,
                                                                   const int* x, size_t x_size, int* out);
 
+/** @brief Observe one visited node in ID3 query order.
+ *  @param context Caller context.
+ *  @param index Visited node index.
+ *  @param node Borrowed node, valid for the duration of the callback.
+ *  @param value Tested category, or -1 at a leaf.
+ *  @param unseen True when the query stops at an absent categorical branch.
+ *  @return DATAMUNGE_OK to continue or an error to abort. */
+typedef datamunge_status (*datamunge_algorithms_ID3Visit)(
+    void* context, size_t index, const datamunge_algorithms_DecisionTreeNode* node, int value, bool unseen);
+
+/** @brief Predict with an optional visitor for the same sequence of tests and stops.
+ *  @param tree Borrowed tree.
+ *  @param x Query categories.
+ *  @param x_size Number of query values.
+ *  @param visitor Optional callback, called once per visited node.
+ *  @param context Caller context.
+ *  @param prediction Receives the final prediction.
+ *  @param fallback If non-NULL, receives whether the query stopped at an unseen branch.
+ *  @return As datamunge_algorithms_id3_predict(), or a status returned by the visitor. */
+DATAMUNGE_C_API datamunge_status datamunge_algorithms_id3_predict_visit(
+    const datamunge_algorithms_DecisionTree* tree, const int* x, size_t x_size,
+    datamunge_algorithms_ID3Visit visitor, void* context, int* prediction, bool* fallback);
+
 /** @brief C4.5-style continuous training with every candidate recorded.
  *  @param features Row layout.
  *  @param values Finite feature values.

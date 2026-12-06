@@ -24,6 +24,9 @@
 /// }
 /// @endcode
 
+#include <datamunge/datasets/image_loader.h>
+
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -184,25 +187,11 @@ class ImageLoader {
   std::string dataset_;                 ///< Dataset name.
   std::string split_;                   ///< "train" or "test".
   std::string directory_;               ///< Directory holding the files.
-  std::vector<std::string> files_;      ///< Image files, in split order.
-  std::vector<int> file_rows_;          ///< Examples in each of files_.
-  std::vector<unsigned char> labels_;   ///< MNIST-style labels (CIFAR labels live in records).
-  int split_size_ = 0;                  ///< Examples on disk.
-  int height_ = 0;                      ///< Image height.
-  int width_ = 0;                       ///< Image width.
-  int channels_ = 0;                    ///< Channels per pixel.
-  long long header_bytes_ = 0;          ///< Bytes before the first image (IDX header).
-  int label_bytes_ = 0;                 ///< Label bytes before each CIFAR record's pixels.
-  int batch_size_ = 32;                 ///< Images per batch.
-  bool shuffle_ = false;                ///< Whether to shuffle each epoch.
-  int seed_ = 0;                        ///< Shuffle seed.
-  bool drop_last_ = false;              ///< Skip a short final batch.
-  bool normalize_ = true;               ///< Scale pixels to [0, 1].
-  std::string layout_ = "nhwc";         ///< Output layout.
-  int limit_ = 0;                       ///< Example cap (0 = none).
-  bool coarse_ = false;                 ///< CIFAR-100 coarse labels.
-  int epoch_ = 0;                       ///< Current epoch.
-  int position_ = 0;                    ///< Next batch index.
+  std::shared_ptr<datamunge_datasets_ImageSource> source_;  ///< Immutable cached split shared by loader copies.
+  datamunge_datasets_ImageCursor cursor_{};  ///< Epoch and batch state copied with the loader.
+  datamunge_datasets_ImageReadOptions read_options_{
+      DATAMUNGE_DATASETS_IMAGE_NHWC, true, false, 0};  ///< Defaults for native image reads.
+  std::string layout_ = "nhwc";  ///< User-facing spelling of the layout.
   std::vector<int> order_;              ///< This epoch's example order.
 };
 

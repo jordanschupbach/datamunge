@@ -27,8 +27,8 @@ verify_install() {
   export GUILE_LOAD_COMPILED_PATH="$SCRATCH/prefix/lib/guile/$version/site-ccache" GUILE_AUTO_COMPILE=0
   expect_smoke "$(guile -c '(use-modules (datamunge)) (display (to-tex (make-polynomial (list -1.0 0.0 1.0)) "h"))' 2>&1)"
   if [[ "$VERIFY_MODE" == bundled ]]; then
-    if ldd "$GUILE_LOAD_PATH/libdatamunge_guile.so" | grep -q "libdatamunge\.so"; then die "bundled extension still links libdatamunge.so"; fi
-    log "bundled extension has no libdatamunge.so dependency"
+    if ldd "$GUILE_LOAD_PATH/libdatamunge_guile.so" | grep -Eq 'libdatamunge(_c|_cpp)?\.so'; then die "bundled extension still links a datamunge shared library"; fi
+    log "bundled extension has no datamunge shared library dependency"
   fi
 }
 

@@ -1,12 +1,23 @@
 #pragma once
 /// @file returns.hpp
 /// @brief Source-order host return/GAE calculations and explicit env-major rollout data.
+#include <datamunge/rl/returns.h>
+
+#include <algorithm>
 #include <cmath>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/rl/environments/interface.hpp>
+#include <type_traits>
 /// @brief Explicit source-order target calculations and owning env-major rollout data.
 namespace datamunge::rl::returns {
 /// @brief Internal return-sequence validation.
 namespace return_detail {
+
+/// @brief Translate an input validation failure to its original exception.
+inline void check_input(datamunge_status status) {
+  if (status != DATAMUNGE_OK)
+    base::check(status);
+}
 
 /// @brief Validate finite aligned rewards, binary terminality and discount.
 ///
@@ -20,14 +31,51 @@ namespace return_detail {
 /// Schulman et al. (2016), Generalized Advantage Estimation, https://arxiv.org/abs/1506.02438 .
 inline void
 Trajectory(const std::vector<float>& rewards, const std::vector<float>& done, float gamma) {
-  if (rewards.size() != done.size() || rewards.size() > 16000000 || !std::isfinite(gamma) ||
-      gamma < 0 || gamma > 1)
-    throw std::invalid_argument(
-        "aligned bounded rewards/terminality and discount in[0,1] required");
-  for (size_t i = 0; i < rewards.size(); ++i)
-    if (!std::isfinite(rewards[i]) || (done[i] != 0 && done[i] != 1))
-      throw std::invalid_argument("finite rewards and binary terminal flags required");
+  check_input(datamunge_rl_returns_check_trajectory_impl(
+      base::cview(rewards), base::cview(done), gamma, true));
 }
+/// @brief Bridge borrowed C++ row storage and append copies to the owning output vector.
+template<class Step>
+struct RolloutCopy {
+  const std::vector<std::vector<Step>>& batches; ///< Borrowed environment-major input.
+  std::vector<Step>                     output;  ///< Independent copies of the flattened steps.
+
+  /// @brief Borrow the stored batch at the requested environment index.
+  static datamunge_rl_RolloutBatch read(void* user, std::size_t environment) {
+    const auto& batch = static_cast<RolloutCopy*>(user)->batches[environment];
+    return {batch.data(), batch.size()};
+  }
+
+  /// @brief Append the requested batch, preserving any exception from copying the steps.
+  static datamunge_status append(void* user, datamunge_rl_RolloutBatch batch, std::size_t offset) {
+    auto&       output = static_cast<RolloutCopy*>(user)->output;
+    const auto* begin  = static_cast<const Step*>(batch.data);
+    if constexpr (std::is_same_v<Step, int>)
+      std::copy_n(begin, batch.size, output.data() + offset);
+    else
+      output.insert(output.end(), begin, begin + batch.size);
+    return DATAMUNGE_OK;
+  }
+
+  /// @brief Flatten stored batches through the native traversal.
+  static std::vector<Step> flatten(const std::vector<std::vector<Step>>& batches) {
+    RolloutCopy copy{batches, {}};
+    std::size_t steps = 0;
+    for (const auto& batch : batches) {
+      if (batch.size() > copy.output.max_size() - steps)
+        throw std::length_error("rollout flatten size overflow");
+      steps += batch.size();
+    }
+    if constexpr (std::is_same_v<Step, int>)
+      copy.output.resize(steps);
+    else
+      copy.output.reserve(steps);
+    return_detail::check_input(
+        datamunge_rl_returns_rollout_flatten_impl(batches.size(), read, append, &copy));
+    return std::move(copy.output);
+  }
+};
+
 } // namespace return_detail
 
 /// @brief Compute source-rounded backward discounted returns with an explicit bootstrap.
@@ -56,16 +104,14 @@ inline std::vector<float> DiscountedReturns(
     const std::vector<float>& done,
     float                     gamma,
     float                     bootstrap = 0.f) {
-  return_detail::Trajectory(r, done, gamma);
-  if (!std::isfinite(bootstrap))
-    throw std::invalid_argument("finite bootstrap required");
-  std::vector<float> g(r.size());
-  float              next = bootstrap;
-  for (int t = static_cast<int>(r.size()) - 1; t >= 0; --t) {
-    next = r[t] + gamma * (1 - done[t]) * next;
-    g[t] = next;
-  }
-  return g;
+  const auto rewards = base::cview(r), terminals = base::cview(done);
+  return_detail::check_input(
+      datamunge_rl_returns_check_trajectory_impl(rewards, terminals, gamma, true));
+  return_detail::check_input(datamunge_rl_returns_check_bootstrap_impl(bootstrap));
+  std::vector<float> result(r.size());
+  datamunge_rl_returns_discounted_scan_impl(
+      rewards, terminals, gamma, bootstrap, base::view(result));
+  return result;
 }
 
 // Generalized advantage estimation (Schulman et al. 2016) for one
@@ -108,25 +154,17 @@ inline void Gae(
     float                     lam,
     std::vector<float>*       adv,
     std::vector<float>*       ret) {
-  return_detail::Trajectory(r, done, gamma);
-  if (v.size() != r.size() || !std::isfinite(next_v) || !std::isfinite(lam) || lam < 0 || lam > 1 ||
-      !adv || !ret || adv == ret || adv == &r || adv == &v || adv == &done || ret == &r ||
-      ret == &v || ret == &done)
-    throw std::invalid_argument("aligned finite GAE values and distinct output vectors required");
-  for (float x : v)
-    if (!std::isfinite(x))
-      throw std::invalid_argument("finite GAE values required");
-  const int T = static_cast<int>(r.size());
-  adv->assign(T, 0.f);
-  ret->assign(T, 0.f);
-  float next_adv = 0;
-  for (int t = T - 1; t >= 0; --t) {
-    const float v_next = t + 1 < T ? v[t + 1] : next_v;
-    const float delta  = r[t] + gamma * (1 - done[t]) * v_next - v[t];
-    next_adv           = delta + gamma * lam * (1 - done[t]) * next_adv;
-    (*adv)[t]          = next_adv;
-    (*ret)[t]          = next_adv + v[t];
-  }
+  const auto rewards = base::cview(r), values = base::cview(v), terminals = base::cview(done);
+  return_detail::check_input(
+      datamunge_rl_returns_check_trajectory_impl(rewards, terminals, gamma, true));
+  const bool valid = adv && ret && adv != ret && adv != &r && adv != &v && adv != &done &&
+                     ret != &r && ret != &v && ret != &done;
+  return_detail::check_input(
+      datamunge_rl_returns_check_gae_impl(r.size(), values, next_v, lam, valid));
+  adv->assign(r.size(), 0.f);
+  ret->assign(r.size(), 0.f);
+  datamunge_rl_returns_gae_scan_impl(
+      rewards, values, terminals, next_v, gamma, lam, base::view(*adv), base::view(*ret));
 }
 
 /// @brief Owning env-major trajectory data; the caller supplies and collects every field.
@@ -160,10 +198,7 @@ struct Rollout {
   /// Schulman et al. (2016), Generalized Advantage Estimation, https://arxiv.org/abs/1506.02438 .
   /// @see FlatAct()
   std::vector<environments::Obs> FlatObs() const {
-    std::vector<environments::Obs> o;
-    for (const auto& e : obs)
-      o.insert(o.end(), e.begin(), e.end());
-    return o;
+    return return_detail::RolloutCopy<environments::Obs>::flatten(obs);
   }
 
   /// @brief Copy stored action rows in env-major order.
@@ -178,12 +213,7 @@ struct Rollout {
   /// - Sutton and Barto (2018), Chapter13, http://incompleteideas.net/book/the-book-2nd.html;
   /// Schulman et al. (2016), Generalized Advantage Estimation, https://arxiv.org/abs/1506.02438 .
   /// @see FlatObs()
-  std::vector<int> FlatAct() const {
-    std::vector<int> a;
-    for (const auto& e : act)
-      a.insert(a.end(), e.begin(), e.end());
-    return a;
-  }
+  std::vector<int> FlatAct() const { return return_detail::RolloutCopy<int>::flatten(act); }
 };
 
 } // namespace datamunge::rl::returns

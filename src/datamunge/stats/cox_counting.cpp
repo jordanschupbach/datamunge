@@ -6,6 +6,8 @@
 #include <datamunge/base/bridge.hpp>
 #include <datamunge/stats/cox_counting.h>
 
+#include "detail/cox_fit_view.hpp"
+
 #include <algorithm>
 #include <cstddef>
 #include <stdexcept>
@@ -64,30 +66,22 @@ linalg::DenseMatrix<double> matrix(const double* data, std::size_t rows, std::si
     return m;
 }
 
-/// @brief Read-only C view of a C++ fit (the C side never writes through it).
-struct FitView {
-    std::vector<datamunge_stats_CoxBaseline> baselines; ///< Baseline views.
-    datamunge_stats_CoxCountingFit fit{};               ///< The view.
-
-    /// @brief Views @p f.
-    /// @param f Fit to view.
-    explicit FitView(const CoxCountingFit& f) {
-        baselines.reserve(f.baselines.size());
-        for (const auto& b : f.baselines)
-            baselines.push_back({b.stratum, b.event_times.size(), const_cast<double*>(b.event_times.data()),
-                                 const_cast<double*>(b.cumulative_hazard.data())});
-        fit.p = f.coefficients.size();
-        fit.coefficients = const_cast<double*>(f.coefficients.data());
-        fit.reference = const_cast<double*>(f.reference.data());
-        fit.n_baselines = baselines.size();
-        fit.baselines = baselines.data();
-    }
-};
-
 } // namespace
 
+detail::CoxCountingFitView::CoxCountingFitView(const CoxCountingFit& f) {
+    baselines.reserve(f.baselines.size());
+    for (const auto& b : f.baselines)
+        baselines.push_back({b.stratum, b.event_times.size(), const_cast<double*>(b.event_times.data()),
+                             const_cast<double*>(b.cumulative_hazard.data())});
+    fit.p = f.coefficients.size();
+    fit.coefficients = const_cast<double*>(f.coefficients.data());
+    fit.reference = const_cast<double*>(f.reference.data());
+    fit.n_baselines = baselines.size();
+    fit.baselines = baselines.data();
+}
+
 double CoxCountingFit::predict_survival(double time, const std::vector<double>& covariates, int stratum) const {
-    const FitView view(*this);
+    const detail::CoxCountingFitView view(*this);
     double out = 0;
     base::check(datamunge_stats_CoxCountingFit_predict_survival(&view.fit, time, covariates.data(), covariates.size(),
                                                                 stratum, &out));
@@ -167,7 +161,7 @@ CoxResiduals cox_residuals(const std::vector<CountingRecord>& records, const lin
     // A C fit view always has p reference values; a C++ fit may not.
     if (fit.reference.size() != fit.coefficients.size())
         throw std::invalid_argument("cox_residuals: records, covariates and fit do not match");
-    const FitView view(fit);
+    const detail::CoxCountingFitView view(fit);
     const auto o = c_options(options);
     CoxResiduals out;
     out.martingale.resize(records.size());

@@ -1,80 +1,45 @@
 /// @file matmul.cpp
 /// @brief CPU and optional CUDA matrix products with native reverse-mode derivatives.
 
-#include "datamunge/nn/parallel.hpp"
+#include <datamunge/base/bridge.hpp>
+
+#include "../compute/context_impl.hpp"
 #include "detail.hpp"
 #include "gemm.hpp"
+#include "matmul_impl.h"
 
 namespace datamunge::nn {
 
 using detail::as_dtype;
-using detail::dispatch;
-using detail::dispatch_float;
-using detail::gemm;
-using detail::nograd;
 
-/// @brief Private packed matrix indexing and integer CPU execution helpers.
 namespace {
 
-/// @brief Ordered reverse-mode gradients matching an operation's tensor inputs.
 using Grads = std::vector<Tensor>;
+using compute::detail::ContextAccess;
 
-/// @brief Map a logical broadcast batch index into an operand's packed matrix batch.
-/// @param flat Flat output batch index.
-/// @param batch Broadcast output batch shape, without matrix axes.
-/// @param source Original operand batch shape, right-aligned to batch.
-/// @return Flat source matrix index; singleton/missing axes contribute zero.
-std::int64_t batch_matrix_index(std::int64_t flat, const Shape& batch, const Shape& source) {
-  std::int64_t index = 0, stride = 1;
-  for (std::size_t axis = batch.size(); axis-- > 0;) {
-    const auto coordinate = flat % batch[axis];
-    flat /= batch[axis];
-    if (axis + source.size() >= batch.size()) {
-      const auto size = source[axis + source.size() - batch.size()];
-      if (size != 1)
-        index += coordinate * stride;
-      stride *= size;
-    }
-  }
-  return index;
+/// @brief Borrow a packed compute buffer starting at its first logical element.
+datamunge_compute_Buffer packed_buffer(const Tensor& tensor) {
+  const auto& bytes = tensor.impl()->storage->bytes;
+  const auto origin = static_cast<std::size_t>(tensor.offset()) * dtype_size(tensor.dtype());
+  const auto buffer = ContextAccess::buffer(bytes);
+  datamunge_compute_Buffer packed{};
+  base::check(datamunge_compute_Buffer_slice(buffer, origin, bytes.size() - origin, &packed));
+  return packed;
 }
 
-/// @brief Multiply packed integer CPU matrix batches using int64 accumulation.
-/// @tparam T Integral input/output element type.
-/// @param a Packed [batch,m,k] elements.
-/// @param b Packed [batch,k,n] elements.
-/// @param c Output [batch,m,n], overwritten.
-/// @param batch Independent matrix count.
-/// @param m Output row count.
-/// @param k Inner dimension.
-/// @param n Output column count.
-template<typename T>
-void gemm_batched(
-    const T*     a,
-    const T*     b,
-    T*           c,
-    std::int64_t batch,
-    std::int64_t m,
-    std::int64_t k,
-    std::int64_t n) {
-  using Acc = typename std::conditional<std::is_integral<T>::value, std::int64_t, T>::type;
-  std::vector<Acc> row(static_cast<std::size_t>(n));
-  for (std::int64_t p = 0; p < batch; ++p) {
-    const T* ap = a + p * m * k;
-    const T* bp = b + p * k * n;
-    T*       cp = c + p * m * n;
-    for (std::int64_t i = 0; i < m; ++i) {
-      std::fill(row.begin(), row.end(), Acc(0));
-      for (std::int64_t l = 0; l < k; ++l) {
-        const Acc av = static_cast<Acc>(ap[i * k + l]);
-        const T*  br = bp + l * n;
-        for (std::int64_t j = 0; j < n; ++j)
-          row[static_cast<std::size_t>(j)] += av * static_cast<Acc>(br[j]);
-      }
-      for (std::int64_t j = 0; j < n; ++j)
-        cp[i * n + j] = static_cast<T>(row[static_cast<std::size_t>(j)]);
-    }
+/// @brief Retain the shape-rich C++ diagnostics for invalid matrix products.
+void check_matmul_shape(datamunge_status status, const Shape& a, const Shape& b, bool transposed) {
+  if (status == DATAMUNGE_INVALID_ARGUMENT) {
+    const std::string_view diagnostic = datamunge_last_error();
+    if (diagnostic == "matmul: inner dimensions differ")
+      throw std::invalid_argument("matmul: inner dimensions differ: " + shape_str(a) + " @ " + shape_str(b) +
+                                  (transposed ? " (after transposes)" : ""));
+    if (diagnostic == "cannot broadcast incompatible shapes")
+      throw std::invalid_argument("cannot broadcast shapes " + shape_str(Shape(a.begin(), a.end() - 2)) +
+                                  " and " + shape_str(Shape(b.begin(), b.end() - 2)));
   }
+  if (status != DATAMUNGE_OK)
+    base::check(status);
 }
 
 } // namespace
@@ -100,124 +65,32 @@ Tensor matmul(const Tensor& a, const Tensor& b, bool transpose_a, bool transpose
 
   Tensor out;
   {
-    NoGradGuard       guard;
-    const Shape&      sa_in = ac.shape();
-    const Shape&      sb_in = bc.shape();
-    const std::size_t ra = sa_in.size(), rb = sb_in.size();
-    // Stored (untransposed) matrix shapes.
-    const std::int64_t ar = sa_in[ra - 2], acn = sa_in[ra - 1];
-    const std::int64_t br = sb_in[rb - 2], bcn = sb_in[rb - 1];
-    const std::int64_t m = transpose_a ? acn : ar, k = transpose_a ? ar : acn;
-    const std::int64_t k2 = transpose_b ? bcn : br, n = transpose_b ? br : bcn;
-    if (k != k2)
-      throw std::invalid_argument(
-          "matmul: inner dimensions differ: " + shape_str(sa_in) + " @ " + shape_str(sb_in) +
-          (transpose_a || transpose_b ? " (after transposes)" : ""));
-    const Shape batch_a(sa_in.begin(), sa_in.end() - 2);
-    const Shape batch_b(sb_in.begin(), sb_in.end() - 2);
-    const Shape batch = broadcast_shapes(batch_a, batch_b);
-    Shape       so    = batch;
-    so.insert(so.end(), {m, n});
-    out                   = native ? empty(so, dt, ac.context()) : empty(so, dt);
-    const std::int64_t nb = shape_numel(batch);
-
+    NoGradGuard guard;
+    const Shape& sa = ac.shape();
+    const Shape& sb = bc.shape();
+    Shape shape(std::max(sa.size(), sb.size()));
+    datamunge_nn_MatmulPlan plan;
+    const auto status = datamunge_nn_matmul_plan(
+        sa.data(), sa.size(), sb.data(), sb.size(), transpose_a, transpose_b, shape.data(), &plan);
+    if (status != DATAMUNGE_OK)
+      check_matmul_shape(status, sa, sb, transpose_a || transpose_b);
+    out = native ? empty(shape, dt, ac.context()) : empty(shape, dt);
     if (native) {
-      // Packing is a native device kernel; only shape/broadcast metadata is evaluated on host.
-      const Tensor           pa = ac.contiguous(), pb = bc.contiguous();
-      const auto             width = dtype_size(dt);
-      compute::MatrixProduct product{
-          std::size_t(m),
-          std::size_t(n),
-          std::size_t(k),
-          dt == DType::Float32 ? compute::MatrixType::Float32 : compute::MatrixType::Float64,
-          transpose_a,
-          transpose_b};
-      for (std::int64_t p = 0; p < nb; ++p) {
-        const auto ai = batch_matrix_index(p, batch, batch_a);
-        const auto bi = batch_matrix_index(p, batch, batch_b);
-        const auto av = pa.impl()->storage->bytes.slice(
-            std::size_t(pa.impl()->offset + ai * ar * acn) * width, std::size_t(ar * acn) * width);
-        const auto bv = pb.impl()->storage->bytes.slice(
-            std::size_t(pb.impl()->offset + bi * br * bcn) * width, std::size_t(br * bcn) * width);
-        auto cv = out.impl()->storage->bytes.slice(
-            std::size_t(p * m * n) * width, std::size_t(m * n) * width);
-        ac.context().matmul(cv, av, bv, product);
-      }
-    } else if (dt == DType::Float32 || dt == DType::Float64) {
-      dispatch_float(dt, "matmul", [&](auto tag) {
-        using T = typename decltype(tag)::type;
-        T* pc   = out.data_ptr<T>();
-        if (nb == 0 || m == 0 || n == 0)
-          return;
-        if (shape_numel(batch_b) == 1 && !transpose_a && batch_a == batch) {
-          // [..., m, k] @ [k, n]: fold the batch into the rows of one GEMM.
-          const Tensor pa = ac.contiguous();
-          const Tensor pb = bc.contiguous();
-          gemm(
-              false,
-              transpose_b,
-              nb * m,
-              n,
-              k,
-              T(1),
-              pa.data_ptr<T>(),
-              k,
-              pb.data_ptr<T>(),
-              transpose_b ? k : n,
-              T(0),
-              pc,
-              n);
-          return;
-        }
-        const bool shared_a   = shape_numel(batch_a) == 1;
-        const bool shared_b   = shape_numel(batch_b) == 1;
-        const bool matching_a = batch_a == batch, matching_b = batch_b == batch;
-        // Pack each original operand once. Partial broadcasting only changes
-        // matrix offsets, keeping reused matrices hot without expanded buffers.
-        const Tensor pa = ac.contiguous(), pb = bc.contiguous();
-        const T*     da  = pa.data_ptr<T>();
-        const T*     db  = pb.data_ptr<T>();
-        const auto   one = [&](std::int64_t p) {
-          const auto ai = shared_a ? 0 : matching_a ? p : batch_matrix_index(p, batch, batch_a);
-          const auto bi = shared_b ? 0 : matching_b ? p : batch_matrix_index(p, batch, batch_b);
-          gemm(
-              transpose_a,
-              transpose_b,
-              m,
-              n,
-              k,
-              T(1),
-              da + ai * ar * acn,
-              acn,
-              db + bi * br * bcn,
-              bcn,
-              T(0),
-              pc + p * m * n,
-              n);
-        };
-        // Many small matrices: spread the batch over threads (each GEMM then runs serially).
-        if (nb > 1 && m * n * k < (1 << 15))
-          parallel_for(0, nb, 1, [&](std::int64_t lo, std::int64_t hi) {
-            for (std::int64_t p = lo; p < hi; ++p)
-              one(p);
-          });
-        else
-          for (std::int64_t p = 0; p < nb; ++p)
-            one(p);
-      });
-    } else {
-      const Tensor av = transpose_a ? swapaxes(nograd(ac), -1, -2) : nograd(ac);
-      const Tensor bv = transpose_b ? swapaxes(nograd(bc), -1, -2) : nograd(bc);
-      Shape        sa = batch, sb = batch;
-      sa.insert(sa.end(), {m, k});
-      sb.insert(sb.end(), {k, n});
-      const Tensor pa = broadcast_to(av, sa).contiguous();
-      const Tensor pb = broadcast_to(bv, sb).contiguous();
-      dispatch(dt, [&](auto tag) {
-        using T = typename decltype(tag)::type;
-        if constexpr (!std::is_same<T, bool>::value)
-          gemm_batched<T>(pa.data_ptr<T>(), pb.data_ptr<T>(), out.data_ptr<T>(), nb, m, k, n);
-      });
+      const Tensor pa = ac.contiguous(), pb = bc.contiguous();
+      const auto product = datamunge_nn_matmul_device(
+          &plan, static_cast<int>(dt), ContextAccess::context(ac.context()), packed_buffer(pa), packed_buffer(pb),
+          ContextAccess::buffer(out.impl()->storage->bytes));
+      if (product != DATAMUNGE_OK) base::check(product);
+    } else if (plan.count && plan.output_elements) {
+      const auto width = dtype_size(dt);
+      const Tensor pa = ac.contiguous(), pb = bc.contiguous();
+      const auto* left = pa.impl()->storage->bytes.host_data();
+      const auto* right = pb.impl()->storage->bytes.host_data();
+      const auto product = datamunge_nn_matmul_work(
+          &plan, static_cast<int>(dt), left ? left + pa.offset() * width : nullptr,
+          right ? right + pb.offset() * width : nullptr, out.impl()->storage->bytes.host_data(),
+          detail::gemm_workspace());
+      if (product != DATAMUNGE_OK) base::check(product);
     }
   }
   SavedTensor sa(ac), sb(bc);

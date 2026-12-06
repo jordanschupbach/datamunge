@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Embed the native CUDA kernels as PTX headers, so library builds need no nvcc.
 
-Each entry of KERNELS compiles one .cu source to PTX and writes one generated header holding
-it as a raw string: the nn inference kernels (shaders/nn/inference.cu) and the compute GEMM
-kernels behind Context::matmul (shaders/compute/blas.cu), and the CAD ray tracer
-(shaders/cad/render.cu, including its shared host/device storage layout).
+Each entry of KERNELS compiles one .cu source to PTX. NN and compute kernels use C byte arrays
+and C++ pointer aliases. The CAD ray tracer uses a C++ raw string.
 """
 import argparse
 import hashlib
@@ -35,6 +33,49 @@ KERNELS = [
 ]
 
 
+def write_native(output, namespace, module, variable, description, provenance, entries, ptx):
+    """Emit one NUL-terminated byte array shared by C and C++."""
+    header = output.with_suffix('.h')
+    symbol = f'datamunge_{module}_{variable}'
+    guard = symbol.upper() + '_H'
+    payload = ptx.encode('ascii') + b'\0'
+    # A single string literal spanning the payload exceeds C17's portable length limit.
+    rows = ['  ' + ', '.join(f'0x{byte:02x}' for byte in payload[i:i + 16]) + ','
+            for i in range(0, len(payload), 16)]
+    header.write_text('\n'.join([
+        f'/** @file {header.name}',
+        f' *  @brief Generated {description}. C++: {output.name}.',
+        ' *  Regenerate with scripts/prebuild_nn_cuda_kernels.py. */',
+        f'#ifndef {guard}',
+        f'#define {guard}',
+        '',
+        '/** @brief NUL-terminated PTX for loading as a CUDA module.',
+        f' *  {provenance}',
+        ' *  Entries: ' + ', '.join(entries) + '. */',
+        '#ifdef __cplusplus',
+        f'inline constexpr char {symbol}[] = {{',
+        '#else',
+        f'static const char {symbol}[] = {{',
+        '#endif',
+        *rows,
+        '};',
+        '',
+        f'#endif /* {guard} */',
+        '']))
+    output.write_text('\n'.join([
+        '#pragma once',
+        f'/// @file {output.name}',
+        f'/// @brief C++ accessor for generated {description}.',
+        f'#include "{header.name}"',
+        '',
+        f'namespace {namespace} {{',
+        '/// @brief NUL-terminated PTX for loading as a CUDA module.',
+        f'/// @see {symbol}',
+        f'inline constexpr const char* {variable} = {symbol};',
+        f'}} // namespace {namespace}',
+        '']))
+
+
 def build(nvcc, source, output, namespace, variable, description, flags):
     """Compile deterministic PTX with a recorded source hash and no machine paths."""
     with tempfile.TemporaryDirectory(prefix='cuda-kernels-') as directory:
@@ -51,17 +92,23 @@ def build(nvcc, source, output, namespace, variable, description, flags):
     inputs = source.read_bytes() + (layout.read_bytes() if source.parent.name == 'cad' else b'')
     digest = hashlib.sha256(inputs).hexdigest()
     relative = source.relative_to(ROOT).as_posix()
-    output.write_text('\n'.join([
-        '#pragma once',
-        f'/// @file {output.name}',
-        f'/// @brief Generated {description}; regenerate with '
-        'scripts/prebuild_nn_cuda_kernels.py.',
-        f'namespace {namespace} {{',
-        f'/// @brief PTX for {relative} ({ARCH}), ' + ('source+layout' if source.parent.name == 'cad' else 'source') + f' SHA-256 {digest}.',
-        '/// Entries: ' + ', '.join(entries) + '.',
-        f'inline constexpr const char* {variable} = R"ptx(' + ptx + ')ptx";',
-        f'}} // namespace {namespace}',
-        '']))
+    digest_scope = 'source+layout' if source.parent.name == 'cad' else 'source'
+    provenance = f'PTX for {relative} ({ARCH}), {digest_scope} SHA-256 {digest}.'
+    module = source.parent.name
+    if module in ('nn', 'compute'):
+        write_native(output, namespace, module, variable, description, provenance, entries, ptx)
+    else:
+        output.write_text('\n'.join([
+            '#pragma once',
+            f'/// @file {output.name}',
+            f'/// @brief Generated {description}; regenerate with '
+            'scripts/prebuild_nn_cuda_kernels.py.',
+            f'namespace {namespace} {{',
+            f'/// @brief {provenance}',
+            '/// Entries: ' + ', '.join(entries) + '.',
+            f'inline constexpr const char* {variable} = R"ptx(' + ptx + ')ptx";',
+            f'}} // namespace {namespace}',
+            '']))
     print(f'{source.stem}: {len(entries)} entries, {len(ptx)} bytes of PTX -> '
           f'{output.relative_to(ROOT).as_posix()}')
 

@@ -6,21 +6,18 @@
 #include <datamunge/base/alloc.h>
 #include <datamunge/plot/heatmap.h>
 
+#include <fenv.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
+/** @brief Reports an invalid shape, label count, or weight. */
 static datamunge_status bad(const char* message) { return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "%s", message); }
+/** @brief Reports allocation or formatting failure. */
 static datamunge_status no_memory(void) { return datamunge_error(DATAMUNGE_NO_MEMORY, "out of memory"); }
-static datamunge_text text_of(const char* s, size_t n) {
-  datamunge_text t;
-  t.data = s;
-  t.size = n;
-  return t;
-}
-static datamunge_text ctext(const char* s) { return text_of(s, strlen(s)); }
 
+/** @brief Computes the mean entropy of renormalized nonzero rows. */
 static datamunge_status entropy(const double* w, size_t n, size_t keys, double* out) {
   double total = 0;
   size_t rows = 0;
@@ -60,10 +57,11 @@ static void index_labels(size_t n, char* digits, datamunge_text* out) {
   for (size_t i = 0; i < n; ++i) {
     char* s = digits + 21 * i;
     const int len = snprintf(s, 21, "%zu", i);
-    out[i] = text_of(s, (size_t)len);
+    out[i] = datamunge_text_n(s, (size_t)len);
   }
 }
 
+/** @brief Draws heatmaps on the same scale and labels the final panel's color bar. */
 static datamunge_status draw_heads(const datamunge_plot_AttentionHead* heads, size_t n, size_t Q, size_t K,
                                    const datamunge_text* rl, const datamunge_text* cl, double top,
                                    datamunge_plot_PlotBuilder* panels, datamunge_cvec_f64* rows,
@@ -80,7 +78,7 @@ static datamunge_status draw_heads(const datamunge_plot_AttentionHead* heads, si
   o.n_col_labels = K;
   o.has_scale = true;
   o.scale = scale;
-  o.color_bar_label = ctext("weight");
+  o.color_bar_label = datamunge_text_of("weight");
   o.cell_border.r = 255, o.cell_border.g = 255, o.cell_border.b = 255, o.cell_border.alpha = 0.0;
   for (size_t i = 0; i < n; ++i) {
     datamunge_plot_PlotBuilder* p = &panels[i];
@@ -98,11 +96,15 @@ static datamunge_status draw_heads(const datamunge_plot_AttentionHead* heads, si
     DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_TITLE, heads[i].title));
     DATAMUNGE_TRY(entropy(heads[i].weights, heads[i].n_weights, K, &h));
     len = datamunge_plot_format_value(max_of(heads[i].weights, heads[i].n_weights), 3, value, sizeof value);
+    /* Match the legacy fixed-precision std::format even when the caller changed rounding. */
+    const int rounding = fegetround();
+    const bool restore = rounding >= 0 && rounding != FE_TONEAREST && fesetround(FE_TONEAREST) == 0;
     sl = datamunge_text_snprintf(sub, sizeof sub, "entropy %.2f bits; max %.*s", h, (int)len, value);
+    if (restore) (void)fesetround(rounding);
     if (sl < 0 || (size_t)sl >= sizeof sub) return no_memory();
-    DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_SUBTITLE, text_of(sub, (size_t)sl)));
-    DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_X_LABEL, ctext("key")));
-    DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_Y_LABEL, ctext("query")));
+    DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_SUBTITLE, datamunge_text_n(sub, (size_t)sl)));
+    DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_X_LABEL, datamunge_text_of("key")));
+    DATAMUNGE_TRY(datamunge_plot_set_text(p, DATAMUNGE_PLOT_Y_LABEL, datamunge_text_of("query")));
   }
   return DATAMUNGE_OK;
 }
@@ -161,7 +163,7 @@ datamunge_status datamunge_plot_attention_heads(const datamunge_plot_AttentionHe
       cl = options->key_labels;
     }
     per_row = options->columns ? options->columns : n;
-    *rows = (n + per_row - 1) / per_row;
+    *rows = n / per_row + (n % per_row != 0);
     *cols = per_row;
     st = draw_heads(heads, n, Q, K, rl, cl, top, panels, views, palette);
   }

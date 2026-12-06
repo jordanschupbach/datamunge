@@ -7,6 +7,9 @@
 #include <limits>
 #include <stdexcept>
 #include <vector>
+
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/rl/tile_coding.h>
 namespace datamunge::rl::foundations {
 
 /// @brief Encode two-dimensional state/action pairs using source offset tile grids.
@@ -48,12 +51,9 @@ class TileCoder {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see num_features()
   TileCoder(int tilings, int size, int actions, float lo0, float hi0, float lo1, float hi1)
-      : tilings_(tilings), size_(size), actions_(actions), lo_{lo0, lo1}, hi_{hi0, hi1} {
-    if (tilings < 1 || size < 1 || actions < 1 || tilings > 1024 || size > 1024 || actions > 4096 ||
-        int64_t(tilings) * size * size * actions > std::numeric_limits<int>::max() ||
-        !std::isfinite(lo0) || !std::isfinite(hi0) || !std::isfinite(lo1) || !std::isfinite(hi1) ||
-        hi0 <= lo0 || hi1 <= lo1 || !std::isfinite(hi0 - lo0) || !std::isfinite(hi1 - lo1))
-      throw std::invalid_argument("tile geometry and finite increasing bounds required");
+      : geometry_{tilings, size, actions, {lo0, lo1}, {hi0, hi1}} {
+    if (!datamunge_rl_tile_geometry_valid(tilings, size, actions, lo0, hi0, lo1, hi1))
+      throw std::invalid_argument(DATAMUNGE_RL_TILE_GEOMETRY_ERROR);
   }
 
   /// @brief Return the total number of disjoint action/tile features.
@@ -68,7 +68,7 @@ class TileCoder {
   /// - Sutton and Barto (2018), Reinforcement Learning, second edition,
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Active()
-  int num_features() const { return tilings_ * size_ * size_ * actions_; }
+  int num_features() const { return datamunge_rl_TileCoder_num_features(&geometry_); }
 
   /// @brief Return the number of active features per encoded state/action.
   ///
@@ -82,7 +82,7 @@ class TileCoder {
   /// - Sutton and Barto (2018), Reinforcement Learning, second edition,
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see Active()
-  int tilings() const { return tilings_; }
+  int tilings() const { return geometry_.tilings; }
 
   /// @brief Return owning native indices for one state/action encoding.
   ///
@@ -107,32 +107,17 @@ class TileCoder {
   /// http://incompleteideas.net/book/the-book-2nd.html .
   /// @see nn::gather()
   std::vector<int64_t> Active(float s0, float s1, int action) const {
-    if (!std::isfinite(s0) || !std::isfinite(s1) || action < 0 || action >= actions_)
-      throw std::invalid_argument("finite tile state and valid action required");
-    std::vector<int64_t> idx(tilings_);
-    const float          u0 = (s0 - lo_[0]) / (hi_[0] - lo_[0]) * size_;
-    const float          u1 = (s1 - lo_[1]) / (hi_[1] - lo_[1]) * size_;
-    if (!std::isfinite(u0) || !std::isfinite(u1) ||
-        double(u0) < double(std::numeric_limits<int>::min()) + 4 ||
-        double(u1) < double(std::numeric_limits<int>::min()) + 4 ||
-        double(u0) > double(std::numeric_limits<int>::max()) - 4 ||
-        double(u1) > double(std::numeric_limits<int>::max()) - 4)
-      throw std::invalid_argument("tile coordinate exceeds integer range");
-    for (int t = 0; t < tilings_; ++t) {
-      // Asymmetric offsets (1, 3) * t / tilings, as recommended for 2-D.
-      const int c0 = std::min(size_ - 1, std::max(0, static_cast<int>(u0 + 1.f * t / tilings_)));
-      const int c1 = std::min(size_ - 1, std::max(0, static_cast<int>(u1 + 3.f * t / tilings_)));
-      idx[t]       = ((action * tilings_ + t) * size_ + c0) * size_ + c1;
-    }
-    return idx;
+    if (!datamunge_rl_tile_state_valid(&geometry_, s0, s1, action))
+      throw std::invalid_argument(DATAMUNGE_RL_TILE_STATE_ERROR);
+    std::vector<int64_t> indices(geometry_.tilings);
+    if (!datamunge_rl_tile_encode(&geometry_, s0, s1, action, base::view(indices)))
+      throw std::invalid_argument(DATAMUNGE_RL_TILE_COORDINATE_ERROR);
+    return indices;
   }
 
  private:
-  int   tilings_; ///< Number of offset grids.
-  int   size_;    ///< Tiles per axis per grid.
-  int   actions_; ///< Disjoint action block count.
-  float lo_[2];   ///< Finite state-box lower endpoints.
-  float hi_[2];   ///< Strictly greater finite upper endpoints.
+  datamunge_rl_TileCoder geometry_; ///< Checked native geometry.
+
 };
 
 } // namespace datamunge::rl::foundations

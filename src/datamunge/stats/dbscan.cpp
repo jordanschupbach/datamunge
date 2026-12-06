@@ -1,8 +1,12 @@
+/// @file dbscan.cpp
+/// @brief DataFrame adaptation and stream formatting for native density clustering.
+
 #include <datamunge/stats/dbscan.hpp>
 
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/linalg/dense_matrix.hpp>
+#include <datamunge/stats/dbscan.h>
 
-#include <cmath>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -16,8 +20,10 @@ DBSCAN::DBSCAN(const dstruct::DataFrame& data, const std::vector<std::string>& f
 
 void DBSCAN::fit(const dstruct::DataFrame& data) {
     if (feature_columns_.empty()) throw std::invalid_argument("DBSCAN: feature_columns must not be empty");
-    if (options_.eps <= 0.0) throw std::invalid_argument("DBSCAN: eps must be positive");
-    if (options_.min_samples == 0) throw std::invalid_argument("DBSCAN: min_samples must be at least 1");
+    const auto metric = options_.metric == DistanceMetric::Euclidean
+        ? DATAMUNGE_STATS_DISTANCE_METRIC_EUCLIDEAN : DATAMUNGE_STATS_DISTANCE_METRIC_MANHATTAN;
+    const datamunge_stats_DBSCANOptions options{options_.eps, options_.min_samples, metric};
+    base::check(datamunge_stats_DBSCANOptions_validate(options));
     for (const auto& col : feature_columns_) {
         if (!data.has_column(col)) throw std::invalid_argument("DBSCAN: column '" + col + "' not found");
         if (data.column_type(col) != dstruct::DataFrame::ColumnType::Numeric)
@@ -43,66 +49,13 @@ void DBSCAN::fit(const dstruct::DataFrame& data) {
     for (std::size_t i = 0; i < n; ++i)
         for (std::size_t j = 0; j < d; ++j) X(i, j) = data.double_at(feature_columns_[j], rows[i]);
 
-    linalg::DenseMatrix<double> D(n, n, 0.0);
-    for (std::size_t i = 0; i < n; ++i) {
-        for (std::size_t j = i + 1; j < n; ++j) {
-            double dist;
-            if (options_.metric == DistanceMetric::Euclidean) {
-                double s = 0.0;
-                for (std::size_t c = 0; c < d; ++c) {
-                    const double diff = X(i, c) - X(j, c);
-                    s += diff * diff;
-                }
-                dist = std::sqrt(s);
-            } else {
-                double s = 0.0;
-                for (std::size_t c = 0; c < d; ++c) s += std::abs(X(i, c) - X(j, c));
-                dist = s;
-            }
-            D(i, j) = dist;
-            D(j, i) = dist;
-        }
-    }
-
-    const auto region_query = [&](const std::size_t p) {
-        std::vector<std::size_t> neighbors;
-        for (std::size_t i = 0; i < n; ++i)
-            if (i == p || D(p, i) <= options_.eps) neighbors.push_back(i);
-        return neighbors;
-    };
-
-    constexpr int kUndefined = -2;
-    std::vector<int> label(n, kUndefined);
-    int cluster_id = -1;
-
-    for (std::size_t p = 0; p < n; ++p) {
-        if (label[p] != kUndefined) continue;
-        auto neighbors = region_query(p);
-        if (neighbors.size() < options_.min_samples) {
-            label[p] = -1; // noise; may still be reclaimed as a border point below
-            continue;
-        }
-        ++cluster_id;
-        label[p] = cluster_id;
-
-        std::vector<std::size_t> seeds = std::move(neighbors);
-        for (std::size_t idx = 0; idx < seeds.size(); ++idx) {
-            const std::size_t q = seeds[idx];
-            if (label[q] == -1) label[q] = cluster_id;
-            if (label[q] != kUndefined) continue;
-            label[q] = cluster_id;
-            auto q_neighbors = region_query(q);
-            if (q_neighbors.size() >= options_.min_samples)
-                for (const auto nb : q_neighbors) seeds.push_back(nb);
-        }
-    }
-
-    labels_ = std::move(label);
+    labels_.resize(n);
+    datamunge_stats_DBSCANFit result{};
+    base::check(datamunge_stats_fit_dbscan(datamunge_cmat_f64_of(X.data().data(), n, d), options,
+                                          labels_.data(), labels_.size(), &result));
     observations_ = n;
-    n_clusters_ = static_cast<std::size_t>(cluster_id + 1);
-    n_noise_ = 0;
-    for (const auto l : labels_)
-        if (l == -1) ++n_noise_;
+    n_clusters_ = result.n_clusters;
+    n_noise_ = result.n_noise;
 }
 
 std::string DBSCAN::summary() const {

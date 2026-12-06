@@ -1,4 +1,5 @@
 /* C tests for datamunge/algorithms/chinese_remainder.h. */
+#include "../../../src/datamunge/base/platform/wide_integer.h"
 #include "../check.h"
 
 #include <datamunge/algorithms/chinese_remainder.h>
@@ -42,7 +43,7 @@ int main(void) {
   datamunge_algorithms_CrtTrace t;
   CHECK_OK(datamunge_algorithms_chinese_remainder_trace(rbig, 2, mbig, 2, none, &t));
   CHECK(t.status == DATAMUNGE_ALGORITHMS_CRT_OVERFLOW && !t.has_solution && t.step_count == 2);
-  CHECK(t.prefix.modulus == INT64_MAX && t.steps[1].candidate_modulus > (datamunge_algorithms_crt_wide)INT64_MAX);
+  CHECK(t.prefix.modulus == INT64_MAX && dm_i128_cmp(t.steps[1].candidate_modulus, dm_i128_word(INT64_MAX)) > 0);
   datamunge_algorithms_CrtTrace_free(&t);
 
   CHECK_OK(datamunge_algorithms_chinese_remainder_trace(r1, 3, m1, 3, none, &t));

@@ -3,6 +3,8 @@
 /// @file dtype.hpp
 /// @brief Element types for `datamunge::nn` tensors.
 
+#include <datamunge/nn/dtype.h>
+
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -12,11 +14,11 @@ namespace datamunge::nn {
 
 /// Element type of an `nn::Tensor`. Bool is stored as one byte per element.
 enum class DType {
-  Bool,     ///< Boolean values stored in one byte, not packed bits.
-  Int32,    ///< Signed 32-bit integers.
-  Int64,    ///< Signed 64-bit integers.
-  Float32,  ///< C++ float elements (4 bytes on supported platforms).
-  Float64   ///< C++ double elements (8 bytes on supported platforms).
+  Bool = DATAMUNGE_NN_BOOL, ///< Boolean values stored in one byte, not packed bits.
+  Int32 = DATAMUNGE_NN_INT32, ///< Signed 32-bit integers.
+  Int64 = DATAMUNGE_NN_INT64, ///< Signed 64-bit integers.
+  Float32 = DATAMUNGE_NN_FLOAT32, ///< C++ float elements (4 bytes on supported platforms).
+  Float64 = DATAMUNGE_NN_FLOAT64 ///< C++ double elements (8 bytes on supported platforms).
 };
 
 /// Short lowercase name of a dtype ("float32", "int64", ...), or "unknown" for an invalid value.
@@ -26,18 +28,20 @@ std::string dtype_name(DType dtype);
 std::size_t dtype_size(DType dtype);
 
 /// True for Float32 and Float64.
-constexpr bool is_floating(DType dtype) { return dtype == DType::Float32 || dtype == DType::Float64; }
+constexpr bool is_floating(DType dtype) { return datamunge_nn_dtype_is_floating(static_cast<int>(dtype)); }
 
 /// True for Int32 and Int64.
-constexpr bool is_integral(DType dtype) { return dtype == DType::Int32 || dtype == DType::Int64; }
+constexpr bool is_integral(DType dtype) { return datamunge_nn_dtype_is_integral(static_cast<int>(dtype)); }
 
 /// The dtype both operands of a binary op are converted to: the "larger" of
 /// the two in the order bool < int32 < int64 < float32 < float64.
-constexpr DType promote_types(DType a, DType b) { return static_cast<int>(a) >= static_cast<int>(b) ? a : b; }
+constexpr DType promote_types(DType a, DType b) {
+  return static_cast<DType>(datamunge_nn_dtype_promote(static_cast<int>(a), static_cast<int>(b)));
+}
 
 /// The float dtype a non-float input is converted to by float-valued ops
 /// (exp, sqrt, mean, ...): float tensors keep their dtype, others use Float32.
-constexpr DType to_floating(DType dtype) { return is_floating(dtype) ? dtype : DType::Float32; }
+constexpr DType to_floating(DType dtype) { return static_cast<DType>(datamunge_nn_dtype_to_floating(static_cast<int>(dtype))); }
 
 /// Maps a C++ element type to its dtype: `dtype_of<float>::value == DType::Float32`.
 template <typename T>

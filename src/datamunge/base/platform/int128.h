@@ -9,7 +9,7 @@
 
 #include <stdint.h>
 
-#if defined(__SIZEOF_INT128__)
+#if defined(__SIZEOF_INT128__) && !defined(DATAMUNGE_SOFTWARE_INT128)
 __extension__ typedef unsigned __int128 datamunge_u128;
 #define DATAMUNGE_HAVE_U128 1
 #elif defined(_MSC_VER) && defined(_M_X64)

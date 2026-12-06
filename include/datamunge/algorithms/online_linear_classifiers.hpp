@@ -142,8 +142,6 @@ double winnow_score(const WinnowModel& model,const std::vector<int>& x);
 /// const int positive=dm::algorithms::winnow_predict(model,{1,0}); // 1
 /// @endcode
 /// @see winnow_score(), winnow_train()
-inline int winnow_predict(const WinnowModel& model,const std::vector<int>& x) {
-    return winnow_score(model,x)>model.threshold ? 1 : 0;
-}
+int winnow_predict(const WinnowModel& model,const std::vector<int>& x);
 
 } // namespace datamunge::algorithms

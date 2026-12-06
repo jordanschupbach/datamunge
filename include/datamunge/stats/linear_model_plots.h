@@ -268,6 +268,82 @@ DATAMUNGE_C_API datamunge_status datamunge_stats_plot_line_fits(datamunge_plot_P
                                                                 datamunge_text x_label, datamunge_text y_label,
                                                                 double variance_ratio);
 
+/** @brief Selects how a reference-grid cell is filled. */
+typedef enum datamunge_stats_ReferenceKind {
+  DATAMUNGE_STATS_REFERENCE_DEFAULT = 0, /**< Expand levels or use the numeric mean. */
+  DATAMUNGE_STATS_REFERENCE_NUMBER,      /**< Use the stored numeric coordinate. */
+  DATAMUNGE_STATS_REFERENCE_LABEL        /**< Use the stored label. */
+} datamunge_stats_ReferenceKind;
+
+/** @brief A fixed reference-grid value, or a request to use a column's default.
+ *  @par Example
+ *  @code
+ *  const datamunge_stats_ReferenceCell cell = {.kind = DATAMUNGE_STATS_REFERENCE_NUMBER, .number = 2.5};
+ *  @endcode
+ *  @see datamunge_stats_reference_grid */
+typedef struct datamunge_stats_ReferenceCell {
+  datamunge_stats_ReferenceKind kind; /**< Selects the active value. */
+  double number;                     /**< Coordinate for a numeric setting. */
+  datamunge_text label;              /**< Byte view of a categorical setting. */
+} datamunge_stats_ReferenceCell;
+
+/** @brief The numeric mean or factor levels used for an unspecified setting.
+ *  @par Example
+ *  @code
+ *  const datamunge_stats_ReferenceColumn column = {.mean = 3.5};
+ *  @endcode
+ *  @see datamunge_stats_reference_grid */
+typedef struct datamunge_stats_ReferenceColumn {
+  double mean;                 /**< Default numeric coordinate. */
+  const datamunge_text* levels; /**< Factor levels in the fitted order. */
+  size_t level_count;          /**< Number of factor levels. */
+  bool categorical;            /**< Whether to expand factor levels. */
+} datamunge_stats_ReferenceColumn;
+
+/** @brief Owns a row-major reference grid and each row's setting index.
+ *  @par Example
+ *  @code
+ *  datamunge_stats_ReferenceGrid grid = {0};
+ *  datamunge_stats_ReferenceGrid_clear(&grid);
+ *  @endcode
+ *  @see datamunge_stats_reference_grid */
+typedef struct datamunge_stats_ReferenceGrid {
+  datamunge_stats_ReferenceCell* cells; /**< Owned cells. Labels borrow the input bytes. */
+  size_t* settings;                    /**< Owned setting index per row. */
+  size_t rows;                         /**< Number of expanded rows. */
+} datamunge_stats_ReferenceGrid;
+
+/** @brief Releases the reference-grid arrays and zeroes the record.
+ *  @param grid An owned or zero-initialized grid, or NULL.
+ *  @par Example
+ *  @code
+ *  datamunge_stats_ReferenceGrid grid = {0};
+ *  datamunge_stats_ReferenceGrid_clear(&grid);
+ *  @endcode
+ *  @see datamunge_stats_reference_grid */
+DATAMUNGE_C_API void datamunge_stats_ReferenceGrid_clear(datamunge_stats_ReferenceGrid* grid);
+
+/** @brief Crosses unspecified factor levels and uses means for unspecified numeric predictors.
+ *  For each setting, the last expanded factor varies fastest. Settings retain input order.
+ *  @param columns Defaults in predictor order.
+ *  @param column_count Number of predictors.
+ *  @param settings Row-major fixed cells, with one cell per predictor and setting. Input label bytes outlive the result.
+ *  @param setting_count Number of settings.
+ *  @param out Empty destination, zeroed before expansion.
+ *  @return DATAMUNGE_OK or a status describing invalid inputs or allocation failure.
+ *  @par Example
+ *  @code
+ *  const datamunge_stats_ReferenceColumn predictor = {.mean = 2};
+ *  const datamunge_stats_ReferenceCell specified = {0};
+ *  datamunge_stats_ReferenceGrid grid = {0};
+ *  datamunge_stats_reference_grid(&predictor, 1, &specified, 1, &grid);
+ *  datamunge_stats_ReferenceGrid_clear(&grid);
+ *  @endcode
+ *  @see datamunge_stats_value_grid */
+DATAMUNGE_C_API datamunge_status datamunge_stats_reference_grid(const datamunge_stats_ReferenceColumn* columns,
+    size_t column_count, const datamunge_stats_ReferenceCell* settings, size_t setting_count,
+    datamunge_stats_ReferenceGrid* out);
+
 /* ------------------------------------------------------------------ stage 2: model-based kernels */
 
 /** @brief Coefficient estimates with Student-t confidence limits (coefficient_set()).
@@ -326,6 +402,19 @@ DATAMUNGE_C_API datamunge_status datamunge_stats_value_grid(const char* who, dat
                                                             const double* values, size_t n, size_t points,
                                                             double* out);
 
+/** @brief Writes pairwise difference contrasts for the columns of @p contrasts.
+ *  Rows enumerate pairs (i, j) with i < j in lexicographic order and contain
+ *  +1 in column i, -1 in column j, and zeros elsewhere.
+ *  @param contrasts Writable k(k-1)/2 by k matrix, with at least two columns.
+ *  @return DATAMUNGE_OK or DATAMUNGE_INVALID_ARGUMENT for an invalid matrix.
+ *  @par Example
+ *  @code
+ *  double contrast[2];
+ *  datamunge_stats_marginal_means_contrasts(datamunge_mat_f64_of(contrast, 1, 2));
+ *  @endcode
+ *  @see datamunge_stats_marginal_means_arrows */
+DATAMUNGE_C_API datamunge_status datamunge_stats_marginal_means_contrasts(datamunge_mat_f64 contrasts);
+
 /** @brief Bonferroni pairwise p-values and comparison-arrow half lengths of k marginal means.
  *  @param k Levels (>= 2).  @param contrast_estimate k(k-1)/2 pairwise differences, pairs (i, j),
  *  i < j, in row order.  @param contrast_se Their standard errors.  @param df Residual df.
@@ -377,7 +466,7 @@ typedef struct datamunge_stats_NlsProfile {
   size_t points;    /**< Grid size per parameter (odd, >= 5). */
   double* estimate; /**< p fitted parameters. */
   double* grid;     /**< p x points parameter values. */
-  double* tau;      /**< p x points signed roots (NaN where the refit failed). */
+  double* tau;      /**< p x points signed roots (signed zero where the refit failed). */
   double* trace;    /**< p x points x p refitted parameter vectors. */
   double* surface;  /**< p x p x points x points |tau| values; set for j < l, NaN elsewhere. */
 } datamunge_stats_NlsProfile;
@@ -386,7 +475,9 @@ typedef struct datamunge_stats_NlsProfile {
 DATAMUNGE_C_API void datamunge_stats_NlsProfile_clear(datamunge_stats_NlsProfile* r);
 
 /** @brief Profiles a nonlinear least-squares fit over +-width standard errors (nls_profile()).
- *  Refits that fail (any status of the nonlinear least-squares call) give NaN.
+ *  Failed refits contribute signed zero to the one-parameter trace and NaN to pairwise surfaces.
+ *  DATAMUNGE_UNSUPPORTED from the curve aborts profiling. Other curve errors inside a refit
+ *  are treated as failed refits. Curve errors without any free parameters are propagated.
  *  @param model Curve callback.  @param user Passed to @p model.
  *  @param parameters p fitted parameters.  @param covariance Their p x p covariance.
  *  @param residual_variance Fit residual variance.  @param residual_sum_squares Fit RSS.
@@ -518,7 +609,7 @@ DATAMUNGE_C_API datamunge_status datamunge_stats_plot_nls_profile_trace(datamung
                                                                         datamunge_text name);
 
 /** @brief Pairwise |tau| = 1, 2, 3 contours with the two profile traces.
- *  @param z nx rows of ny |tau| values.  @param trace_y nx values of parameter y refitted
+ *  @param z ny rows of nx |tau| values.  @param trace_y nx values of parameter y refitted
  *  along x.  @param trace_x ny values of parameter x refitted along y.
  *  @return DATAMUNGE_OK, contour or verb errors. */
 DATAMUNGE_C_API datamunge_status datamunge_stats_plot_nls_profile_pair(
@@ -570,7 +661,7 @@ typedef struct datamunge_stats_NamedDesignView {
 } datamunge_stats_NamedDesignView;
 
 /** @brief Scaled prediction variance of the first design: filled contours over x1, x2 (or a
- *         curve for one factor). Checks every design first.
+ *         curve for one factor). Checks factor counts across all designs.
  *  @return DATAMUNGE_OK; DATAMUNGE_INVALID_ARGUMENT ("plot_design_variance: no designs",
  *          "plot_design_variance: factor counts differ", "scaled_prediction_variance: ...",
  *          verb errors); DATAMUNGE_NO_MEMORY. */

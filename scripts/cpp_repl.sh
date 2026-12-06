@@ -43,7 +43,7 @@ fi
 dm_cflags="$(pkg-config --cflags datamunge)"
 dm_libdir="$(pkg-config --variable=libdir datamunge)"
 
-# Match CMakeLists.txt's `CXX_STANDARD 23` for libdatamunge.so.
+# Match CMakeLists.txt's `CXX_STANDARD 23` for libdatamunge_cpp.so.
 std="${DATAMUNGE_REPL_STD:-c++23}"
 
 # nixpkgs' cling (clang 18) and clang-repl (clang 21) both reject gcc 15's
@@ -52,7 +52,7 @@ compat_flags=(-Wno-invalid-constexpr -Wno-unknown-attributes)
 
 lines=()
 if [[ "$engine" == "cling" ]]; then
-  cmd=(cling "${compat_flags[@]}" $dm_cflags "-L${dm_libdir}" -ldatamunge "-std=${std}")
+  cmd=(cling "${compat_flags[@]}" $dm_cflags "-L${dm_libdir}" -ldatamunge_cpp -ldatamunge_c "-std=${std}")
   quit=".q"
   cat >&2 <<'WARN'
 !! WARNING: nixpkgs' cling is clang 18 against gcc 15's libstdc++, and it
@@ -72,7 +72,7 @@ else
   for d in "${sysinc[@]}"; do cmd+=(-Xcc -isystem -Xcc "$d"); done
   for f in "${compat_flags[@]}" $dm_cflags "-std=${std}"; do cmd+=(-Xcc "$f"); done
   # clang-repl has no -l/-L; it dlopens shared libraries with %lib.
-  lines+=("%lib ${dm_libdir}/libdatamunge.so")
+  lines+=("%lib ${dm_libdir}/libdatamunge_c.so" "%lib ${dm_libdir}/libdatamunge_cpp.so")
   quit="%quit"
 fi
 

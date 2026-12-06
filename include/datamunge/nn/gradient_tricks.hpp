@@ -10,6 +10,7 @@
 /// (rounding, quantisation, sampling) and for adversarial objectives (domain-adversarial
 /// training). In every case the forward value is exact and only the gradient is altered.
 
+#include "datamunge/nn/gradient_tricks.h"
 #include "datamunge/nn/random.hpp"
 #include "datamunge/nn/tensor.hpp"
 

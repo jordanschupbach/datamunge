@@ -4,7 +4,6 @@
 /// @brief Ordered quantile outputs and a mean pinball objective.
 
 #include <datamunge/nn/ops.hpp>
-
 #include <stdexcept>
 
 namespace datamunge::nn {
@@ -19,16 +18,7 @@ namespace datamunge::nn {
 /// std::println("{}", q.size(1)); // 3
 /// @endcode
 /// @see quantile_forecast_loss(), softplus()
-[[nodiscard]] inline Tensor ordered_quantile_forecast(const Tensor& raw) {
-  if (!raw.defined() || raw.dim()!=2 || raw.size(0)<1 || raw.size(1)!=3 ||
-      raw.device().backend!=compute::Backend::CPU ||
-      (raw.dtype()!=DType::Float32 && raw.dtype()!=DType::Float64))
-    throw std::invalid_argument("ordered_quantile_forecast: expected CPU float matrix [rows,3]");
-  const auto middle=slice(raw,{0,0},{raw.size(0),1});
-  const auto below=softplus(slice(raw,{0,1},{raw.size(0),1}));
-  const auto above=softplus(slice(raw,{0,2},{raw.size(0),1}));
-  return concat({middle-below,middle,middle+above},1);
-}
+[[nodiscard]] Tensor ordered_quantile_forecast(const Tensor& raw);
 
 /// @brief Average the pinball loss over rows and quantile levels.
 /// @param forecast CPU Float32 or Float64 matrix [rows, quantiles].
@@ -45,18 +35,7 @@ namespace datamunge::nn {
 /// @par References
 /// - Koenker and Bassett (1978), Regression Quantiles, https://doi.org/10.2307/1913643
 /// @see ordered_quantile_forecast()
-[[nodiscard]] inline Tensor quantile_forecast_loss(
-    const Tensor& forecast, const Tensor& actual, const Tensor& levels) {
-  if (!forecast.defined() || !actual.defined() || !levels.defined() ||
-      forecast.dim()!=2 || forecast.numel()==0 || actual.shape()!=Shape{forecast.size(0),1} ||
-      levels.shape()!=Shape{forecast.size(1)} || actual.dtype()!=forecast.dtype() ||
-      levels.dtype()!=forecast.dtype() || forecast.device().backend!=compute::Backend::CPU ||
-      actual.device().backend!=compute::Backend::CPU || levels.device().backend!=compute::Backend::CPU ||
-      (forecast.dtype()!=DType::Float32 && forecast.dtype()!=DType::Float64) ||
-      !all(logical_and(greater(levels,0.),less(levels,1.))).item<bool>())
-    throw std::invalid_argument("quantile_forecast_loss: invalid quantile forecast or levels");
-  const auto error=actual-forecast;
-  return mean(maximum(levels*error,(levels-1.)*error));
-}
+[[nodiscard]] Tensor
+quantile_forecast_loss(const Tensor& forecast, const Tensor& actual, const Tensor& levels);
 
 } // namespace datamunge::nn

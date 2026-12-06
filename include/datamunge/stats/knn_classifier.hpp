@@ -44,7 +44,7 @@ struct KNNClassifierPrediction {
 
 /// @brief k-nearest-neighbour classifier from a formula `class ~ x1 + x2 + ...`.
 ///
-/// The model stores the (standardised) training points. A query is assigned the class with the
+/// The model stores the raw training points and fitted feature scales. A query is assigned the class with the
 /// largest share of votes among its k nearest training points. Ties in distance are broken by
 /// training-row order and ties in the vote by the order of classes() (sorted labels), as in
 /// scikit-learn. Each standardised difference is computed as the raw difference times
@@ -220,18 +220,11 @@ class KNNClassifier {
     /// @brief Builds the design, the scaling and the leave-one-out predictions.
     /// @param data  Training data.
     void fit(const dstruct::DataFrame& data);
-    /// @brief Vote shares of the k nearest training rows to a raw query point.
-    /// @param query        Raw predictor values.
-    /// @param exclude_row  Training row to skip (leave-one-out), or `SIZE_MAX`.
-    /// @param mult         Per-predictor multipliers; empty for the fitted \f$1/s_j\f$.
-    /// @return Shares in classes() order.
-    std::vector<double> vote_shares(const std::vector<double>& query, std::size_t exclude_row = SIZE_MAX,
-                                    const std::vector<double>& mult = {}) const;
-    /// @brief Row @p row of @p X as a vector.
-    /// @param X    Matrix.
-    /// @param row  Row index.
-    /// @return The row.
-    std::vector<double> row_of(const linalg::DenseMatrix<double>& X, std::size_t row) const;
+    /// @brief Builds the query design and maps native class IDs back to the fitted labels.
+    /// @param newdata Rows to classify.
+    /// @param include_shares Whether to also return vote shares.
+    /// @return Predictions in the frame's row order, with empty results for missing rows.
+    KNNClassifierPrediction predict_impl(const dstruct::DataFrame& newdata, bool include_shares) const;
 
     Formula              formula_;          ///< The model formula.
     DesignInfo           design_;           ///< Resolved predictor columns.

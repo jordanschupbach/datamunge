@@ -1,11 +1,14 @@
 /** @file kernels.c
  *  @brief Literal C port of beta_kernels.hpp, count_likelihood.hpp, noncentral_t_kernels.hpp
  *         and gamma_sampling.hpp (long double precision preserved). */
+#include "../base/platform/floating_point.h"
+
 #include "kernels.h"
 
 #include <datamunge/random/distributions.h>
 
 #include <math.h>
+#include <stdbool.h>
 
 #define PI_D 3.14159265358979323846 /* detail::pi (double) */
 #define PI_L 3.141592653589793238462643383279502884L
@@ -256,7 +259,7 @@ long double datamunge_random_noncentral_t_integrated_tail(long double x, long do
   long double peak, unused;
   nct_evaluate(&kernel, step * sinhl(mode), &peak, &unused);
   const long double span = step * sinhl(right) - step * sinhl(left);
-  if (!isfinite(peak) || peak + logl(span) < logl((long double)DBL_TRUE_MIN) - 2) return base;
+  if (!isfinite(peak) || peak + logl(span) < logl((long double)datamunge_double_true_min()) - 2) return base;
   const NctScaled scaled = {&kernel, peak};
   long double integral = 0;
   const long double limits[2] = {left, right};
@@ -306,7 +309,16 @@ datamunge_status datamunge_random_gamma_draw_log(datamunge_random_Source* source
     DATAMUNGE_TRY(datamunge_random_uniform01(source, &u));
     const long double square = z * z;
     const long double delta = w * (3 + w * (3 + w));
-    if (u < 1 - .0331L * square * square || log(u) < square / 2 - d * datamunge_random_gamma_divergence(delta)) {
+    /* Store the extended-precision operands before TinyCC compares them. */
+    const long double uniform = u;
+    const long double quick_bound = 1 - .0331L * square * square;
+    bool accepted = uniform < quick_bound;
+    if (!accepted) {
+      const long double log_uniform = log(u);
+      const long double bound = square / 2 - d * datamunge_random_gamma_divergence(delta);
+      accepted = log_uniform < bound;
+    }
+    if (accepted) {
       *out = log_scale * (logl(d) + 3 * log1pl(w));
       return DATAMUNGE_OK;
     }

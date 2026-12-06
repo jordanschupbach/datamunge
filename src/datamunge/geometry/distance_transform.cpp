@@ -5,8 +5,12 @@
 
 #include "../plot/detail/builder.hpp"
 #include <datamunge/base/bridge.hpp>
+#include <iomanip>
+#include <locale>
+#include <sstream>
 
 namespace datamunge::geometry {
+/// @brief Ownership, conversion and label formatting for the native distance transform.
 namespace {
 /// @brief C++ copy of C counters.
 DistanceTransformWork convert(const datamunge_geometry_DistanceTransformWork& w) {
@@ -31,7 +35,9 @@ std::vector<datamunge_cvec_u8> views(const std::vector<std::vector<char>>& grid)
 }
 /// @brief Owner of a C grid transform.
 struct GridOwner {
-  datamunge_geometry_DistanceTransformTrace t{};
+  datamunge_geometry_DistanceTransformTrace t{}; ///< Owned native field and intermediates.
+
+  /// @brief Release the field and intermediates on success or failure.
   ~GridOwner() { datamunge_geometry_DistanceTransformTrace_free(&t); }
 };
 /// @brief Runs one grid transform mode.
@@ -47,6 +53,19 @@ EuclideanDistanceField field(const datamunge_geometry_DistanceTransformTrace& t)
   f.nearest_row = matrix(t.nearest_row, t.rows, t.columns);
   f.nearest_column = matrix(t.nearest_column, t.rows, t.columns);
   return f;
+}
+
+/// @brief Preserve the C++ stream's locale-specific formatting for cell and legend distances.
+datamunge_status localized_label(
+    double value, int precision, bool fixed, datamunge_text_buffer* label, void*) {
+  return base::guard([&] {
+    std::ostringstream out;
+    if (fixed)
+      out << std::fixed;
+    out << std::setprecision(precision) << value;
+    const auto text = out.view();
+    datamunge_text_append(label, datamunge_text_n(text.data(), text.size()));
+  });
 }
 } // namespace
 
@@ -125,7 +144,9 @@ graphics::RPlot plot_distance_field(const EuclideanDistanceField& field, bool an
   auto plot = graphics::RPlot::create();
   {
     graphics::detail::Builder b(plot);
-    base::check(datamunge_geometry_plot_distance_field(b.c(), rows.data(), rows.size(), annotate, max_cells));
+    const auto format = std::locale() == std::locale::classic() ? nullptr : localized_label;
+    base::check(datamunge_geometry_plot_distance_field_with_formatter(
+        b.c(), rows.data(), rows.size(), annotate, max_cells, format, nullptr));
   }
   return plot;
 }

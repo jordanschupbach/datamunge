@@ -2,6 +2,7 @@
 /// @brief Differential slab tests against the original division predicate, including grazing
 /// extremes.
 #include <cmath>
+#include <datamunge/cad/render.hpp>
 #include <iostream>
 #include <limits>
 #include <random>

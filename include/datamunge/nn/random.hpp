@@ -11,9 +11,15 @@
 
 #include <cstdint>
 
+#include "datamunge/nn/random.h"
 #include "datamunge/nn/tensor.hpp"
 
 namespace datamunge::nn {
+
+namespace detail {
+/// @brief Grants the sampler adapters access to a generator's native state.
+struct GeneratorAccess;
+}  // namespace detail
 
 /// xoshiro256** stream with convenience draws.
 class Generator {
@@ -34,12 +40,9 @@ class Generator {
   std::uint64_t below(std::uint64_t n);
 
  private:
-  /// @brief Four-word xoshiro256** state, expanded from the seed by SplitMix64.
-  std::uint64_t state_[4]{};
-  /// @brief Whether the next normal() call can use the saved Box-Muller sample.
-  bool          has_spare_{false};
-  /// @brief Cached second standard-normal sample from the most recent Box-Muller pair.
-  double        spare_{0.0};
+  friend struct detail::GeneratorAccess;
+  /// @brief Complete native stream state, including any cached normal sample.
+  datamunge_nn_Generator native_{};
 };
 
 /// The process-wide default generator.
@@ -64,7 +67,6 @@ Tensor truncated_normal(const Shape& shape, double mean, double stddev, Generato
 /// @brief Truncated normal draws using the shared default generator and truncated_normal()'s constraints.
 Tensor truncated_normal(const Shape& shape, double mean = 0.0, double stddev = 1.0, DType dtype = DType::Float32);
 /// Uniform integers in [low, high) as int64.
-/// @pre high - low is representable as int64.
 /// @throws std::invalid_argument If high <= low or the shape has a negative dimension.
 Tensor randint(const Shape& shape, std::int64_t low, std::int64_t high, Generator& gen);
 /// @brief Uniform Int64 draws using the default generator, with randint()'s range constraints.

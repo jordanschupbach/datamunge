@@ -1,27 +1,22 @@
-// Ported from mep; MIT license: third_party_licenses/mep-cad-LICENSE.
+// Ported from mep. MIT license in third_party_licenses/mep-cad-LICENSE.
 #pragma once
 
-// mep's own in-house BMP decoder -- see STB_IMAGE_REMOVAL_PLAN.md for
-// the full writeup. Replaces stb_image.h's BMP path. Decode only (no
-// call site ever writes BMP). Always produces RGBA8 output, matching
-// every real call site's fixed `desired_channels=4` request.
-//
-// Scope (STB_IMAGE_REMOVAL_PLAN.md Scoping decision 3): uncompressed
-// `BI_RGB` only, 24-bit (no alpha, output alpha forced to 255) or
-// 32-bit (alpha channel present). RLE-compressed BMP (`BI_RLE8`/
-// `BI_RLE4`) is out of scope -- a legacy format essentially never
-// produced by modern tools.
+/// @file bmp_codec.hpp
+/// @brief C++ adapter for the private in-memory BMP decoder.
 
 #include <cstddef>
 #include <string>
 
+/// @brief BMP decoding for the CAD image dispatcher.
 namespace datamunge::cad::detail::bmp {
 
-// Decodes a BMP file's bytes into freshly-malloc'd RGBA8 pixels
-// (row-major, top-to-bottom, width*4 bytes per row -- BMP's own
-// bottom-up row order, or top-down for a negative-height header, is
-// normalized away here). Returns nullptr on failure with `*out_error`
-// set; caller frees a non-null result with std::free.
+/// @brief Decodes 16-, 24-, or 32-bit BI_RGB or BI_BITFIELDS BMP bytes to top-to-bottom RGBA8.
+/// @param data Borrowed BMP file contents.
+/// @param len Number of available bytes.
+/// @param width Receives the width on success.
+/// @param height Receives the positive height on success.
+/// @param out_error Receives the failure message on error if supplied.
+/// @return A buffer owned by the caller, who releases it with std::free, or nullptr on failure.
 unsigned char *Decode(const unsigned char *data, size_t len, int *width, int *height, std::string *out_error);
 
-}  // namespace bmp
+} // namespace datamunge::cad::detail::bmp

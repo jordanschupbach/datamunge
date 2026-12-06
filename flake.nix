@@ -79,7 +79,13 @@
         bindingPkgs = pkgs // {
           swig = swigPkg;
         };
-        nativeBuildTools = [ pkgs.ninja pkgs.ccache ] ++ lib.optional pkgs.stdenv.isLinux pkgs.mold;
+        nativeBuildTools = [ pkgs.ninja pkgs.ccache ]
+          ++ lib.optional pkgs.stdenv.isLinux pkgs.mold
+          ++ lib.optional (lib.meta.availableOn pkgs.stdenv.hostPlatform pkgs.tinycc) pkgs.tinycc;
+        nativeCCompilerHook = ''
+          export CC="${pkgs.clang}/bin/clang"
+          export DATAMUNGE_SHELL_CC="$CC"
+        '';
         datamunge = import ./nix/datamunge.nix { inherit pkgs; };
         # CUDA is opt-in and Linux-only; ordinary packages/shells never evaluate
         # unfree SDKs. The running host supplies the NVIDIA driver and devices.
@@ -1347,7 +1353,7 @@
             pkgs.go
           ];
 
-          shellHook = localBindingsHook + lispHook;
+          shellHook = nativeCCompilerHook + localBindingsHook + lispHook;
         };
 
         devShells.format =
@@ -1420,9 +1426,14 @@
           ++ lintTools;
         };
 
+        # Keep the working-tree C toolchain independent of the library packages.
+        devShells.c-tools = pkgs.mkShell {
+          packages = nativeBuildTools ++ [ pkgs.cmake pkgs.just pkgs.python3 pkgs.clang ];
+          shellHook = nativeCCompilerHook;
+        };
+
         # NOTE: :( this ... seems to fail a lot
         devShells.cpp-tools = pkgs.mkShell {
-
           packages = nativeBuildTools ++ [
             creplPkg
             # mep-mepml runs and exports the docs' mepml reports (just docs).
@@ -1478,7 +1489,7 @@
           ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.openblas ];
           # Plot::show dlopens libX11 at run time; NixOS has no global library path.
           DATAMUNGE_X11_LIBRARY = "${pkgs.xorg.libX11}/lib/libX11.so.6";
-          shellHook = nnThreadHook;
+          shellHook = nativeCCompilerHook + nnThreadHook;
         };
 
         # Comparators for `just bench-blas` (benchmarks/blas/blas_compare.cpp loads

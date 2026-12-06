@@ -1,42 +1,36 @@
 /// @file convert.cpp
-/// @brief Copy-based conversion between autodiff tensors and the general linear-algebra tensor type.
+/// @brief C++ ownership and allocation adapters for native tensor conversions.
 
 #include "datamunge/nn/convert.hpp"
 
-#include "datamunge/nn/ops.hpp"
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/convert.h>
 
 namespace datamunge::nn {
 
 Tensor from_linalg(const linalg::Tensor& tensor) {
-  Shape shape;
-  for (auto d : tensor.shape()) shape.push_back(static_cast<std::int64_t>(d));
-  const std::int64_t n = shape_numel(shape);
-  switch (tensor.dtype()) {
-    case linalg::TensorDType::Float64: {
-      Tensor  out = empty(shape, DType::Float64);
-      double* p   = out.data_ptr<double>();
-      for (std::int64_t i = 0; i < n; ++i) p[i] = tensor.at_flat(static_cast<std::size_t>(i));
-      return out;
-    }
-    case linalg::TensorDType::Bool: {
-      Tensor out = empty(shape, DType::Bool);
-      bool*  p   = out.data_ptr<bool>();
-      for (std::int64_t i = 0; i < n; ++i) p[i] = tensor.at_flat(static_cast<std::size_t>(i)) != 0.0;
-      return out;
-    }
-    case linalg::TensorDType::String: break;
-  }
-  throw std::invalid_argument("from_linalg: string tensors cannot be converted");
+  Shape shape(tensor.shape().size());
+  int dtype;
+  base::check(datamunge_nn_from_linalg_shape(tensor.c_handle(), shape.data(), shape.size(), &dtype));
+  Tensor out = empty(shape, static_cast<DType>(dtype));
+  auto& destination = out.impl()->storage->bytes;
+  base::check(datamunge_nn_from_linalg_copy(tensor.c_handle(), destination.host_data(), destination.size()));
+  return out;
 }
 
 linalg::Tensor to_linalg(const Tensor& tensor) {
-  std::vector<std::size_t> shape;
-  for (auto d : tensor.shape()) shape.push_back(static_cast<std::size_t>(d));
-  if (tensor.dtype() == DType::Bool) {
-    const auto       v = tensor.to_vector<int>();
-    return linalg::Tensor::from_bool_values(shape, std::vector<int>(v.begin(), v.end()));
-  }
-  return linalg::Tensor::from_values(shape, tensor.to_vector<double>());
+  if (tensor.device().backend != compute::Backend::CPU)
+    throw std::logic_error("to_vector: transfer GPU tensors to an explicit CPU context first");
+  const auto& source = tensor.impl()->storage->bytes;
+  const auto& shape = tensor.shape();
+  datamunge_linalg_Tensor* raw = nullptr;
+  base::check(datamunge_nn_to_linalg(
+      source.host_data(), {source.size(), tensor.strides().data(), tensor.offset()},
+      static_cast<int>(tensor.dtype()), shape.data(), shape.size(), &raw));
+  base::Handle<datamunge_linalg_Tensor, datamunge_linalg_Tensor_free> guard(raw);
+  linalg::Tensor out(guard.get());
+  (void)guard.release();
+  return out;
 }
 
-}  // namespace datamunge::nn
+} // namespace datamunge::nn

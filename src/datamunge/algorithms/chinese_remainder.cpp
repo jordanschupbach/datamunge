@@ -1,5 +1,7 @@
 /// @file chinese_remainder.cpp
 /// @brief C++ API over the C generalized CRT (datamunge/algorithms/chinese_remainder.h).
+#include "int128_bridge.hpp"
+
 #include <datamunge/algorithms/chinese_remainder.h>
 #include <datamunge/algorithms/chinese_remainder.hpp>
 #include <datamunge/base/bridge.hpp>
@@ -51,9 +53,9 @@ CrtTrace chinese_remainder_trace(const std::vector<std::int64_t>& remainders,
   for(std::size_t i=0;i<t.step_count;++i) {
     const auto& s=t.steps[i];CrtMerge m;
     m.index=s.index;m.before=convert(s.before);m.input_remainder=s.input_remainder;m.input_modulus=s.input_modulus;
-    m.normalized_remainder=s.normalized_remainder;m.gcd=s.gcd;m.bezout_first=s.bezout_first;m.bezout_second=s.bezout_second;
-    m.difference=s.difference;m.reduced_modulus=s.reduced_modulus;m.correction_product=s.correction_product;
-    m.multiplier=s.multiplier;m.candidate_remainder=s.candidate_remainder;m.candidate_modulus=s.candidate_modulus;
+    m.normalized_remainder=s.normalized_remainder;m.gcd=s.gcd;m.bezout_first=wide_bridge::to_signed(s.bezout_first);m.bezout_second=wide_bridge::to_signed(s.bezout_second);
+    m.difference=s.difference;m.reduced_modulus=s.reduced_modulus;m.correction_product=wide_bridge::to_signed(s.correction_product);
+    m.multiplier=s.multiplier;m.candidate_remainder=wide_bridge::to_signed(s.candidate_remainder);m.candidate_modulus=wide_bridge::to_signed(s.candidate_modulus);
     m.status=static_cast<CrtStatus>(s.status);m.euclidean_steps=s.euclidean_steps;
     out.steps.push_back(m);
   }

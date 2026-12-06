@@ -288,12 +288,16 @@ TEST(Splom, CategoricalPairIsShadedMosaic) {
   flat.add_column("b", std::vector<std::string>{"u", "v", "u", "v"});
   const RPlot neutral = Splom::create(flat).panel(0, 1);
   for (const auto& s : neutral.series()) {
-    if (s.kind == Kind::Polygon) EXPECT_EQ(s.color.r, 226);
+    if (s.kind == Kind::Polygon) {
+      EXPECT_EQ(s.color.r, 226);
+    }
   }
   // All-neutral tiles are pale, so each one still gets a dark outline to stay visible.
   EXPECT_EQ(count_kind(neutral, Kind::Line), count_kind(neutral, Kind::Polygon, true));
   for (const auto& s : neutral.series()) {
-    if (s.kind == Kind::Line) EXPECT_LT(s.color.r, 100);
+    if (s.kind == Kind::Line) {
+      EXPECT_LT(s.color.r, 100);
+    }
   }
 }
 

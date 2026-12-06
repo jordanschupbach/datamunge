@@ -65,8 +65,9 @@ DATAMUNGE_C_API datamunge_status datamunge_stats_dirichlet_regression(
 
 /** @brief Means, precisions and Dirichlet parameters at new designs, from coefficients (p x D, base
  *         column ignored) and @p q precision coefficients.
- *  @param mean, alpha  Outputs, rows x D row-major.
- *  @param precision    Output, rows values.
+ *  @param mean Output, rows x D row-major.
+ *  @param precision Optional output, one value per row. Pass NULL to omit it.
+ *  @param alpha Optional output, rows x D row-major. Pass NULL to omit it.
  *  @return DATAMUNGE_OK; DATAMUNGE_INVALID_ARGUMENT ("DirichletRegression::predict: design shapes do
  *          not match the fit"); DATAMUNGE_NO_MEMORY. */
 DATAMUNGE_C_API datamunge_status datamunge_stats_dirichlet_predict(datamunge_cmat_f64 mean_coefficients,

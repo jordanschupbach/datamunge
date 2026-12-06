@@ -139,6 +139,7 @@ graphics::RPlot plot_residuals_vs_predictor(const std::vector<double>& predictor
 /// @param columns Panels per row.
 /// @return The layout.
 /// @throws std::invalid_argument If names and predictors differ in number or as the single-panel function.
+/// @throws std::length_error If the canvas dimensions exceed the integer size limit.
 /// @par Example
 /// @code
 /// const auto f = dm::stats::plot_residuals_by_predictor({{1, 2, 3, 4}, {4, 1, 3, 2}}, {"a", "b"}, {0.1, -0.2, 0.3, -0.1});
@@ -206,7 +207,8 @@ struct CoverageCurve {
 /// @param intervals Function giving the intervals at a level.
 /// @param levels Nominal levels in (0, 1); empty uses 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99.
 /// @return The curve.
-/// @throws std::invalid_argument If a level is outside (0, 1) or the bounds are the wrong length.
+/// @throws std::invalid_argument If a level is outside (0, 1), the bounds are the wrong length,
+///         or no observation has finite bounds and a finite response at a level.
 /// @par Example
 /// @code
 /// const auto c = dm::stats::coverage_curve({0, 1, 2, 3}, [](double) {
@@ -244,6 +246,7 @@ graphics::RPlot plot_coverage(const std::vector<CoverageCurve>& curves, const st
 
 /// @brief Draws each observation's prediction interval in order of the prediction, the
 ///        prediction as a dot and the observation as a point, coloured red when it falls outside.
+/// Equal predictions keep input order. NaN predictions follow the ordered predictions.
 /// @param observed Observed responses.
 /// @param predicted Predictions.
 /// @param lower Interval lower bounds.

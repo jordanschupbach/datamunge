@@ -15,6 +15,7 @@
 
 #include <datamunge/base/export.h>
 #include <datamunge/base/status.h>
+#include <datamunge/base/text.h>
 #include <datamunge/base/view.h>
 #include <datamunge/plot/plot.h>
 #include <stdbool.h>
@@ -130,10 +131,45 @@ DATAMUNGE_C_API datamunge_status datamunge_geometry_distance_site_grid(size_t ro
  *  @param max_cells Cell cap; zero disables it.
  *  @return DATAMUNGE_OK; DATAMUNGE_INVALID_ARGUMENT ("distance plot: nonempty field required",
  *          "distance plot: ragged field", "distance plot: invalid distance"); the cell checks;
- *          DATAMUNGE_NO_MEMORY; or a builder error. */
+ *          DATAMUNGE_NO_MEMORY; DATAMUNGE_LOGIC_ERROR if the numeric formatter fails;
+ *          or a builder error. */
 DATAMUNGE_C_API datamunge_status datamunge_geometry_plot_distance_field(datamunge_plot_PlotBuilder* p,
                                                                         const datamunge_cvec_f64* distance,
                                                                         size_t rows, bool annotate, size_t max_cells);
+
+/** @brief Append a formatted distance to the label being built.
+ *  @param value Finite cell distance or legend maximum.
+ *  @param precision Number of decimal places for fixed formatting or significant digits otherwise.
+ *  @param fixed Whether to use fixed-point formatting.
+ *  @param label Destination buffer, which may already contain a legend prefix.
+ *  @param user Caller context borrowed for the duration of the plot call.
+ *  @return DATAMUNGE_OK on success, or a status to stop plotting.
+ *  @par Example
+ *  See datamunge_geometry_plot_distance_field_with_formatter().
+ */
+typedef datamunge_status (*datamunge_geometry_DistanceLabelFormatter)(
+    double value, int precision, bool fixed, datamunge_text_buffer* label, void* user);
+
+/** @brief Draw a distance field with caller-defined numeric labels.
+ *  @param p Borrowed plot builder.
+ *  @param distance One borrowed view per row.
+ *  @param rows Row count.
+ *  @param annotate Whether positive finite cells get a value label.
+ *  @param max_cells Cell cap; zero disables it.
+ *  @param format Synchronous label callback, or NULL for locale-independent decimal formatting.
+ *  @param user Caller context passed to the callback.
+ *  @return As datamunge_geometry_plot_distance_field(), or the first callback error.
+ *  @par Example
+ *  @code{.c}
+ *  const double cells[] = {0, 1.5};
+ *  const datamunge_cvec_f64 row = datamunge_cvec_f64_of(cells, 2);
+ *  datamunge_geometry_plot_distance_field_with_formatter(&builder, &row, 1, true, 0, NULL, NULL);
+ *  @endcode
+ *  @see datamunge_geometry_plot_distance_field()
+ */
+DATAMUNGE_C_API datamunge_status datamunge_geometry_plot_distance_field_with_formatter(
+    datamunge_plot_PlotBuilder* p, const datamunge_cvec_f64* distance, size_t rows, bool annotate,
+    size_t max_cells, datamunge_geometry_DistanceLabelFormatter format, void* user);
 
 DATAMUNGE_C_END
 

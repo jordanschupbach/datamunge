@@ -212,7 +212,7 @@ TEST(Batch404, UmapLimitsAndFixture) {
   o.negative_sample_rate = std::numeric_limits<double>::infinity();
   EXPECT_THROW(s::UMAP(d, {"x"}, o), std::invalid_argument);
   auto r = s::embedding_swiss_roll(4);
-  EXPECT_EQ(r.nrows(), 4);
+  EXPECT_EQ(r.nrows(), 4u);
   for (std::size_t i = 0; i < 4; ++i)
     EXPECT_DOUBLE_EQ(r.double_at("y", i), r.double_at("height", i));
 }

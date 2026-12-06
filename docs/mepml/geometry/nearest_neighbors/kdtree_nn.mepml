@@ -91,11 +91,10 @@ it.
 
 > Retain the original200-point example
 
-The fixture keeps mt19937 seed9001, uniform[0,20) draws and original order.
-Exact distribution mapping is standard-library dependent. The query remains
-(10,10), and the same tree returns its five nearest points. The plot highlights
-actual nearest-query visits and the five selected neighbors; it does not imply
-that every stored point was inspected.
+The fixture keeps MT19937 seed 9001, uniform draws in [0,20), and the original
+point order. The native sampler uses two 32-bit engine words per coordinate.
+The query remains (10,10), and the same tree returns its five nearest points.
+The plot highlights the actual nearest-query visits and the five selected neighbors.
 
 ```{cpp, results="markdown", file="figures/kdtree_original.svg", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <dm/dm.hpp>

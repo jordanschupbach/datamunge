@@ -8,6 +8,7 @@
 #include <math.h>
 #include <string.h>
 
+/** @brief Reports a failed workspace allocation. */
 static datamunge_status no_memory(void) {
   return datamunge_error(DATAMUNGE_NO_MEMORY, "LaplacianEigenmaps: out of memory");
 }
@@ -29,6 +30,8 @@ datamunge_status datamunge_stats_laplacian_eigenmaps_check(size_t features,
                                                            const datamunge_stats_LaplacianEigenmapsOptions* o) {
   if (features == 0)
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "LaplacianEigenmaps: feature_columns must not be empty");
+  if (!o)
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "LaplacianEigenmaps: missing options");
   if (o->n_components == 0)
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "LaplacianEigenmaps: n_components must be at least 1");
   if (o->n_neighbors < 2)
@@ -57,9 +60,20 @@ datamunge_status datamunge_stats_laplacian_eigenmaps_fit(const double* const* va
                                                          size_t p, size_t nrows,
                                                          const datamunge_stats_LaplacianEigenmapsOptions* o,
                                                          datamunge_stats_LaplacianEigenmapsResult* out) {
+  if (!out)
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "LaplacianEigenmaps: missing result");
   memset(out, 0, sizeof *out);
   DATAMUNGE_TRY(datamunge_stats_laplacian_eigenmaps_check(p, o));
-  size_t* kept = datamunge_alloc((nrows ? nrows : 1) * sizeof *kept);
+  if (nrows > (size_t)PTRDIFF_MAX / sizeof(size_t) || p > (size_t)PTRDIFF_MAX / sizeof(*values))
+    return datamunge_error(DATAMUNGE_LENGTH_ERROR, "LaplacianEigenmaps: input exceeds storage capacity");
+  if (nrows) {
+    if (!values)
+      return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "LaplacianEigenmaps: missing feature values");
+    for (size_t j = 0; j < p; ++j)
+      if (!values[j])
+        return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "LaplacianEigenmaps: missing feature values");
+  }
+  size_t* kept = datamunge_alloc(nrows * sizeof *kept);
   if (!kept) return no_memory();
   size_t n = 0;
   for (size_t i = 0; i < nrows; ++i) {
@@ -77,6 +91,11 @@ datamunge_status datamunge_stats_laplacian_eigenmaps_fit(const double* const* va
     datamunge_free(kept);
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT,
                            "LaplacianEigenmaps: n_components must be less than the number of complete observations");
+  }
+  const size_t capacity = (size_t)PTRDIFF_MAX / sizeof(double);
+  if (n > capacity / n || p > capacity / n) {
+    datamunge_free(kept);
+    return datamunge_error(DATAMUNGE_LENGTH_ERROR, "LaplacianEigenmaps: dense workspace exceeds storage capacity");
   }
   const size_t k = o->n_components;
   datamunge_status st = DATAMUNGE_OK;
@@ -235,16 +254,17 @@ datamunge_status datamunge_stats_laplacian_eigenmaps_plot(datamunge_plot_PlotBui
   const size_t n = embedding.rows;
   if (dx >= embedding.cols || dy >= embedding.cols)
     return datamunge_error(DATAMUNGE_OUT_OF_RANGE, "LaplacianEigenmaps::plot_embedding dimension index out of range");
-  if (labels && nlabels != n)
+  if ((labels && nlabels != n) || (!labels && nlabels))
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT,
                            "LaplacianEigenmaps::plot_embedding: group_labels must have one entry per fitted observation");
-  const size_t cap = n ? n : 1;
-  double* xs = datamunge_alloc(cap * sizeof *xs);
-  double* ys = datamunge_alloc(cap * sizeof *ys);
-  size_t* idx = datamunge_alloc(cap * sizeof *idx);
-  size_t* tmp = datamunge_alloc(cap * sizeof *tmp);
+  if (!p || !p->vt || (n && !embedding.data))
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "LaplacianEigenmaps::plot_embedding: missing plot or coordinates");
+  double* xs = datamunge_calloc(n, sizeof *xs);
+  double* ys = datamunge_calloc(n, sizeof *ys);
+  size_t* idx = labels ? datamunge_calloc(n, sizeof *idx) : NULL;
+  size_t* tmp = labels ? datamunge_calloc(n, sizeof *tmp) : NULL;
   datamunge_status st = DATAMUNGE_OK;
-  if (!xs || !ys || !idx || !tmp) {
+  if (!xs || !ys || (labels && (!idx || !tmp))) {
     st = no_memory();
     goto done;
   }

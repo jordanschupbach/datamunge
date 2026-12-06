@@ -2,9 +2,15 @@
 
 #include <array>
 #include <cstddef>
+#include <datamunge/autodiff/tape.h>
+#include <datamunge/base/bridge.hpp>
 #include <vector>
 
 namespace datamunge::autodiff {
+
+namespace detail {
+struct TapeAccess;
+}
 
 /// @brief A reverse-mode ("backpropagation") computation tape -- an append-only
 ///        Wengert list. Every Var operation records one node holding its value and
@@ -14,6 +20,20 @@ namespace datamunge::autodiff {
 class Tape {
 public:
     Tape() = default;
+    /// @brief Copy the recorded graph into an independent tape.
+    /// @param other Tape to copy.
+    Tape(const Tape& other);
+    /// @brief Replace the graph with an independent copy.
+    /// @param other Tape to copy.
+    /// @return This tape.
+    Tape& operator=(const Tape& other);
+    /// @brief Move the graph and leave the source empty.
+    /// @param other Tape to move.
+    Tape(Tape&& other) noexcept = default;
+    /// @brief Replace the graph by moving it from another tape.
+    /// @param other Tape to move.
+    /// @return This tape.
+    Tape& operator=(Tape&& other) noexcept = default;
 
     [[nodiscard]] std::size_t size() const noexcept;
     [[nodiscard]] double value_at(std::size_t index) const;
@@ -31,14 +51,11 @@ public:
     [[nodiscard]] std::vector<double> backward(std::size_t output) const;
 
 private:
-    struct Node {
-        double value{0.0};
-        std::size_t n_parents{0};
-        std::array<std::size_t, 2> parents{0, 0};
-        std::array<double, 2> local_grads{0.0, 0.0};
-    };
+    friend struct detail::TapeAccess;
 
-    std::vector<Node> nodes_;
+    /// @brief Allocate the native storage lazily to keep default construction allocation-free.
+    datamunge_autodiff_Tape* writable();
+    base::Handle<datamunge_autodiff_Tape, datamunge_autodiff_Tape_free> tape_;
 };
 
 /// @brief A handle into a Tape: a value together with the index of the node that
@@ -58,6 +75,18 @@ private:
     std::size_t index_;
     double value_;
 };
+
+namespace detail {
+/// @brief Internal access for operator and driver adapters.
+struct TapeAccess {
+    /// @brief Borrow the current native tape. An empty tape may have no native storage.
+    static const datamunge_autodiff_Tape* native(const Tape& tape) noexcept;
+    /// @brief Borrow native storage with the variable's cached index and value.
+    static datamunge_autodiff_Var native(const Var& x);
+    /// @brief Borrow native storage, allocating it if needed.
+    static datamunge_autodiff_Tape* writable(Tape& tape);
+};
+} // namespace detail
 
 Var operator+(const Var& a, const Var& b);
 Var operator-(const Var& a, const Var& b);

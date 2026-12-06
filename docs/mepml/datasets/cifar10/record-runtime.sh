@@ -13,10 +13,12 @@ g++ --version | sed -n '1p'
 uname -a
 printf 'Package version: '
 pkg-config --modversion datamunge
-study_libdir=$(pkg-config --variable=libdir datamunge)
-printf 'Package library directory: %s\n' "$study_libdir"
-for study_library in "$study_libdir/libdatamunge.so" "$study_libdir/libdatamunge.dylib" "$study_libdir/datamunge.dll"; do
-  if [[ -f "$study_library" ]]; then sha256sum "$study_library"; fi
+for package in datamunge_c datamunge_cpp; do
+  study_libdir=$(pkg-config --variable=libdir "$package")
+  printf '%s library directory: %s\n' "$package" "$study_libdir"
+  for study_library in "$study_libdir/lib$package.so" "$study_libdir/lib$package.dylib" "$study_libdir/$package.dll"; do
+    if [[ -f "$study_library" ]]; then sha256sum "$study_library"; fi
+  done
 done
 if [[ -n "${1:-}" ]]; then sha256sum "$1"; fi
 printf 'Report C++ blocks SHA-256: '

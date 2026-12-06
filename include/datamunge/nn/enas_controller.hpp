@@ -3,6 +3,9 @@
 /// @file enas_controller.hpp
 /// @brief Two-decision autoregressive policy for architecture search.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/enas_controller.h>
+
 #include <array>
 #include <cmath>
 #include <stdexcept>
@@ -29,7 +32,7 @@ struct EnasController {
 /// @endcode
 /// @see enas_policy_update()
 inline double enas_probability(double logit) {
-  return 1/(1+std::exp(-logit));
+  return datamunge_nn_enas_probability_inline(logit);
 }
 
 /// @brief Apply one REINFORCE update to the selected autoregressive path.
@@ -50,14 +53,9 @@ inline double enas_probability(double logit) {
 /// @see enas_probability()
 inline void enas_policy_update(EnasController& state,std::array<int,2> choice,
                                double reward,double rate,double decay) {
-  if (choice[0]<0 || choice[0]>1 || choice[1]<0 || choice[1]>1 ||
-      !std::isfinite(reward) || !std::isfinite(rate) || rate<0 || !(decay>=0 && decay<=1))
-    throw std::invalid_argument("Invalid ENAS policy update");
-  const auto scale=rate*(reward-state.baseline);
-  const auto branch=1+choice[0];
-  state.logits[0]+=scale*(choice[0]-enas_probability(state.logits[0]));
-  state.logits[branch]+=scale*(choice[1]-enas_probability(state.logits[branch]));
-  state.baseline=decay*state.baseline+(1-decay)*reward;
+  const auto status = datamunge_nn_enas_policy_update_inline(
+      state.logits.data(), &state.baseline, choice.data(), reward, rate, decay);
+  if (status != DATAMUNGE_OK) base::check(status);
 }
 
 }  // namespace datamunge::nn

@@ -30,7 +30,7 @@ static datamunge_status product(size_t a, size_t b, size_t* out) {
   return DATAMUNGE_OK;
 }
 
-static datamunge_status finite(double x, double* out) {
+static datamunge_status check_finite(double x, double* out) {
   if (!isfinite(x))
     return (void)datamunge_error(DATAMUNGE_OVERFLOW, "LLL floating arithmetic range"), DATAMUNGE_OVERFLOW;
   *out = x;
@@ -62,8 +62,8 @@ static datamunge_status dot(const double* a, const double* b, size_t d, Work* wo
   double sum = 0;
   for (size_t i = 0; i < d; ++i) {
     double term = 0;
-    DATAMUNGE_TRY(finite(a[i] * b[i], &term));
-    DATAMUNGE_TRY(finite(sum + term, &sum));
+    DATAMUNGE_TRY(check_finite(a[i] * b[i], &term));
+    DATAMUNGE_TRY(check_finite(sum + term, &sum));
     DATAMUNGE_TRY(add(&work->dot_terms, 1));
   }
   *out = sum;
@@ -81,12 +81,12 @@ static datamunge_status gram_schmidt(const long long* basis, size_t n, size_t d,
       double dp = 0;
       DATAMUNGE_TRY(dot(gs->original + i * d, oj, d, work, &dp));
       double m = 0;
-      DATAMUNGE_TRY(finite(dp / gs->norms[j], &m));
+      DATAMUNGE_TRY(check_finite(dp / gs->norms[j], &m));
       gs->mu[i * n + j] = m;
       for (size_t k = 0; k < d; ++k) {
         double t = 0;
-        DATAMUNGE_TRY(finite(m * oj[k], &t));
-        DATAMUNGE_TRY(finite(oi[k] - t, &oi[k]));
+        DATAMUNGE_TRY(check_finite(m * oj[k], &t));
+        DATAMUNGE_TRY(check_finite(oi[k] - t, &oi[k]));
         DATAMUNGE_TRY(add(&work->orthogonal_updates, 1));
       }
     }
@@ -99,7 +99,7 @@ static datamunge_status gram_schmidt(const long long* basis, size_t n, size_t d,
 
 static datamunge_status multiplier(double mu, long long* out) {
   double m = 0;
-  DATAMUNGE_TRY(finite(mu, &m));
+  DATAMUNGE_TRY(check_finite(mu, &m));
   const double rounded = round(m);
   if (rounded < -0x1p63 || rounded >= 0x1p63)
     return datamunge_error(DATAMUNGE_OVERFLOW, "LLL rounded integer multiplier range");
@@ -209,9 +209,9 @@ static datamunge_status row_norms(const long long* basis, size_t n, size_t d, Wo
 static datamunge_status lovasz_right(const gs_state* gs, size_t n, size_t k, double delta, double* out) {
   const double m = gs->mu[k * n + k - 1];
   double sq = 0, diff = 0;
-  DATAMUNGE_TRY(finite(m * m, &sq));
-  DATAMUNGE_TRY(finite(delta - sq, &diff));
-  return finite(diff * gs->norms[k - 1], out);
+  DATAMUNGE_TRY(check_finite(m * m, &sq));
+  DATAMUNGE_TRY(check_finite(delta - sq, &diff));
+  return check_finite(diff * gs->norms[k - 1], out);
 }
 
 static void swap_rows(long long* m, size_t width, size_t a, size_t b) {

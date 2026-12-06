@@ -1,6 +1,6 @@
 /** @file integer_arithmetic.c
  *  @brief Division-based integer roots and decimal conversion (integer_arithmetic.h). */
-#include <datamunge/algorithms/integer_arithmetic.h>
+#include "../base/platform/wide_integer.h"
 
 uint64_t datamunge_algorithms_integer_sqrt_u64(uint64_t n) {
   uint64_t low = 0, high = (uint64_t)1 << 32;
@@ -14,6 +14,7 @@ uint64_t datamunge_algorithms_integer_sqrt_u64(uint64_t n) {
   return low;
 }
 
+#ifdef DATAMUNGE_NATIVE_INT128
 static unsigned bit_width64(uint64_t x) {
   unsigned w = 0;
   while (x) {
@@ -23,7 +24,10 @@ static unsigned bit_width64(uint64_t x) {
   return w;
 }
 
+#endif
+
 uint64_t datamunge_algorithms_integer_sqrt_u128(datamunge_algorithms_uint128 n) {
+#ifdef DATAMUNGE_NATIVE_INT128
   uint64_t upper;
   unsigned bits;
   datamunge_algorithms_uint128 high, low;
@@ -40,6 +44,18 @@ uint64_t datamunge_algorithms_integer_sqrt_u128(datamunge_algorithms_uint128 n) 
       high = middle;
   }
   return (uint64_t)low;
+#else
+  if (!n.high) return datamunge_algorithms_integer_sqrt_u64(n.low);
+  uint64_t low = UINT64_C(1) << 32, high = UINT64_MAX;
+  while (low < high) {
+    const uint64_t middle = low + (high - low) / 2 + 1;
+    if (dm_u128_cmp(dm_u128_product(middle, middle), n) <= 0)
+      low = middle;
+    else
+      high = middle - 1;
+  }
+  return low;
+#endif
 }
 
 size_t datamunge_algorithms_uint128_text(datamunge_algorithms_uint128 value,
@@ -47,9 +63,10 @@ size_t datamunge_algorithms_uint128_text(datamunge_algorithms_uint128 value,
   char digits[40];
   size_t n = 0, i;
   do {
-    digits[n++] = (char)('0' + (int)(value % 10));
-    value /= 10;
-  } while (value);
+    dm_u128 remainder;
+    value = dm_u128_divrem(value, dm_u128_word(10), &remainder);
+    digits[n++] = (char)('0' + datamunge_algorithms_uint128_low(remainder));
+  } while (dm_u128_cmp(value, dm_u128_word(0)) != 0);
   for (i = 0; i < n; ++i) out[i] = digits[n - 1 - i];
   out[n] = '\0';
   return n;
@@ -57,9 +74,8 @@ size_t datamunge_algorithms_uint128_text(datamunge_algorithms_uint128 value,
 
 size_t datamunge_algorithms_int128_text(datamunge_algorithms_int128 value,
                                         char* out) {
-  const datamunge_algorithms_uint128 magnitude =
-      value < 0 ? (datamunge_algorithms_uint128)(-(value + 1)) + 1 : (datamunge_algorithms_uint128)value;
-  if (value < 0) {
+  const dm_u128 magnitude = dm_i128_abs(value);
+  if (dm_i128_negative(value)) {
     out[0] = '-';
     return 1 + datamunge_algorithms_uint128_text(magnitude, out + 1);
   }

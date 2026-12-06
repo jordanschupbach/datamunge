@@ -3,7 +3,6 @@
 #pragma once
 
 #include <datamunge/nn/ops.hpp>
-
 #include <stdexcept>
 
 namespace datamunge::nn {
@@ -19,8 +18,8 @@ namespace datamunge::nn {
 /// @endcode
 /// @see coarsen_graph(), graph_topk_pool()
 struct GraphPool {
-  Tensor features; ///< [B,K,F] pooled node features.
-  Tensor adjacency; ///< [B,K,K] coarsened edge weights.
+  Tensor features;   ///< [B,K,F] pooled node features.
+  Tensor adjacency;  ///< [B,K,K] coarsened edge weights.
   Tensor assignment; ///< [B,K,N] assignment of original nodes to pooled nodes.
 };
 
@@ -43,19 +42,7 @@ struct GraphPool {
 /// - Ying et al. (2018), Hierarchical Graph Representation Learning with
 ///   Differentiable Pooling, https://arxiv.org/abs/1806.08804
 /// @see graph_topk_pool()
-inline GraphPool coarsen_graph(const Tensor &features, const Tensor &adjacency,
-                               const Tensor &assignment) {
-  if (features.dim() != 3 || adjacency.dim() != 3 || assignment.dim() != 3 ||
-      features.size(0) <= 0 || features.size(1) <= 0 || features.size(2) <= 0 ||
-      features.size(0) != adjacency.size(0) || features.size(0) != assignment.size(0) ||
-      features.size(1) != adjacency.size(1) || features.size(1) != adjacency.size(2) ||
-      features.size(1) != assignment.size(2) || assignment.size(1) <= 0 ||
-      (features.dtype() != DType::Float32 && features.dtype() != DType::Float64) ||
-      features.dtype() != adjacency.dtype() || features.dtype() != assignment.dtype())
-    throw std::invalid_argument("coarsen_graph: incompatible features, adjacency or assignment");
-  return {matmul(assignment, features),
-          matmul(matmul(assignment, adjacency), assignment, false, true), assignment};
-}
+GraphPool coarsen_graph(const Tensor& features, const Tensor& adjacency, const Tensor& assignment);
 
 /// @brief Retain the highest-scoring nodes and gate their features using tanh.
 ///
@@ -80,15 +67,10 @@ inline GraphPool coarsen_graph(const Tensor &features, const Tensor &adjacency,
 /// - Gao and Ji (2019), Graph U-Nets, https://arxiv.org/abs/1905.05178
 /// - Lee, Lee, and Kang (2019), Self-Attention Graph Pooling, https://arxiv.org/abs/1904.08082
 /// @see top_k(), coarsen_graph()
-inline GraphPool graph_topk_pool(const Tensor &features, const Tensor &adjacency,
-                                 const Tensor &scores, std::int64_t keep) {
-  if (features.dim() != 3 || scores.dim() != 2 || scores.size(0) != features.size(0) ||
-      scores.size(1) != features.size(1) || scores.dtype() != features.dtype() ||
-      keep <= 0 || keep > features.size(1))
-    throw std::invalid_argument("graph_topk_pool: incompatible features, scores or count");
-  const auto indices = top_k(scores, keep).second;
-  const auto assignment = one_hot(indices, features.size(1), 1., 0., features.dtype());
-  return coarsen_graph(features * expand_dims(tanh(scores), 2), adjacency, assignment);
-}
+GraphPool graph_topk_pool(
+    const Tensor& features,
+    const Tensor& adjacency,
+    const Tensor& scores,
+    std::int64_t  keep);
 
 } // namespace datamunge::nn

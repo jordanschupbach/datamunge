@@ -24,6 +24,7 @@ namespace datamunge::graphics {
 [[nodiscard]] std::vector<std::vector<double>> class_probabilities(const std::vector<std::vector<double>>& logits);
 
 /// @brief Class indices of the k largest probabilities, largest first (ties: lower index first).
+///        NaNs follow numeric probabilities.
 /// @param probabilities One row.
 /// @param k Number wanted (capped at the row length).
 /// @return Indices.

@@ -1,75 +1,109 @@
 /** @file accessibility.h
- *  @brief Figure accessibility checks: colour-vision simulation (Machado et al. 2009), CIE76
- *         colour differences, palette checks, and plain-text plot descriptions.
- *
- *  C++: datamunge/plot/accessibility.hpp (`graphics::simulate_color_vision()`,
- *  `color_difference()`, `palette_check()`, `describe()`).
+ *  @brief Color-vision simulation, palette checks, and plain-text plot descriptions.
+ *  C++: datamunge/plot/accessibility.hpp.
  */
 #ifndef DATAMUNGE_PLOT_ACCESSIBILITY_H
 #define DATAMUNGE_PLOT_ACCESSIBILITY_H
 
-#include <datamunge/base/export.h>
-#include <datamunge/base/status.h>
-#include <datamunge/base/text.h>
 #include <datamunge/plot/plot.h>
-#include <stddef.h>
 
 DATAMUNGE_C_BEGIN
 
-/** @brief A colour-vision condition to simulate (C++ `graphics::ColorVision`). */
+/** @brief Color-vision modes reported in the palette check. */
 typedef enum datamunge_plot_ColorVision {
-  DATAMUNGE_PLOT_VISION_NORMAL = 0,       /**< Typical trichromatic vision (no change). */
-  DATAMUNGE_PLOT_VISION_PROTANOPIA = 1,   /**< No long-wavelength (red) cones. */
-  DATAMUNGE_PLOT_VISION_DEUTERANOPIA = 2, /**< No medium-wavelength (green) cones. */
-  DATAMUNGE_PLOT_VISION_TRITANOPIA = 3,   /**< No short-wavelength (blue) cones. */
-  DATAMUNGE_PLOT_VISION_GREYSCALE = 4     /**< Luminance only. */
+  DATAMUNGE_PLOT_VISION_NORMAL = 0, /**< Typical trichromatic vision. */
+  DATAMUNGE_PLOT_VISION_PROTANOPIA, /**< No long-wavelength cones. */
+  DATAMUNGE_PLOT_VISION_DEUTERANOPIA, /**< No medium-wavelength cones. */
+  DATAMUNGE_PLOT_VISION_TRITANOPIA, /**< No short-wavelength cones. */
+  DATAMUNGE_PLOT_VISION_GREYSCALE, /**< Luminance only. */
+  DATAMUNGE_PLOT_VISION_COUNT /**< Number of supported simulations. */
 } datamunge_plot_ColorVision;
 
-/** @brief How @p color looks under @p vision: the Machado–Oliveira–Fernandes full-severity
- *         matrix (or Rec. 709 luminance for greyscale) applied in linear sRGB, rounded back to
- *         8-bit channels; alpha is kept. Any other @p vision value leaves the colour unchanged. */
-DATAMUNGE_C_API datamunge_plot_RGB datamunge_plot_simulate_color_vision(datamunge_plot_RGB color,
-                                                                       datamunge_plot_ColorVision vision);
-
-/** @brief CIE76 difference ΔE*ab between two colours (sRGB → CIE L*a*b* under D65, Euclidean
- *         distance); alpha is ignored. */
-DATAMUNGE_C_API double datamunge_plot_color_difference(datamunge_plot_RGB a, datamunge_plot_RGB b);
-
-/** @brief The closest pair of a palette under one simulated vision (C++ `PaletteCheck`). */
+/** @brief The least distinguishable pair in a palette for one simulated observer. */
 typedef struct datamunge_plot_PaletteCheck {
   datamunge_plot_ColorVision vision; /**< Simulated vision. */
-  double min_difference;             /**< Smallest ΔE*ab between two simulated colours. */
-  size_t first;                      /**< Index of one colour of that pair. */
-  size_t second;                     /**< Index of the other. */
+  double min_difference; /**< Smallest CIE 1976 difference. */
+  size_t first; /**< First index of the closest pair. */
+  size_t second; /**< Second index of the closest pair. */
 } datamunge_plot_PaletteCheck;
 
-/** @brief The closest pair of @p palette under each of the five visions, in enum order.
- *  @param out Receives five checks (a pair stays {inf, 0, 1} when no difference is below inf).
- *  @return DATAMUNGE_OK; DATAMUNGE_INVALID_ARGUMENT ("palette_check: need at least two colours"). */
-DATAMUNGE_C_API datamunge_status datamunge_plot_palette_check(const datamunge_plot_RGB* palette, size_t n,
-                                                             datamunge_plot_PaletteCheck out[5]);
+/** @brief Applies a full-severity color-vision simulation in linear RGB.
+ *  @param color Color to simulate. RGB channels are clamped and alpha is preserved.
+ *  @param vision Simulation mode. Unrecognized modes use normal vision.
+ *  @return Simulated sRGB color.
+ *  @par Example
+ *  @code{.c}
+ *  const datamunge_plot_RGB red = {255, 0, 0, 1};
+ *  const datamunge_plot_RGB grey = datamunge_plot_simulate_color_vision(red, DATAMUNGE_PLOT_VISION_GREYSCALE);
+ *  // grey has red, green and blue channels of 127.
+ *  @endcode
+ *  @par References
+ *  - G. M. Machado, M. M. Oliveira and L. A. F. Fernandes (2009).
+ *    A physiologically-based model for simulation of color vision deficiency. IEEE TVCG 15(6), 1291–1298.
+ */
+DATAMUNGE_C_API datamunge_plot_RGB datamunge_plot_simulate_color_vision(datamunge_plot_RGB color,
+    datamunge_plot_ColorVision vision);
 
-/** @brief A plain-text description of a plot for alt text (describe()): title, subtitle, axis
- *         names and ranges (unless the axes are hidden), and its named layers.
- *  @param view The plot.
- *  @param out Receives the NUL-terminated text; release it with datamunge_free().
- *  @param size Receives its length in bytes (may be NULL).
- *  @return DATAMUNGE_OK or DATAMUNGE_NO_MEMORY. */
-DATAMUNGE_C_API datamunge_status datamunge_plot_describe(const datamunge_plot_PlotView* view, char** out,
-                                                        size_t* size);
+/** @brief Measures distance in D65 CIELAB using CIE 1976 Delta E.
+ *  @param a First color. Alpha is ignored.
+ *  @param b Second color. Alpha is ignored.
+ *  @return Perceptual distance. About 2 is just noticeable.
+ *  @par Example
+ *  @code{.c}
+ *  const datamunge_plot_RGB black = {0, 0, 0, 1}, white = {255, 255, 255, 1};
+ *  const double difference = datamunge_plot_color_difference(black, white); // 100
+ *  @endcode
+ */
+DATAMUNGE_C_API double datamunge_plot_color_difference(datamunge_plot_RGB a, datamunge_plot_RGB b);
 
-/** @brief A description of a multi-panel figure: its title, the panel count, then each panel's
- *         datamunge_plot_describe() text.
- *  @param title Figure title (empty for none).
- *  @param panels The panels, in order.
- *  @param n Number of panels.
- *  @param out Receives the NUL-terminated text; release it with datamunge_free().
- *  @param size Receives its length in bytes (may be NULL).
- *  @return DATAMUNGE_OK or DATAMUNGE_NO_MEMORY. */
+/** @brief Finds the least distinct pair under each supported color-vision mode.
+ *  @param palette Borrowed sRGB colors.
+ *  @param count Number of colors, at least two.
+ *  @param out Receives DATAMUNGE_PLOT_VISION_COUNT results in enum order.
+ *  @return DATAMUNGE_OK, DATAMUNGE_INVALID_ARGUMENT, DATAMUNGE_LENGTH_ERROR or DATAMUNGE_NO_MEMORY.
+ *  @par Example
+ *  @code{.c}
+ *  const datamunge_plot_RGB palette[] = {{0, 0, 0, 1}, {255, 255, 255, 1}};
+ *  datamunge_plot_PaletteCheck checks[DATAMUNGE_PLOT_VISION_COUNT];
+ *  datamunge_plot_palette_check(palette, 2, checks); // The closest pair is (0, 1) in every mode.
+ *  @endcode
+ */
+DATAMUNGE_C_API datamunge_status datamunge_plot_palette_check(const datamunge_plot_RGB* palette, size_t count,
+    datamunge_plot_PaletteCheck out[DATAMUNGE_PLOT_VISION_COUNT]);
+
+/** @brief Describes a plot's headings, visible axes, and named layers in one paragraph.
+ *  @param plot Borrowed scene including valid settings and series views.
+ *  @param text Receives allocated NUL-terminated bytes. Release them with datamunge_free().
+ *  @param size Optional output for the byte count excluding the trailing terminator.
+ *  @return DATAMUNGE_OK, DATAMUNGE_INVALID_ARGUMENT or DATAMUNGE_NO_MEMORY.
+ *  @par Example
+ *  @code{.c}
+ *  char* text;
+ *  size_t size;
+ *  if (datamunge_plot_describe(&scene, &text, &size) == DATAMUNGE_OK) datamunge_free(text);
+ *  @endcode
+ */
+DATAMUNGE_C_API datamunge_status datamunge_plot_describe(const datamunge_plot_PlotView* plot, char** text, size_t* size);
+
+/** @brief Describes a layout's panels in reading order.
+ *  @param title Optional borrowed layout title.
+ *  @param panels Borrowed array of valid plot-scene pointers. May be NULL when empty.
+ *  @param count Number of panels.
+ *  @param text Receives allocated NUL-terminated bytes. Release them with datamunge_free().
+ *  @param size Optional output for the byte count excluding the trailing terminator.
+ *  @return DATAMUNGE_OK, DATAMUNGE_INVALID_ARGUMENT or DATAMUNGE_NO_MEMORY.
+ *  @par Example
+ *  @code{.c}
+ *  char* text;
+ *  size_t size;
+ *  if (datamunge_plot_describe_layout((datamunge_text){0}, NULL, 0, &text, &size) == DATAMUNGE_OK) {
+ *    // text is "0 panels.".
+ *    datamunge_free(text);
+ *  }
+ *  @endcode
+ */
 DATAMUNGE_C_API datamunge_status datamunge_plot_describe_layout(datamunge_text title,
-                                                               const datamunge_plot_PlotView* const* panels,
-                                                               size_t n, char** out, size_t* size);
+    const datamunge_plot_PlotView* const* panels, size_t count, char** text, size_t* size);
 
 DATAMUNGE_C_END
-
-#endif /* DATAMUNGE_PLOT_ACCESSIBILITY_H */
+#endif

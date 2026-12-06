@@ -163,8 +163,12 @@ static void predictions(const Problem* pr, const double* theta, size_t n, double
                         double* alpha) {
   const size_t d = pr->d;
   for (size_t i = 0; i < n; ++i) {
-    precision[i] = row_parameters(pr, theta, i, pr->mu);
-    for (size_t j = 0; j < d; ++j) mean[i * d + j] = pr->mu[j], alpha[i * d + j] = pr->mu[j] * precision[i];
+    const double phi = row_parameters(pr, theta, i, pr->mu);
+    if (precision) precision[i] = phi;
+    for (size_t j = 0; j < d; ++j) {
+      mean[i * d + j] = pr->mu[j];
+      if (alpha) alpha[i * d + j] = pr->mu[j] * phi;
+    }
   }
 }
 

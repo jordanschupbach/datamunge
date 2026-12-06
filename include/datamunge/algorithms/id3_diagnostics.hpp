@@ -180,7 +180,8 @@ class ID3FrameClassifier {
   const DecisionTree& tree() const { return tree_; }
   /// @brief Encode a new frame using only fitted dictionaries; unseen levels become -1.
   /// Requires the same predictor names/types; extra columns ignored. Empty frame
-  /// with matching schema returns no rows. O(n*d*log(L)) work, O(n*d) output.
+  /// with matching schema returns no rows. Each predictor with L fitted levels takes
+  /// O(L + n*log(L+1)) work to expose the dictionary and encode n rows.
   /// @param frame Complete finite predictors with fitted column types.
   /// @return Owned integer design in fitted predictor order.
   /// @throws std::invalid_argument Missing/wrong-type columns or invalid predictor cells.

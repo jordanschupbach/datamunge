@@ -43,7 +43,7 @@ static datamunge_status geometry(int n, size_t target, int iterations, size_t ca
 }
 
 /** @brief Rejects a nonfinite value. */
-static datamunge_status finite(c128 z) {
+static datamunge_status check_finite(c128 z) {
   if (!isfinite(z.re) || !isfinite(z.im))
     return datamunge_error(DATAMUNGE_OVERFLOW, "Grover arithmetic became nonfinite");
   return DATAMUNGE_OK;
@@ -80,12 +80,12 @@ static datamunge_status step(c128* state, size_t size, size_t target, datamunge_
   }
   mean.re /= (double)size;
   mean.im /= (double)size;
-  DATAMUNGE_TRY(finite(mean));
+  DATAMUNGE_TRY(check_finite(mean));
   if (capture) capture->oracle_mean = mean;
   for (size_t i = 0; i < size; ++i) {
     state[i].re = 2. * mean.re - state[i].re;
     state[i].im = 2. * mean.im - state[i].im;
-    DATAMUNGE_TRY(finite(state[i]));
+    DATAMUNGE_TRY(check_finite(state[i]));
   }
   if (capture) {
     if (!(capture->after_diffusion = copy_state(state, size))) return no_memory();

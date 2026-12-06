@@ -28,6 +28,29 @@ DATAMUNGE_C_BEGIN
  *  @return DATAMUNGE_OK, or a failure that stops the caller. */
 typedef datamunge_status (*datamunge_fem_ExactSolution)(void* user, double x, double y, double* out);
 
+/** @brief Default single-row arrangement of the generated FEM panels.
+ *  @par Example
+ *  @code{.c}
+ *  const datamunge_fem_PlotLayout2D layout = datamunge_fem_plot_fem_2d_layout(0);
+ *  // layout.width == 1100
+ *  @endcode
+ *  @see datamunge_fem_plot_fem_2d_layout() */
+typedef struct datamunge_fem_PlotLayout2D {
+  size_t columns; /**< Mesh and field columns, plus the optional error column. */
+  size_t width;   /**< Default canvas width in pixels. */
+  size_t height;  /**< Default canvas height in pixels. */
+} datamunge_fem_PlotLayout2D;
+
+/** @brief Return the recommended dimensions for the native FEM panels.
+ *  @param with_error Nonzero when the caller supplies an exact solution and draws the error panel.
+ *  @return Single-row layout with panels in mesh, field, error order.
+ *  @par Example
+ *  @code{.c}
+ *  const datamunge_fem_PlotLayout2D layout = datamunge_fem_plot_fem_2d_layout(1);
+ *  // layout.columns == 3
+ *  @endcode */
+DATAMUNGE_C_API datamunge_fem_PlotLayout2D datamunge_fem_plot_fem_2d_layout(int with_error);
+
 /** @brief L2 error of a P1 field on each triangle by the edge-midpoint rule.
  *  @param nodes,n_nodes Mesh nodes.
  *  @param triangles,n_triangles Mesh triangles (node indices).

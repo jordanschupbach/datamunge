@@ -54,7 +54,7 @@ TEST(PlotDensityLayers, HexbinAssignsEveryPointToItsNearestCentre) {
     EXPECT_LE(h.cells[c].count, any[c]);
   }
   auto plt = g::RPlot::create();
-  g::add_hexbin(plt, x, y, {.gridsize = 12, .color_bar = false});
+  g::add_hexbin(plt, x, y, {.gridsize = 12, .scale = {}, .color_bar = false});
   EXPECT_EQ(plt.series().size(), h.cells.size());
   EXPECT_THROW(g::hexbin({1.0}, {}, 5), std::invalid_argument);
 }
@@ -123,7 +123,8 @@ TEST(PlotDensityLayers, EllipsesHaveTheStatedMahalanobisRadius) {
 
 TEST(PlotDensityLayers, RidgelinesStackDensitiesOnIntegerBaselines) {
   auto plt = g::RPlot::create();
-  g::add_ridgeline(plt, {{0, 1, 2, 1.5}, {5, 6, 7, 6.5}, {2, 3, 4}}, {"a", "b", "c"}, {.overlap = 1.0});
+  g::add_ridgeline(plt, {{0, 1, 2, 1.5}, {5, 6, 7, 6.5}, {2, 3, 4}}, {"a", "b", "c"},
+                   {.overlap = 1.0, .palette = {}});
   const auto& s = plt.series();
   ASSERT_EQ(s.size(), 6u);
   // Drawn top group first: polygon of group 2 has baseline y = 2 and peaks at most 3.

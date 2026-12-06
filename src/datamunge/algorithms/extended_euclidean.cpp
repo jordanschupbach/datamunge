@@ -1,5 +1,7 @@
 /// @file extended_euclidean.cpp
 /// @brief C++ API over the C implementation (datamunge/algorithms/extended_euclidean.h).
+#include "int128_bridge.hpp"
+
 #include <datamunge/algorithms/extended_euclidean.h>
 #include <datamunge/algorithms/extended_euclidean.hpp>
 #include <datamunge/base/bridge.hpp>
@@ -33,7 +35,7 @@ EuclidTrace convert(const datamunge_algorithms_EuclidTrace& t) {
   out.rows.reserve(t.row_count);
   for (std::size_t i = 0; i < t.row_count; ++i) {
     const auto& r = t.rows[i];
-    out.rows.push_back({r.remainder, r.s, r.t, r.quotient, r.divided});
+    out.rows.push_back({wide_bridge::to_signed(r.remainder), wide_bridge::to_signed(r.s), wide_bridge::to_signed(r.t), wide_bridge::to_signed(r.quotient), r.divided});
   }
   out.captured_entries = t.captured_entries;
   return out;

@@ -8,33 +8,60 @@
 #include <datamunge/plot/heatmap.h>
 #include <datamunge/plot/log_axis.h>
 #include <datamunge/plot/palette.h>
+#include <datamunge/plot/render.h>
 #include <datamunge/random/noncentral_distributions.h>
 
+#include <fenv.h>
 #include <math.h>
 #include <stdarg.h>
 #include <stdint.h>
 #include <string.h>
 
+/** @brief Capacity of a formatted axis or diagnostic value. */
 #define FV DATAMUNGE_PLOT_FORMAT_VALUE_SIZE
+/** @brief Double-precision pi for sampling ellipse outlines. */
 #define FL_PI 3.141592653589793
 
 /* ------------------------------------------------------------------ helpers */
 
+/** @brief Reports failure to allocate figure scratch storage. */
 static datamunge_status fl_oom(void) { return datamunge_error(DATAMUNGE_NO_MEMORY, "filter plots: out of memory"); }
 
+/** @brief Allocates a checked element array, including storage for empty workspaces. */
 static void* fl_alloc(size_t n, size_t size) {
   if (n == 0) n = 1;
   if (n > SIZE_MAX / size) return NULL;
   return datamunge_alloc(n * size);
 }
 
+datamunge_status datamunge_filter_figure_layout(datamunge_filter_FigureKind kind, bool titled,
+    datamunge_filter_FigureLayout* out) {
+  static const datamunge_filter_FigureLayout layouts[] = {
+    [DATAMUNGE_FILTER_FIGURE_INNOVATIONS] = {.panels=3,.width=1450,.height=460},
+    [DATAMUNGE_FILTER_FIGURE_GAINS] = {.panels=2,.width=1200,.height=460},
+    [DATAMUNGE_FILTER_FIGURE_PARTICLES] = {.panels=3,.width=1450,.height=470},
+    [DATAMUNGE_FILTER_FIGURE_COMPARISON] = {.panels=2,.width=1300,.height=480},
+  };
+  if (!out || (size_t)kind >= sizeof(layouts) / sizeof(*layouts))
+    return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "filter plots: unknown figure or missing layout");
+  *out = layouts[kind];
+  out->panel_width = out->width / out->panels;
+  out->panel_height = out->height - (titled ? DATAMUNGE_PLOT_LAYOUT_TITLE_BAND : 0);
+  return DATAMUNGE_OK;
+}
+
 /** @brief "%.2e" for very small or large magnitudes, else format_value(v, 3). */
 static void fl_compact(double v, char* buf) {
   const double a = fabs(v);
-  if (a != 0 && (a < 1e-3 || a >= 1e6))
+  if (a != 0 && (a < 1e-3 || a >= 1e6)) {
+    /* The C++ scientific formatter rounds to nearest independently of the caller's mode. */
+    const int rounding = fegetround();
+    const bool restore = rounding >= 0 && rounding != FE_TONEAREST && fesetround(FE_TONEAREST) == 0;
     datamunge_text_snprintf(buf, FV, "%.2e", v);
-  else
+    if (restore) fesetround(rounding);
+  } else {
     datamunge_plot_format_value(v, 3, buf, FV);
+  }
 }
 
 /** @brief format_value(100 share, 1) followed by "%". */
@@ -64,6 +91,7 @@ static datamunge_status fl_set(datamunge_plot_PlotBuilder* p, datamunge_plot_Tex
   return st;
 }
 
+/** @brief Sets a builder text field from a terminated string. */
 static datamunge_status fl_set_text(datamunge_plot_PlotBuilder* p, datamunge_plot_TextField which, const char* s) {
   return datamunge_plot_set_text(p, which, datamunge_text_of(s));
 }
@@ -71,11 +99,13 @@ static datamunge_status fl_set_text(datamunge_plot_PlotBuilder* p, datamunge_plo
 /** @brief Sets the subtitle from a text buffer (consumed). */
 static datamunge_status fl_set_buffer(datamunge_plot_PlotBuilder* p, datamunge_plot_TextField which,
                                       datamunge_text_buffer* b) {
-  char* s = NULL;
-  DATAMUNGE_TRY(datamunge_text_take(b, &s));
-  return fl_set(p, which, s);
+  const datamunge_status status = b->failed ? fl_oom()
+      : datamunge_plot_set_text(p, which, datamunge_text_n(b->data, b->size));
+  datamunge_text_buffer_free(b);
+  return status;
 }
 
+/** @brief Draws one line layer from aligned coordinate ranges. */
 static datamunge_status fl_line(datamunge_plot_PlotBuilder* p, const double* x, const double* y, size_t n,
                                 const char* label, datamunge_plot_RGB color, double width) {
   return datamunge_plot_line(p, x, n, y, n, datamunge_text_of(label), color, width);
@@ -91,33 +121,42 @@ static datamunge_status fl_line_owned(datamunge_plot_PlotBuilder* p, const doubl
   return st;
 }
 
+/** @brief Draws one point layer from aligned coordinate ranges. */
 static datamunge_status fl_points(datamunge_plot_PlotBuilder* p, const double* x, const double* y, size_t n,
                                   const char* label, datamunge_plot_RGB color, double size) {
   return datamunge_plot_points(p, x, n, y, n, datamunge_text_of(label), color, size);
 }
 
+/** @brief Sets horizontal bounds through the shared plot validator. */
 static datamunge_status fl_xlim(datamunge_plot_PlotBuilder* p, double lo, double hi) {
   return datamunge_plot_PlotSettings_set_x_limits(datamunge_plot_settings(p), lo, hi);
 }
 
+/** @brief Sets vertical bounds through the shared plot validator. */
 static datamunge_status fl_ylim(datamunge_plot_PlotBuilder* p, double lo, double hi) {
   return datamunge_plot_PlotSettings_set_y_limits(datamunge_plot_settings(p), lo, hi);
 }
 
+/** @brief Sets the logical size of a standalone panel. */
 static void fl_size(datamunge_plot_PlotBuilder* p, size_t w, size_t h) {
   datamunge_plot_PlotSettings_set_size(datamunge_plot_settings(p), w, h);
 }
 
+/** @brief Uses the class palette with a supplied opacity. */
 static datamunge_plot_RGB fl_faded(size_t k, double a) {
   datamunge_plot_RGB c = datamunge_plot_class_color(k);
   c.alpha = a;
   return c;
 }
 
+/** @brief Reads one element using the signed stride of its row view. */
 static double fl_at(datamunge_cvec_f64 v, size_t i) { return v.data[(ptrdiff_t)i * v.stride]; }
 
-static double fl_clamp(double v, double lo, double hi) {
-  const double t = v < lo ? lo : v;
+/** @brief Clamps displayed values only when a vertical window is active. */
+static double fl_window(double value, bool window, const double range[2]) {
+  if (!window) return value;
+  const double lo = range[0], hi = range[1];
+  const double t = value < lo ? lo : value;
   return hi < t ? hi : t;
 }
 
@@ -168,6 +207,7 @@ static datamunge_status fl_log_ticks(datamunge_plot_PlotBuilder* p, int x, doubl
   return st;
 }
 
+/** @brief Evaluates a central chi-square quantile for diagnostic bounds. */
 static datamunge_status fl_chisq(double p, double df, double* out) {
   return datamunge_random_noncentral_chi_square_quantile(p, df, 0, 1, out);
 }
@@ -177,6 +217,7 @@ static void fl_append_text(datamunge_text_buffer* b, datamunge_text t) { datamun
 
 /* ------------------------------------------------------------------ dense matrix kernels */
 
+/** @brief Diagnostic reused when matrix dimensions do not conform. */
 static const char kShapes[] = "filter plots: matrix shapes do not match";
 
 /** @brief S = H P Hᵀ + R (m x m) with the C++ checks (in their order). */
@@ -186,6 +227,7 @@ static datamunge_status fl_innovation_covariance(datamunge_filter_Rows P, datamu
   double* hp;
   if (H.n == 0 || P.n == 0 || H.rows[0].size != P.n) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, kShapes);
   m = H.n, n = H.rows[0].size, p0 = P.rows[0].size;
+  if (n > SIZE_MAX / m) return fl_oom();
   for (i = 0; i < m; ++i)
     if (H.rows[i].size != n) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, kShapes);
   for (k = 0; k < P.n; ++k)
@@ -213,6 +255,7 @@ static datamunge_status fl_innovation_covariance(datamunge_filter_Rows P, datamu
   return DATAMUNGE_OK;
 }
 
+/** @brief Exchanges two rows of a contiguous square matrix. */
 static void fl_swap_rows(double* a, size_t n, size_t p, size_t c) {
   size_t j;
   for (j = 0; j < n; ++j) {
@@ -274,10 +317,13 @@ datamunge_filter_FilterTrackOptions datamunge_filter_FilterTrackOptions_default(
   return o;
 }
 
+/** @brief Running range of the finite values displayed in a plot. */
 typedef struct fl_span {
-  double lo, hi;
+  double lo; /**< Smallest finite value observed. */
+  double hi; /**< Largest finite value observed. */
 } fl_span;
 
+/** @brief Expands the running span for a finite plotted value. */
 static void fl_span_add(fl_span* s, double v) {
   if (isfinite(v)) s->lo = v < s->lo ? v : s->lo, s->hi = s->hi < v ? v : s->hi;
 }
@@ -312,34 +358,33 @@ datamunge_status datamunge_filter_plot_filter_track(datamunge_plot_PlotBuilder* 
   if (!buf) return fl_oom();
   t = buf, l = t + n, u = l + n;
   for (i = 0; i < n; ++i) t[i] = o->n_time ? o->time[i] : (double)(i + 1);
-#define CL(v) (window ? fl_clamp((v), o->y_range[0], o->y_range[1]) : (v))
   for (k = 0; k < n_tracks; ++k) {
     const datamunge_filter_FilterTrack* tr = &tracks[k];
     if (tr->n_sd == 0 || o->band_z == 0) continue;
     for (i = 0; i < n; ++i)
-      l[i] = CL(tr->mean[i] - o->band_z * tr->sd[i]), u[i] = CL(tr->mean[i] + o->band_z * tr->sd[i]);
+      l[i] = fl_window(tr->mean[i] - o->band_z * tr->sd[i], window, o->y_range), u[i] = fl_window(tr->mean[i] + o->band_z * tr->sd[i], window, o->y_range);
     if ((st = datamunge_plot_ribbon(p, t, n, l, n, u, n, fl_faded(k, 0.14))) != DATAMUNGE_OK) goto done;
     for (i = 0; i < n; ++i) fl_span_add(&span, l[i]), fl_span_add(&span, u[i]);
   }
   if (o->n_measurements) {
     size_t m = 0;
     for (i = 0; i < n; ++i)
-      if (isfinite(o->measurements[i])) l[m] = t[i], u[m] = CL(o->measurements[i]), fl_span_add(&span, u[m]), ++m;
+      if (isfinite(o->measurements[i])) l[m] = t[i], u[m] = fl_window(o->measurements[i], window, o->y_range), fl_span_add(&span, u[m]), ++m;
     if (m && (st = fl_points(p, l, u, m, "measurements", slate, 3.0)) != DATAMUNGE_OK) goto done;
   }
   if (o->n_truth) {
-    for (i = 0; i < n; ++i) u[i] = CL(o->truth[i]);
+    for (i = 0; i < n; ++i) u[i] = fl_window(o->truth[i], window, o->y_range);
     if ((st = fl_line(p, t, u, n, "truth", ink, 1.6)) != DATAMUNGE_OK) goto done;
-    for (i = 0; i < n; ++i) fl_span_add(&span, CL(o->truth[i]));
+    for (i = 0; i < n; ++i) fl_span_add(&span, fl_window(o->truth[i], window, o->y_range));
   }
   for (k = 0; k < n_tracks; ++k) {
     const datamunge_filter_FilterTrack* tr = &tracks[k];
     double se = 0;
     size_t inside = 0;
-    for (i = 0; i < n; ++i) u[i] = CL(tr->mean[i]);
+    for (i = 0; i < n; ++i) u[i] = fl_window(tr->mean[i], window, o->y_range);
     if ((st = datamunge_plot_line(p, t, n, u, n, tr->name, datamunge_plot_class_color(k), 2.0)) != DATAMUNGE_OK)
       goto done;
-    for (i = 0; i < n; ++i) fl_span_add(&span, CL(tr->mean[i]));
+    for (i = 0; i < n; ++i) fl_span_add(&span, fl_window(tr->mean[i], window, o->y_range));
     if (o->n_truth == 0) continue;
     for (i = 0; i < n; ++i) {
       const double e = tr->mean[i] - o->truth[i];
@@ -355,7 +400,6 @@ datamunge_status datamunge_filter_plot_filter_track(datamunge_plot_PlotBuilder* 
       datamunge_text_appendf(&sub, " (%s)", c2);
     }
   }
-#undef CL
   for (k = 0; k < n_tracks; ++k) any_sd = any_sd || tracks[k].n_sd != 0;
   if (window) {
     if ((st = fl_ylim(p, o->y_range[0], o->y_range[1] + 0.3 * (o->y_range[1] - o->y_range[0]))) != DATAMUNGE_OK) goto done;
@@ -367,16 +411,17 @@ datamunge_status datamunge_filter_plot_filter_track(datamunge_plot_PlotBuilder* 
   if ((st = fl_set_text(p, DATAMUNGE_PLOT_X_LABEL, "time")) != DATAMUNGE_OK) goto done;
   if ((st = datamunge_plot_set_text(p, DATAMUNGE_PLOT_Y_LABEL, o->y_label)) != DATAMUNGE_OK) goto done;
   if (sub.size || sub.failed) {
-    char* rest = NULL;
     if (any_sd) {
       fl_compact(o->band_z, c);
       datamunge_text_appendf(&head, "RMSE (share inside \xC2\xB1%s sd): ", c);
     } else {
       datamunge_text_appendf(&head, "RMSE: ");
     }
-    if ((st = datamunge_text_take(&sub, &rest)) != DATAMUNGE_OK) goto done;
-    datamunge_text_appendf(&head, "%s", rest);
-    datamunge_free(rest);
+    if (sub.failed) {
+      st = fl_oom();
+      goto done;
+    }
+    datamunge_text_append(&head, datamunge_text_n(sub.data,sub.size));
     if ((st = fl_set_buffer(p, DATAMUNGE_PLOT_SUBTITLE, &head)) != DATAMUNGE_OK) goto done;
   }
   fl_size(p, 950, 520);
@@ -445,6 +490,10 @@ datamunge_status datamunge_filter_normalized_innovation_squared(datamunge_filter
       st = datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "normalized_innovation_squared: covariance shape does not match");
       goto done;
     }
+    if (n && n > SIZE_MAX / n) {
+      st = fl_oom();
+      goto done;
+    }
     for (i = 0; i < n; ++i)
       if (S[k].rows[i].size != n) {
         st = datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "filter plots: matrix is not square");
@@ -452,11 +501,6 @@ datamunge_status datamunge_filter_normalized_innovation_squared(datamunge_filter
       }
     if (n * n > cap) {
       datamunge_free(a), datamunge_free(inv);
-      if (n > SIZE_MAX / n) {
-        a = inv = NULL;
-        st = fl_oom();
-        goto done;
-      }
       a = (double*)fl_alloc(n * n, sizeof *a);
       inv = (double*)fl_alloc(n * n, sizeof *inv);
       if (!a || !inv) {
@@ -619,6 +663,7 @@ datamunge_filter_CovarianceEllipseOptions datamunge_filter_CovarianceEllipseOpti
   return o;
 }
 
+/** @brief Compares borrowed label bytes and lengths. */
 static bool fl_text_eq(datamunge_text a, datamunge_text b) {
   return a.size == b.size && (a.size == 0 || memcmp(a.data, b.data, a.size) == 0);
 }
@@ -811,10 +856,20 @@ static datamunge_status fl_diag_at(const datamunge_filter_KalmanStateView* s, si
   return DATAMUNGE_OK;
 }
 
-/** @brief Writes coordinate @p i's name ("x<i>" without names) into a fresh string. */
-static char* fl_name(const datamunge_text* names, size_t n_names, size_t i) {
-  if (n_names) return fl_format("%.*s", (int)names[i].size, names[i].data ? names[i].data : "");
-  return fl_format("x%zu", i);
+/** @brief Borrows coordinate @p i's name or writes its default label into @p fallback. */
+static datamunge_text fl_name(const datamunge_text* names, size_t n_names, size_t i, char fallback[FV]) {
+  if (n_names) return names[i];
+  datamunge_text_snprintf(fallback, FV, "x%zu", i);
+  return datamunge_text_of(fallback);
+}
+
+/** @brief Adds a line with a length-aware label and releases the label buffer. */
+static datamunge_status fl_line_buffer(datamunge_plot_PlotBuilder* p, const double* x, const double* y, size_t n,
+    datamunge_text_buffer* label, datamunge_plot_RGB color, double width) {
+  const datamunge_status status = label->failed ? fl_oom()
+      : datamunge_plot_line(p, x, n, y, n, datamunge_text_n(label->data,label->size), color, width);
+  datamunge_text_buffer_free(label);
+  return status;
 }
 
 datamunge_status datamunge_filter_plot_gain_traces(datamunge_plot_PlotBuilder* pa, datamunge_plot_PlotBuilder* pb,
@@ -825,9 +880,8 @@ datamunge_status datamunge_filter_plot_gain_traces(datamunge_plot_PlotBuilder* p
   size_t rows, cols, d, i, j, k, settled = 1;
   double *buf = NULL, *t, *v, *f, *pv;
   double glo = INFINITY, ghi = -INFINITY, lo = INFINITY, hi = -INFINITY;
-  datamunge_text_buffer fin = {0}, vs = {0};
-  char c[FV];
-  char* nm = NULL;
+  datamunge_text_buffer fin = {0}, vs = {0}, label = {0};
+  char c[FV], fallback[FV];
   datamunge_status st = DATAMUNGE_OK;
   if (n == 0 || n_filtered != n || (n_predicted != 0 && n_predicted != n))
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_gain_traces: one gain and state per step");
@@ -856,13 +910,10 @@ datamunge_status datamunge_filter_plot_gain_traces(datamunge_plot_PlotBuilder* p
         glo = v[k] < glo ? v[k] : glo, ghi = ghi < v[k] ? v[k] : ghi;
       }
       if (cols == 1) {
-        if (!(nm = fl_name(names, n_names, i))) {
-          st = fl_oom();
-          goto done;
-        }
-        st = fl_line_owned(pa, t, v, n, fl_format("K[%zu] (%s)", i, nm), datamunge_plot_class_color(i * cols + j), 2.0);
-        datamunge_free(nm);
-        nm = NULL;
+        datamunge_text_appendf(&label, "K[%zu] (", i);
+        datamunge_text_append(&label, fl_name(names, n_names, i, fallback));
+        datamunge_text_append(&label, datamunge_text_of(")"));
+        st = fl_line_buffer(pa, t, v, n, &label, datamunge_plot_class_color(i * cols + j), 2.0);
       } else {
         st = fl_line_owned(pa, t, v, n, fl_format("K[%zu][%zu]", i, j), datamunge_plot_class_color(i * cols + j), 2.0);
       }
@@ -908,22 +959,23 @@ datamunge_status datamunge_filter_plot_gain_traces(datamunge_plot_PlotBuilder* p
         pv[k] = log10(q), lo = pv[k] < lo ? pv[k] : lo, hi = hi < pv[k] ? pv[k] : hi;
       }
     }
-    if (!(nm = fl_name(names, n_names, i))) {
-      st = fl_oom();
-      goto done;
-    }
+    const datamunge_text name = fl_name(names, n_names, i, fallback);
     if (n_predicted) {
       col.alpha = 0.4;
-      if ((st = fl_line_owned(pb, t, pv, n, fl_format("%s predicted", nm), col, 1.4)) != DATAMUNGE_OK) goto done;
+      datamunge_text_append(&label, name);
+      datamunge_text_append(&label, datamunge_text_of(" predicted"));
+      if ((st = fl_line_buffer(pb, t, pv, n, &label, col, 1.4)) != DATAMUNGE_OK) goto done;
     }
-    if ((st = fl_line_owned(pb, t, f, n, fl_format("%s filtered", nm), datamunge_plot_class_color(i), 2.0)) !=
+    datamunge_text_append(&label, name);
+    datamunge_text_append(&label, datamunge_text_of(" filtered"));
+    if ((st = fl_line_buffer(pb, t, f, n, &label, datamunge_plot_class_color(i), 2.0)) !=
         DATAMUNGE_OK)
       goto done;
     last = fl_at(filtered[n - 1].P.rows[i], i);
     fl_compact(last, c);
-    datamunge_text_appendf(&vs, "%s%s %s", vs.size ? ", " : "final variance ", nm, c);
-    datamunge_free(nm);
-    nm = NULL;
+    datamunge_text_append(&vs, datamunge_text_of(vs.size ? ", " : "final variance "));
+    datamunge_text_append(&vs, name);
+    datamunge_text_appendf(&vs, " %s", c);
   }
   {
     const double top = hi < lo + 1e-9 ? lo + 1e-9 : hi;
@@ -935,7 +987,6 @@ datamunge_status datamunge_filter_plot_gain_traces(datamunge_plot_PlotBuilder* p
   if ((st = fl_set_text(pb, DATAMUNGE_PLOT_Y_LABEL, "variance (log scale)")) != DATAMUNGE_OK) goto done;
   st = fl_set_buffer(pb, DATAMUNGE_PLOT_SUBTITLE, &vs);
 done:
-  datamunge_free(nm);
   datamunge_text_buffer_free(&fin);
   datamunge_text_buffer_free(&vs);
   datamunge_free(buf);
@@ -1023,7 +1074,7 @@ datamunge_status datamunge_filter_plot_particle_filter(datamunge_plot_PlotBuilde
   }
   /* 1. Cloud. */
   {
-    const size_t md = o->max_drawn < 1 ? 1 : o->max_drawn, q = (N + o->max_drawn - 1) / md;
+    const size_t q = o->max_drawn ? 1 + (N - 1) / o->max_drawn : N - 1;
     stride = q < 1 ? 1 : q;
   }
   window = isfinite(o->y_range[0]) && isfinite(o->y_range[1]);
@@ -1031,8 +1082,7 @@ datamunge_status datamunge_filter_plot_particle_filter(datamunge_plot_PlotBuilde
     st = datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_particle_filter: y_range must be increasing");
     goto done;
   }
-#define CL(v) (window ? fl_clamp((v), o->y_range[0], o->y_range[1]) : (v))
-  drawn = (N + stride - 1) / stride;
+  drawn = 1 + (N - 1) / stride;
   if (T > SIZE_MAX / drawn) {
     st = fl_oom();
     goto done;
@@ -1044,10 +1094,10 @@ datamunge_status datamunge_filter_plot_particle_filter(datamunge_plot_PlotBuilde
     goto done;
   }
   for (k = 0; k < T; ++k)
-    for (i = 0; i < N; i += stride) cx[nc] = time[k], cy[nc] = CL(steps[k].values[i]), ++nc;
+    for (i = 0; i < N; i += stride) cx[nc] = time[k], cy[nc] = fl_window(steps[k].values[i], window, o->y_range), ++nc;
   if ((st = fl_points(pc, cx, cy, nc, "particles", cloud, 2.2)) != DATAMUNGE_OK) goto done;
   if (o->n_truth && (st = fl_line(pc, time, o->truth, T, "truth", ink, 1.6)) != DATAMUNGE_OK) goto done;
-  for (k = 0; k < T; ++k) dm[k] = CL(mean[k]);
+  for (k = 0; k < T; ++k) dm[k] = fl_window(mean[k], window, o->y_range);
   if ((st = fl_line(pc, time, dm, T, "weighted mean", datamunge_plot_class_color(1), 2.0)) != DATAMUNGE_OK) goto done;
   {
     double lo, hi, tlo, thi;
@@ -1065,7 +1115,6 @@ datamunge_status datamunge_filter_plot_particle_filter(datamunge_plot_PlotBuilde
         DATAMUNGE_OK)
       goto done;
   }
-#undef CL
   if ((st = fl_set_text(pc, DATAMUNGE_PLOT_TITLE, "Particles before resampling")) != DATAMUNGE_OK) goto done;
   if ((st = fl_set_text(pc, DATAMUNGE_PLOT_X_LABEL, "step")) != DATAMUNGE_OK) goto done;
   if ((st = datamunge_plot_set_text(pc, DATAMUNGE_PLOT_Y_LABEL, o->y_label)) != DATAMUNGE_OK) goto done;
@@ -1171,6 +1220,11 @@ done:
 
 /* ------------------------------------------------------------------ comparison */
 
+/** @brief Uses the same positive floor for all logarithmic NEES coordinates. */
+static double fl_nees_y(double value, bool logarithmic) {
+  return logarithmic ? log10(value < 1e-6 ? 1e-6 : value) : value;
+}
+
 datamunge_status datamunge_filter_plot_filter_comparison(datamunge_plot_PlotBuilder* pa, datamunge_plot_PlotBuilder* pb,
                                                         const datamunge_filter_FilterRun* runs, size_t R,
                                                         const double* truth, size_t T, size_t c) {
@@ -1184,7 +1238,7 @@ datamunge_status datamunge_filter_plot_filter_comparison(datamunge_plot_PlotBuil
   datamunge_status st = DATAMUNGE_OK;
   if (R == 0) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_filter_comparison: no runs");
   if (T == 0) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_filter_comparison: no steps");
-  if (T > SIZE_MAX / 2 || R > SIZE_MAX / 2) return fl_oom();
+  if (T > SIZE_MAX / 2 || R > SIZE_MAX / 2 - T) return fl_oom();
   buf = (double*)fl_alloc(2 * T + 2 * R, sizeof *buf);
   names = (datamunge_text*)fl_alloc(R, sizeof *names);
   if (!buf || !names) {
@@ -1246,16 +1300,15 @@ datamunge_status datamunge_filter_plot_filter_comparison(datamunge_plot_PlotBuil
     const double bmin = fl_min(by, R), bmax = fl_max(by, R);
     const double vmin = bmin < lo95 ? bmin : lo95, vmax = hi95 < bmax ? bmax : hi95;
     const bool logy = vmax / (vmin < 1e-12 ? 1e-12 : vmin) > 20;
-#define Y(v) (logy ? log10((v) < 1e-6 ? 1e-6 : (v)) : (v))
-    const double ylo = logy ? Y(vmin) : 0, yhi = Y(vmax);
-    const double left = -0.5, right = (double)R - 0.5, bottom = Y(lo95), upper = Y(hi95);
-    const double lx[2] = {-0.5, (double)R - 0.5}, ly[2] = {Y(1.0), Y(1.0)};
+    const double ylo = logy ? fl_nees_y(vmin, logy) : 0, yhi = fl_nees_y(vmax, logy);
+    const double left = -0.5, right = (double)R - 0.5, bottom = fl_nees_y(lo95, logy), upper = fl_nees_y(hi95, logy);
+    const double lx[2] = {-0.5, (double)R - 0.5}, ly[2] = {fl_nees_y(1.0, logy), fl_nees_y(1.0, logy)};
     if ((st = datamunge_plot_rectangles(pb, &left, 1, &bottom, 1, &right, 1, &upper, 1,
                                         datamunge_text_of("95% range if consistent"), green_band)) != DATAMUNGE_OK)
       goto done;
     if ((st = fl_line(pb, lx, ly, 2, "", green, 1.2)) != DATAMUNGE_OK) goto done;
     for (r = 0; r < R; ++r) {
-      const double yv = Y(by[r]);
+      const double yv = fl_nees_y(by[r], logy);
       if ((st = fl_points(pb, &bx[r], &yv, 1, "", datamunge_plot_class_color(r), 7.0)) != DATAMUNGE_OK) goto done;
     }
     if ((st = datamunge_plot_x_ticks(pb, bx, R, names, R)) != DATAMUNGE_OK) goto done;
@@ -1268,7 +1321,6 @@ datamunge_status datamunge_filter_plot_filter_comparison(datamunge_plot_PlotBuil
     if ((st = fl_set_text(pb, DATAMUNGE_PLOT_Y_LABEL,
                           logy ? "mean e\xC2\xB2/P (log scale)" : "mean e\xC2\xB2/P")) != DATAMUNGE_OK)
       goto done;
-#undef Y
   }
   for (r = 0; r < R; ++r) {
     if (r) datamunge_text_appendf(&vals, ", ");

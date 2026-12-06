@@ -13,8 +13,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=Path, default=ROOT / "build/r/source/datamunger",
                         help="staging directory (replaced)")
-    parser.add_argument("--output", type=Path, default=ROOT / "dist",
-                        help="directory receiving datamunger_<version>.tar.gz")
+    destination = parser.add_mutually_exclusive_group()
+    destination.add_argument("--output", type=Path, default=ROOT / "dist",
+                             help="directory receiving datamunger_<version>.tar.gz")
+    destination.add_argument("--install-library", type=Path,
+                             help="install the staged package into this R library instead of building a tarball")
     args = parser.parse_args()
     stage = args.stage.resolve()
     if stage.exists():
@@ -51,17 +54,25 @@ def main():
             shutil.copy2(source, target)
     # Headers go under src/ (Makevars: -Iinclude), a standard package directory that R does not install.
     shutil.copytree(ROOT / "include", stage / "src/include")
+    licenses = stage / "inst/licenses"
+    licenses.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / "third_party_licenses/ryu-LICENSE-Boost", licenses)
     # CRAN's form of "MIT + file LICENSE": the year and holder only; the full text is in the repository.
     holder = next(line for line in (ROOT / "LICENSE").read_text().splitlines() if line.startswith("Copyright"))
     year, _, owner = holder.removeprefix("Copyright (c)").strip().partition(" ")
     (stage / "LICENSE").write_text(f"YEAR: {year}\nCOPYRIGHT HOLDER: {owner}\n")
-    output = args.output.resolve()
-    output.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
-        ["R", "CMD", "build", "--no-manual", "--no-build-vignettes", str(stage)],
-        cwd=output,
-        check=True,
-    )
+    if args.install_library is not None:
+        library = args.install_library.resolve()
+        library.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["R", "CMD", "INSTALL", "-l", str(library), str(stage)], check=True)
+    else:
+        output = args.output.resolve()
+        output.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["R", "CMD", "build", "--no-manual", "--no-build-vignettes", str(stage)],
+            cwd=output,
+            check=True,
+        )
 
 
 if __name__ == "__main__":

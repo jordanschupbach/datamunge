@@ -1,5 +1,6 @@
 /** @file extended_euclidean_test.c
  *  @brief C tests for datamunge/algorithms/extended_euclidean.h. */
+#include "../../../src/datamunge/base/platform/wide_integer.h"
 #include <datamunge/algorithms/extended_euclidean.h>
 
 #include "../check.h"
@@ -32,8 +33,8 @@ int main(void) {
   datamunge_algorithms_EuclidTrace t;
   CHECK_OK(datamunge_algorithms_extended_gcd_trace(240, 46, 0, &t));
   CHECK(t.row_count == t.captured_entries && t.row_count == t.outcome.work.divisions + 2);
-  CHECK(!t.rows[0].divided && t.rows[0].remainder == 240 && t.rows[2].quotient == 5 && t.rows[2].remainder == 10);
-  CHECK(t.rows[t.row_count - 1].remainder == 0);
+  CHECK(!t.rows[0].divided && dm_i128_cmp(t.rows[0].remainder, dm_i128_word(240)) == 0 && dm_i128_cmp(t.rows[2].quotient, dm_i128_word(5)) == 0 && dm_i128_cmp(t.rows[2].remainder, dm_i128_word(10)) == 0);
+  CHECK(dm_i128_cmp(t.rows[t.row_count - 1].remainder, dm_i128_word(0)) == 0);
   datamunge_algorithms_EuclidTrace_free(&t);
   CHECK_STATUS(datamunge_algorithms_extended_gcd_trace(240, 46, 3, &t), DATAMUNGE_LENGTH_ERROR);
   CHECK_STR(datamunge_last_error(), "Euclid row capture limit exceeded");

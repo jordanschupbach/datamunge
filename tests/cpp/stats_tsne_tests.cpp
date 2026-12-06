@@ -101,7 +101,9 @@ TEST(TSNE, RejectsInvalidOptionsAndTooFewRows) {
   const auto iris = datamunge::datasets::iris();
   EXPECT_THROW(TSNE(iris, {"NotAColumn"}), std::invalid_argument);
   EXPECT_THROW(TSNE(iris, {"Species"}), std::invalid_argument);
-  EXPECT_THROW(TSNE(iris, kIrisFeatures, TSNEOptions{0}), std::invalid_argument);
+  TSNEOptions no_components;
+  no_components.n_components = 0;
+  EXPECT_THROW(TSNE(iris, kIrisFeatures, no_components), std::invalid_argument);
 
   TSNEOptions non_positive_perplexity;
   non_positive_perplexity.perplexity = 0.0;
@@ -141,6 +143,6 @@ TEST(TSNE, PlotEmbeddingGroupedMatchesUngrouped) {
   const auto ungrouped = tsne.plot_embedding();
   EXPECT_EQ(ungrouped.series().size(), 1u);
 
-  EXPECT_THROW(tsne.plot_embedding(std::vector<std::string>{"only-one-label"}), std::invalid_argument);
-  EXPECT_THROW(tsne.plot_embedding(10, 0), std::out_of_range);
+  EXPECT_THROW((void)tsne.plot_embedding(std::vector<std::string>{"only-one-label"}), std::invalid_argument);
+  EXPECT_THROW((void)tsne.plot_embedding(10, 0), std::out_of_range);
 }

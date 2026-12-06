@@ -2,10 +2,9 @@
 /// @brief Seeded graph walks and skip-gram context pairs.
 #pragma once
 
-#include <datamunge/nn/tensor.hpp>
-
 #include <algorithm>
 #include <cmath>
+#include <datamunge/nn/tensor.hpp>
 #include <limits>
 #include <random>
 #include <stdexcept>
@@ -60,72 +59,13 @@ struct NodeWalkCorpus {
 /// - Perozzi, Al-Rfou, and Skiena (2014), DeepWalk, https://arxiv.org/abs/1403.6652
 /// - Grover and Leskovec (2016), node2vec, https://arxiv.org/abs/1607.00653
 /// @see NodeWalkCorpus, gather()
-inline NodeWalkCorpus node_walk_corpus(const Tensor &adjacency, int per_node, int length,
-                                        int window, std::mt19937 &rng, double p = 1.,
-                                        double q = 1.) {
-  if (adjacency.dim() != 2 || adjacency.size(0) <= 0 ||
-      adjacency.size(0) != adjacency.size(1) ||
-      (adjacency.dtype() != DType::Int32 && adjacency.dtype() != DType::Int64) ||
-      adjacency.size(0) > std::numeric_limits<int>::max() ||
-      per_node <= 0 || length < 2 || window <= 0 || !std::isfinite(p) ||
-      !std::isfinite(q) || p <= 0 || q <= 0)
-    throw std::invalid_argument("node_walk_corpus: invalid adjacency or walk parameters");
-  const auto nodes = adjacency.size(0);
-  const auto graph = adjacency.to_vector<std::int64_t>();
-  std::vector<std::vector<int>> neighbors(nodes);
-  for (int a = 0; a < nodes; ++a) {
-    for (int b = 0; b < nodes; ++b) {
-      const auto edge = graph[a * nodes + b];
-      if (edge < 0 || edge > 1)
-        throw std::invalid_argument("node_walk_corpus: adjacency must be binary");
-      if (edge)
-        neighbors[a].push_back(b);
-    }
-    if (neighbors[a].empty())
-      throw std::invalid_argument("node_walk_corpus: a node has no outgoing edges");
-  }
-  const double back = 1. / p, outward = 1. / q;
-  if (!std::isfinite((back + outward + 1.) * nodes))
-    throw std::invalid_argument("node_walk_corpus: transition weights can overflow");
-
-  std::vector<int> walks, pairs, walk(length);
-  std::vector<double> draws, weights;
-  for (int repeat = 0; repeat < per_node; ++repeat)
-    for (int start = 0; start < nodes; ++start) {
-      walk[0] = start;
-      for (int i = 1; i < length; ++i) {
-        const auto &next = neighbors[walk[i - 1]];
-        const int previous = i > 1 ? walk[i - 2] : -1;
-        weights.clear();
-        double total = 0.;
-        for (const int node : next) {
-          const double weight = previous < 0 ? 1. : node == previous ? back
-                                : graph[previous * nodes + node] ? 1. : outward;
-          weights.push_back(weight);
-          total += weight;
-        }
-        const double uniform = (double(rng()) + .5) / 4294967296.;
-        draws.push_back(uniform);
-        double remaining = uniform * total;
-        walk[i] = next.back();
-        for (std::size_t j = 0; j < next.size(); ++j) {
-          remaining -= weights[j];
-          if (remaining < 0.) {
-            walk[i] = next[j];
-            break;
-          }
-        }
-      }
-      walks.insert(walks.end(), walk.begin(), walk.end());
-      for (std::int64_t center = 0; center < length; ++center)
-        for (auto context = std::max<std::int64_t>(0, center - window);
-             context <= std::min<std::int64_t>(length - 1, center + window); ++context)
-          if (context != center)
-            pairs.insert(pairs.end(), {walk[center], walk[context]});
-    }
-  return {from_vector(walks, {nodes * per_node, length}),
-          from_vector(draws, {nodes * per_node, length - 1}),
-          from_vector(pairs, {static_cast<std::int64_t>(pairs.size() / 2), 2})};
-}
+NodeWalkCorpus node_walk_corpus(
+    const Tensor& adjacency,
+    int           per_node,
+    int           length,
+    int           window,
+    std::mt19937& rng,
+    double        p = 1.,
+    double        q = 1.);
 
 } // namespace datamunge::nn

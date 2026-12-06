@@ -1,37 +1,73 @@
 #pragma once
 
-// Convenience umbrella header -- includes every autodiff building block plus the
-// generic driver functions built on top of them.
+// Convenience umbrella header for the forward- and reverse-mode types and drivers.
 
+#include <datamunge/autodiff/autodiff.h>
 #include <datamunge/autodiff/dual.hpp>
 #include <datamunge/autodiff/hyperdual.hpp>
 #include <datamunge/autodiff/tape.hpp>
 #include <datamunge/linalg/dense.hpp>
 
 #include <cstddef>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
 namespace datamunge::autodiff {
+namespace detail {
+
+/// @brief Invoke a C++ evaluator without allowing its exceptions to unwind through the C driver.
+template <typename F, typename... Args>
+datamunge_status evaluate(void* context, Args... args) noexcept {
+    return base::guard([&] { (*static_cast<F*>(context))(args...); });
+}
+
+/// @brief Convert a seeded first-order input without changing any components.
+inline Dual wrap(datamunge_autodiff_Dual x) { return Dual(x.value, x.derivative); }
+
+/// @brief Convert a seeded second-order input without changing any components.
+inline HyperDual wrap(datamunge_autodiff_HyperDual x) {
+    return HyperDual(x.value, x.eps1, x.eps2, x.eps1eps2);
+}
+
+/// @brief Refresh the caller's vector from the C first-order seed rule.
+inline void seed_inputs(std::vector<Dual>& values, const std::vector<double>& input, std::size_t seed) {
+    for (std::size_t i = 0; i < input.size(); ++i)
+        values[i] = wrap(datamunge_autodiff_seed_dual(input[i], i, seed));
+}
+
+/// @brief Refresh the caller's vector from the C mixed-partial seed rule.
+inline void seed_inputs(std::vector<HyperDual>& values, const std::vector<double>& input,
+                        std::size_t first, std::size_t second) {
+    for (std::size_t i = 0; i < input.size(); ++i)
+        values[i] = wrap(datamunge_autodiff_seed_hyperdual(input[i], i, first, second));
+}
+
+} // namespace detail
 
 /// @brief Forward-mode derivative of a scalar function f: R -> R at @p x.
 ///        @p f must be callable as `Dual f(Dual)`.
 template <typename F>
 double derivative(F&& f, double x) {
-    return f(Dual(x, 1.0)).derivative();
+    auto evaluate = [&](datamunge_autodiff_Dual input, datamunge_autodiff_Dual* out) {
+        out->derivative = f(detail::wrap(input)).derivative();
+    };
+    double result = 0;
+    base::check(datamunge_autodiff_derivative(detail::evaluate<decltype(evaluate)>, &evaluate, x, &result));
+    return result;
 }
 
 /// @brief Forward-mode gradient of f: R^n -> R at @p x (one forward pass per input
 ///        dimension). @p f must be callable as `template<typename T> T f(const std::vector<T>&)`.
 template <typename F>
 std::vector<double> gradient_forward(F&& f, const std::vector<double>& x) {
-    const std::size_t n = x.size();
-    std::vector<double> grad(n);
-    std::vector<Dual> seeded(n);
-    for (std::size_t i = 0; i < n; ++i) {
-        for (std::size_t j = 0; j < n; ++j) seeded[j] = Dual(x[j], j == i ? 1.0 : 0.0);
+    std::vector<double> grad(x.size());
+    std::vector<Dual> seeded(x.size());
+    auto evaluate = [&](std::size_t i, std::size_t) {
+        detail::seed_inputs(seeded, x, i);
         grad[i] = f(seeded).derivative();
-    }
+    };
+    base::check(datamunge_autodiff_visit_forward(x.size(), detail::evaluate<decltype(evaluate)>, &evaluate));
     return grad;
 }
 
@@ -43,12 +79,19 @@ std::pair<double, std::vector<double>> gradient_reverse(F&& f, const std::vector
     Tape tape;
     std::vector<Var> leaves;
     leaves.reserve(x.size());
-    for (const double xi : x) leaves.emplace_back(tape, xi);
+    std::vector<datamunge_autodiff_Var> inputs(x.size());
+    if (!x.empty()) {
+        base::check(datamunge_autodiff_reverse_seed(detail::TapeAccess::writable(tape), x.data(), x.size(),
+                                                   inputs.data()));
+        for (const auto& input : inputs) leaves.emplace_back(tape, input.index, input.value);
+    }
     const Var y = f(leaves);
-    const auto adjoint = tape.backward(y.index());
+    if (leaves.size() < x.size()) throw std::length_error("autodiff: input variables were removed");
+    for (std::size_t i = 0; i < x.size(); ++i) inputs[i].index = leaves[i].index();
     std::vector<double> grad(x.size());
-    for (std::size_t i = 0; i < x.size(); ++i) grad[i] = adjoint[leaves[i].index()];
-    return {y.value(), grad};
+    base::check(datamunge_autodiff_reverse_adjoint(detail::TapeAccess::native(tape), y.index(), inputs.data(),
+                                                 inputs.size(), grad.data()));
+    return {y.value(), std::move(grad)};
 }
 
 /// @brief Gradient of f: R^n -> R via reverse mode -- the efficient default for the
@@ -63,14 +106,19 @@ std::vector<double> gradient(F&& f, const std::vector<double>& x) {
 ///        callable as `template<typename T> std::vector<T> f(const std::vector<T>&)`.
 template <typename F>
 linalg::DenseMatrix<double> jacobian_forward(F&& f, const std::vector<double>& x) {
-    const std::size_t n = x.size();
+    std::vector<Dual> seeded(x.size());
     linalg::DenseMatrix<double> jac;
-    std::vector<Dual> seeded(n);
-    for (std::size_t i = 0; i < n; ++i) {
-        for (std::size_t j = 0; j < n; ++j) seeded[j] = Dual(x[j], j == i ? 1.0 : 0.0);
+    std::size_t cursor = 0, col = 0;
+    while (datamunge_autodiff_next_forward(x.size(), &cursor, &col)) {
+        detail::seed_inputs(seeded, x, col);
         const std::vector<Dual> outputs = f(seeded);
-        if (i == 0) jac = linalg::DenseMatrix<double>(outputs.size(), n, 0.0);
-        for (std::size_t r = 0; r < outputs.size(); ++r) jac(r, i) = outputs[r].derivative();
+        if (!col) {
+            if (outputs.size() > std::vector<double>().max_size() / x.size())
+                throw std::length_error("autodiff: matrix exceeds storage capacity");
+            jac = linalg::DenseMatrix<double>(outputs.size(), x.size(), 0.0);
+        }
+        if (outputs.size() > jac.rows()) throw std::length_error("autodiff: Jacobian output count increased");
+        for (std::size_t row = 0; row < outputs.size(); ++row) jac(row, col) = outputs[row].derivative();
     }
     return jac;
 }
@@ -80,19 +128,18 @@ linalg::DenseMatrix<double> jacobian_forward(F&& f, const std::vector<double>& x
 ///        symmetry. @p f must be callable as `template<typename T> T f(const std::vector<T>&)`.
 template <typename F>
 linalg::DenseMatrix<double> hessian(F&& f, const std::vector<double>& x) {
-    const std::size_t n = x.size();
-    linalg::DenseMatrix<double> H(n, n, 0.0);
-    std::vector<HyperDual> seeded(n);
-    for (std::size_t i = 0; i < n; ++i) {
-        for (std::size_t j = i; j < n; ++j) {
-            for (std::size_t k = 0; k < n; ++k)
-                seeded[k] = HyperDual(x[k], k == i ? 1.0 : 0.0, k == j ? 1.0 : 0.0, 0.0);
-            const double h = f(seeded).eps1eps2();
-            H(i, j) = h;
-            H(j, i) = h;
-        }
-    }
-    return H;
+    const auto count = x.size();
+    if (count && count > std::vector<double>().max_size() / count)
+        throw std::length_error("autodiff: matrix exceeds storage capacity");
+    linalg::DenseMatrix<double> result(count, count, 0.0);
+    std::vector<HyperDual> seeded(count);
+    auto evaluate = [&](std::size_t i, std::size_t j) {
+        detail::seed_inputs(seeded, x, i, j);
+        const double value = f(seeded).eps1eps2();
+        result(i, j) = result(j, i) = value;
+    };
+    base::check(datamunge_autodiff_visit_hessian(count, detail::evaluate<decltype(evaluate)>, &evaluate));
+    return result;
 }
 
 } // namespace datamunge::autodiff

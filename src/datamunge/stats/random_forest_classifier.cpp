@@ -2,25 +2,25 @@
 /// @brief Random forest classifier: fitting, out-of-bag summaries, importance and plots.
 
 #include <datamunge/stats/random_forest_classifier.hpp>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/stats/classifier_plots.hpp>
 #include <datamunge/plot/diagnostic_panels.hpp>
 #include <datamunge/plot/palette.hpp>
 #include <datamunge/stats/interpretation_plots.hpp>
 
-#include <datamunge/plot/class_regions.hpp>
+#include "../plot/detail/builder.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
 #include <limits>
-#include <numeric>
 #include <sstream>
 #include <stdexcept>
 
 namespace datamunge::stats {
 
-/// @brief Formatting, colour and argmax helpers for the forest.
+/// @brief DataFrame and text adapters for the native forest.
 namespace {
 
 /// @brief Formats @p v with fixed @p precision ("NaN" for NaN).
@@ -34,15 +34,82 @@ std::string format_stat(double v, int precision = 4) {
     return oss.str();
 }
 
-/// @brief Index of the largest entry; ties go to the first.
-/// @param v  Values (not empty).
-/// @return The index.
-std::size_t argmax_index(const std::vector<double>& v) {
-    return static_cast<std::size_t>(std::max_element(v.begin(), v.end()) - v.begin());
+/// @brief Borrows a packed resolved design.
+datamunge_cmat_f64 matrix_view(const linalg::DenseMatrix<double>& x) {
+    return datamunge_cmat_f64_of(x.data().data(), x.rows(), x.cols());
 }
 
-/// @brief Series colours for the plots, one per class.
-const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
+/// @brief Sorts and deduplicates class labels in the traditional string order.
+std::vector<std::string> class_order(const std::vector<std::string>& values) {
+    auto classes = values;
+    std::ranges::sort(classes);
+    classes.erase(std::unique(classes.begin(), classes.end()), classes.end());
+    return classes;
+}
+
+/// @brief Encodes class labels in the supplied sorted class order.
+std::vector<std::size_t> encode(const std::vector<std::string>& classes, const std::vector<std::string>& values) {
+    std::vector<std::size_t> result;
+    result.reserve(values.size());
+    for (const auto& value : values)
+        result.push_back(static_cast<std::size_t>(std::ranges::lower_bound(classes, value) - classes.begin()));
+    return result;
+}
+
+/// @brief Holds the bag designs and their most recent borrowed views.
+struct BagDesigns {
+    const Formula& formula;                        ///< Original forest formula.
+    const dstruct::DataFrame& data;                 ///< Complete training frame.
+    const std::vector<std::string>& classes;        ///< Global class order.
+    const std::vector<std::string>& features;       ///< Global predictor names.
+    std::vector<DesignInfo> fitted;                 ///< The latest resolved design per tree.
+    ClassificationDesignData scratch;              ///< Last bag's training matrix and labels.
+    std::vector<std::size_t> labels;                ///< Last bag's local encoded labels.
+    std::vector<std::size_t> class_map;              ///< Last bag's local-to-global class indices.
+    std::vector<std::size_t> columns;                ///< Last bag's local-to-global feature indices.
+    std::vector<std::size_t> importance;             ///< Last bag's global-to-local feature indices.
+    std::vector<datamunge_text> names;                ///< Borrowed local predictor label views.
+};
+
+/// @brief Resolves one bag, allowing native fitting to retry invalid bag designs.
+datamunge_status resolve_bag(void* user, std::size_t tree, datamunge_cvec_sz sample,
+                            datamunge_stats_RandomForestClassifierBag* out) noexcept {
+    return base::guard([&] {
+        auto& state = *static_cast<BagDesigns*>(user);
+        std::vector<std::size_t> rows(sample.size);
+        for (std::size_t i = 0; i < sample.size; ++i) rows[i] = datamunge_cvec_sz_get(sample, i);
+        const auto bag = state.data.take_rows(rows);
+        auto& design = state.fitted[tree];
+        try {
+            design = state.formula.resolve(bag, ResponseKind::Categorical);
+            state.scratch = design.build_classification_matrix(bag);
+        } catch (const std::invalid_argument&) {
+            return DATAMUNGE_INVALID_ARGUMENT;
+        }
+        const auto labels = class_order(state.scratch.labels);
+        state.labels = encode(labels, state.scratch.labels);
+        state.class_map = encode(state.classes, labels);
+        state.columns.clear();
+        state.names.clear();
+        for (const auto& name : design.coefficient_names) {
+            const auto global = std::ranges::find(state.features, name);
+            state.columns.push_back(global == state.features.end() ? std::numeric_limits<std::size_t>::max() :
+                                    static_cast<std::size_t>(global - state.features.begin()));
+            state.names.push_back(base::text(name));
+        }
+        state.importance.clear();
+        for (const auto& name : state.features) {
+            const auto local = std::ranges::find(design.coefficient_names, name);
+            state.importance.push_back(local == design.coefficient_names.end() ? std::numeric_limits<std::size_t>::max() :
+                                       static_cast<std::size_t>(local - design.coefficient_names.begin()));
+        }
+        *out = {matrix_view(state.scratch.X), datamunge_cvec_sz_of(state.labels.data(), state.labels.size()),
+            datamunge_cvec_sz_of(state.class_map.data(), state.class_map.size()),
+            datamunge_cvec_sz_of(state.columns.data(), state.columns.size()),
+            datamunge_cvec_sz_of(state.importance.data(), state.importance.size()), state.names.data()};
+        return DATAMUNGE_OK;
+    });
+}
 
 } // namespace
 
@@ -54,148 +121,53 @@ RandomForestClassifier::RandomForestClassifier(const dstruct::DataFrame& data, c
 
 void RandomForestClassifier::fit(const dstruct::DataFrame& data, RandomForestClassifierOptions options) {
     options_ = options;
-    if (options_.n_trees == 0) throw std::invalid_argument("RandomForestClassifier: n_trees must be at least 1");
-    if (options_.sample_fraction <= 0.0)
-        throw std::invalid_argument("RandomForestClassifier: sample_fraction must be positive");
-
+    const datamunge_stats_RandomForestClassifierOptions controls{options.n_trees, options.max_depth,
+        options.min_samples_split, options.min_samples_leaf, options.max_features,
+        options.criterion == SplitCriterion::Gini ? DATAMUNGE_STATS_SPLIT_GINI : DATAMUNGE_STATS_SPLIT_ENTROPY,
+        options.bootstrap, options.sample_fraction, options.seed};
+    base::check(datamunge_stats_RandomForestClassifierOptions_check(&controls));
     design_ = formula_.resolve(data, ResponseKind::Categorical);
-    auto              cd = design_.build_classification_matrix(data);
-    const std::size_t n  = cd.X.rows();
-    const std::size_t p  = cd.X.cols();
-    // Rows with a missing value are dropped; every row index below refers to this frame.
-    const auto complete = data.take_rows(cd.used_row_indices);
-
+    auto cd = design_.build_classification_matrix(data);
     predictor_names_ = design_.coefficient_names;
-    observations_    = n;
-    training_labels_ = cd.labels;
-    training_x_      = cd.X;
-
-    classes_.clear();
-    for (const auto& label : cd.labels)
-        if (std::find(classes_.begin(), classes_.end(), label) == classes_.end()) classes_.push_back(label);
-    std::sort(classes_.begin(), classes_.end());
-    if (classes_.size() < 2)
-        throw std::invalid_argument("RandomForestClassifier: response must have at least 2 distinct classes, found "
-                                    + std::to_string(classes_.size()));
-    training_class_.resize(n);
-    for (std::size_t i = 0; i < n; ++i)
-        training_class_[i] = static_cast<std::size_t>(std::lower_bound(classes_.begin(), classes_.end(), cd.labels[i])
-                                                      - classes_.begin());
-
-    feature_min_.assign(p, std::numeric_limits<double>::infinity());
-    feature_max_.assign(p, -std::numeric_limits<double>::infinity());
-    for (std::size_t i = 0; i < n; ++i)
-        for (std::size_t j = 0; j < p; ++j) {
-            feature_min_[j] = std::min(feature_min_[j], cd.X(i, j));
-            feature_max_[j] = std::max(feature_max_[j], cd.X(i, j));
-        }
-
-    max_features_used_ = options_.max_features;
-    if (max_features_used_ == 0)
-        max_features_used_ = std::max<std::size_t>(1, static_cast<std::size_t>(std::sqrt(static_cast<double>(p))));
-    max_features_used_ = std::min(max_features_used_, p);
-
-    const auto sample_size = static_cast<std::size_t>(
-        std::max(1.0, std::round(options_.sample_fraction * static_cast<double>(n))));
-
-    random::SplitMix64 sampler(options_.seed);
-
-    trees_.clear();
-    trees_.reserve(options_.n_trees);
-    in_bag_counts_.assign(options_.n_trees, std::vector<int>(n, 0));
-    tree_columns_.assign(options_.n_trees, {});
-    tree_classes_.assign(options_.n_trees, {});
-
-    DecisionTreeClassifierOptions tree_options;
-    tree_options.max_depth          = options_.max_depth;
-    tree_options.min_samples_split  = options_.min_samples_split;
-    tree_options.min_samples_leaf   = options_.min_samples_leaf;
-    tree_options.criterion          = options_.criterion;
-    tree_options.max_features       = max_features_used_;
-
-    for (std::size_t t = 0; t < options_.n_trees; ++t) {
-        // A bootstrap sample can, in rare cases (small n, imbalanced
-        // classes), miss a class entirely -- retry with fresh draws rather
-        // than letting the whole forest fail to fit.
-        constexpr int kMaxAttempts = 25;
-        bool          built        = false;
-        for (int attempt = 0; attempt < kMaxAttempts && !built; ++attempt) {
-            std::vector<std::size_t> indices;
-            indices.reserve(sample_size);
-            std::vector<int> counts(n, 0);
-
-            if (options_.bootstrap) {
-                for (std::size_t i = 0; i < sample_size; ++i) {
-                    const auto idx = static_cast<std::size_t>(sampler.next_u64() % n);
-                    indices.push_back(idx);
-                    ++counts[idx];
-                }
-            } else {
-                std::vector<std::size_t> all(n);
-                std::iota(all.begin(), all.end(), 0);
-                const auto take = std::min(sample_size, n);
-                for (std::size_t i = 0; i < take; ++i) {
-                    const std::size_t j = i + static_cast<std::size_t>(sampler.next_u64() % (n - i));
-                    std::swap(all[i], all[j]);
-                    indices.push_back(all[i]);
-                    ++counts[all[i]];
-                }
-            }
-
-            const auto bootstrap_frame = complete.take_rows(indices);
-            tree_options.random_seed   = options_.seed * 1000003ULL + t * 7919ULL + static_cast<std::uint64_t>(attempt) + 1;
-
-            try {
-                trees_.emplace_back(bootstrap_frame, formula_.text(), tree_options);
-                in_bag_counts_[t] = std::move(counts);
-                built             = true;
-            } catch (const std::invalid_argument&) {
-                // Likely a single-class bootstrap sample; retry.
-            }
-        }
-        if (!built)
-            throw std::runtime_error("RandomForestClassifier: could not draw a bootstrap sample containing at "
-                                     "least 2 classes after repeated attempts");
-
-        // A tree fit to a sample that lacks a class or a categorical level has fewer classes or
-        // dummy columns than the forest: map its indices onto the forest's.
-        const auto& tree = trees_.back();
-        for (const auto& name : tree.predictor_names()) {
-            const auto it = std::find(predictor_names_.begin(), predictor_names_.end(), name);
-            if (it == predictor_names_.end())
-                throw std::runtime_error("RandomForestClassifier: tree predictor '" + name + "' is not a forest predictor");
-            tree_columns_[t].push_back(static_cast<std::size_t>(it - predictor_names_.begin()));
-        }
-        for (const auto& label : tree.classes())
-            tree_classes_[t].push_back(
-                static_cast<std::size_t>(std::lower_bound(classes_.begin(), classes_.end(), label) - classes_.begin()));
+    observations_ = cd.X.rows();
+    classes_ = class_order(cd.labels);
+    const auto encoded = encode(classes_, cd.labels);
+    const auto response = datamunge_cvec_sz_of(encoded.data(), encoded.size());
+    const bool shared = design_.categorical_levels.empty() && std::ranges::all_of(design_.columns,
+        [](const ResolvedColumn& column) { return column.kind == ResolvedColumnKind::Numeric; });
+    datamunge_stats_RandomForestClassifier* ptr = nullptr;
+    std::vector<DesignInfo> bag_designs;
+    if (shared || classes_.size() < 2) {
+        base::check(datamunge_stats_RandomForestClassifier_create(matrix_view(cd.X), response, classes_.size(),
+                                                                 &controls, nullptr, nullptr, &ptr));
+    } else {
+        const auto complete = data.take_rows(cd.used_row_indices);
+        BagDesigns bags{formula_, complete, classes_, predictor_names_, std::vector<DesignInfo>(options.n_trees),
+                       {}, {}, {}, {}, {}, {}};
+        base::check(datamunge_stats_RandomForestClassifier_create(matrix_view(cd.X), response, classes_.size(),
+            &controls, resolve_bag, &bags, &ptr));
+        bag_designs = std::move(bags.fitted);
     }
+    model_ = std::shared_ptr<const datamunge_stats_RandomForestClassifier>(ptr, datamunge_stats_RandomForestClassifier_free);
+    const auto fit = datamunge_stats_RandomForestClassifier_view(model_.get());
+    max_features_used_ = fit.max_features;
+    oob_accuracy_ = fit.oob_accuracy;
+    fitted_classes_.reserve(fit.fitted.size);
+    for (std::size_t i = 0; i < fit.fitted.size; ++i) fitted_classes_.push_back(classes_[fit.fitted.data[i]]);
+    training_labels_ = std::move(cd.labels);
 
-    // Every tree's vote on every training row, for the resubstitution and out-of-bag summaries.
-    training_votes_.assign(trees_.size(), std::vector<std::size_t>(n, 0));
-    std::vector<double> row(p), buffer;
-    for (std::size_t i = 0; i < n; ++i) {
-        for (std::size_t j = 0; j < p; ++j) row[j] = training_x_(i, j);
-        for (std::size_t t = 0; t < trees_.size(); ++t) training_votes_[t][i] = tree_vote(t, row, buffer);
+    trees_.reserve(fit.n_trees);
+    for (std::size_t t = 0; t < fit.n_trees; ++t) {
+        const auto bag = datamunge_stats_RandomForestClassifier_tree(model_.get(), t);
+        std::vector<std::string> labels;
+        labels.reserve(bag.classes.size);
+        for (std::size_t c = 0; c < bag.classes.size; ++c) labels.push_back(classes_[bag.classes.data[c]]);
+        const DecisionTreeClassifierOptions opts{.max_depth = options.max_depth, .min_samples_split = options.min_samples_split,
+            .min_samples_leaf = options.min_samples_leaf, .criterion = options.criterion, .max_features = fit.max_features,
+            .random_seed = bag.random_seed};
+        trees_.push_back(DecisionTreeClassifier(formula_, shared ? design_ : bag_designs[t], opts, std::move(labels),
+            std::shared_ptr<const datamunge_stats_DecisionTreeClassifier>(model_, bag.tree)));
     }
-
-    const std::size_t k = classes_.size();
-    fitted_classes_.assign(n, "");
-    for (std::size_t i = 0; i < n; ++i) {
-        std::vector<double> votes(k, 0.0);
-        for (std::size_t t = 0; t < trees_.size(); ++t) votes[training_votes_[t][i]] += 1.0;
-        fitted_classes_[i] = classes_[argmax_index(votes)];
-    }
-
-    const auto  oob     = oob_vote_counts();
-    std::size_t correct = 0, considered = 0;
-    for (std::size_t i = 0; i < n; ++i) {
-        if (std::accumulate(oob[i].begin(), oob[i].end(), 0.0) == 0.0) continue;
-        ++considered;
-        if (argmax_index(oob[i]) == training_class_[i]) ++correct;
-    }
-    oob_accuracy_ = considered > 0 ? static_cast<double>(correct) / static_cast<double>(considered)
-                                    : std::numeric_limits<double>::quiet_NaN();
 }
 
 const DecisionTreeClassifier& RandomForestClassifier::tree(std::size_t t) const {
@@ -205,283 +177,112 @@ const DecisionTreeClassifier& RandomForestClassifier::tree(std::size_t t) const 
 
 std::vector<int> RandomForestClassifier::in_bag_counts(std::size_t t) const {
     if (t >= trees_.size()) throw std::out_of_range("RandomForestClassifier::in_bag_counts: index out of range");
-    return in_bag_counts_[t];
-}
-
-std::size_t RandomForestClassifier::tree_vote(std::size_t t, const std::vector<double>& x,
-                                              std::vector<double>& buffer) const {
-    const auto& columns = tree_columns_[t];
-    buffer.resize(columns.size());
-    for (std::size_t j = 0; j < columns.size(); ++j) buffer[j] = x[columns[j]];
-    return tree_classes_[t][trees_[t].predict_row(buffer)];
+    const auto counts = datamunge_stats_RandomForestClassifier_tree(model_.get(), t).in_bag;
+    return {counts.data, counts.data + counts.size};
 }
 
 std::vector<std::vector<std::size_t>> RandomForestClassifier::training_leaves() const {
-    std::vector<std::vector<std::size_t>> leaves(trees_.size(), std::vector<std::size_t>(observations_, 0));
-    std::vector<double> buffer;
-    for (std::size_t t = 0; t < trees_.size(); ++t) {
-        const auto nodes = trees_[t].tree_nodes();
-        const auto& columns = tree_columns_[t];
-        buffer.resize(columns.size());
-        for (std::size_t i = 0; i < observations_; ++i) {
-            for (std::size_t j = 0; j < columns.size(); ++j) buffer[j] = training_x_(i, columns[j]);
-            std::size_t k = 0;
-            for (std::size_t guard = 0; !nodes[k].leaf && guard <= nodes.size(); ++guard)
-                k = buffer[nodes[k].feature] <= nodes[k].threshold ? nodes[k].left : nodes[k].right;
-            leaves[t][i] = k;
-        }
-    }
-    return leaves;
+    const auto leaves = datamunge_stats_RandomForestClassifier_view(model_.get()).training_leaves;
+    std::vector<std::vector<std::size_t>> result(leaves.rows);
+    for (std::size_t t = 0; t < leaves.rows; ++t)
+        result[t].assign(leaves.data + t * leaves.cols, leaves.data + (t + 1) * leaves.cols);
+    return result;
 }
 
 std::vector<std::size_t> RandomForestClassifier::tree_votes(const std::vector<double>& x) const {
-    if (x.size() != predictor_names_.size())
-        throw std::invalid_argument("RandomForestClassifier::tree_votes: expected " + std::to_string(predictor_names_.size())
-                                    + " predictor values, got " + std::to_string(x.size()));
-    std::vector<std::size_t> votes(trees_.size());
-    std::vector<double>      buffer;
-    for (std::size_t t = 0; t < trees_.size(); ++t) votes[t] = tree_vote(t, x, buffer);
-    return votes;
+    std::vector<std::size_t> out(trees_.size());
+    base::check(datamunge_stats_RandomForestClassifier_tree_votes(model_.get(), base::cview(x),
+        datamunge_vec_sz_of(out.data(), out.size()), {}));
+    return out;
 }
 
 std::vector<double> RandomForestClassifier::vote_share(const std::vector<double>& x) const {
-    std::vector<double> share(classes_.size(), 0.0);
-    for (const auto v : tree_votes(x)) share[v] += 1.0 / static_cast<double>(trees_.size());
-    return share;
-}
-
-std::vector<std::vector<double>> RandomForestClassifier::oob_vote_counts() const {
-    std::vector<std::vector<double>> counts(observations_, std::vector<double>(classes_.size(), 0.0));
-    for (std::size_t t = 0; t < trees_.size(); ++t)
-        for (std::size_t i = 0; i < observations_; ++i)
-            if (in_bag_counts_[t][i] == 0) counts[i][training_votes_[t][i]] += 1.0;
-    return counts;
+    std::vector<double> out(classes_.size());
+    base::check(datamunge_stats_RandomForestClassifier_tree_votes(model_.get(), base::cview(x), {}, base::view(out)));
+    return out;
 }
 
 std::vector<int> RandomForestClassifier::oob_tree_counts() const {
-    std::vector<int> counts(observations_, 0);
-    for (const auto& bag : in_bag_counts_)
-        for (std::size_t i = 0; i < observations_; ++i) counts[i] += bag[i] == 0;
-    return counts;
+    const auto counts = datamunge_stats_RandomForestClassifier_view(model_.get()).oob_count;
+    return counts.size ? std::vector<int>(counts.data, counts.data + counts.size) : std::vector<int>{};
 }
 
 std::vector<std::vector<double>> RandomForestClassifier::oob_vote_share() const {
-    auto counts = oob_vote_counts();
-    for (auto& row : counts) {
-        const double total = std::accumulate(row.begin(), row.end(), 0.0);
-        if (total == 0.0) row.clear();
-        else
-            for (double& v : row) v /= total;
-    }
-    return counts;
+    const auto fit = datamunge_stats_RandomForestClassifier_view(model_.get());
+    const std::size_t n = fit.oob_count.size, k = fit.classes;
+    std::vector<std::vector<double>> out(n);
+    if (!model_) return out;
+    std::vector<double> shares(n * k);
+    base::check(datamunge_stats_RandomForestClassifier_oob(model_.get(), datamunge_mat_f64_of(shares.data(), n, k), {}));
+    for (std::size_t i = 0; i < n; ++i)
+        if (fit.oob_count.data[i]) out[i].assign(shares.data() + i * k, shares.data() + (i + 1) * k);
+    return out;
 }
 
 std::vector<std::string> RandomForestClassifier::oob_predictions() const {
-    const auto               share = oob_vote_share();
-    std::vector<std::string> out(observations_);
-    for (std::size_t i = 0; i < observations_; ++i)
-        if (!share[i].empty()) out[i] = classes_[argmax_index(share[i])];
+    const auto classes = datamunge_stats_RandomForestClassifier_view(model_.get()).oob_class;
+    std::vector<std::string> out(classes.size);
+    for (std::size_t i = 0; i < classes.size; ++i)
+        if (classes.data[i] != std::numeric_limits<std::size_t>::max()) out[i] = classes_[classes.data[i]];
     return out;
 }
 
 std::vector<double> RandomForestClassifier::oob_margins() const {
-    const auto          share = oob_vote_share();
-    std::vector<double> margins(observations_, std::numeric_limits<double>::quiet_NaN());
-    for (std::size_t i = 0; i < observations_; ++i) {
-        if (share[i].empty()) continue;
-        double other = 0.0;
-        for (std::size_t c = 0; c < classes_.size(); ++c)
-            if (c != training_class_[i]) other = std::max(other, share[i][c]);
-        margins[i] = share[i][training_class_[i]] - other;
-    }
-    return margins;
+    if (!model_) return {};
+    std::vector<double> out(observations_);
+    base::check(datamunge_stats_RandomForestClassifier_oob(model_.get(), {}, base::view(out)));
+    return out;
 }
 
 std::vector<double> RandomForestClassifier::oob_accuracy_path() const {
-    std::vector<std::vector<double>> counts(observations_, std::vector<double>(classes_.size(), 0.0));
-    std::vector<char>                seen(observations_, 0), right(observations_, 0);
-    std::size_t                      n_seen = 0, n_right = 0;
-    std::vector<double>              path;
-    path.reserve(trees_.size());
-    for (std::size_t t = 0; t < trees_.size(); ++t) {
-        for (std::size_t i = 0; i < observations_; ++i) {
-            if (in_bag_counts_[t][i] != 0) continue;
-            counts[i][training_votes_[t][i]] += 1.0;
-            if (!seen[i]) seen[i] = 1, ++n_seen;
-            const char now = argmax_index(counts[i]) == training_class_[i];
-            n_right += static_cast<std::size_t>(now) - static_cast<std::size_t>(right[i]);
-            right[i] = now;
-        }
-        path.push_back(n_seen > 0 ? static_cast<double>(n_right) / static_cast<double>(n_seen)
-                                  : std::numeric_limits<double>::quiet_NaN());
-    }
-    return path;
+    const auto path = datamunge_stats_RandomForestClassifier_view(model_.get()).oob_path;
+    return path.size ? std::vector<double>(path.data, path.data + path.size) : std::vector<double>{};
 }
 
 std::vector<std::vector<double>> RandomForestClassifier::oob_class_error_paths() const {
-    const std::size_t K = classes_.size();
-    std::vector<std::vector<double>> counts(observations_, std::vector<double>(K, 0.0));
-    std::vector<char>                seen(observations_, 0), wrong(observations_, 0);
-    std::vector<std::size_t>         n_seen(K, 0), n_wrong(K, 0);
-    std::vector<std::vector<double>> paths(K);
-    for (auto& p : paths) p.reserve(trees_.size());
-    for (std::size_t t = 0; t < trees_.size(); ++t) {
-        for (std::size_t i = 0; i < observations_; ++i) {
-            if (in_bag_counts_[t][i] != 0) continue;
-            const std::size_t k = training_class_[i];
-            counts[i][training_votes_[t][i]] += 1.0;
-            if (!seen[i]) seen[i] = 1, ++n_seen[k];
-            const char now = argmax_index(counts[i]) != k;
-            n_wrong[k] += static_cast<std::size_t>(now);
-            n_wrong[k] -= static_cast<std::size_t>(wrong[i]);
-            wrong[i] = now;
-        }
-        for (std::size_t k = 0; k < K; ++k)
-            paths[k].push_back(n_seen[k] > 0 ? static_cast<double>(n_wrong[k]) / static_cast<double>(n_seen[k])
-                                             : std::numeric_limits<double>::quiet_NaN());
-    }
-    return paths;
+    const auto errors = datamunge_stats_RandomForestClassifier_view(model_.get()).oob_class_error;
+    std::vector<std::vector<double>> out(errors.rows);
+    for (std::size_t c = 0; c < errors.rows; ++c)
+        out[c].assign(errors.data + c * errors.cols, errors.data + (c + 1) * errors.cols);
+    return out;
 }
 
 std::vector<double> RandomForestClassifier::oob_tree_accuracies() const {
-    std::vector<double> acc(trees_.size(), std::numeric_limits<double>::quiet_NaN());
-    for (std::size_t t = 0; t < trees_.size(); ++t) {
-        std::size_t right = 0, total = 0;
-        for (std::size_t i = 0; i < observations_; ++i) {
-            if (in_bag_counts_[t][i] != 0) continue;
-            ++total;
-            right += training_votes_[t][i] == training_class_[i];
-        }
-        if (total > 0) acc[t] = static_cast<double>(right) / static_cast<double>(total);
-    }
-    return acc;
+    const auto tree = datamunge_stats_RandomForestClassifier_view(model_.get()).oob_tree_accuracy;
+    return tree.size ? std::vector<double>(tree.data, tree.data + tree.size) : std::vector<double>{};
 }
 
 RandomForestStrength RandomForestClassifier::strength_correlation() const {
-    const auto share = oob_vote_share();
-    // The strongest wrong class of each row, from its out-of-bag votes.
-    std::vector<std::size_t> rival(observations_, 0);
-    std::vector<double>      margin;
-    std::vector<char>        used(observations_, 0);
-    for (std::size_t i = 0; i < observations_; ++i) {
-        if (share[i].empty()) continue;
-        used[i]     = 1;
-        double best = -1.0;
-        for (std::size_t c = 0; c < classes_.size(); ++c)
-            if (c != training_class_[i] && share[i][c] > best) best = share[i][c], rival[i] = c;
-        margin.push_back(share[i][training_class_[i]] - best);
-    }
-    RandomForestStrength out;
-    out.rows = margin.size();
-    if (margin.empty()) return out;
-    const double m = static_cast<double>(margin.size());
-    out.strength   = std::accumulate(margin.begin(), margin.end(), 0.0) / m;
-    for (const double v : margin) out.margin_variance += (v - out.strength) * (v - out.strength) / m;
-
-    double      sd_sum = 0.0;
-    std::size_t trees  = 0;
-    for (std::size_t t = 0; t < trees_.size(); ++t) {
-        double      p1 = 0.0, p2 = 0.0;
-        std::size_t total = 0;
-        for (std::size_t i = 0; i < observations_; ++i) {
-            if (in_bag_counts_[t][i] != 0 || !used[i]) continue;
-            ++total;
-            p1 += training_votes_[t][i] == training_class_[i];
-            p2 += training_votes_[t][i] == rival[i];
-        }
-        if (total == 0) continue;
-        p1 /= static_cast<double>(total);
-        p2 /= static_cast<double>(total);
-        sd_sum += std::sqrt(std::max(0.0, p1 + p2 - (p1 - p2) * (p1 - p2)));
-        ++trees;
-    }
-    out.mean_tree_sd = trees > 0 ? sd_sum / static_cast<double>(trees) : 0.0;
-    out.correlation  = out.mean_tree_sd > 0.0 ? out.margin_variance / (out.mean_tree_sd * out.mean_tree_sd)
-                                              : std::numeric_limits<double>::quiet_NaN();
-    out.error_bound  = out.strength > 0.0 ? out.correlation * (1.0 - out.strength * out.strength)
-                                               / (out.strength * out.strength)
-                                          : std::numeric_limits<double>::infinity();
-    return out;
+    if (!model_) return {};
+    datamunge_stats_RandomForestStrength out{};
+    base::check(datamunge_stats_RandomForestClassifier_strength_correlation(model_.get(), &out));
+    return {out.strength, out.margin_variance, out.mean_tree_sd, out.correlation, out.error_bound, out.rows};
 }
 
 RandomForestPermutationImportance RandomForestClassifier::permutation_importance(std::uint64_t seed) const {
     const std::size_t p = predictor_names_.size();
-    RandomForestPermutationImportance out;
-    out.predictor_names = predictor_names_;
-    out.importance.assign(p, 0.0);
-    out.standard_error.assign(p, 0.0);
-    random::SplitMix64               rng(seed);
-    std::vector<std::vector<double>> drops(p);
-    std::vector<double>              row(p), buffer;
-    for (std::size_t t = 0; t < trees_.size(); ++t) {
-        std::vector<std::size_t> oob;
-        for (std::size_t i = 0; i < observations_; ++i)
-            if (in_bag_counts_[t][i] == 0) oob.push_back(i);
-        if (oob.empty()) continue;
-        std::size_t base = 0;
-        for (const auto i : oob) base += training_votes_[t][i] == training_class_[i];
-        for (std::size_t j = 0; j < p; ++j) {
-            std::vector<std::size_t> shuffled = oob; // row whose value of predictor j each OOB row receives
-            for (std::size_t a = shuffled.size() - 1; a > 0; --a)
-                std::swap(shuffled[a], shuffled[static_cast<std::size_t>(rng.next_u64() % (a + 1))]);
-            std::size_t right = 0;
-            for (std::size_t r = 0; r < oob.size(); ++r) {
-                for (std::size_t c = 0; c < p; ++c) row[c] = training_x_(oob[r], c);
-                row[j] = training_x_(shuffled[r], j);
-                right += tree_vote(t, row, buffer) == training_class_[oob[r]];
-            }
-            drops[j].push_back((static_cast<double>(base) - static_cast<double>(right)) / static_cast<double>(oob.size()));
-        }
-    }
-    for (std::size_t j = 0; j < p; ++j) {
-        const double b = static_cast<double>(drops[j].size());
-        if (drops[j].empty()) continue;
-        out.importance[j] = std::accumulate(drops[j].begin(), drops[j].end(), 0.0) / b;
-        double ss         = 0.0;
-        for (const double d : drops[j]) ss += (d - out.importance[j]) * (d - out.importance[j]);
-        out.standard_error[j] = drops[j].size() > 1 ? std::sqrt(ss / (b - 1.0)) / std::sqrt(b) : 0.0;
-    }
+    RandomForestPermutationImportance out{predictor_names_, std::vector<double>(p), std::vector<double>(p)};
+    if (model_) base::check(datamunge_stats_RandomForestClassifier_permutation_importance(model_.get(), seed,
+        base::view(out.importance), base::view(out.standard_error)));
     return out;
 }
 
 std::vector<double> RandomForestClassifier::feature_importance() const {
-    std::vector<double>      importance(predictor_names_.size(), 0.0);
-    std::vector<std::size_t> counts(predictor_names_.size(), 0);
-    for (const auto& tree : trees_) {
-        const auto& tree_predictors = tree.predictor_names();
-        const auto  tree_importance = tree.feature_importance();
-        for (std::size_t j = 0; j < predictor_names_.size(); ++j) {
-            const auto it = std::find(tree_predictors.begin(), tree_predictors.end(), predictor_names_[j]);
-            if (it == tree_predictors.end()) continue;
-            importance[j] += tree_importance[static_cast<std::size_t>(it - tree_predictors.begin())];
-            ++counts[j];
-        }
-    }
-    for (std::size_t j = 0; j < importance.size(); ++j)
-        if (counts[j] > 0) importance[j] /= static_cast<double>(counts[j]);
-    const double sum = std::accumulate(importance.begin(), importance.end(), 0.0);
-    if (sum > 0.0)
-        for (double& v : importance) v /= sum;
-    return importance;
+    std::vector<double> out(predictor_names_.size());
+    if (model_) base::check(datamunge_stats_RandomForestClassifier_feature_importance(model_.get(), base::view(out)));
+    return out;
 }
 
 double RandomForestClassifier::training_accuracy() const {
-    std::size_t correct = 0;
-    for (std::size_t i = 0; i < fitted_classes_.size(); ++i)
-        if (fitted_classes_[i] == training_labels_[i]) ++correct;
-    return static_cast<double>(correct) / static_cast<double>(fitted_classes_.size());
+    return datamunge_stats_RandomForestClassifier_view(model_.get()).accuracy;
 }
 
 linalg::DenseMatrix<double> RandomForestClassifier::confusion_matrix() const {
     const std::size_t k = classes_.size();
-    linalg::DenseMatrix<double> matrix(k, k, 0.0);
-    for (std::size_t i = 0; i < training_labels_.size(); ++i) {
-        const auto actual_it    = std::lower_bound(classes_.begin(), classes_.end(), training_labels_[i]);
-        const auto predicted_it = std::lower_bound(classes_.begin(), classes_.end(), fitted_classes_[i]);
-        matrix(static_cast<std::size_t>(actual_it - classes_.begin()),
-               static_cast<std::size_t>(predicted_it - classes_.begin())) += 1.0;
-    }
-    return matrix;
+    linalg::DenseMatrix<double> out(k, k, 0.0);
+    if (model_) base::check(datamunge_stats_RandomForestClassifier_confusion_matrix(model_.get(),
+        datamunge_mat_f64_of(out.data().data(), k, k)));
+    return out;
 }
 
 std::string RandomForestClassifier::summary() const {
@@ -516,27 +317,33 @@ void RandomForestClassifier::print_summary(std::ostream& os) const { os << summa
 void RandomForestClassifier::print_summary() const { print_summary(std::cout); }
 
 std::vector<std::string> RandomForestClassifier::predict(const dstruct::DataFrame& newdata) const {
-    return predict_detail(newdata).class_label;
+    return predict_frame(newdata, false).class_label;
 }
 
 RandomForestClassifierPrediction RandomForestClassifier::predict_detail(const dstruct::DataFrame& newdata) const {
+    return predict_frame(newdata, true);
+}
+
+RandomForestClassifierPrediction RandomForestClassifier::predict_frame(const dstruct::DataFrame& newdata,
+                                                                        bool include_shares) const {
     design_.validate_categorical_levels(newdata, "RandomForestClassifier::predict");
     const auto dm = design_.build_matrix(newdata, /*require_response=*/false);
     if (dm.X.cols() != predictor_names_.size())
         throw std::logic_error("RandomForestClassifier::predict: design has an unexpected number of columns");
-
     RandomForestClassifierPrediction result;
-    result.class_label.assign(newdata.nrows(), "");
-    result.vote_share.assign(newdata.nrows(), {});
-    std::vector<double> row(dm.X.cols()), buffer;
-    for (std::size_t i = 0; i < dm.used_row_indices.size(); ++i) {
-        for (std::size_t j = 0; j < dm.X.cols(); ++j) row[j] = dm.X(i, j);
-        std::vector<double> share(classes_.size(), 0.0);
-        for (std::size_t t = 0; t < trees_.size(); ++t) share[tree_vote(t, row, buffer)] += 1.0;
-        for (double& v : share) v /= static_cast<double>(trees_.size());
-        const auto original               = dm.used_row_indices[i];
-        result.class_label[original]      = classes_[argmax_index(share)];
-        result.vote_share[original]       = std::move(share);
+    result.class_label.resize(newdata.nrows());
+    if (include_shares) result.vote_share.resize(newdata.nrows());
+    const std::size_t n = dm.X.rows(), k = include_shares ? classes_.size() : 0;
+    if (k && n > std::vector<double>().max_size() / k)
+        throw std::length_error("RandomForestClassifier::predict: output is too large");
+    std::vector<std::size_t> labels(n);
+    std::vector<double> shares(n * k);
+    base::check(datamunge_stats_RandomForestClassifier_predict(model_.get(), matrix_view(dm.X),
+        datamunge_vec_sz_of(labels.data(), n), include_shares ? datamunge_mat_f64_of(shares.data(), n, k) : datamunge_mat_f64{}));
+    for (std::size_t i = 0; i < n; ++i) {
+        const std::size_t original = dm.used_row_indices[i];
+        result.class_label[original] = classes_[labels[i]];
+        if (include_shares) result.vote_share[original].assign(shares.data() + i * k, shares.data() + (i + 1) * k);
     }
     return result;
 }
@@ -593,36 +400,11 @@ graphics::RPlot RandomForestClassifier::plot_decision_regions(const std::string&
         throw std::invalid_argument("RandomForestClassifier::plot_decision_regions: x_feature/y_feature must match "
                                     "the model's two predictors (" + predictor_names_[0] + ", " + predictor_names_[1]
                                     + ")");
-    const double x_pad = std::max(1e-6, (feature_max_[xi] - feature_min_[xi]) * 0.05);
-    const double y_pad = std::max(1e-6, (feature_max_[yi] - feature_min_[yi]) * 0.10);
-    const auto   box   = limits.value_or(std::array<double, 4>{feature_min_[xi] - x_pad, feature_max_[xi] + x_pad,
-                                                               feature_min_[yi] - y_pad, feature_max_[yi] + y_pad});
-
-    const std::size_t          n_colors = kSeriesColors.size();
-    std::vector<graphics::RGB> fills;
-    for (std::size_t c = 0; c < classes_.size(); ++c)
-        for (const double white : {0.55, 0.75, 0.9}) fills.push_back(graphics::tint(kSeriesColors[c % n_colors], white));
-
-    auto                plot = graphics::RPlot::create();
-    std::vector<double> x(2);
-    graphics::add_class_regions(
-        plot,
-        [&](double a, double b) {
-            x[xi]             = a;
-            x[yi]             = b;
-            const auto  share = vote_share(x);
-            const auto  c     = argmax_index(share);
-            const std::size_t level = share[c] >= 0.9 ? 0 : share[c] >= 0.6 ? 1 : 2;
-            return 3 * c + level;
-        },
-        box, grid_resolution, fills);
-    for (std::size_t c = 0; c < classes_.size(); ++c) {
-        std::vector<double> xs, ys;
-        for (std::size_t i = 0; i < observations_; ++i)
-            if (training_class_[i] == c) xs.push_back(training_x_(i, xi)), ys.push_back(training_x_(i, yi));
-        plot.points(xs, ys, classes_[c], kSeriesColors[c % n_colors]);
-    }
-    plot.title("Random forest decision regions").x_label(x_feature).y_label(y_feature);
+    const graphics::detail::TextArray features(predictor_names_), labels(classes_);
+    auto plot = graphics::RPlot::create();
+    graphics::detail::Builder builder(plot);
+    base::check(datamunge_stats_RandomForestClassifier_plot_decision_regions(model_.get(), xi, yi,
+        features.data(), labels.data(), grid_resolution, limits ? limits->data() : nullptr, builder.c()));
     return plot;
 }
 

@@ -6,6 +6,7 @@
 ///
 /// Draws of one parameter are passed as ChainDraws, one row per chain, so any sampler's output
 /// can be drawn; chains_of() extracts them from NUTS runs.
+/// Native posterior and diagnostic builders are declared in datamunge/bayes/plots.h.
 
 #include <datamunge/bayes/diagnostics.hpp>
 #include <datamunge/bayes/nuts.hpp>

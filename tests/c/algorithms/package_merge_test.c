@@ -61,6 +61,15 @@ int main(void) {
   CHECK(datamunge_algorithms_package_merge_cost_decimal(big, text) == 20);
   CHECK_STR(text, "18446744073709551616");
   CHECK(datamunge_algorithms_package_merge_cost_approximation(big) == 18446744073709551616.0);
+  const datamunge_algorithms_PackageMergeCost midpoint = {1, 2048};
+  const datamunge_algorithms_PackageMergeCost above_midpoint = {1, 2049};
+  CHECK(datamunge_algorithms_package_merge_cost_approximation(midpoint) == 0x1p64);
+  CHECK(datamunge_algorithms_package_merge_cost_approximation(above_midpoint) == 0x1.0000000000001p64);
+  const datamunge_algorithms_PackageMergeCost wide_midpoint = {
+      (UINT64_C(1) << 63) + (UINT64_C(1) << 10), 0};
+  const datamunge_algorithms_PackageMergeCost wide_above = {wide_midpoint.high, 1};
+  CHECK(datamunge_algorithms_package_merge_cost_approximation(wide_midpoint) == 0x1p127);
+  CHECK(datamunge_algorithms_package_merge_cost_approximation(wide_above) == 0x1.0000000000001p127);
   datamunge_free(w);
   datamunge_algorithms_PackageMergeTrace_free(NULL);
   return check_finish();

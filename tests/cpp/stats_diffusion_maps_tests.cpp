@@ -138,6 +138,6 @@ TEST(DiffusionMaps, PlotEmbeddingGroupedMatchesUngrouped) {
   const auto ungrouped = dm.plot_embedding();
   EXPECT_EQ(ungrouped.series().size(), 1u);
 
-  EXPECT_THROW(dm.plot_embedding(std::vector<std::string>{"only-one-label"}), std::invalid_argument);
-  EXPECT_THROW(dm.plot_embedding(10, 0), std::out_of_range);
+  EXPECT_THROW((void)dm.plot_embedding(std::vector<std::string>{"only-one-label"}), std::invalid_argument);
+  EXPECT_THROW((void)dm.plot_embedding(10, 0), std::out_of_range);
 }

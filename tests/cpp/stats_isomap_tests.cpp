@@ -129,6 +129,6 @@ TEST(Isomap, PlotEmbeddingGroupedMatchesUngrouped) {
   const auto ungrouped = iso.plot_embedding();
   EXPECT_EQ(ungrouped.series().size(), 1u);
 
-  EXPECT_THROW(iso.plot_embedding(std::vector<std::string>{"only-one-label"}), std::invalid_argument);
-  EXPECT_THROW(iso.plot_embedding(10, 0), std::out_of_range);
+  EXPECT_THROW((void)iso.plot_embedding(std::vector<std::string>{"only-one-label"}), std::invalid_argument);
+  EXPECT_THROW((void)iso.plot_embedding(10, 0), std::out_of_range);
 }

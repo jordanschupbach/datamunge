@@ -71,7 +71,9 @@ static datamunge_status pair(Calipers* c, size_t i, size_t j) {
   ++r->pair_tests;
   a = r->hull[i];
   b = r->hull[j];
-  d = hypotl((long double)a.x - b.x, (long double)a.y - b.y);
+  const long double dx = (long double)a.x - b.x;
+  const long double dy = (long double)a.y - b.y;
+  d = hypotl(dx, dy);
   if (!isfinite(d) || d > DBL_MAX) return datamunge_error(DATAMUNGE_OVERFLOW, "diameter: distance range");
   distance = (double)d;
   improved = !c->found || distance > r->result.distance;

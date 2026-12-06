@@ -666,7 +666,6 @@ Vec3d shade(
   return lit;
 }
 RgbaColorF trace(
-    const Scene&                     scene,
     const Acceleration&              a,
     Ray                              ray,
     const Camera&                    camera,
@@ -831,8 +830,7 @@ RenderResult render_acceleration(
           for (int sx = 0; sx < o.samples; ++sx) {
             auto r = camera_ray(
                 camera, f, x + (sx + .5) / o.samples, y + (sy + .5) / o.samples, o.width, o.height);
-            auto c =
-                trace(scene, a, r, camera, o, lamps, ao_samples, o.samples == 1 ? &h : nullptr);
+            auto c = trace(a, r, camera, o, lamps, ao_samples, o.samples == 1 ? &h : nullptr);
             sum[0] += c.r * c.a;
             sum[1] += c.g * c.a;
             sum[2] += c.b * c.a;

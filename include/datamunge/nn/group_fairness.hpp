@@ -3,7 +3,11 @@
 /// @file group_fairness.hpp
 /// @brief Group-conditioned rates for binary classifier audits.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/nn/group_fairness.h>
+
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <optional>
@@ -47,26 +51,29 @@ struct GroupFairnessRates {
 inline std::vector<GroupFairnessRates> group_fairness_rates(
     const std::vector<double>& scores,const std::vector<int>& truth,
     const std::vector<int>& groups,int group_count,double threshold=.5) {
-  if (scores.size()!=truth.size() || scores.size()!=groups.size() ||
-      group_count<1 || !std::isfinite(threshold))
+  if (scores.size() != truth.size() || scores.size() != groups.size() ||
+      group_count < 1 || !std::isfinite(threshold))
     throw std::invalid_argument("Invalid group fairness dimensions or threshold");
-  std::vector<GroupFairnessRates> result(group_count);
-  for (std::size_t i=0;i<scores.size();++i) {
-    if (!std::isfinite(scores[i]) || truth[i]<0 || truth[i]>1 ||
-        groups[i]<0 || groups[i]>=group_count)
-      throw std::invalid_argument("Invalid group fairness observation");
-    auto& g=result[groups[i]];
-    const bool positive=truth[i]==1, selected=scores[i]>=threshold;
-    ++g.count;
-    g.selected+=selected;
-    g.positives+=positive;
-    g.true_positives+=positive && selected;
-    g.false_positives+=!positive && selected;
+  std::array<datamunge_nn_GroupFairnessRates, 16> local;
+  std::vector<datamunge_nn_GroupFairnessRates> heap;
+  const auto count = static_cast<std::size_t>(group_count);
+  auto* native = local.data();
+  if (count > local.size()) {
+    heap.resize(count);
+    native = heap.data();
   }
-  for (auto& g:result) {
-    if (g.count) g.selection=double(g.selected)/g.count;
-    if (g.positives) g.tpr=double(g.true_positives)/g.positives;
-    if (g.count>g.positives) g.fpr=double(g.false_positives)/(g.count-g.positives);
+  base::check(datamunge_nn_group_fairness_rates(scores.data(), truth.data(), groups.data(), scores.size(),
+                                              group_count, threshold, native));
+  const auto convert = [](datamunge_nn_OptionalRate r) -> std::optional<double> {
+    if (r.defined) return r.value;
+    return std::nullopt;
+  };
+  std::vector<GroupFairnessRates> result;
+  result.reserve(count);
+  for (std::size_t i = 0; i < count; ++i) {
+    const auto& g = native[i];
+    result.push_back({g.count, g.selected, g.positives, g.true_positives, g.false_positives,
+                      convert(g.selection), convert(g.tpr), convert(g.fpr)});
   }
   return result;
 }
@@ -95,15 +102,20 @@ struct GroupFairnessGaps {
 /// @see group_fairness_rates()
 inline GroupFairnessGaps group_fairness_gaps(const GroupFairnessRates& first,
                                              const GroupFairnessRates& second) {
-  /// Difference of available rates, preserving absent denominators.
-  const auto gap=[](auto a,auto b)->std::optional<double> {
-    if (!a || !b) return std::nullopt;
-    return std::abs(*a-*b);
+  const auto native = [](const GroupFairnessRates& g) {
+    const auto rate = [](const std::optional<double>& r) -> datamunge_nn_OptionalRate {
+      return {r.value_or(0.0), r.has_value()};
+    };
+    return datamunge_nn_GroupFairnessRates{
+        g.count, g.selected, g.positives, g.true_positives, g.false_positives,
+        rate(g.selection), rate(g.tpr), rate(g.fpr)};
   };
-  GroupFairnessGaps out{gap(first.selection,second.selection),gap(first.tpr,second.tpr),
-                       gap(first.fpr,second.fpr),std::nullopt};
-  if (out.tpr && out.fpr) out.equalized_odds=std::max(*out.tpr,*out.fpr);
-  return out;
+  const auto gaps = datamunge_nn_group_fairness_gaps(native(first), native(second));
+  const auto convert = [](datamunge_nn_OptionalRate r) -> std::optional<double> {
+    if (r.defined) return r.value;
+    return std::nullopt;
+  };
+  return {convert(gaps.demographic_parity), convert(gaps.tpr), convert(gaps.fpr), convert(gaps.equalized_odds)};
 }
 
 }  // namespace datamunge::nn

@@ -10,11 +10,13 @@
 #include <datamunge/random/random.hpp>
 #include <datamunge/stats/decision_tree_classifier.hpp>
 #include <datamunge/stats/formula.hpp>
+#include <datamunge/stats/random_forest_classifier.h>
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <iosfwd>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -305,41 +307,30 @@ class RandomForestClassifier {
                                                         std::optional<std::array<double, 4>> limits = std::nullopt) const;
 
  private:
-    /// @brief Draws the samples, grows the trees and computes the out-of-bag votes.
-    /// @param data     Training data.
-    /// @param options  Forest options.
+    /// @brief Resolves the training design and fits the native forest.
+    /// @param data Training frame.
+    /// @param options Forest controls.
     void fit(const dstruct::DataFrame& data, RandomForestClassifierOptions options);
-    /// @brief Tree @p t's vote (forest class index) for a point in forest column order.
-    /// @param t  Tree index.
-    /// @param x  Predictor values, ordered as predictor_names().
-    /// @param buffer  Scratch space for the tree's own column order.
-    /// @return Index into classes().
-    [[nodiscard]] std::size_t tree_vote(std::size_t t, const std::vector<double>& x, std::vector<double>& buffer) const;
-    /// @brief Out-of-bag vote counts, [row][class].
-    [[nodiscard]] std::vector<std::vector<double>> oob_vote_counts() const;
 
-    Formula    formula_;                        ///< The parsed formula.
-    DesignInfo design_;                         ///< Resolved design (columns, levels).
-    RandomForestClassifierOptions options_;     ///< Options as given.
-    std::size_t max_features_used_{0};          ///< Resolved \f$m\f$.
+    /// @brief Validates the prediction frame and restores original row positions.
+    /// @param newdata Prediction frame.
+    /// @param include_shares Whether to return class vote shares.
+    /// @return Predictions and optional vote shares.
+    [[nodiscard]] RandomForestClassifierPrediction predict_frame(const dstruct::DataFrame& newdata,
+                                                                 bool include_shares) const;
 
-    std::vector<DecisionTreeClassifier>    trees_;          ///< The trees.
-    std::vector<std::vector<int>>          in_bag_counts_;  ///< [tree][row] times drawn.
-    std::vector<std::vector<std::size_t>>  tree_columns_;   ///< [tree][tree column] forest column index.
-    std::vector<std::vector<std::size_t>>  tree_classes_;   ///< [tree][tree class] forest class index.
-    std::vector<std::vector<std::size_t>>  training_votes_; ///< [tree][row] vote on the training rows.
-
-    std::vector<std::string> classes_;          ///< Sorted class labels.
-    std::vector<std::string> predictor_names_;  ///< Design column names.
-    std::vector<double>      feature_min_;      ///< Per-predictor training minimum, for plots.
-    std::vector<double>      feature_max_;      ///< Per-predictor training maximum, for plots.
-    linalg::DenseMatrix<double> training_x_;    ///< Training predictors, rows x predictors.
-    std::vector<std::size_t>    training_class_; ///< Class index per training row.
-
-    std::vector<std::string> training_labels_;  ///< Class label per training row.
-    std::vector<std::string> fitted_classes_;   ///< Resubstitution predictions.
-    double                    oob_accuracy_{0.0}; ///< Out-of-bag accuracy.
-    std::size_t               observations_{0}; ///< Training rows.
+    Formula formula_;                        ///< Parsed formula.
+    DesignInfo design_;                      ///< Full resolved design and categorical levels.
+    RandomForestClassifierOptions options_;  ///< Forest controls for reporting.
+    std::size_t max_features_used_{0};        ///< Resolved candidate count per split.
+    std::shared_ptr<const datamunge_stats_RandomForestClassifier> model_; ///< Native fit shared by copies.
+    std::vector<DecisionTreeClassifier> trees_; ///< Wrappers for the fitted native learners.
+    std::vector<std::string> classes_;         ///< Sorted global class labels.
+    std::vector<std::string> predictor_names_; ///< Global design column names.
+    std::vector<std::string> training_labels_; ///< Training labels for the existing diagnostic interface.
+    std::vector<std::string> fitted_classes_;  ///< Reference-returning training predictions.
+    double oob_accuracy_{0.0};                ///< Out-of-bag accuracy.
+    std::size_t observations_{0};             ///< Complete training rows.
 };
 
 } // namespace datamunge::stats

@@ -4,6 +4,8 @@
  *  Precision follows the C++ original exactly: double arithmetic where it used double, long
  *  double (the *l libm functions) where it used long double.
  */
+#include "../base/platform/floating_point.h"
+
 #include <datamunge/base/alloc.h>
 #include <datamunge/random/distributions.h>
 
@@ -685,7 +687,7 @@ datamunge_status datamunge_random_gamma_quantile(double probability, double shap
     lower_tail = !lower_tail;
   }
   const long double scale_log = logl((long double)scale);
-  const double minimum = DBL_TRUE_MIN;
+  const double minimum = datamunge_double_true_min();
   const double maximum = DBL_MAX;
   long double lo = logl((long double)minimum);
   long double hi = logl((long double)maximum);

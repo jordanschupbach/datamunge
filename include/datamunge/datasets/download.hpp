@@ -63,13 +63,13 @@ std::vector<std::string> downloadable();
 /// "sudoku" holds Norvig's `easy50.txt`, `top95.txt` and `hardest.txt`.
 /// "karate_club" holds the970-byte original ZIP, GML topology and source README;
 /// every cached archive/member is checksum-verified. karate_club() reads34nodes/78edges.
-/// "rebot_devarm" holds 38 pinned Seeed DevArm CAD/URDF/STL files and the
-/// CERN-OHL-W-2.0 source license in their upstream relative directory layout.
+/// "rebot_devarm" holds 48 pinned Seeed DevArm files, including CAD/URDF/STL
+/// assets and the CERN-OHL-W-2.0 source license, in their upstream layout.
 /// DevArm verifies the size and SHA-256 of every cached file on every call;
 /// changed files throw without replacement. Missing files are staged and verified
 /// before publication. It uses the same offline/mirror/cache controls, and works
-/// without the optional native data-preparation dependencies. Hashing uses memory
-/// proportional to the largest source file (about 35 MB).
+/// without the optional native data-preparation dependencies. Hashing streams
+/// files through a fixed-size buffer.
 /// Approximate download sizes: diamonds 2.7 MB, california_housing 1.4 MB, MNIST 11 MB,
 /// Fashion-MNIST 30 MB, CIFAR-10 163 MB, CIFAR-100 161 MB, sudoku 14 KB, DevArm 56 MB.
 ///

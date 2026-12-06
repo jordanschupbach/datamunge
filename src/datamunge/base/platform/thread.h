@@ -9,15 +9,11 @@
 #define DATAMUNGE_BASE_PLATFORM_THREAD_H
 
 #include <datamunge/base/status.h>
+#include <stdbool.h>
 #include <stddef.h>
+#include <stdlib.h>
 
 #include "atomic.h"
-
-#if defined(_MSC_VER) && !defined(__clang__)
-#define DATAMUNGE_THREAD_LOCAL __declspec(thread)
-#else
-#define DATAMUNGE_THREAD_LOCAL _Thread_local
-#endif
 
 /** @brief A running thread (opaque). */
 typedef struct datamunge_thread datamunge_thread;
@@ -38,6 +34,17 @@ datamunge_status datamunge_thread_join(datamunge_thread* thread, int* result);
 /** @brief Number of hardware threads (at least 1). */
 size_t datamunge_hardware_concurrency(void);
 
+/** @brief Pause briefly inside a bounded user-space spin loop. */
+void datamunge_thread_yield(void);
+static inline void datamunge_thread_relax(void) {
+#if (defined(__x86_64__) || defined(__i386__)) && \
+    (defined(__GNUC__) || defined(__clang__)) && !defined(_MSC_VER) && !defined(__TINYC__)
+  __builtin_ia32_pause();
+#else
+  datamunge_thread_yield();
+#endif
+}
+
 /** @brief A non-recursive mutex (opaque). */
 typedef struct datamunge_mutex datamunge_mutex;
 
@@ -47,6 +54,8 @@ typedef struct datamunge_mutex datamunge_mutex;
 datamunge_status datamunge_mutex_create(datamunge_mutex** out);
 /** @brief Locks @p mutex. */
 void datamunge_mutex_lock(datamunge_mutex* mutex);
+/** @brief Tries to lock @p mutex without waiting. */
+bool datamunge_mutex_try_lock(datamunge_mutex* mutex);
 /** @brief Unlocks @p mutex. */
 void datamunge_mutex_unlock(datamunge_mutex* mutex);
 /** @brief Destroys @p mutex (NULL is ignored). */
@@ -97,5 +106,57 @@ typedef struct datamunge_once {
  *  @param once The flag.
  *  @param init The initialiser. */
 void datamunge_call_once(datamunge_once* once, void (*init)(void));
+
+/** @brief Runs one initializer with the winning caller's context.
+ *  @param once Once flag shared by the callers.
+ *  @param init Initializer invoked on the first call.
+ *  @param context The winning caller's data, borrowed only for the initializer's duration.
+ */
+void datamunge_call_once_context(datamunge_once* once, void (*init)(void*), void* context);
+
+#ifdef DATAMUNGE_SOFTWARE_THREAD_LOCAL
+/** @brief Process-lifetime key used to locate and release a per-thread value. */
+typedef struct datamunge_thread_key datamunge_thread_key;
+
+/** @brief Allocate a key without modifying the caller's last-error state.
+ *  @return A process-lifetime key, or NULL if allocation failed. */
+datamunge_thread_key* datamunge_thread_key_create(void);
+
+/** @brief Look up a thread value, copying its initial bytes on first use.
+ *  @param key A process-lifetime key, or NULL if key allocation failed.
+ *  @param initial Bytes to copy when initializing a value.
+ *  @param bytes Size of the value.
+ *  @return Storage valid until the calling thread exits, or NULL on failure. */
+void* datamunge_thread_key_value(datamunge_thread_key* key, const void* initial, size_t bytes);
+
+/** @brief Declare typed thread storage using an OS key and a constant initializer. */
+#define DATAMUNGE_THREAD_STORAGE(type, name, ...)                                            \
+  static datamunge_thread_key* name##_key;                                                    \
+  static datamunge_once name##_once = DATAMUNGE_ONCE_INIT;                                     \
+  static void name##_initialize(void) { name##_key = datamunge_thread_key_create(); }           \
+  static inline type* name(void) {                                                           \
+    static type const initial = __VA_ARGS__;                                                 \
+    datamunge_call_once(&name##_once, name##_initialize);                                     \
+    return datamunge_thread_key_value(name##_key, &initial, sizeof initial);                   \
+  }
+#else
+#if defined(_MSC_VER)
+#define DATAMUNGE_THREAD_LOCAL __declspec(thread)
+#else
+#define DATAMUNGE_THREAD_LOCAL _Thread_local
+#endif
+/** @brief Declare typed native thread storage with a constant initializer. */
+#define DATAMUNGE_THREAD_STORAGE(type, name, ...)                        \
+  static DATAMUNGE_THREAD_LOCAL type name##_value = __VA_ARGS__;         \
+  static inline type* name(void) { return &name##_value; }
+#endif
+
+/** @brief Require thread state for control paths whose API cannot recover without it.
+ *  @param state The per-thread state. The process aborts if this is NULL.
+ *  @return The state pointer. */
+static inline void* datamunge_thread_require(void* state) {
+  if (!state) abort();
+  return state;
+}
 
 #endif /* DATAMUNGE_BASE_PLATFORM_THREAD_H */

@@ -20,9 +20,12 @@ static datamunge_status mec_validate(Circle c) {
   return DATAMUNGE_OK;
 }
 
-/** @brief Distance in translated long double arithmetic. */
+/** @brief Distance in translated long double arithmetic.
+ *  Keep widened differences separate for TinyCC's x87 argument evaluation. */
 static long double mec_dist(Pt a, Pt b) {
-  return hypotl((long double)a.x - b.x, (long double)a.y - b.y);
+  const long double dx = (long double)a.x - b.x;
+  const long double dy = (long double)a.y - b.y;
+  return hypotl(dx, dy);
 }
 
 /** @brief Finite stored circle from wide values. */
@@ -39,7 +42,10 @@ static datamunge_status mec_checked(long double x, long double y, long double ra
 
 /** @brief Two-point diameter circle. */
 static datamunge_status mec_two(Pt a, Pt b, Circle* out) {
-  return mec_checked(((long double)a.x + b.x) / 2, ((long double)a.y + b.y) / 2, mec_dist(a, b) / 2, out);
+  const long double x = ((long double)a.x + b.x) / 2;
+  const long double y = ((long double)a.y + b.y) / 2;
+  const long double radius = mec_dist(a, b) / 2;
+  return mec_checked(x, y, radius, out);
 }
 
 /** @brief Translated circumcircle or farthest-pair collinear diameter. */
@@ -58,13 +64,18 @@ static datamunge_status mec_three(Pt a, Pt b, Pt c, Circle* out) {
   if (determinant == 0) return datamunge_error(DATAMUNGE_OVERFLOW, "circle: unresolved circumcircle determinant");
   const long double b2 = bx * bx + by * by, c2 = cx * cx + cy * cy;
   const long double ux = (b2 * cy - c2 * by) / determinant, uy = (bx * c2 - cx * b2) / determinant;
-  return mec_checked((long double)a.x + ux, (long double)a.y + uy, hypotl(ux, uy), out);
+  const long double x = (long double)a.x + ux;
+  const long double y = (long double)a.y + uy;
+  const long double radius = hypotl(ux, uy);
+  return mec_checked(x, y, radius, out);
 }
 
 /** @brief Containment tolerance radius + 1e-9 * max(1, radius). */
 static int mec_inside(Circle c, Pt p) {
   const double m = 1.0 < c.radius ? c.radius : 1.0;
-  return mec_dist(c.center, p) <= (long double)c.radius + 1e-9L * m;
+  const long double distance = mec_dist(c.center, p);
+  const long double limit = (long double)c.radius + 1e-9L * m;
+  return distance <= limit;
 }
 
 /** @brief Capture state (NULL trace when not capturing). */
@@ -283,8 +294,9 @@ datamunge_status datamunge_geometry_circle_boundary(Circle c, size_t segments, P
   for (size_t i = 0; i < segments; ++i) {
     const long double a = 2 * pi * (long double)i / (long double)segments;
     Circle q;
-    const datamunge_status s =
-        mec_checked(c.center.x + (long double)c.radius * cosl(a), c.center.y + (long double)c.radius * sinl(a), 0, &q);
+    const long double x = c.center.x + (long double)c.radius * cosl(a);
+    const long double y = c.center.y + (long double)c.radius * sinl(a);
+    const datamunge_status s = mec_checked(x, y, 0, &q);
     if (s != DATAMUNGE_OK) {
       datamunge_free(p);
       return s;

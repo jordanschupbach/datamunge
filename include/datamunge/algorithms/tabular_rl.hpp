@@ -1,5 +1,6 @@
 #pragma once
 #include <datamunge/algorithms/td_prediction.hpp>
+#include <datamunge/algorithms/tabular_rl.h>
 
 /// \file tabular_rl.hpp
 /// \brief Tabular, model-free reinforcement learning: temporal-difference (TD(0))
@@ -45,14 +46,7 @@ namespace detail {
 
 /// Greedy action for state \p s, breaking ties toward the lowest index.
 inline std::size_t argmax_action(const std::vector<double>& row) {
-    std::size_t best     = 0;
-    double      best_val = -std::numeric_limits<double>::infinity();
-    for (std::size_t a = 0; a < row.size(); ++a)
-        if (row[a] > best_val) {
-            best_val = row[a];
-            best     = a;
-        }
-    return best;
+    return datamunge_algorithms_tabular_argmax(row.data(), row.size());
 }
 
 /// \f$\varepsilon\f$-greedy action selection.

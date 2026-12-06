@@ -18,6 +18,9 @@
 #include <stdexcept>
 #include <vector>
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/rl/count_exploration.h>
+
 namespace datamunge::rl::foundations {
 
 /// @brief Recover the source density pseudo-count from probabilities before/after one observation.
@@ -41,15 +44,9 @@ namespace datamunge::rl::foundations {
 /// https://arxiv.org/abs/1606.01868 , equation2.
 /// @see CountBonus(), FactorizedDensity::Observe()
 inline double PseudoCount(double before, double after) {
-  if (!std::isfinite(before) || !std::isfinite(after) || before < 0 || after > 1 || after < before)
-    throw std::invalid_argument("pseudo-count needs 0 <= rho <= rho_after <= 1");
-  if (after == 1 && before < after)
-    throw std::invalid_argument("rho < rho_after = 1 has no consistent pseudo-count");
-  if (before == 0)
-    return 0;
-  if (after == before)
-    return std::numeric_limits<double>::infinity();
-  return before * (1 - after) / (after - before);
+  if (const auto* error = datamunge_rl_pseudo_count_error(before, after))
+    throw std::invalid_argument(error);
+  return datamunge_rl_pseudo_count_value(before, after);
 }
 
 /// @brief Compute an explicit inverse-square-root exploration bonus.
@@ -69,9 +66,9 @@ inline double PseudoCount(double before, double after) {
 /// https://arxiv.org/abs/1606.01868 , equation2.
 /// @see PseudoCount()
 inline double CountBonus(double count, double beta) {
-  if (std::isnan(count) || count < 0 || !std::isfinite(beta) || beta < 0)
-    throw std::invalid_argument("count and bonus scale must be nonnegative");
-  return beta / std::sqrt(count + 1);
+  if (!datamunge_rl_count_bonus_valid(count, beta))
+    throw std::invalid_argument(DATAMUNGE_RL_COUNT_BONUS_ERROR);
+  return datamunge_rl_count_bonus_value(count, beta);
 }
 
 // Product of independent categorical distributions, one per feature, with
@@ -114,17 +111,24 @@ class FactorizedDensity {
   /// - Bellemare et al. (2016), Unifying Count-Based Exploration and Intrinsic Motivation,
   /// https://arxiv.org/abs/1606.01868 , equation2.
   /// @see Probability()
-  explicit FactorizedDensity(const std::vector<int>& sizes, double prior = 0.5) : prior_(prior) {
-    if (sizes.empty() || !std::isfinite(prior) || prior <= 0)
-      throw std::invalid_argument("density needs features and a positive prior");
-    for (int size : sizes) {
-      if (size < 1)
-        throw std::invalid_argument("feature cardinality must be positive");
-      if (size > 1000000 || !std::isfinite(prior * size))
-        throw std::invalid_argument("density alphabet/prior normalization overflow");
-      counts_.emplace_back(size, 0);
-    }
-  }
+  explicit FactorizedDensity(const std::vector<int>& sizes, double prior = 0.5);
+
+  /// @brief Copy an archive with independent counts.
+  /// @param other Density to copy.
+  FactorizedDensity(const FactorizedDensity& other);
+  /// @brief Transfer the counts and leave the donor with no factors.
+  /// @param other Density to move from.
+  FactorizedDensity(FactorizedDensity&& other) noexcept;
+  /// @brief Replace the counts with an independent copy.
+  /// @param other Density to copy.
+  /// @return This density.
+  FactorizedDensity& operator=(const FactorizedDensity& other);
+  /// @brief Replace the counts with the donor's storage.
+  /// @param other Density to move from.
+  /// @return This density.
+  FactorizedDensity& operator=(FactorizedDensity&& other) noexcept;
+  /// @brief Release owned counts.
+  ~FactorizedDensity();
 
   /// @brief Read the joint product of posterior-predictive marginal probabilities.
   ///
@@ -142,11 +146,10 @@ class FactorizedDensity {
   /// https://arxiv.org/abs/1606.01868 , equation2.
   /// @see Observe()
   double Probability(const std::vector<int>& features) const {
-    Validate(features);
-    double p = 1;
-    for (size_t i = 0; i < features.size(); ++i)
-      p *= (counts_[i][features[i]] + prior_) / (total_ + prior_ * counts_[i].size());
-    return p;
+    const auto view = base::cview(features);
+    if (const auto status = datamunge_rl_density_validate(&density_, view); status != DATAMUNGE_OK)
+      throw_feature_error(status);
+    return datamunge_rl_density_probability(&density_, view);
   }
 
   // Learn exactly once and return the pseudo-count before the update. Both
@@ -173,32 +176,22 @@ class FactorizedDensity {
   /// https://arxiv.org/abs/1606.01868 , equation2.
   /// @see PseudoCount(), Probability()
   double Observe(const std::vector<int>& features) {
-    if (total_ == std::numeric_limits<uint64_t>::max())
-      throw std::overflow_error("density count overflow");
-    const double before = Probability(features); // validates before mutating
-    for (size_t i = 0; i < features.size(); ++i)
-      ++counts_[i][features[i]];
-    ++total_;
-    return PseudoCount(before, Probability(features));
+    if (density_.total == std::numeric_limits<uint64_t>::max())
+      throw std::overflow_error(DATAMUNGE_RL_DENSITY_OVERFLOW_ERROR);
+    const auto view = base::cview(features);
+    if (const auto status = datamunge_rl_density_validate(&density_, view); status != DATAMUNGE_OK)
+      throw_feature_error(status);
+    const auto update = datamunge_rl_density_update(&density_, view);
+    return PseudoCount(update.before, update.after);
   }
 
  private:
-  /// @brief Check one category per owned density factor.
-  ///
-  /// @param features Candidate category indices.
-  /// @throws std::invalid_argument Feature count mismatches.
-  /// @throws std::out_of_range Feature index is outside its alphabet.
-  void Validate(const std::vector<int>& features) const {
-    if (features.size() != counts_.size())
-      throw std::invalid_argument("wrong number of density features");
-    for (size_t i = 0; i < features.size(); ++i)
-      if (features[i] < 0 || static_cast<size_t>(features[i]) >= counts_[i].size())
-        throw std::out_of_range("density feature outside its alphabet");
-  }
+  /// @brief Translate a failed native category validation into the C++ exception.
+  /// @param status Shape or category failure from the checked native view.
+  [[noreturn]] static void throw_feature_error(datamunge_status status);
 
-  double   prior_;     ///< Positive symmetric Dirichlet pseudo-count per category.
-  uint64_t total_ = 0; ///< Successful observations across episodes.
-  std::vector<std::vector<uint64_t>> counts_; ///< Owned marginal category visit counts.
+  datamunge_rl_FactorizedDensity density_{}; ///< Owned native counts and geometry.
+
 };
 
 } // namespace datamunge::rl::foundations

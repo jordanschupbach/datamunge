@@ -1,26 +1,30 @@
 /// @file shapefile.cpp
 /// @brief Shapefile readers (wrappers over datamunge/gis/shapefile.h).
-#include <datamunge/gis/shapefile.hpp>
+#include "shapefile_bridge.hpp"
 
 #include <datamunge/base/bridge.hpp>
-#include <datamunge/gis/shapefile.h>
 
 #include <optional>
 #include <utility>
 
 namespace datamunge::gis {
 
+/// @brief Local guards and conversion of native geometry bounds.
 namespace {
 
 /// @brief Releases a C shapefile on scope exit.
 struct ShpGuard {
   datamunge_gis_ShapefileData* data; ///< The owned data.
+
+  /// @brief Release the owned native geometry.
   ~ShpGuard() { datamunge_gis_ShapefileData_free(data); }
 };
 
 /// @brief Releases a C attribute table on scope exit.
 struct DbfGuard {
   datamunge_gis_DbfTable* table; ///< The owned table.
+
+  /// @brief Release the owned native attribute table.
   ~DbfGuard() { datamunge_gis_DbfTable_free(table); }
 };
 
@@ -29,10 +33,7 @@ BoundingBox box_of(const datamunge_geometry_BoundingBox& b) { return BoundingBox
 
 } // namespace
 
-ShapefileData read_shp(const std::string& path) {
-  datamunge_gis_ShapefileData c{};
-  const ShpGuard guard{&c};
-  base::check(datamunge_gis_read_shp(path.c_str(), &c));
+ShapefileData shapefile_detail::copy_geometry(const datamunge_gis_ShapefileData& c) {
   ShapefileData data;
   data.shape_type = static_cast<ShapeType>(c.shape_type);
   data.bounds = box_of(c.bounds);
@@ -58,10 +59,7 @@ ShapefileData read_shp(const std::string& path) {
   return data;
 }
 
-dstruct::DataFrame read_dbf(const std::string& path) {
-  datamunge_gis_DbfTable c{};
-  const DbfGuard guard{&c};
-  base::check(datamunge_gis_read_dbf(path.c_str(), &c));
+dstruct::DataFrame shapefile_detail::copy_attributes(const datamunge_gis_DbfTable& c) {
   dstruct::DataFrame attributes;
   for (std::size_t i = 0; i < c.column_count; ++i) {
     const auto& col = c.columns[i];
@@ -82,6 +80,20 @@ dstruct::DataFrame read_dbf(const std::string& path) {
     }
   }
   return attributes;
+}
+
+ShapefileData read_shp(const std::string& path) {
+  datamunge_gis_ShapefileData c{};
+  const ShpGuard guard{&c};
+  base::check(datamunge_gis_read_shp(path.c_str(), &c));
+  return shapefile_detail::copy_geometry(c);
+}
+
+dstruct::DataFrame read_dbf(const std::string& path) {
+  datamunge_gis_DbfTable c{};
+  const DbfGuard guard{&c};
+  base::check(datamunge_gis_read_dbf(path.c_str(), &c));
+  return shapefile_detail::copy_attributes(c);
 }
 
 } // namespace datamunge::gis

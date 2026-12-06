@@ -1,6 +1,7 @@
 #pragma once
 /// @file closest_pair.hpp
 /// @brief Legacy closest-point result/call forwarding to the checked indexed all-pairs kernel.
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/geometry/closest_pair_search.hpp>
 #include <limits>
 #include <stdexcept>
@@ -44,9 +45,9 @@ struct ClosestPairResult {
 /// @endcode
 /// @see closest_pair_indexed(), closest_pair_trace()
 [[nodiscard]] inline ClosestPairResult closest_pair(const std::vector<Point2D>& points) {
-    const auto selected=closest_pair_indexed(points);
-    if(selected.distance>std::numeric_limits<double>::max())throw std::overflow_error("closest_pair: selected distance exceeds double range");
-    return {selected.a,selected.b,static_cast<double>(selected.distance)};
+    datamunge_geometry_ClosestPairResult result{};
+    base::check(datamunge_geometry_closest_pair(closest_pair_detail::borrow(points), &result));
+    return {{result.a.x, result.a.y}, {result.b.x, result.b.y}, result.distance};
 }
 
 } // namespace datamunge::geometry

@@ -30,7 +30,7 @@ static datamunge_status product(size_t a, size_t b, size_t* out) {
   return DATAMUNGE_OK;
 }
 
-static datamunge_status finite(double x, double* out) {
+static datamunge_status check_finite(double x, double* out) {
   if (!isfinite(x))
     return (void)datamunge_error(DATAMUNGE_OVERFLOW, "LBG produced arithmetic range"), DATAMUNGE_OVERFLOW;
   *out = x;
@@ -64,9 +64,9 @@ static datamunge_status distance(const double* x, const double* c, size_t d, Wor
   double sum = 0;
   for (size_t j = 0; j < d; ++j) {
     double diff = 0, sq = 0;
-    DATAMUNGE_TRY(finite(x[j] - c[j], &diff));
-    DATAMUNGE_TRY(finite(diff * diff, &sq));
-    DATAMUNGE_TRY(finite(sum + sq, &sum));
+    DATAMUNGE_TRY(check_finite(x[j] - c[j], &diff));
+    DATAMUNGE_TRY(check_finite(diff * diff, &sq));
+    DATAMUNGE_TRY(check_finite(sum + sq, &sum));
     DATAMUNGE_TRY(add(&work->coordinate_squares, 1));
   }
   DATAMUNGE_TRY(add(&work->distance_evaluations, 1));
@@ -291,8 +291,8 @@ static datamunge_status run(const double* data, size_t n, size_t d, size_t targe
       double* lo = b->next + 2 * cw * d;
       double* hi = lo + d;
       for (size_t j = 0; j < d; ++j) {
-        DATAMUNGE_TRY(finite(src[j] * (1. - epsilon), &lo[j]));
-        DATAMUNGE_TRY(finite(src[j] * (1. + epsilon), &hi[j]));
+        DATAMUNGE_TRY(check_finite(src[j] * (1. - epsilon), &lo[j]));
+        DATAMUNGE_TRY(check_finite(src[j] * (1. + epsilon), &hi[j]));
         DATAMUNGE_TRY(add(&out->work.split_writes, 2));
       }
     }

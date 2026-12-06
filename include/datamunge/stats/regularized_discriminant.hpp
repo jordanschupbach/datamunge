@@ -13,6 +13,12 @@
 
 namespace datamunge::stats {
 
+/// @brief Internal access for plotting fitted statistical models.
+namespace plot_detail {
+/// @brief Internal access to the fitted C model for native decision plots.
+struct DiscriminantPlotAccess;
+}
+
 /// @brief Normalization used for within-class covariance estimates.
 /// @par Example
 /// @code
@@ -104,6 +110,8 @@ private:
 
     friend RegularizedDiscriminantFit fit_regularized_discriminant(const linalg::DenseMatrix<double>&,
         const std::vector<std::string>&, const RegularizedDiscriminantOptions&);
+    /// @brief Borrows the native classifier while building a decision plot.
+    friend struct plot_detail::DiscriminantPlotAccess;
 };
 
 /// @brief Fits Gaussian discriminant analysis with optional pooling and covariance shrinkage.

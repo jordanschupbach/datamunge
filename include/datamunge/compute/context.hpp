@@ -15,6 +15,11 @@
 /// @brief Explicit execution contexts and byte buffers for numerical libraries.
 namespace datamunge::compute {
 
+namespace detail {
+/// @brief Gives internal C++ adapters access to borrowed native compute handles.
+struct ContextAccess;
+} // namespace detail
+
 /// @brief Physical execution backend; a GPU selection never falls back to CPU.
 /// @par Example
 /// @code
@@ -181,6 +186,7 @@ class Buffer {
  private:
   /// @brief Creating context validates and accesses allocation/program ownership.
   friend class Context;
+  friend struct detail::ContextAccess;
   std::shared_ptr<datamunge_compute_Allocation> allocation_; ///< Shared owner (one C reference).
   std::size_t                         offset_{0};  ///< First byte in the underlying allocation.
   std::size_t                         size_{0};    ///< Bytes accessible through this view.
@@ -439,6 +445,7 @@ class Context {
   std::size_t live_bytes() const noexcept;
 
  private:
+  friend struct detail::ContextAccess;
   std::shared_ptr<datamunge_compute_Context> state_; ///< Shared owner (one C reference).
 };
 } // namespace datamunge::compute

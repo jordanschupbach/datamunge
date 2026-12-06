@@ -1,4 +1,6 @@
-// Ported from mep; MIT license: third_party_licenses/mep-cad-LICENSE.
+// Ported from mep. MIT license in third_party_licenses/mep-cad-LICENSE.
+/// @file blend_scene.hpp
+/// @brief C++ value types for native Blender scene extraction.
 #pragma once
 
 // Extracts renderable geometry from a .blend file (see blend_file.h for
@@ -29,44 +31,56 @@
 #include <string>
 #include <vector>
 
+/// @brief Scene values and loaders used by the CAD Blender importer.
 namespace datamunge::cad::detail::blend {
 
+/// @brief Saved surface properties and an optional base-color image.
 struct SceneMaterial {
-    std::string name;
-    float color[4] = {0.8f, 0.8f, 0.8f, 1.0f};
-    float roughness = 0.5f;
-    float metallic = 0.0f;
-    // Base-colour image, if one is linked: an on-disk path ("//" relative
-    // paths already resolved against the .blend's directory) and/or the
-    // packed file bytes when the image is packed into the .blend.
-    std::string image_name;
-    std::string image_path;
-    std::vector<unsigned char> image_packed;
+    std::string name;                    ///< Material display name.
+    float color[4] = {0.8f, 0.8f, 0.8f, 1.0f}; ///< Base color, in RGBA order.
+    float roughness = 0.5f;              ///< Surface roughness.
+    float metallic = 0.0f;               ///< Metallic factor.
+    std::string image_name;              ///< Display name of the base-color image.
+    std::string image_path;              ///< File path with Blender-relative paths resolved.
+    std::vector<unsigned char> image_packed; ///< Packed image bytes, when present.
 };
 
+/// @brief Triangles sharing an object and material slot, with world transforms applied.
 struct ScenePart {
-    std::string name;  // object name, plus ".<material>" when the object has several
-    std::vector<float> positions;       // 3 per vertex, world space, Y-up
-    std::vector<float> normals;         // 3 per vertex
-    std::vector<float> texcoords;       // 2 per vertex, or empty
-    std::vector<unsigned int> indices;  // 3 per triangle
-    int material = -1;                  // index into Scene::materials
+    std::string name;                   ///< Object name with a suffix when split by material.
+    std::vector<float> positions;       ///< Three world-space Y-up coordinates per vertex.
+    std::vector<float> normals;         ///< Three world-space Y-up normal components per vertex.
+    std::vector<float> texcoords;       ///< Two coordinates per vertex, or empty.
+    std::vector<unsigned int> indices;  ///< Three indices per triangle.
+    int material = -1;                 ///< Index in Scene::materials, or -1.
 };
 
+/// @brief Meshes, materials, and distinct warnings in file discovery order.
 struct Scene {
-    int version = 0;            // e.g. 279, 405, 500
-    std::string compression;    // "", "gzip" or "zstd"
-    std::vector<ScenePart> parts;
-    std::vector<SceneMaterial> materials;
-    std::vector<std::string> warnings;  // things present but not converted (modifiers, ...)
+    int version = 0;                    ///< Blender version recorded in the file header.
+    std::string compression;            ///< Empty string, "gzip", or "zstd".
+    std::vector<ScenePart> parts;       ///< Emitted mesh parts.
+    std::vector<SceneMaterial> materials; ///< Referenced materials.
+    std::vector<std::string> warnings;  ///< Geometry skipped or approximated during extraction.
 };
 
-// Reads `path`. Returns false and sets *error if the file cannot be
-// parsed or contains no mesh geometry at all.
+/// @brief Reads a Blender file and appends its scene data.
+/// @param path Input filename. Relative image paths resolve against its directory.
+/// @param out Receives file metadata and any extracted parts, materials, and warnings.
+/// @param error Optional destination for a diagnostic on failure.
+/// @return True on success, or false for a parse error, missing Object/Mesh types, or an empty result.
+/// @throws std::bad_alloc If allocation fails.
+/// @throws std::length_error If an imported channel or material index is too large.
 bool ReadScene(const std::string &path, Scene *out, std::string *error);
 
-// Same, for file bytes already in memory; `base_dir` resolves "//"
-// relative image paths (may be empty).
+/// @brief Reads Blender bytes already in memory and appends their scene data.
+/// @param bytes Blender container bytes, optionally compressed.
+/// @param base_dir Directory to use for Blender-relative textures. Empty means ".".
+/// @param out Receives file metadata and any extracted parts, materials, and warnings.
+/// @param error Optional destination for a diagnostic on failure.
+/// @return True on success, or false for a parse error, missing Object/Mesh types, or an empty result.
+/// @throws std::bad_alloc If allocation fails.
+/// @throws std::length_error If an imported channel or material index is too large.
 bool ReadSceneFromBytes(std::string bytes, const std::string &base_dir, Scene *out, std::string *error);
 
-}  // namespace blend
+}  // namespace datamunge::cad::detail::blend

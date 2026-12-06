@@ -1,4 +1,6 @@
 // Ported from mep; MIT license: third_party_licenses/mep-cad-LICENSE.
+/// @file predicates.hpp
+/// @brief C++ adapters for the native filtered predicates and exact expansions.
 #ifndef DATAMUNGE_CAD_PREDICATES_H
 #define DATAMUNGE_CAD_PREDICATES_H
 
@@ -32,27 +34,15 @@
 // Same answers, a fraction of the code, and slower only on the inputs
 // that reach the exact path at all.
 //
-// BUILD NOTE: this file's arithmetic assumes each floating-point
-// operation is individually rounded to double. Contracting a multiply and
-// an add into a fused multiply-add would break the error terms the exact
-// arithmetic is built from, so cad_predicates.cpp is compiled with
-// -ffp-contract=off (see CMakeLists.txt).
-//
-// As written, the primitives happen not to *need* that flag, and this was
-// checked rather than assumed: built with -mfma -ffp-contract=fast, GCC
-// emits FMA instructions into this translation unit and every test still
-// passes, bit for bit. The reason is structural -- Split's product feeds
-// two consumers, so it cannot be contracted, and TwoProduct's subtractions
-// remove products that are exactly representable by construction, where
-// fusing changes nothing. The flag is kept anyway, because that argument
-// has to be re-made from scratch after any edit to those six functions,
-// and a silent loss of exactness is close to undebuggable from its
-// symptoms. PredicatesSelfTest() is the runtime backstop for both.
+// The C implementation in predicates.c uses individually rounded binary64
+// operations and disables contraction for the fast filters and expansion
+// primitives. PredicatesSelfTest() checks the arithmetic at runtime.
 namespace datamunge::cad {
 
 // Sign of the orientation determinant of three 2D points, each given as
 // two doubles. Returns +1 if a, b, c occur in counter-clockwise order,
 // -1 if clockwise, 0 if exactly collinear.
+/// @brief Returns the oriented sign of three 2D points.
 int Orient2D(const double *pa, const double *pb, const double *pc);
 
 // Sign of the orientation determinant of four 3D points. Returns +1 when
@@ -63,6 +53,7 @@ int Orient2D(const double *pa, const double *pb, const double *pc);
 // This sign convention is Shewchuk's, and it is the one the tetrahedral
 // mesher's element-inversion test is written against: a tet whose
 // Orient3D is not positive has negative volume.
+/// @brief Returns the oriented sign of four 3D points.
 int Orient3D(const double *pa, const double *pb, const double *pc, const double *pd);
 
 // Returns +1 if d lies inside the circle through a, b, c, -1 if outside,
@@ -70,11 +61,13 @@ int Orient3D(const double *pa, const double *pb, const double *pc, const double 
 // order. If they are clockwise the sign is reversed, which is why every
 // caller either establishes the orientation first or multiplies by the
 // Orient2D result.
+/// @brief Returns the oriented sign of a circle query.
 int InCircle(const double *pa, const double *pb, const double *pc, const double *pd);
 
 // Returns +1 if e lies inside the sphere through a, b, c, d, -1 if
 // outside, 0 if exactly cospherical -- assuming abcd is positively
 // oriented per Orient3D. Same orientation caveat as InCircle.
+/// @brief Returns the oriented sign of a sphere query.
 int InSphere(const double *pa, const double *pb, const double *pc, const double *pd, const double *pe);
 
 // Verifies at runtime that the floating-point environment is the one the
@@ -87,6 +80,7 @@ int InSphere(const double *pa, const double *pb, const double *pc, const double 
 // Returns true when everything holds. Called by the unit test, and cheap
 // enough (a few dozen flops) to call from a solver's startup if the
 // build ever grows a configuration where the compile flags might differ.
+/// @brief Checks the native predicate arithmetic and exact degeneracies.
 bool PredicatesSelfTest();
 
 // ---------------------------------------------------------------------
@@ -105,30 +99,41 @@ bool PredicatesSelfTest();
 // has other places that need an exactly-signed determinant (the boolean
 // classifier's ray-crossing parity in Part C.4 among them), and because
 // it is far easier to test directly than through the predicates alone.
+/// @brief An owned exact expansion of non-overlapping binary64 components.
 class Expansion {
 public:
+    /// @brief Constructs the empty expansion representing zero.
     Expansion() = default;
+    /// @brief Constructs an expansion from one scalar.
     explicit Expansion(double v);
 
     // All three are exact: no rounding occurs anywhere in them.
+    /// @brief Returns the exact sum.
     Expansion operator+(const Expansion &o) const;
+    /// @brief Returns the exact difference.
     Expansion operator-(const Expansion &o) const;
+    /// @brief Returns the exact product.
     Expansion operator*(const Expansion &o) const;
+    /// @brief Negates each component without changing its magnitude.
     Expansion operator-() const;
 
     // The exact sign of the represented value: +1, -1 or 0.
+    /// @brief Returns the exact sign.
     int Sign() const;
     // The nearest double to the represented value -- for display and for
     // assertions, never for a comparison that has to be right.
+    /// @brief Estimates the value with an ascending-magnitude sum.
     double Estimate() const;
     // Number of components; a rough measure of how much work the exact
     // path did, used by the test to confirm the fast path is actually
     // being taken where it should be.
+    /// @brief Returns the number of nonzero components.
     std::size_t ComponentCount() const { return c_.size(); }
 
 private:
     // Non-overlapping, increasing magnitude, no zero components. An empty
     // vector represents exactly zero.
+    /// @brief Owned components in increasing-magnitude order.
     std::vector<double> c_;
 };
 
