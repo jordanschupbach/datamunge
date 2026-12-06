@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
+from types import SimpleNamespace
 
 
 DRIVER = Path(__file__).resolve().parents[2] / "scripts/native_build.py"
@@ -17,6 +19,38 @@ SPEC.loader.exec_module(driver)
 
 
 class NativeBuildPortableTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt" and shutil.which("tcc"), "requires Windows TinyCC")
+    def test_tinycc_exports_without_windows_headers(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            source = directory / "export.c"
+            library = directory / "export.dll"
+            source.write_text('#include <datamunge/base/status.h>\n'
+                              'const char* datamunge_status_name(datamunge_status status) {\n'
+                              '    return status == DATAMUNGE_OK ? "ok" : "unknown";\n}\n')
+            result = subprocess.run([shutil.which("tcc"), "-shared", "-DDATAMUNGE_C_BUILDING=1",
+                                     "-I" + str(DRIVER.parents[1] / "include"),
+                                     str(source), "-o", str(library)],
+                                    text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            subprocess.run([sys.executable, "-c",
+                            'import ctypes, sys; lib = ctypes.CDLL(sys.argv[1]); '
+                            'lib.datamunge_status_name.restype = ctypes.c_char_p; '
+                            'assert lib.datamunge_status_name(0) == b"ok"', str(library)], check=True)
+
+    def test_windows_build_failure_falls_back_after_successful_probe(self):
+        args = SimpleNamespace(c_only=True, config=None, cc=None)
+        with mock.patch.object(driver.os, "name", "nt"), \
+             mock.patch.dict(os.environ, {}, clear=True), \
+             mock.patch.object(driver.shutil, "which", side_effect=lambda name: name), \
+             mock.patch.object(driver, "tinycc_windows_support", return_value=(True, "")), \
+             mock.patch.object(driver, "activate_msvc") as activate, \
+             mock.patch.object(driver, "build", side_effect=[subprocess.CalledProcessError(1, "tcc"), None]) as build:
+            driver.build_with_fallback(args, None, None, None)
+            self.assertEqual(build.call_count, 2)
+            activate.assert_called_once()
+            self.assertEqual(os.environ["CC"], "cl")
+
     def test_merge_prunes_and_preserves_incremental_database(self):
         with tempfile.TemporaryDirectory() as temp:
             # merge_commands publishes into the process working directory.
@@ -95,6 +129,37 @@ class NativeBuildPortableTests(unittest.TestCase):
             self.assertFalse(list(build.glob("native-*")))
             self.assertEqual(subprocess.run([build / ("probe.exe" if os.name == "nt" else "probe")]).returncode, 0)
             self.assertEqual(len(json.loads((root / "compile_commands.json").read_text())), 1)
+
+    @unittest.skipUnless(os.name == "nt" and shutil.which("tcc") and shutil.which("ninja"),
+                         "requires Windows, TinyCC, Ninja, and MSVC Build Tools")
+    def test_windows_fallback_and_explicit_compiler(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "CMakeLists.txt").write_text(
+                'cmake_minimum_required(VERSION 3.21)\nproject(probe C)\n'
+                'add_executable(probe probe.c)\n')
+            (root / "probe.c").write_text(
+                '#ifdef __TINYC__\n#error Requires MSVC for this test\n#endif\n'
+                'int main(void) { return 0; }\n')
+            env = dict(os.environ, CMAKE_GENERATOR="Ninja", DATAMUNGE_BUILD_ROOT="build",
+                       DATAMUNGE_CMAKE_ARGS="", DATAMUNGE_BUILD_PROFILE="fast")
+            for key in ("CC", "CMAKE_TOOLCHAIN_FILE"):
+                env.pop(key, None)
+            command = [sys.executable, str(DRIVER), "--c-only", "--clean-first", "--no-cache", "--jobs", "2"]
+            result = subprocess.run(command, cwd=root, env=env, text=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertTrue("using MSVC" in result.stdout or "retrying with MSVC" in result.stdout,
+                            result.stdout)
+            selected = root / "build/c" / (root / "build/c/.native-directory").read_text()
+            cache = driver.cached_options(selected)
+            self.assertEqual(Path(cache["CMAKE_C_COMPILER"]).stem.lower(), "cl")
+            self.assertEqual(subprocess.run([selected / "probe.exe"]).returncode, 0)
+            env["CC"] = shutil.which("tcc")
+            result = subprocess.run(command, cwd=root, env=env, text=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertNotIn("retrying with MSVC", result.stdout)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,25 @@ dependency files. CMake configures the tree and regenerates it when source
 files are added or removed. The development recipe invokes Ninja directly
 for both the incremental build and the clean step.
 
+On native Windows, `just build`, `just build-c`, `just rebuild`, and
+`just clean-build` try TinyCC first. If it is absent or configuration or
+compilation fails, the driver loads the installed x64 Visual Studio Build
+Tools environment and retries with MSVC in a separate CMake tree. A small
+compile/link probe first checks TinyCC's atomics, Windows SDK declarations,
+intrinsics, and math runtime; an incompatible package is skipped with a
+single diagnostic instead of starting a build known to fail. Install
+the Visual Studio C++ build tools workload for this fallback; a developer
+PowerShell prompt is not required. The pinned Windows TinyCC 0.9.27 package
+lacks C11 atomics and other required SDK/runtime support, so this checkout
+currently selects MSVC after the probe. A newer compatible TinyCC can pass
+the probe and become the default without changing the recipes. Unexpected
+build failures still show the full compiler diagnostics before fallback.
+
+Explicit selections (`CC`, `--cc`, `-DCMAKE_C_COMPILER=...`, or a toolchain
+file) disable automatic fallback. Debug and Release compiler-specific recipes
+also retain their selected compiler. `clean-build` cleans the selected build
+outputs and disables the compiler cache for both attempts.
+
 ### Current C-only audit
 
 The December 5, 2026 audit measured 1,355 C translation units on a

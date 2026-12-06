@@ -19,7 +19,13 @@
  * because the C API exports no data. */
 #if defined(_WIN32) || defined(__CYGWIN__)
 #if defined(DATAMUNGE_C_BUILDING)
+#if defined(__TINYC__)
+/* TinyCC's __declspec alias comes from _mingw.h, not the compiler itself.
+ * Public headers must also work before any Windows CRT header is included. */
+#define DATAMUNGE_C_API __attribute__((dllexport))
+#else
 #define DATAMUNGE_C_API __declspec(dllexport)
+#endif
 #else
 #define DATAMUNGE_C_API
 #endif

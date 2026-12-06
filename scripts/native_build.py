@@ -148,9 +148,15 @@ def select_directory(directory, identity, environment, source):
     cached = cached_options(directory)
     stamp = directory / ".native-configure"
     previous = json.loads(stamp.read_bytes()) if stamp.exists() else {}
-    compiler_changed = any(cached[k] != v for k, v in identity.items() if k in cached)
+    def same_option(key, left, right):
+        if key in ("CMAKE_C_COMPILER", "CMAKE_CXX_COMPILER", "CMAKE_TOOLCHAIN_FILE") and left and right:
+            return Path(left).resolve() == Path(right).resolve()
+        return left == right
+
+    compiler_changed = any(not same_option(k, cached[k], v) for k, v in identity.items() if k in cached)
     environment_changed = previous.get("environment", environment) != environment
-    toolchain_changed = cached and cached.get("CMAKE_TOOLCHAIN_FILE") != identity.get("CMAKE_TOOLCHAIN_FILE")
+    toolchain_changed = cached and not same_option(
+        "CMAKE_TOOLCHAIN_FILE", cached.get("CMAKE_TOOLCHAIN_FILE"), identity.get("CMAKE_TOOLCHAIN_FILE"))
     source_changed = Path(cached.get("CMAKE_HOME_DIRECTORY", str(source))).resolve() != source.resolve()
     if compiler_changed or environment_changed or toolchain_changed or source_changed:
         # Distinct CMake source trees and toolchains need distinct caches.
@@ -175,6 +181,101 @@ def nix_environment(env):
     flags.extend(sorted((key, value) for key, value in env.items() if value and key not in keys
                         and (key in optional or key.startswith(("NIX_CFLAGS_", "NIX_LDFLAGS_")))))
     return hashlib.sha256(json.dumps(flags).encode()).hexdigest()
+
+
+def activate_msvc():
+    """Load the installed x64 MSVC toolchain without requiring a developer prompt."""
+    if shutil.which("cl"):
+        return
+    vswhere = Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)")) / "Microsoft Visual Studio/Installer/vswhere.exe"
+    if not vswhere.is_file():
+        raise RuntimeError("MSVC fallback requires Visual Studio Build Tools with the C++ workload.")
+    installation = subprocess.check_output(
+        [str(vswhere), "-latest", "-products", "*", "-requires",
+         "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"],
+        text=True).strip()
+    vcvars = Path(installation) / "VC/Auxiliary/Build/vcvars64.bat"
+    if not installation or not vcvars.is_file():
+        raise RuntimeError("MSVC fallback requires Visual Studio Build Tools with the C++ workload.")
+    output = subprocess.check_output(
+        [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/u", "/s", "/c",
+         f'""{vcvars}" >nul && set"']).decode("utf-16le")
+    for line in output.splitlines():
+        key, separator, value = line.partition("=")
+        if separator and key:
+            os.environ[key] = value
+    if not shutil.which("cl"):
+        raise RuntimeError("Visual Studio initialization did not provide cl.exe.")
+
+
+def tinycc_windows_support(compiler):
+    """Check the CRT and Windows SDK features required by the full C library."""
+    source = r'''
+#include <stdatomic.h>
+#include <windows.h>
+#include <ntsecapi.h>
+#include <emmintrin.h>
+#include <math.h>
+#include <fenv.h>
+int main(void) {
+    atomic_int state = 0;
+    SRWLOCK lock;
+    CONDITION_VARIABLE condition;
+    FILETIME time;
+    unsigned char entropy;
+    InitializeSRWLock(&lock);
+    InitializeConditionVariable(&condition);
+    GetSystemTimePreciseAsFileTime(&time);
+    RtlGenRandom(&entropy, sizeof entropy);
+    atomic_fetch_add(&state, 1);
+    return atomic_load(&state) != 1 ||
+        (fma(1., 2., 3.) + remainder(5., 2.) + erf(0.5) + erfc(0.5) +
+         nearbyint(1.5) + atan2l(1.L, 2.L) + erfcl(0.5L) + erfl(0.5L) +
+         copysignl(1.L, -1.L) + fmal(1.L, 2.L, 3.L) == 0) ||
+        fesetround(fegetround());
+}
+'''
+    with tempfile.TemporaryDirectory(prefix="datamunge-tcc-probe-") as temporary:
+        directory = Path(temporary)
+        probe = directory / "probe.c"
+        probe.write_text(source)
+        result = subprocess.run([compiler, "-std=c11", "-Werror", str(probe),
+                                 "-o", str(directory / "probe.exe"), "-ladvapi32"],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if result.returncode:
+        lines = result.stdout.strip().splitlines()
+        reason = lines[-1].split("error:", 1)[-1].strip() if lines else "compiler/SDK capability check failed"
+        return False, reason
+    return True, ""
+
+
+def build_with_fallback(args, root, directory, parser):
+    # Only the default Windows development path may change compilers on failure.
+    # Explicit compiler/toolchain choices must report their own errors.
+    extra = shlex.split(os.environ.get("DATAMUNGE_CMAKE_ARGS", ""))
+    automatic = (os.name == "nt" and args.c_only and args.config is None and not args.cc
+                 and not os.environ.get("CC") and not os.environ.get("CMAKE_TOOLCHAIN_FILE")
+                 and not any(arg.split("=", 1)[0].split(":", 1)[0] in
+                             ("-DCMAKE_C_COMPILER", "-DCMAKE_TOOLCHAIN_FILE") for arg in extra))
+    if not automatic:
+        return build(args, root, directory, parser)
+    tinycc = shutil.which("tcc")
+    if tinycc:
+        supported, reason = tinycc_windows_support(tinycc)
+        if supported:
+            os.environ["CC"] = tinycc
+            print("Default Windows C compiler: TinyCC", flush=True)
+            try:
+                return build(args, root, directory, parser)
+            except subprocess.CalledProcessError:
+                print("TinyCC build failed; retrying with MSVC in a separate CMake tree.", flush=True)
+        else:
+            print(f"TinyCC cannot build the Windows core ({reason}); using MSVC.", flush=True)
+    else:
+        print("TinyCC is unavailable; using MSVC.", flush=True)
+    activate_msvc()
+    os.environ["CC"] = shutil.which("cl")
+    return build(args, root, directory, parser)
 
 
 def main():
@@ -219,7 +320,7 @@ def main():
         directory = root
     directory.mkdir(parents=True, exist_ok=True)
     with locked(directory / ".native-build.lock"):
-        build(args, root, directory, parser)
+        build_with_fallback(args, root, directory, parser)
 
 
 def build(args, root, directory, parser):
@@ -277,7 +378,7 @@ def build(args, root, directory, parser):
         if preferred_c_compiler:
             identity["CMAKE_C_COMPILER"] = preferred_c_compiler
     c_compiler = identity.get("CMAKE_C_COMPILER")
-    tinycc = c_compiler is not None and Path(c_compiler).resolve().name == "tcc"
+    tinycc = c_compiler is not None and Path(c_compiler).resolve().stem.lower() == "tcc"
     source = Path("tests" if args.tests else ".").resolve()
     tinycc_ninja_dev = dev_c and tinycc and fast and generator == "Ninja"
     track_source_directories = tinycc_ninja_dev and sys.platform.startswith("linux")
@@ -396,5 +497,7 @@ def build(args, root, directory, parser):
 if __name__ == "__main__":
     try:
         main()
+    except RuntimeError as error:
+        raise SystemExit(str(error)) from None
     except subprocess.CalledProcessError as error:
         raise SystemExit(error.returncode) from None
