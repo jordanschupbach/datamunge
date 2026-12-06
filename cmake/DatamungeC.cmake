@@ -23,6 +23,9 @@ if(DATAMUNGE_C_TRACK_SOURCE_DIRECTORIES AND CMAKE_GENERATOR STREQUAL "Ninja"
 else()
   file(GLOB_RECURSE c_sources CONFIGURE_DEPENDS "${c_source_root}/*.c")
 endif()
+if(NOT WIN32 OR NOT CMAKE_C_COMPILER_ID STREQUAL "TinyCC")
+  list(FILTER c_sources EXCLUDE REGEX "/tinycc_runtime[.]c$")
+endif()
 add_library(datamunge_c ${datamunge_library_type} ${c_sources})
 # Preserve individually rounded operations in the CAD transforms, math, and exact predicates.
 set_property(SOURCE "${c_source_root}/cad/blend_scene.c" "${c_source_root}/cad/math.c"
@@ -38,6 +41,23 @@ target_include_directories(datamunge_c PUBLIC
   "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>"
   "$<INSTALL_INTERFACE:${datamunge_install_include}>")
 target_compile_definitions(datamunge_c PRIVATE DATAMUNGE_C_BUILDING=1)
+option(DATAMUNGE_FORCE_SOFTWARE_ATOMICS "Use serialized private atomics (TinyCC/GCC/Clang)" OFF)
+if(DATAMUNGE_FORCE_SOFTWARE_ATOMICS)
+  if(MSVC)
+    message(FATAL_ERROR "Software atomics require TinyCC, GCC or Clang; MSVC uses native C11 atomics")
+  endif()
+  target_compile_definitions(datamunge_c PRIVATE DATAMUNGE_FORCE_SOFTWARE_ATOMICS=1)
+endif()
+if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "TinyCC")
+  target_compile_options(datamunge_c PRIVATE
+    -include "${c_source_root}/base/platform/tinycc_runtime.h")
+  target_link_libraries(datamunge_c PRIVATE -lucrtbase)
+  # TinyCC emits no MSVC .lib; publish its actual import-definition format.
+  set_target_properties(datamunge_c PROPERTIES IMPORT_SUFFIX ".def")
+  add_custom_command(TARGET datamunge_c POST_BUILD
+    COMMAND "${CMAKE_C_COMPILER}" -impdef "$<TARGET_FILE:datamunge_c>"
+      -o "$<TARGET_LINKER_FILE:datamunge_c>" VERBATIM)
+endif()
 if(MSVC)
   # Use the portable C library API; the _s alternatives are Microsoft-specific.
   target_compile_definitions(datamunge_c PRIVATE _CRT_SECURE_NO_WARNINGS)
@@ -99,7 +119,11 @@ if(UNIX AND NOT APPLE)
 endif()
 if(WIN32)
   # RtlGenRandom (platform entropy) lives in advapi32.
-  target_link_libraries(datamunge_c PRIVATE advapi32)
+  if(CMAKE_C_COMPILER_ID STREQUAL "TinyCC")
+    target_link_libraries(datamunge_c PRIVATE -ladvapi32)
+  else()
+    target_link_libraries(datamunge_c PRIVATE advapi32)
+  endif()
 endif()
 
 if(DATAMUNGE_NN_FAST_FP)

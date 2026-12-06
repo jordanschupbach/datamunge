@@ -78,7 +78,7 @@ typedef struct Plan {
   Stage             stages[FFT_MAX_STAGES];
   Complex*          twiddles;
   double*           generic;
-  _Atomic(Complex*) real_twiddles;
+  DATAMUNGE_ATOMIC(Complex*) real_twiddles;
   struct Plan*      inner;
   Complex*          chirp;
   double*           filter;

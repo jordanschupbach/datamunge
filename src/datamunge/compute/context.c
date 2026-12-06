@@ -7,7 +7,7 @@
 #include <datamunge/compute/context.h>
 
 #include <limits.h>
-#include <stdatomic.h>
+#include "../base/platform/atomic.h"
 #include <stdbool.h>
 #include <string.h>
 

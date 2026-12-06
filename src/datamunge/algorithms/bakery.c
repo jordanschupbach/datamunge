@@ -76,8 +76,8 @@ datamunge_status datamunge_algorithms_bakery_mutual_exclusion_holds(const datamu
 struct datamunge_algorithms_BakeryLock {
   size_t n;
   atomic_bool* choosing;
-  _Atomic uint64_t* number;
-  _Atomic uint64_t max_ticket;
+  DATAMUNGE_ATOMIC(uint64_t)* number;
+  DATAMUNGE_ATOMIC(uint64_t) max_ticket;
 };
 
 datamunge_status datamunge_algorithms_BakeryLock_create(size_t threads, datamunge_algorithms_BakeryLock** out) {
@@ -142,7 +142,7 @@ datamunge_status datamunge_algorithms_BakeryLock_unlock(datamunge_algorithms_Bak
 size_t datamunge_algorithms_BakeryLock_size(const datamunge_algorithms_BakeryLock* l) { return l->n; }
 
 uint64_t datamunge_algorithms_BakeryLock_max_ticket(const datamunge_algorithms_BakeryLock* l) {
-  return atomic_load((_Atomic uint64_t*)&l->max_ticket);
+  return atomic_load((DATAMUNGE_ATOMIC(uint64_t)*)&l->max_ticket);
 }
 
 /* ---- protocol state machine ---- */

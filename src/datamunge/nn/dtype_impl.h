@@ -47,7 +47,8 @@ static inline double datamunge_nn_dtype_read_f64_inline(const void* input, int d
   }
 }
 
-#if defined(__SSE2__) || defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+/* TinyCC advertises SSE2 without providing intrinsic headers; use scalar conversions. */
+#if !defined(__TINYC__) && (defined(__SSE2__) || defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2))
 #include <emmintrin.h>
 #define DATAMUNGE_NN_DTYPE_SSE2 1
 #endif

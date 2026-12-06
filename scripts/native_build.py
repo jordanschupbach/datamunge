@@ -211,13 +211,19 @@ def activate_msvc():
 def tinycc_windows_support(compiler):
     """Check the CRT and Windows SDK features required by the full C library."""
     source = r'''
-#include <stdatomic.h>
+#include "atomic.h"
 #include <windows.h>
-#include <ntsecapi.h>
-#include <emmintrin.h>
+#include "tinycc_win32.h"
 #include <math.h>
 #include <fenv.h>
+#include <string.h>
 int main(void) {
+    char formatted[32], truncated[4];
+    if (snprintf(formatted, sizeof formatted, "%.6g", 1234567.) < 0 ||
+        strcmp(formatted, "1.23457e+06") != 0 ||
+        snprintf(truncated, sizeof truncated, "%s", "abcdef") != 6 ||
+        strcmp(truncated, "abc") != 0 ||
+        fma(DBL_MAX, 2., -DBL_MAX) != DBL_MAX) return 1;
     atomic_int state = 0;
     SRWLOCK lock;
     CONDITION_VARIABLE condition;
@@ -237,11 +243,17 @@ int main(void) {
 '''
     with tempfile.TemporaryDirectory(prefix="datamunge-tcc-probe-") as temporary:
         directory = Path(temporary)
+        platform_source = Path(__file__).resolve().parents[1] / "src/datamunge/base/platform"
         probe = directory / "probe.c"
         probe.write_text(source)
-        result = subprocess.run([compiler, "-std=c11", "-Werror", str(probe),
-                                 "-o", str(directory / "probe.exe"), "-ladvapi32"],
+        result = subprocess.run([compiler, "-std=c11", "-Werror", "-I" + str(platform_source),
+                                 "-include", str(platform_source / "tinycc_runtime.h"), str(probe),
+                                 str(platform_source / "atomic.c"), str(platform_source / "tinycc_runtime.c"),
+                                 "-o", str(directory / "probe.exe"), "-ladvapi32", "-lucrtbase"],
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if not result.returncode:
+            result = subprocess.run([str(directory / "probe.exe")], stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, text=True, timeout=30)
     if result.returncode:
         lines = result.stdout.strip().splitlines()
         reason = lines[-1].split("error:", 1)[-1].strip() if lines else "compiler/SDK capability check failed"

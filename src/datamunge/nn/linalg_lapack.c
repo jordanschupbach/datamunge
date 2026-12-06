@@ -6,7 +6,7 @@
 #include <datamunge/nn/linalg_householder.h>
 #include <limits.h>
 #include <math.h>
-#include <stdatomic.h>
+#include "../base/platform/atomic.h"
 #include <string.h>
 
 typedef int64_t I64;

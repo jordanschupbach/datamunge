@@ -8,7 +8,8 @@
 
 #include "dtype_impl.h"
 
-#if defined(__SSE2__) || defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+/* TinyCC uses the equivalent scalar conversion path. */
+#if !defined(__TINYC__) && (defined(__SSE2__) || defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2))
 #include <emmintrin.h>
 #define DATAMUNGE_AUDIO_SSE2 1
 #endif

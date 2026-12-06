@@ -5,6 +5,7 @@
 #include <datamunge/base/text.h>
 #include <datamunge/base/view.h>
 #include <stdint.h>
+#include <inttypes.h>
 #include <stdlib.h>
 
 #include "../check.h"
@@ -41,6 +42,9 @@ int main(void) {
   CHECK_STR(datamunge_last_error(), "");
   CHECK_STATUS(propagates(7), DATAMUNGE_OUT_OF_RANGE);
   CHECK_STR(datamunge_last_error(), "value 7 is out of range");
+  datamunge_error(DATAMUNGE_RUNTIME_ERROR, "integer %" PRId64, INT64_C(1234567890123));
+  CHECK_STR(datamunge_last_error(), "integer 1234567890123");
+  CHECK_STATUS(propagates(7), DATAMUNGE_OUT_OF_RANGE);
   CHECK_STATUS(datamunge_error(DATAMUNGE_OK, "ignored"), DATAMUNGE_OK);
   CHECK_STR(datamunge_last_error(), "value 7 is out of range");
   char longer[6000];

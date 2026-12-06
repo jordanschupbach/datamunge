@@ -6,7 +6,7 @@
 #include <datamunge/nn/tensor.h>
 
 #include <math.h>
-#include <stdatomic.h>
+#include "../base/platform/atomic.h"
 #include <string.h>
 
 #include "dtype_impl.h"

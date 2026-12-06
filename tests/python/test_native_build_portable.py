@@ -20,6 +20,29 @@ SPEC.loader.exec_module(driver)
 
 class NativeBuildPortableTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt" and shutil.which("tcc"), "requires Windows TinyCC")
+    def test_tinycc_software_atomics(self):
+        root = DRIVER.parents[1]
+        compilers = [shutil.which("tcc")]
+        legacy = root / ".shly/packages/tinycc@0.9.27+shly.1/lib/tinycc/tcc.exe"
+        if legacy.is_file():
+            compilers.append(str(legacy))
+        with tempfile.TemporaryDirectory() as temp:
+            executable = Path(temp) / "atomic-test.exe"
+            for compiler in compilers:
+                result = subprocess.run([compiler, "-std=c11", "-Werror", "-I" + str(root / "include"),
+                                         str(root / "tests/c/internal/base_atomic_test.c"),
+                                         str(root / "src/datamunge/base/platform/atomic.c"),
+                                         "-o", str(executable)], text=True,
+                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                self.assertEqual(result.returncode, 0, result.stdout)
+                subprocess.run([str(executable)], check=True, timeout=30, stdout=subprocess.PIPE)
+
+    @unittest.skipUnless(os.name == "nt" and shutil.which("tcc"), "requires Windows TinyCC")
+    def test_project_tinycc_runtime_probe(self):
+        supported, reason = driver.tinycc_windows_support(shutil.which("tcc"))
+        self.assertTrue(supported, reason)
+
+    @unittest.skipUnless(os.name == "nt" and shutil.which("tcc"), "requires Windows TinyCC")
     def test_tinycc_exports_without_windows_headers(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)

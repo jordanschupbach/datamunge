@@ -28,7 +28,11 @@
 #define WIN32_LEAN_AND_MEAN
 #include <process.h>
 #include <windows.h>
+#if defined(__TINYC__)
+#include "tinycc_win32.h"
+#else
 #include <ntsecapi.h> /* RtlGenRandom (SystemFunction036) */
+#endif
 #else
 #include <dlfcn.h>
 #include <errno.h>

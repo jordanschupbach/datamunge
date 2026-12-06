@@ -9,6 +9,13 @@ symbol without reading its implementation.
 
 ## Completion checklist
 
+- 2026-12-06 — Documented the private Windows TinyCC serialized atomics backend,
+  supported operations and ordering guarantees, SDK declarations and UCRT adapter.
+  The project-pinned source installer records its exact revision and verified archive
+  digest. Native C concurrency tests cover CAS, publication, flags and wrapping
+  counters; build-time-plan.md describes bootstrap requirements and the lock-based
+  backend's performance tradeoff.
+
 - 2026-11-25 — Added stats/permanova.hpp with bray_curtis_distances,
   PermanovaTerm, factor_term, numeric_term, interaction_term, PermanovaBy,
   PermanovaOptions, PermanovaRow, Permanova, permanova, DispersionCenter,

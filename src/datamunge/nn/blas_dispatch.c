@@ -2,7 +2,7 @@
  *  @brief Runtime selection of the baseline, AVX2 or AVX-512 BLAS kernel set. */
 #include "blas_dispatch.h"
 
-#include <stdatomic.h>
+#include "../base/platform/atomic.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -39,7 +39,7 @@ static const BlasIsa candidates[] = {
 };
 
 /** @brief Current process-wide selection, initialized by the first caller. */
-static _Atomic(const datamunge_nn_BlasKernels*) selected;
+static DATAMUNGE_ATOMIC(const datamunge_nn_BlasKernels*) selected;
 
 /** @brief Whether a candidate can be called safely on this CPU. */
 static bool supported(const BlasIsa* isa) {

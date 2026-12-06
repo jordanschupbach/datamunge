@@ -23,7 +23,7 @@ typedef datamunge_algebra_ExprNode N;
 typedef datamunge_algebra_ExprOp Op;
 
 struct datamunge_algebra_ExprNode {
-  _Atomic size_t refs; /**< Reference count. */
+  DATAMUNGE_ATOMIC(size_t) refs; /**< Reference count. */
   Op op;               /**< Operation. */
   double value;        /**< CONST value. */
   N* left;             /**< Left / only operand (owned reference). */

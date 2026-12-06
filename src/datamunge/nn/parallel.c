@@ -18,7 +18,7 @@ static const uint64_t tag_mask = (UINT64_C(1) << (64 - 2 * index_bits)) - 1;
 
 /** @brief A range claim kept on a separate cache line from other workers' claims. */
 typedef struct Claim {
-  _Alignas(64) _Atomic uint64_t word;
+  _Alignas(64) DATAMUNGE_ATOMIC(uint64_t) word;
 } Claim;
 
 typedef struct Team Team;
@@ -56,8 +56,8 @@ struct Team {
   Job*             job;
   atomic_int       active;
   atomic_bool      stop;
-  _Alignas(64) _Atomic int64_t remaining;
-  _Alignas(64) _Atomic uint64_t generation;
+  _Alignas(64) DATAMUNGE_ATOMIC(int64_t) remaining;
+  _Alignas(64) DATAMUNGE_ATOMIC(uint64_t) generation;
   void* allocation;
   char  error[4096];
 };

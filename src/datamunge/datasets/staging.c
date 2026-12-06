@@ -32,7 +32,7 @@
 #endif
 
 /** @brief Distinguish concurrently created candidates within the same clock tick. */
-static _Atomic uint64_t staging_serial;
+static DATAMUNGE_ATOMIC(uint64_t) staging_serial;
 
 /** @brief An owned path and platform-specific directory identity. */
 struct datamunge_datasets_Staging {

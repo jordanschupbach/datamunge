@@ -4,7 +4,7 @@
 
 #include <datamunge/base/alloc.h>
 #include <datamunge/base/text.h>
-#include <stdatomic.h>
+#include "../base/platform/atomic.h"
 
 #include "../base/platform/thread.h"
 #include "device_kernels_ptx.h"
@@ -44,7 +44,7 @@ static const char* const entry_names[KERNEL_COUNT] = {
 struct datamunge_nn_DeviceKernels {
   datamunge_compute_Context*          context; /**< Retained execution owner. */
   datamunge_mutex*                    mutex;   /**< Serializes access to the cache. */
-  _Atomic(datamunge_compute_Program*) entries[KERNEL_COUNT]
+  DATAMUNGE_ATOMIC(datamunge_compute_Program*) entries[KERNEL_COUNT]
                                              [2]; /**< Programs indexed by entry and precision. */
 };
 
@@ -111,7 +111,7 @@ static datamunge_status program(
     uint32_t                    parameter_bytes,
     datamunge_compute_Program** out) {
   const bool                           f32  = dtype == DATAMUNGE_NN_FLOAT32;
-  _Atomic(datamunge_compute_Program*)* slot = &kernels->entries[kernel][f32 ? 0 : 1];
+  DATAMUNGE_ATOMIC(datamunge_compute_Program*)* slot = &kernels->entries[kernel][f32 ? 0 : 1];
   *out                                      = atomic_load_explicit(slot, memory_order_acquire);
   if (*out)
     return DATAMUNGE_OK;

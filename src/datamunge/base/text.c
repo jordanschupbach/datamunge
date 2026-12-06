@@ -306,17 +306,25 @@ static int format_conversion(sink* s, const char** f, va_list* args) {
       if (precision < 0) return -1;
     }
   }
-  switch (**f) {
-    case 'h': length = (*f)[1] == 'h' ? L_HH : L_H; break;
-    case 'l': length = (*f)[1] == 'l' ? L_LL : L_L; break;
-    case 'j': length = L_J; break;
-    case 'z': length = L_Z; break;
-    case 't': length = L_T; break;
-    case 'L': length = L_BIG_L; break;
-    default: break;
+  /* TinyCC's Windows inttypes.h spells PRI*64 as I64, rather than ll.
+   * Normalize the Microsoft length modifiers before rebuilding a standard spec. */
+  if (**f == 'I') {
+    if (strncmp(*f, "I64", 3) == 0) { length = L_LL; *f += 3; }
+    else if (strncmp(*f, "I32", 3) == 0) { length = L_NONE; *f += 3; }
+    else { length = L_Z; *f += 1; }
+  } else {
+    switch (**f) {
+      case 'h': length = (*f)[1] == 'h' ? L_HH : L_H; break;
+      case 'l': length = (*f)[1] == 'l' ? L_LL : L_L; break;
+      case 'j': length = L_J; break;
+      case 'z': length = L_Z; break;
+      case 't': length = L_T; break;
+      case 'L': length = L_BIG_L; break;
+      default: break;
+    }
+    if (length == L_HH || length == L_LL) *f += 2;
+    else if (length != L_NONE) *f += 1;
   }
-  if (length == L_HH || length == L_LL) *f += 2;
-  else if (length != L_NONE) *f += 1;
   conversion = **f;
   if (conversion == '\0') return -1;
   ++*f;

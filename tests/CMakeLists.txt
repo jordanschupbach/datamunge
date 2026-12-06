@@ -408,7 +408,8 @@ foreach(c_test_source IN LISTS c_test_sources)
     target_sources(${c_test_target} PRIVATE $<TARGET_OBJECTS:datamunge_c>)
     target_compile_definitions(${c_test_target} PRIVATE
       $<TARGET_PROPERTY:datamunge_c,INTERFACE_COMPILE_DEFINITIONS>)
-    foreach(fallback IN ITEMS DATAMUNGE_SOFTWARE_COMPLEX=1 DATAMUNGE_SOFTWARE_THREAD_LOCAL=1)
+    foreach(fallback IN ITEMS DATAMUNGE_SOFTWARE_COMPLEX=1 DATAMUNGE_SOFTWARE_THREAD_LOCAL=1
+                              DATAMUNGE_FORCE_SOFTWARE_ATOMICS=1)
       if(fallback IN_LIST c_core_definitions)
         target_compile_definitions(${c_test_target} PRIVATE ${fallback})
       endif()

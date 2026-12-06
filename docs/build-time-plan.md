@@ -13,15 +13,28 @@ On native Windows, `just build`, `just build-c`, `just rebuild`, and
 `just clean-build` try TinyCC first. If it is absent or configuration or
 compilation fails, the driver loads the installed x64 Visual Studio Build
 Tools environment and retries with MSVC in a separate CMake tree. A small
-compile/link probe first checks TinyCC's atomics, Windows SDK declarations,
-intrinsics, and math runtime; an incompatible package is skipped with a
+compile/run probe first checks the project's software atomics, Windows SDK
+adapter, and math runtime; an incompatible package is skipped with a
 single diagnostic instead of starting a build known to fail. Install
 the Visual Studio C++ build tools workload for this fallback; a developer
-PowerShell prompt is not required. The pinned Windows TinyCC 0.9.27 package
-lacks C11 atomics and other required SDK/runtime support, so this checkout
-currently selects MSVC after the probe. A newer compatible TinyCC can pass
-the probe and become the default without changing the recipes. Unexpected
-build failures still show the full compiler diagnostics before fallback.
+PowerShell prompt is not required. `direnv reload` installs the project-pinned
+TinyCC 0.9.28rc snapshot (`79ba990875c3c316f8cd06672896063e38f40887`) into
+the ignored `.shly` store. Its source archive is SHA-256 verified; MSVC
+bootstraps the compiler once. The installer derives import definitions from
+the host's kernel32, advapi32 and UCRT DLLs without redistributing those DLLs.
+This package and the private SDK/CRT adapters allow the C core to build with
+TinyCC on x64 Windows 10/11. Unexpected build failures still show the full
+compiler diagnostics before fallback.
+
+Windows TinyCC uses the private `base/platform/atomic.h` software backend,
+which implements the C11 subset used by the core under one shared lock.
+Every operation is sequentially consistent, including requests for weaker
+ordering; compare/exchange updates the expected value on failure and integer
+fetch operations wrap modulo their width. The backend is not lock-free and
+may slow workloads with heavy concurrent reference counting or work claiming.
+Other compilers retain native atomics. GCC/Clang can exercise the same backend
+with `-DDATAMUNGE_FORCE_SOFTWARE_ATOMICS=ON`. The legacy 2017 TinyCC package
+is insufficient even with software atomics because of unrelated compiler bugs.
 
 Explicit selections (`CC`, `--cc`, `-DCMAKE_C_COMPILER=...`, or a toolchain
 file) disable automatic fallback. Debug and Release compiler-specific recipes

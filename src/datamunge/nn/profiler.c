@@ -13,9 +13,9 @@
 #include "../base/text_impl.h"
 
 /** @brief Registry mutex published by the first recorder construction. */
-static _Atomic(datamunge_mutex*) registry;
+static DATAMUNGE_ATOMIC(datamunge_mutex*) registry;
 /** @brief Current recorder, readable without locking for the inactive fast path. */
-static _Atomic(datamunge_nn_Profiler*) active;
+static DATAMUNGE_ATOMIC(datamunge_nn_Profiler*) active;
 /** @brief Current session under the registry lock. Zero is reserved for inactive scopes. */
 static uint64_t generation;
 /** @brief Next process-wide thread identity. */
