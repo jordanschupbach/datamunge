@@ -165,7 +165,7 @@ datamunge_status datamunge_stats_jackknife_influence_plot(datamunge_plot_PlotBui
   for (size_t i = 0; i < sample.size; ++i)
     if (!isfinite(datamunge_cvec_f64_get(sample, i)) || !isfinite(datamunge_cvec_f64_get(deletion, i)))
       return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "jackknife influence finite values");
-  const double *x, *y;
+  const double *x, *y = NULL;
   double *copy_x = NULL, *copy_y = NULL;
   datamunge_status status = contiguous(sample, &x, &copy_x);
   if (status == DATAMUNGE_OK)

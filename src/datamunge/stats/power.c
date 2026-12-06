@@ -93,7 +93,7 @@ static datamunge_status t_power(double df, long double information, double effec
 
 static datamunge_status pooled_power(size_t first, size_t second, double effect, double alpha,
                                      datamunge_stats_Alternative alternative, double* out) {
-  const long double n = first, m = second;
+  const long double n = (long double)first, m = (long double)second;
   return t_power((double)(n + m - 2), (n / (n + m)) * m, effect, alpha, alternative, out);
 }
 
@@ -310,7 +310,7 @@ datamunge_status datamunge_stats_one_way_anova_power(const double* means, size_t
   for (size_t i = 0; i < k; ++i) {
     const long double difference = (long double)means[i] - anchor;
     const long double value = isfinite(difference) ? difference / scale : means[i] / scale - anchor / scale;
-    const long double added = group_sizes[i];
+    const long double added = (long double)group_sizes[i];
     const long double total = weight + added;
     const long double delta = value - center;
     between += delta * delta * (weight / total) * added;
@@ -347,7 +347,7 @@ datamunge_status datamunge_stats_two_proportion_power(size_t first, size_t secon
   TwoProportionReference r;
   DATAMUNGE_TRY(two_proportion_reference(null_first, null_second, alternative_first, alternative_second, alpha,
                                          alternative, &r));
-  *out = reference_power(&r, first, second);
+  *out = reference_power(&r, (long double)first, (long double)second);
   return DATAMUNGE_OK;
 }
 
@@ -358,7 +358,7 @@ typedef struct {
 
 static datamunge_status proportion_at(const void* context, size_t n, double* out) {
   const PContext* c = (const PContext*)context;
-  *out = reference_power(c->reference, c->first * n, c->second * n);
+  *out = reference_power(c->reference, (long double)(c->first * n), (long double)(c->second * n));
   return DATAMUNGE_OK;
 }
 

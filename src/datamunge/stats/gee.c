@@ -614,12 +614,12 @@ datamunge_status datamunge_stats_fit_gee(datamunge_cmat_f64 design, const double
     const size_t trials = options->trials_count == 0 ? 1 : options->trials[i];
     if (binomial || options->family == DATAMUNGE_STATS_GEE_POISSON) {
       const long double observed = y;
-      const long double total = trials;
+      const long double total = (long double)trials;
       if (y < 0 || trunc(y) != y || (binomial && (trials == 0 || observed > total))) {
         st = datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "GEE: counts outside their admissible domain");
         goto done;
       }
-      problem.trials[i] = trials;
+      problem.trials[i] = (long double)trials;
       const long double log_count = logl(observed + .5L);
       rough[i] = binomial ? log_count - logl(total - observed + .5L) : log_count;
     } else if (options->family == DATAMUNGE_STATS_GEE_GAMMA) {

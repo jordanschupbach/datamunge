@@ -32,7 +32,7 @@ static datamunge_status superiority(const double* x, size_t nx, const double* y,
                                     superiority_moments* out) {
   double *pooled, *pooled_ranks, *xp, *yp;
   double first_x, first_y;
-  datamunge_stats_TestMoments mx, my;
+  datamunge_stats_TestMoments mx, my = {0};
   datamunge_status st;
   long double probability, t;
   size_t i, total;

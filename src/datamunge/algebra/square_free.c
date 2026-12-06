@@ -60,8 +60,10 @@ datamunge_status datamunge_algebra_square_free_factorization(const double* c, si
 
   nb = datamunge_algebra_polynomial_derivative(a, na, b);
   st = datamunge_algebra_poly_gcd(a, na, b, nb, g, &ng);
-  if (st == DATAMUNGE_OK) st = quotient(a, na, g, ng, w, &nw, r);
-  if (st == DATAMUNGE_OK) st = quotient(b, nb, g, ng, y, &ny, r);
+  if (st != DATAMUNGE_OK) goto done;
+  st = quotient(a, na, g, ng, w, &nw, r);
+  if (st != DATAMUNGE_OK) goto done;
+  st = quotient(b, nb, g, ng, y, &ny, r);
   if (st != DATAMUNGE_OK) goto done;
 
   i = 1;

@@ -299,7 +299,7 @@ datamunge_status datamunge_plot_detections(const datamunge_plot_SheetImage* imag
   long* indices = n_predictions ? datamunge_alloc(n_predictions * sizeof(*indices)) : NULL;
   bool* found = n_truth ? datamunge_alloc(n_truth * sizeof(*found)) : NULL;
   const Matches matches = {predictions,n_predictions,truth,n_truth,indices,found};
-  datamunge_plot_DetectionCounts counts;
+  datamunge_plot_DetectionCounts counts = {0};
   datamunge_status status = (n_predictions && !indices) || (n_truth && !found) ? no_memory() :
       datamunge_plot_match_detections(predictions, n_predictions, truth, n_truth, options->iou_threshold,
           options->score_threshold, indices, found, &counts);

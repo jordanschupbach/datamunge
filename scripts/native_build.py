@@ -1,7 +1,6 @@
 """Configure and incrementally build the working-tree core or its Debug tests."""
 import argparse
 from contextlib import contextmanager
-import fcntl
 import hashlib
 import json
 import os
@@ -12,6 +11,11 @@ import subprocess
 import sys
 import tempfile
 import time
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 
 # Disposable trees must not appear in the working tree's editor database.
@@ -30,9 +34,28 @@ def timing(stage):
 
 @contextmanager
 def locked(path):
-    with path.open("a") as handle:
-        fcntl.flock(handle, fcntl.LOCK_EX)
-        yield
+    with path.open("a+b") as handle:
+        if os.name == "nt":
+            if handle.seek(0, os.SEEK_END) == 0:
+                handle.write(b"\0")
+                handle.flush()
+            handle.seek(0)
+            while True:
+                try:
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError as error:
+                    if error.errno not in (13, 36):
+                        raise
+                    time.sleep(0.1)
+        else:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def atomic_write(path, data):
@@ -54,13 +77,13 @@ def merge_commands(root, active=None):
     # to scan on every incremental build.
     # Prune nested benchmark trees, but still publish a database from inside
     # a benchmark when the benchmark's build directory is itself the root.
-    found = subprocess.check_output([
-        "find", "-H", str(root), "-mindepth", "1", "-type", "d", "(",
-        "-name", "CMakeFiles", "-o", "-name", BENCHMARK_TREE_PREFIX + "*", ")", "-prune",
-        "-o", "-name", dest.name, "-print0",
-    ])
-    paths = sorted((Path(os.fsdecode(p)) for p in found.split(b"\0") if p),
-                   key=lambda p: (p.parent != active, p))
+    paths = []
+    for directory, children, files in os.walk(root):
+        children[:] = [name for name in children
+                       if name != "CMakeFiles" and not name.startswith(BENCHMARK_TREE_PREFIX)]
+        if dest.name in files:
+            paths.append(Path(directory) / dest.name)
+    paths.sort(key=lambda p: (p.parent != active, p))
     inputs = []
     for path in paths:
         stat = path.stat()
@@ -128,7 +151,7 @@ def select_directory(directory, identity, environment, source):
     compiler_changed = any(cached[k] != v for k, v in identity.items() if k in cached)
     environment_changed = previous.get("environment", environment) != environment
     toolchain_changed = cached and cached.get("CMAKE_TOOLCHAIN_FILE") != identity.get("CMAKE_TOOLCHAIN_FILE")
-    source_changed = cached.get("CMAKE_HOME_DIRECTORY", str(source)) != str(source)
+    source_changed = Path(cached.get("CMAKE_HOME_DIRECTORY", str(source))).resolve() != source.resolve()
     if compiler_changed or environment_changed or toolchain_changed or source_changed:
         # Distinct CMake source trees and toolchains need distinct caches.
         fields = [identity, environment]
@@ -170,7 +193,10 @@ def main():
     filters.add_argument("--gtest-filter", help="run the selected GoogleTest binary once with this filter")
     parser.add_argument("--build-only", action="store_true")
     parser.add_argument("--clean-first", action="store_true", help="clean the build outputs before recompiling")
+    parser.add_argument("--no-cache", action="store_true", help="disable compiler cache for this invocation")
     args = parser.parse_args()
+    if args.no_cache:
+        os.environ["CCACHE_DISABLE"] = "1"
     root = Path(os.environ.get("DATAMUNGE_BUILD_ROOT", "build"))
     root.mkdir(parents=True, exist_ok=True)
     if args.merge_only:
@@ -212,8 +238,18 @@ def build(args, root, directory, parser):
         env.pop("CC", None)
     if not fast and env.get("NIX_CC"):
         env["PATH"] = str(Path(env["NIX_CC"]) / "bin") + os.pathsep + env["PATH"]
-    generator = env.get("CMAKE_GENERATOR") or ("Ninja" if fast and shutil.which("ninja") else "Unix Makefiles")
-    identity = {"CMAKE_GENERATOR": generator}
+    generator = env.get("CMAKE_GENERATOR")
+    if not generator:
+        if fast and shutil.which("ninja"):
+            generator = "Ninja"
+        elif os.name == "nt":
+            # Let CMake discover the installed Visual Studio version when no
+            # command-line compiler is active (rather than pinning a VS release).
+            generator = ("NMake Makefiles" if shutil.which("cl") else
+                         "MinGW Makefiles" if shutil.which("gcc") else None)
+        else:
+            generator = "Unix Makefiles"
+    identity = {"CMAKE_GENERATOR": generator} if generator else {}
     compilers = []
     if not args.cpp_only:
         compilers.append(("C", "CC"))
@@ -259,8 +295,9 @@ def build(args, root, directory, parser):
         compiler_paths = {key: value for key, value in identity.items() if key != "CMAKE_GENERATOR"}
         fingerprint = json.dumps([environment, compiler_paths], sort_keys=True).encode()
         env["CCACHE_NAMESPACE"] = env.get("CCACHE_NAMESPACE", "") + hashlib.sha256(fingerprint).hexdigest()
-    configure = ["cmake", "-S", str(source), "-B", str(directory), "-G", generator,
-                 "-DCMAKE_BUILD_TYPE=" + build_type]
+    configure = ["cmake", "-S", str(source), "-B", str(directory), "-DCMAKE_BUILD_TYPE=" + build_type]
+    if generator:
+        configure.extend(["-G", generator])
     if preferred_c_compiler:
         configure.append(f"-DCMAKE_C_COMPILER={preferred_c_compiler}")
     if directory != original:

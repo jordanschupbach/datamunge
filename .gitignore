@@ -15,6 +15,7 @@ docs/org/pages/*.pdf
 *.o
 *.a
 .direnv
+/.shly/
 .envrc.local
 .cache
 *.so

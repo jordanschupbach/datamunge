@@ -156,7 +156,7 @@ static datamunge_status minus(Ctx* c, Wide a, Wide b, Wide* out) {
 }
 
 static datamunge_status times(Ctx* c, Wide a, Wide b, Wide* out) {
-  Wide ma, mb, m;
+  Wide ma, mb, m = {0};
   int neg, overflow = 0;
   uint64_t low, high;
   DATAMUNGE_TRY(count(c));

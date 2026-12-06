@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include "../base/platform/alignment.h"
 
 #include "../base/platform/atomic.h"
 #include "../base/platform/thread.h"
@@ -110,7 +111,7 @@ static datamunge_status tsv_copy_element(const datamunge_dstruct_ElementType* t,
 datamunge_status datamunge_dstruct_ThreadSafeVector_append(datamunge_dstruct_ThreadSafeVector* v, const void* values,
                                                            size_t count) {
   if (count == 0) return DATAMUNGE_OK;
-  const size_t align = v->type.align ? v->type.align : _Alignof(max_align_t);
+  const size_t align = v->type.align ? v->type.align : _Alignof(datamunge_max_align_t);
   void* raw = datamunge_alloc(v->type.size + align);
   if (!raw) return datamunge_error(DATAMUNGE_NO_MEMORY, "ThreadSafeVector: out of memory");
   unsigned char* slot = (unsigned char*)(((uintptr_t)raw + align - 1) & ~(uintptr_t)(align - 1));

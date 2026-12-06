@@ -176,9 +176,9 @@ static datamunge_status read_head(datamunge_cad_M3dModel* model) {
   if (length < 16 || length > model->size)
     return datamunge_error(DATAMUNGE_RUNTIME_ERROR, "invalid HEAD chunk length");
   const uint32_t types = datamunge_cad_model_u32(model->body + 12);
-  model->widths        = (m3d_widths){1u << (types & 3),
-                                      1u << ((types >> 2) & 3),
-                                      1u << ((types >> 4) & 3),
+  model->widths        = (m3d_widths){(size_t)1 << (types & 3),
+                                      (size_t)1 << ((types >> 2) & 3),
+                                      (size_t)1 << ((types >> 4) & 3),
                                       optional_width(types, 6),
                                       optional_width(types, 8),
                                       optional_width(types, 14)};

@@ -66,11 +66,12 @@ static datamunge_status build_graph(datamunge_causal_DAG* graph, const datamunge
     ++graph->parents.offsets[to + 1];
     ++graph->children.offsets[from + 1];
   }
-  for (size_t v = 0; v < n; ++v) {
+  /* Separate prefix sums avoid an MSVC 19.51 optimizer crash on the fused loop. */
+  for (size_t v = 0; v < n; ++v)
     graph->parents.offsets[v + 1] += graph->parents.offsets[v];
+  for (size_t v = 0; v < n; ++v)
     graph->children.offsets[v + 1] += graph->children.offsets[v];
-    counts[v] = graph->parents.offsets[v];
-  }
+  for (size_t v = 0; v < n; ++v) counts[v] = graph->parents.offsets[v];
   for (size_t i = 0; i < n_edges; ++i) graph->parents.nodes[counts[edges[i].to]++] = edges[i].from;
 
   for (size_t v = 0; v < n; ++v) counts[v] = graph->children.offsets[v];

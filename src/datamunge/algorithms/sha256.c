@@ -68,7 +68,7 @@ static datamunge_status produce(size_t n, datamunge_algorithms_SHA256Read read, 
     uint32_t w[64], a, b, c, d, e, f, g, hh;
     memset(bytes, 0, sizeof bytes);
     if (off < n) DATAMUNGE_TRY(read(user, off, bytes, n - off < 64 ? n - off : 64));
-    if (off <= n && n - off < 64) bytes[n - off] = (char)0x80;
+    if (off <= n && n - off < 64) bytes[n - off] = (char)(unsigned char)0x80;
     if (padded - off == 64)
       for (i = 0; i < 8; ++i) bytes[63 - i] = (char)((bit_len >> (8 * i)) & 0xFF);
     ++out->compression_blocks;

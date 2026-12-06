@@ -123,8 +123,8 @@ static inline size_t datamunge_nn_gradient_straight(
     size_t                           value) {
   if (eval->status == DATAMUNGE_OK) {
     const datamunge_nn_GradientBackend* b = eval->backend;
-    size_t                              x_rank, value_rank;
-    const int64_t *                     x, *v;
+    size_t                              x_rank, value_rank = 0;
+    const int64_t *                     x, *v = NULL;
     eval->status = b->shape(b->user, 0, &x, &x_rank);
     if (eval->status == DATAMUNGE_OK)
       eval->status = b->shape(b->user, value, &v, &value_rank);

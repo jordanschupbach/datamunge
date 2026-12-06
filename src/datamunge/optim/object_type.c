@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include "../base/platform/alignment.h"
 
 datamunge_status datamunge_optim_object_no_memory(void) {
   return datamunge_error(DATAMUNGE_NO_MEMORY, "optim object: out of memory");
@@ -14,7 +15,7 @@ datamunge_status datamunge_optim_object_no_memory(void) {
 
 /* The original allocation is kept just before the returned, aligned address. */
 void* datamunge_optim_object_alloc(const datamunge_optim_ObjectType* type) {
-  const size_t align = type->align ? type->align : _Alignof(max_align_t);
+  const size_t align = type->align ? type->align : _Alignof(datamunge_max_align_t);
   unsigned char* raw;
   uintptr_t p;
   if (type->size > SIZE_MAX - align - sizeof(void*)) return NULL;

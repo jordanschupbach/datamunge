@@ -47,8 +47,8 @@ datamunge_status datamunge_random_blum_blum_shub_orbit(const datamunge_random_Bl
   datamunge_u64map_init(&first);
   *closed = 0;
   *transient = *period = 0;
-  size_t existing;
-  int inserted;
+  size_t existing = 0;
+  int inserted = 0;
   datamunge_status status = u64vec_push(&v, copy.state);
   if (status == DATAMUNGE_OK) status = datamunge_u64map_emplace(&first, copy.state, 0, &existing, &inserted);
   for (size_t i = 0; i < max_steps && status == DATAMUNGE_OK; ++i) {
@@ -152,7 +152,7 @@ datamunge_status datamunge_random_lagged_fibonacci_parity_orbit(const uint64_t* 
       mask |= (ring[at] & 1ULL) << i;
       if (++at == long_lag) at = 0;
     }
-    size_t existing;
+    size_t existing = 0;
     if (datamunge_u64map_find(&seen, mask, &existing)) {
       *complete = 1;
       *repeat_offset = existing;
@@ -160,7 +160,7 @@ datamunge_status datamunge_random_lagged_fibonacci_parity_orbit(const uint64_t* 
       break;
     }
     if (max_states && v.size >= max_states) break;
-    int inserted;
+    int inserted = 0;
     status = datamunge_u64map_emplace(&seen, mask, v.size, &existing, &inserted);
     if (status == DATAMUNGE_OK) status = u64vec_push(&v, mask);
     if (status != DATAMUNGE_OK) break;
@@ -226,7 +226,7 @@ datamunge_status datamunge_random_lcg64_low_bits_orbit(uint64_t seed, uint64_t m
   *complete = 0;
   *repeat_offset = *period = 0;
   size_t n = 0, existing;
-  int inserted;
+  int inserted = 0;
   datamunge_status status = datamunge_u64map_emplace(&first, state, 0, &existing, &inserted);
   states[n++] = state;
   for (size_t k = 0; k < max_steps && status == DATAMUNGE_OK; ++k) {

@@ -35,7 +35,12 @@ datamunge_status DM_FN(neg)(DM_CMAT a, DM_MAT out) {
   if (out.rows != a.rows || out.cols != a.cols)
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "datamunge_linalg_dense_neg_" DM_NAME(DM_S) ": shape mismatch");
   for (size_t i = 0; i < a.rows; ++i)
-    for (size_t j = 0; j < a.cols; ++j) DM_AT(out, i, j) = (DM_T)(-DM_AT(a, i, j));
+    for (size_t j = 0; j < a.cols; ++j)
+#ifdef DM_NORMS
+      DM_AT(out, i, j) = -DM_AT(a, i, j);
+#else
+      DM_AT(out, i, j) = (DM_T)((DM_T)0 - DM_AT(a, i, j));
+#endif
   return DATAMUNGE_OK;
 }
 

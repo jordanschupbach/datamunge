@@ -1,3 +1,6 @@
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
+
+PYTHON := if os() == "windows" { "python" } else { "python3" }
 TARGET := "dataframe_ex"
 BENCH_TARGET := "linalg_bench"
 # The native driver selects a Release or Debug limit. Other recipes default to 20 jobs.
@@ -706,27 +709,27 @@ build: build-c
 
 # Build datamunge_c for local development with TinyCC when available.
 build-c:
-  python3 scripts/native_build.py --c-only {{ NATIVE_JOBS }}
+  {{ PYTHON }} scripts/native_build.py --c-only {{ NATIVE_JOBS }}
 
 # Compare the compiled DevArm manifest with the checked-in JSON using a native C executable.
 test-rebot-manifest:
-  python3 scripts/native_build.py --c-only --target check-rebot-manifest {{ NATIVE_JOBS }}
+  {{ PYTHON }} scripts/native_build.py --c-only --target check-rebot-manifest {{ NATIVE_JOBS }}
 
 # Build datamunge_c with debug symbols using Clang or GCC.
 build-c-debug compiler="clang":
-  python3 scripts/native_build.py --c-only --config Debug --cc {{ quote(compiler) }} {{ NATIVE_JOBS }}
+  {{ PYTHON }} scripts/native_build.py --c-only --config Debug --cc {{ quote(compiler) }} {{ NATIVE_JOBS }}
 
 # Build an optimized datamunge_c with Clang or GCC.
 build-c-release compiler="clang":
-  python3 scripts/native_build.py --c-only --config Release --cc {{ quote(compiler) }} {{ NATIVE_JOBS }}
+  {{ PYTHON }} scripts/native_build.py --c-only --config Release --cc {{ quote(compiler) }} {{ NATIVE_JOBS }}
 
 # Rebuild datamunge_c using the selected C compiler and compiler cache.
 rebuild:
-  python3 scripts/native_build.py --c-only {{ NATIVE_JOBS }} --clean-first
+  {{ PYTHON }} scripts/native_build.py --c-only {{ NATIVE_JOBS }} --clean-first
 
 # Recompile all datamunge_c sources with ccache disabled.
 clean-build:
-  CCACHE_DISABLE=1 python3 scripts/native_build.py --c-only {{ NATIVE_JOBS }} --clean-first
+  {{ PYTHON }} scripts/native_build.py --c-only {{ NATIVE_JOBS }} --clean-first --no-cache
 
 # Recompile both libraries with ccache disabled.
 clean-build-cpp: clean-build

@@ -7,10 +7,11 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../base/platform/alignment.h"
 
 /* ------------------------------------------------------------------ element helpers */
 
-#define DM_MAX_ALIGN alignof(max_align_t)
+#define DM_MAX_ALIGN alignof(datamunge_max_align_t)
 
 static size_t dm_align_of(const datamunge_dstruct_ElementType* t) { return t->align ? t->align : DM_MAX_ALIGN; }
 

@@ -295,7 +295,7 @@ datamunge_status datamunge_stats_fit_mean_shift(datamunge_cmat_f64 observations,
   }
   {
     /* Stage the three libm calls before combining their extended-precision values. */
-    const ld sample_count = n, width = bandwidth;
+    const ld sample_count = (ld)n, width = bandwidth;
     const ld log_count = logl(sample_count);
     const ld log_width = logl(width);
     const ld log_circle = logl(2 * kPiL);

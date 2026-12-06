@@ -259,7 +259,7 @@ static datamunge_status add_merge(datamunge_nn_Bpe* model, size_t left, size_t r
   datamunge_text_buffer joined = {0};
   datamunge_text_append(&joined, pair.left);
   datamunge_text_append(&joined, pair.right);
-  size_t result;
+  size_t result = 0;
   const datamunge_status status = joined.failed ? no_memory()
       : intern(&model->symbols, datamunge_text_n(joined.data, joined.size), &result);
   datamunge_text_buffer_free(&joined);

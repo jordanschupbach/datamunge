@@ -569,7 +569,7 @@ static datamunge_status run_population(search* s) {
     if (st != DATAMUNGE_OK) break;
     next_size = 1;
     while (st == DATAMUNGE_OK && next_size < count && s->result->evaluations < o->evaluations) {
-      size_t parent, donor;
+      size_t parent, donor = 0;
       st = choose(s, population, size, &parent);
       if (st == DATAMUNGE_OK) st = choose(s, population, size, &donor);
       if (st == DATAMUNGE_OK) st = vary(&s->v, &population[parent], &population[donor], &next[next_size]);

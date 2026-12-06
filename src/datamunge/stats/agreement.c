@@ -125,7 +125,7 @@ datamunge_status datamunge_stats_bland_altman(const double* first, size_t n_firs
   DATAMUNGE_TRY(check_pairs(first, n_first, second, n_second, 2));
   DATAMUNGE_TRY(datamunge_stats_detail_check_confidence(population_coverage));
   DATAMUNGE_TRY(datamunge_stats_detail_check_confidence(confidence_level));
-  n      = n_first;
+  n      = (long double)n_first;
   origin = (long double)first[0] - second[0];
   for (i = 0; i < n_first; ++i) offset += (((long double)first[i] - second[i]) - origin) / n;
   for (i = 0; i < n_first; ++i) {
@@ -166,7 +166,7 @@ datamunge_status datamunge_stats_lin_concordance(const double* first, size_t n_f
   size_t      i;
   DATAMUNGE_TRY(check_pairs(first, n_first, second, n_second, 3));
   DATAMUNGE_TRY(datamunge_stats_detail_check_confidence(confidence_level));
-  n     = n_first;
+  n     = (long double)n_first;
   ox    = first[0];
   oy    = second[0];
   scale = fabsl(ox - oy);

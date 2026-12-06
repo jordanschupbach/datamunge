@@ -12,6 +12,36 @@ A nixos environment is used to lock down the dev environment. You can use `nix
 develop` to enter or alternatively there is a .envrc file to automatically
 enable the environment when you enter the directory using direnv.
 
+On native Windows, `.envrc` uses shly instead of Nix and installs the pinned
+TinyCC from `shly.windows.env` into the checkout's ignored `.shly` directory.
+Install shly first, then run `direnv allow` with direnv configured to use Git
+Bash rather than WSL Bash. Windows direnv still needs Bash to evaluate `.envrc`.
+Linux, macOS, and WSL retain the existing Nix environment.
+
+For native Windows direnv, set `$env:HOME = $env:USERPROFILE` in PowerShell
+before invoking direnv, and configure `~/.config/direnv/direnv.toml`:
+
+```toml
+[global]
+bash_path = "C:/Program Files/Git/bin/bash.exe"
+```
+
+Adjust the path to your Git installation. Use direnv's `pwsh` hook/export target
+for PowerShell, rather than `powershell`.
+
+Without direnv, activate the same tools in PowerShell from the project root:
+
+```powershell
+. .\scripts\shly-windows.ps1
+tcc -v
+```
+
+The helper also works from other working directories. It reuses cached packages
+offline and puts the native `tcc.exe` on PATH for compiler discovery. It does not
+replace the compiler selected explicitly by `CC` or install the project's other
+build tools. To test recipes from a local shly checkout, set `SHLY_RECIPE_SOURCE`
+to that checkout's absolute `recipes` directory before activation.
+
 to run the tests, you simply run:
 
 ```bash

@@ -241,7 +241,7 @@ static datamunge_status km_panel(datamunge_plot_PlotBuilder* plot, const datamun
   }
   const datamunge_plot_RGB color = datamunge_plot_class_color(index);
   char label_text[48];
-  datamunge_text name;
+  datamunge_text name = {0};
   datamunge_status status = DATAMUNGE_OK;
   if (z > 0) status = step_ribbon(plot, t, lower, upper, n + 1, tmax, transparent(color, .15));
   if (status == DATAMUNGE_OK) status = plot_group_label(sample->labels, sample->label_count, groups->groups, groups->count, index, "plot_survival_curves",
@@ -421,7 +421,7 @@ static datamunge_status hazard_panel(datamunge_plot_PlotBuilder* hazard, datamun
   const datamunge_plot_RGB color = datamunge_plot_class_color(index);
   datamunge_status status = step_ribbon(hazard, t, lower, upper, capacity, tmax, transparent(color, .15));
   char label_text[48];
-  datamunge_text label;
+  datamunge_text label = {0};
   if (status == DATAMUNGE_OK) status = plot_group_label(sample->labels, sample->label_count, groups->groups, groups->count, index, "plot_cumulative_hazard",
                                                   label_text, sizeof(label_text), &label);
   if (status == DATAMUNGE_OK) status = step_line(hazard, t + 1, h + 1, n, true, 0, tmax, label, color);
@@ -1029,7 +1029,7 @@ datamunge_status datamunge_stats_plot_adjusted_aft(datamunge_plot_PlotBuilder* p
           fit->scale, time[j], values, width, &survival[j]);
     if (status == DATAMUNGE_OK)
       status = datamunge_plot_line(plot, time, 201, survival, 201, profiles->labels[i], datamunge_plot_class_color(i), 2);
-    double median;
+    double median = 0;
     if (status == DATAMUNGE_OK)
       status = datamunge_stats_aft_predict_quantile(fit->distribution, fit->coefficients, fit->coefficient_count,
           fit->scale, values, width, .5, &median);
@@ -1452,7 +1452,7 @@ static datamunge_status incidence_curves(datamunge_plot_PlotBuilder* plot,
     for (size_t j = 0; j < n; ++j)
       values[j] = code < est->states ? est->probabilities[j * est->states + code] : 0;
     char buffer[64];
-    datamunge_text label;
+    datamunge_text label = {0};
     datamunge_status status = row_group_label(rows, i, labels, label_count, "plot_cumulative_incidence",
         buffer, sizeof buffer, &label);
     if (status == DATAMUNGE_OK)
@@ -1521,7 +1521,7 @@ datamunge_status datamunge_stats_plot_cumulative_incidence(
           (datamunge_cvec_f64){0}, datamunge_cmat_f64_of(est->probabilities, est->time_count, est->states),
           1, causes, cause_count, end, true);
       char buffer[64];
-      datamunge_text title;
+      datamunge_text title = {0};
       if (status == DATAMUNGE_OK)
         status = row_group_label(&rows, i, labels, label_count, who, buffer, sizeof buffer, &title);
       if (status == DATAMUNGE_OK)
@@ -1853,7 +1853,7 @@ static datamunge_status event_chart(datamunge_plot_PlotBuilder* plot, const data
       status = datamunge_plot_segments(plot, first, n_lines, y, n_lines, last, n_lines, y, n_lines, transparent(color, .5), 1.2);
     if (status == DATAMUNGE_OK && n_events) {
       char buffer[64];
-      datamunge_text label;
+      datamunge_text label = {0};
       status = row_group_label(rows, g, labels, label_count, "plot_recurrent_events", buffer, sizeof buffer, &label);
       if (status == DATAMUNGE_OK)
         status = datamunge_plot_points(plot, event_x, n_events, event_y, n_events, label, color, 3);
@@ -1913,7 +1913,7 @@ static datamunge_status recurrence_curves(datamunge_plot_PlotBuilder* plot, cons
     const datamunge_plot_RGB color = datamunge_plot_class_color(g);
     status = step_ribbon(plot, t, lo, hi, n + 1, end, transparent(color, .15));
     char buffer[64];
-    datamunge_text label;
+    datamunge_text label = {0};
     if (status == DATAMUNGE_OK)
       status = row_group_label(rows, g, labels, label_count, "plot_recurrent_events", buffer, sizeof buffer, &label);
     if (status == DATAMUNGE_OK) status = step_line(plot, t + 1, h, n, true, 0, end, label, color);

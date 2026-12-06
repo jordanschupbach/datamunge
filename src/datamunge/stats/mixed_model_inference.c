@@ -295,7 +295,7 @@ static datamunge_status kenward_roger(Pool* pool, Mat covariance, const Mat* der
     return DATAMUNGE_OK;
   }
   {
-    const long double q = covariance.r;
+    const long double q = (long double)covariance.r;
     const long double b = (a1 + 6 * a2) / (2 * q);
     const long double g = ((q + 1) * a1 - (q + 4) * a2) / ((q + 2) * a2);
     const long double common = 3 * q + 2 * (1 - g);
@@ -455,7 +455,7 @@ static datamunge_status contrast_test(Pool* pool, const datamunge_stats_MixedMod
   DATAMUNGE_TRY(transpose(pool, x, &xt));
   DATAMUNGE_TRY(mul(pool, xt, precision_x, &xtpx));
   DATAMUNGE_TRY(inverse_spd(pool, xtpx, &covariance));
-  degrees = n - p;
+  degrees = (long double)(n - p);
   if (kernel_count > 1) {
     Mat pxc, pxt, pxcpxt, projector, weight, moment_contrast, transposed_contrast, mc_cov, contrast_covariance, mapped,
         mapped_t, mc_mapped_t;

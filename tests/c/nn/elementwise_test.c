@@ -41,6 +41,19 @@ int main(void) {
   double d[3];
   CHECK_OK(datamunge_nn_binary_packed(x, y, d, 3, DATAMUNGE_NN_FLOAT64, false, false, DATAMUNGE_NN_ELEMENT_MIN));
   CHECK(d[0] == 1 && !signbit(d[1]) && d[2] == 0.5);
+  /* Ordered extrema keep the left operand's signed zero in either order. */
+  const double zeros_a[] = {0.0, -0.0}, zeros_b[] = {-0.0, 0.0};
+  const float zeros_fa[] = {0.0f, -0.0f}, zeros_fb[] = {-0.0f, 0.0f};
+  float zeros_fout[2];
+  const datamunge_nn_BinaryOp extrema[] = {DATAMUNGE_NN_ELEMENT_MIN, DATAMUNGE_NN_ELEMENT_MAX};
+  for (size_t i = 0; i < 2; ++i) {
+    CHECK_OK(datamunge_nn_binary_packed(zeros_a, zeros_b, d, 2, DATAMUNGE_NN_FLOAT64,
+                                      false, false, extrema[i]));
+    CHECK(!signbit(d[0]) && signbit(d[1]));
+    CHECK_OK(datamunge_nn_binary_packed(zeros_fa, zeros_fb, zeros_fout, 2, DATAMUNGE_NN_FLOAT32,
+                                      false, false, extrema[i]));
+    CHECK(!signbit(zeros_fout[0]) && signbit(zeros_fout[1]));
+  }
   CHECK_OK(datamunge_nn_binary_packed(x, y, d, 3, DATAMUNGE_NN_FLOAT64, false, false, DATAMUNGE_NN_MUL_ADD_SELF));
   CHECK(d[2] == DBL_MAX);
   CHECK_OK(datamunge_nn_binary_packed(y, x, d, 3, DATAMUNGE_NN_FLOAT64, false, false, DATAMUNGE_NN_MUL_BY_DOUBLED));

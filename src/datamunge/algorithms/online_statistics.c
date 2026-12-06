@@ -94,7 +94,7 @@ datamunge_status datamunge_algorithms_OnlineVariance_merge(datamunge_algorithms_
   m.widened = !isfinite(delta) || !isfinite(next_mean) || !isfinite(correction) || !isfinite(next_m2);
   if (m.widened) {
     m.delta = (long double)m.right.mean - m.left.mean;
-    const long double wa = m.left.count, wb = m.right.count, wn = wa + wb;
+    const long double wa = (long double)m.left.count, wb = (long double)m.right.count, wn = wa + wb;
     m.correction = m.delta * m.delta * wa * wb / wn;
     DATAMUNGE_TRY(finite_double((long double)m.left.mean + m.delta * wb / wn, &next_mean));
     DATAMUNGE_TRY(finite_double((long double)m.left.m2 + m.right.m2 + m.correction, &next_m2));

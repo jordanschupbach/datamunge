@@ -522,7 +522,7 @@ static datamunge_status garch(Pool* pool, const double* y, size_t n, datamunge_s
   /* Covariances: classical H^{-1}/n and sandwich H^{-1} J H^{-1}/n with H, J per observation (as arch). */
   for (size_t i = 0; i < k; ++i) fit.standard_errors[i] = fit.classical_standard_errors[i] = NAN;
   datamunge_status st = derivatives(pool, &prob, best_theta, hess, scores);
-  double *hm, *hi, *mean, *jm;
+  double *hm = NULL, *hi = NULL, *mean = NULL, *jm = NULL;
   int singular = 0;
   if (st == DATAMUNGE_OK) st = pool_matrix(pool, k, k, &hm);
   if (st == DATAMUNGE_OK) st = pool_matrix(pool, k, k, &hi);

@@ -38,6 +38,14 @@ target_include_directories(datamunge_c PUBLIC
   "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>"
   "$<INSTALL_INTERFACE:${datamunge_install_include}>")
 target_compile_definitions(datamunge_c PRIVATE DATAMUNGE_C_BUILDING=1)
+if(MSVC)
+  # Use the portable C library API; the _s alternatives are Microsoft-specific.
+  target_compile_definitions(datamunge_c PRIVATE _CRT_SECURE_NO_WARNINGS)
+  # Cache-line padding in the worker team is intentional.
+  target_compile_options(datamunge_c PRIVATE /wd4324)
+  # Preserve ordered min/max tie selection, including the sign of zero.
+  set_property(SOURCE "${c_source_root}/nn/elementwise.c" APPEND PROPERTY COMPILE_OPTIONS /fp:strict)
+endif()
 option(DATAMUNGE_FORCE_SOFTWARE_INT128 "Use two-word 128-bit integer arithmetic even with a native type" OFF)
 include(CheckCSourceCompiles)
 check_c_source_compiles([=[

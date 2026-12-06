@@ -184,7 +184,7 @@ datamunge_status datamunge_stats_fused_lasso(datamunge_cmat_f64 design, const do
   long double objective;
   bool converged = false;
   datamunge_stats_ProximalProblem problem;
-  Penalty penalty;
+  Penalty penalty = {0};
   datamunge_status status;
   datamunge_stats_FusedLassoFit result;
 

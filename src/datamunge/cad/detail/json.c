@@ -205,7 +205,7 @@ static datamunge_status parse_container(JsonCursor* cursor, const JsonReader* re
   if (consume(cursor, end)) return DATAMUNGE_OK;
 
   do {
-    void* item;
+    void* item = NULL;
     if (object) {
       datamunge_text key;
       datamunge_text_buffer scratch = {0};

@@ -1060,7 +1060,7 @@ datamunge_status datamunge_stats_plot_embedding_grid(datamunge_plot_PlotBuilder*
     datamunge_stats_EmbeddingPlotOptions eo = datamunge_stats_EmbeddingPlotOptions_default();
     bool has_t = false, has_m = false, has_sil = false;
     double tw = 0, sil = 0;
-    datamunge_stats_Procrustes2D pr;
+    datamunge_stats_Procrustes2D pr = {0};
     size_t parts = 0;
     if (o->data.rows > 0) {
       TRY(datamunge_stats_trustworthiness(o->data, embs[q].embedding, o->k, &tw));

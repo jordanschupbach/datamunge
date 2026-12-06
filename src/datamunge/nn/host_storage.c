@@ -112,7 +112,7 @@ ROW(8)
     const T result = (SUM);                                                                     \
     memcpy(out, &result, sizeof result);                                                        \
   }                                                                                            \
-  static void NAME(unsigned char* restrict out, const unsigned char* restrict in, size_t dst,  \
+  static void NAME(unsigned char* out, const unsigned char* in, size_t dst,  \
                    size_t src, size_t count, size_t step_out, size_t step_in) {                 \
     if (step_out == sizeof(T) && step_in == sizeof(T)) {                                        \
       for (size_t j = 0; j < count; ++j)                                                        \
@@ -167,7 +167,7 @@ static inline int64_t float32_to_i64(float value) {
 
 /** @brief Generate a dtype pair with constant-width reads and writes. */
 #define CAST(NAME, IN, OUT, CONVERT)                                                               \
-  static void NAME(unsigned char* restrict out, const unsigned char* restrict in, size_t dst,      \
+  static void NAME(unsigned char* out, const unsigned char* in, size_t dst,      \
                    size_t src, size_t count, size_t step_out, size_t step_in) {                    \
     if (step_in == sizeof(IN) && step_out == sizeof(OUT)) {                                         \
       const unsigned char* first = in + src;                                                      \
@@ -190,7 +190,7 @@ static inline int64_t float32_to_i64(float value) {
 
 CAST(bool_i32, uint8_t, int32_t, value != 0)
 CAST(bool_i64, uint8_t, int64_t, value != 0)
-CAST(bool_f32, uint8_t, float, value != 0)
+CAST(bool_f32, uint8_t, float, value != 0 ? 1.0f : 0.0f)
 CAST(bool_f64, uint8_t, double, value != 0)
 CAST(i32_bool, int32_t, uint8_t, value != 0)
 CAST(i32_i64, int32_t, int64_t, (int64_t)value)
@@ -413,7 +413,7 @@ static datamunge_status host_run(HostJob* job, bool parallel) {
       datamunge_nn_shape_is_contiguous_inline(job->shape, job->target.strides, job->rank, false);
   const bool packed_source = !job->source.strides ||
       datamunge_nn_shape_is_contiguous_inline(job->shape, job->source.strides, job->rank, false);
-  HostRange dst, src;
+  HostRange dst, src = {0};
   DATAMUNGE_TRY(host_range(job->target, count, job->width, job->shape, job->rank, packed_target, &dst));
   unsigned char pattern[8];
   if (job->fill) {

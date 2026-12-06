@@ -43,7 +43,7 @@ datamunge_status datamunge_stats_weighted_sample_moments(datamunge_cmat_f64 valu
   int analytic;
   size_t i, j, k, origin_row = 0;
   double max_weight;
-  long double *offsets, *origin, total = 0, weight_pairs = 0, divisor;
+  long double *offsets, *origin, total = 0, weight_pairs = 0, divisor = 0;
   datamunge_status status = DATAMUNGE_OK;
   if (rows == 0 || p == 0 || n_weights != rows)
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT,

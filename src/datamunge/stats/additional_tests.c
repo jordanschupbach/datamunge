@@ -382,7 +382,7 @@ datamunge_status datamunge_stats_z_test_two_sample(const double* x, size_t nx, c
                                                    datamunge_stats_Alternative alternative,
                                                    datamunge_stats_HypothesisTestResult* out) {
   datamunge_stats_HypothesisTestResult result;
-  long double first, second, error_x = 0, error_y = 0, se;
+  long double first, second = 0, error_x = 0, error_y = 0, se;
   double z, p;
   if (!isfinite(difference))
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "z test: null difference must be finite");
@@ -430,7 +430,7 @@ datamunge_status datamunge_stats_chow_test(datamunge_cmat_f64 x, const double* y
   const size_t p = x.cols;
   size_t rows, i, j, df;
   double *pooled = NULL, *responses = NULL, f, survival;
-  long double first, second, separate, shared, excess;
+  long double first, second = 0, separate, shared = 0, excess;
   datamunge_status st;
   if (!p || p != z.cols || x.rows < p || z.rows < p || x.rows != ny || z.rows != nw || (x.rows == p && z.rows == p))
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT,

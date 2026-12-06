@@ -92,8 +92,12 @@ ARITHMETIC(f32, float)
 ARITHMETIC(f64, double)
 EXTREMA(i32, int32_t)
 EXTREMA(i64, int64_t)
-EXTREMA(f32, float)
-EXTREMA(f64, double)
+/* MSVC can lower ordered selection to MIN/MAX instructions whose zero ties
+ * select the right operand. Preserve the API's left-operand tie explicitly. */
+BINARY_ROW(max_f32, float, x == 0 && y == 0 ? copysignf(0.0f, x) : x >= y ? x : y)
+BINARY_ROW(min_f32, float, x == 0 && y == 0 ? copysignf(0.0f, x) : x <= y ? x : y)
+BINARY_ROW(max_f64, double, x == 0 && y == 0 ? copysign(0.0, x) : x >= y ? x : y)
+BINARY_ROW(min_f64, double, x == 0 && y == 0 ? copysign(0.0, x) : x <= y ? x : y)
 FLOAT_ONLY(f32, float, powf, atan2f)
 FLOAT_ONLY(f64, double, pow, atan2)
 #undef FLOAT_ONLY
@@ -208,13 +212,13 @@ UNARY_ROW_TYPED(finite_f64, double, uint8_t, isfinite(x) != 0)
 UNARY_ROW_TYPED(nan_f32, float, uint8_t, isnan(x) != 0)
 UNARY_ROW_TYPED(nan_f64, double, uint8_t, isnan(x) != 0)
 
-#define UNARY_ARITHMETIC(KIND, T)                                                                       \
-  UNARY_ROW(neg_##KIND, T, -x)                                                                          \
+#define UNARY_ARITHMETIC(KIND, T, NEG)                                                                  \
+  UNARY_ROW(neg_##KIND, T, NEG)                                                                         \
   UNARY_ROW(square_##KIND, T, x * x)
 
 #define UNARY_ORDER(KIND, T, ABS)                                                                       \
   UNARY_ROW(abs_##KIND, T, ABS)                                                                         \
-  UNARY_ROW(sign_##KIND, T, (x > 0) - (x < 0))                                                          \
+  UNARY_ROW(sign_##KIND, T, (T)((x > 0) - (x < 0)))                                                          \
   UNARY_ROW(relu_##KIND, T, x > 0 ? x : 0)                                                              \
   UNARY_ROW(relu6_##KIND, T, x < 0 ? 0 : x > 6 ? 6 : x)
 
@@ -223,10 +227,10 @@ UNARY_ROW_TYPED(nan_f64, double, uint8_t, isnan(x) != 0)
   UNARY_ROW(ceil_##KIND, T, CEIL(x))                                                                    \
   UNARY_ROW(round_##KIND, T, ROUND(x))
 
-UNARY_ARITHMETIC(i32, uint32_t)
-UNARY_ARITHMETIC(i64, uint64_t)
-UNARY_ARITHMETIC(f32, float)
-UNARY_ARITHMETIC(f64, double)
+UNARY_ARITHMETIC(i32, uint32_t, (uint32_t)0 - x)
+UNARY_ARITHMETIC(i64, uint64_t, (uint64_t)0 - x)
+UNARY_ARITHMETIC(f32, float, -x)
+UNARY_ARITHMETIC(f64, double, -x)
 UNARY_ORDER(i32, int32_t, x < 0 ? (int32_t)(0 - (uint32_t)x) : x)
 UNARY_ORDER(i64, int64_t, x < 0 ? (int64_t)(0 - (uint64_t)x) : x)
 UNARY_ORDER(f32, float, x < 0 ? -x : x)
@@ -729,7 +733,7 @@ datamunge_status datamunge_nn_activation_view(
 
 /** @brief Row selection copies the chosen representation without floating-point conversion. */
 typedef void (*SelectRow)(
-    unsigned char*, const unsigned char*, const unsigned char*, const unsigned char*, int64_t, int64_t, int64_t, int64_t);
+    unsigned char* restrict, const unsigned char*, const unsigned char*, const unsigned char*, int64_t, int64_t, int64_t, int64_t);
 
 #define SELECT_ROW(WIDTH)                                                                               \
   static void select_##WIDTH(unsigned char* restrict dst, const unsigned char* condition,               \

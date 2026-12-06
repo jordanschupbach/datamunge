@@ -1020,7 +1020,7 @@ static void dense_swap(double* a, double* b) {
 }
 
 /** @brief Factors a dense system and writes a solution into working storage. */
-typedef int (*dense_solver)(datamunge_cmat_f64, datamunge_cvec_f64, double, double*, double*);
+typedef int (*dense_solver)(datamunge_cmat_f64, datamunge_cvec_f64, double, double* restrict, double* restrict);
 
 /** @brief Validates views, allocates scratch space, and publishes only a completed solution. */
 static datamunge_status dense_solve(

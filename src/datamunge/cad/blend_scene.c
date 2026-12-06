@@ -1776,7 +1776,7 @@ static datamunge_status emit_object(
   datamunge_status status    = read_slots(ex, object, mesh, slots, materials);
   if (status == DATAMUNGE_OK && !ex->transforms)
     status = datamunge_cad_blend_transforms_create(&ex->transforms);
-  datamunge_cad_BlendTransform transform;
+  datamunge_cad_BlendTransform transform = {0};
   if (status == DATAMUNGE_OK)
     status = datamunge_cad_blend_transform(ex->transforms, object, &transform);
   if (status == DATAMUNGE_OK && transform.unsupported_parent) {

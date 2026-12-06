@@ -422,7 +422,7 @@ static double model_aic(const GlmWorkspace* w, const datamunge_stats_GLMResult* 
     const long double mass = grouped_log_mass(trials, successes, probability);
     ll += weight * mass;
   }
-  const long double p = w->design.cols;
+  const long double p = (long double)w->design.cols;
   return (double)(2 * (p - ll));
 }
 

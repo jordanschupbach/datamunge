@@ -86,7 +86,7 @@ static long double ad_uniform(const double* p, size_t n) {
 
 /** @brief Cramer-von Mises statistic of sorted uniform probabilities. */
 static long double cvm_uniform(const double* p, size_t size) {
-  const long double n = size;
+  const long double n = (long double)size;
   long double score = 1 / (12 * n);
   size_t i;
   for (i = 0; i < size; ++i) {
@@ -154,7 +154,7 @@ static datamunge_status uniform_reference(const double* sample, size_t n, datamu
                                           const char* method, datamunge_stats_HypothesisTestResult* out) {
   datamunge_stats_HypothesisTestResult result = datamunge_stats_HypothesisTestResult_init();
   double* p;
-  long double observed;
+  long double observed = 0;
   size_t extreme = 0, d, i;
   datamunge_status status;
   if (draws == 0) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "EDF test: draw count must be positive");
@@ -299,7 +299,7 @@ static datamunge_status cvm_pool_init(CvmPool* pool, const double* first, size_t
 
 /** @brief Scaled integrated squared ECDF difference for the rows in @p group. */
 static long double cvm_score(CvmPool* pool, const size_t* group, size_t size) {
-  const long double n = size, total = pool->total, m = total - n;
+  const long double n = (long double)size, total = (long double)pool->total, m = total - n;
   size_t first = 0, second = 0, i;
   long double sum = 0;
   memset(pool->hits, 0, pool->count * sizeof(size_t));
@@ -332,7 +332,7 @@ datamunge_status datamunge_stats_cramer_von_mises_test_two_sample(const double* 
   CvmPool pool;
   size_t total = 0, selected, extreme = 0, d, i;
   size_t* order;
-  long double observed;
+  long double observed = 0;
   datamunge_status status = DATAMUNGE_OK;
   int first_is_smaller;
   if (draws == 0) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "EDF test: draw count must be positive");
@@ -370,7 +370,7 @@ datamunge_status datamunge_stats_cramer_von_mises_test_two_sample_exact(const do
   CvmPool pool;
   size_t total = 0, selected, count = 0, tail = 0, i;
   size_t* group;
-  long double observed;
+  long double observed = 0;
   if (max_assignments == 0)
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "EDF test: exact assignment cap must be positive");
   DATAMUNGE_TRY(pooled_size(first, n_first, second, n_second, &total));
@@ -465,7 +465,7 @@ static datamunge_status ad_pool_init(AdPool* pool, const double* const* groups, 
   pool->group_scores = pool->weight + count;
   for (i = 0; i < count; ++i) {
     const size_t tied = totals[i];
-    const long double after = total - before - tied;
+    const long double after = (long double)(total - before - tied);
     const long double denominator = 4.L * before * after + tied * (before + after);
     pool->double_midrank[i] = 2.L * before + tied;
     pool->weight[i] = tied / denominator;
@@ -480,13 +480,13 @@ static long double ad_score(AdPool* pool, const size_t* order, const size_t* off
   long double total, sum = 0;
   size_t group, i;
   if (pool->count == 0) return 0;
-  total = offsets[pool->k];
+  total = (long double)offsets[pool->k];
   for (group = 0; group < pool->k; ++group) {
     long double n, gsum = 0;
     size_t before = 0;
     memset(pool->hits, 0, pool->count * sizeof(size_t));
     for (i = offsets[group]; i < offsets[group + 1]; ++i) ++pool->hits[pool->block_of_row[order[i]]];
-    n = offsets[group + 1] - offsets[group];
+    n = (long double)(offsets[group + 1] - offsets[group]);
     for (i = 0; i < pool->count; ++i) {
       const long double difference = total * (2.L * before + pool->hits[i]) - n * pool->double_midrank[i];
       gsum += pool->weight[i] * difference * difference;
@@ -511,7 +511,7 @@ datamunge_status datamunge_stats_anderson_darling_k_sample_test(const double* co
   datamunge_stats_HypothesisTestResult result = datamunge_stats_HypothesisTestResult_init();
   AdPool pool;
   size_t *offsets, *order, total, tail = 0, d, i;
-  long double observed;
+  long double observed = 0;
   datamunge_status status = DATAMUNGE_OK;
   if (draws == 0) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "EDF test: draw count must be positive");
   if (k < 2) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "k-sample Anderson–Darling: need at least two groups");
@@ -581,7 +581,7 @@ datamunge_status datamunge_stats_anderson_darling_k_sample_test_exact(const doub
   datamunge_stats_HypothesisTestResult result = datamunge_stats_HypothesisTestResult_init();
   AdPool pool;
   size_t *offsets, *order, *labels, *cursor, total, count = 1, tail = 0, i, j, at = 0;
-  long double observed;
+  long double observed = 0;
   datamunge_status status = DATAMUNGE_OK;
   if (max_assignments == 0)
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "EDF test: exact assignment cap must be positive");

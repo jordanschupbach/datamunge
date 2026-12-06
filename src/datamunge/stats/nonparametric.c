@@ -463,7 +463,7 @@ datamunge_status datamunge_stats_van_der_waerden_test(const datamunge_cvec_f64* 
   size_t n, g, i, first = 0;
   double total;
   long double between = 0;
-  datamunge_stats_TestMoments moments;
+  datamunge_stats_TestMoments moments = {0};
   datamunge_status st;
   DATAMUNGE_TRY(pooled_sample(groups, k, &pooled, &n));
   scores = (double*)alloc_array(n, sizeof *scores);

@@ -227,7 +227,7 @@ typedef struct Subgroup {
 
 /** @brief Mean and SD of a sample SD of n Normal observations at unit scale (c4 moments). */
 static RangeMoments sd_moments(size_t n) {
-  const long double df = n - 1;
+  const long double df = (long double)(n - 1);
   const long double c4 = minl_(1.L, sqrtl(2 / df) * expl(lgammal((df + 1) / 2) - lgammal(df / 2)));
   RangeMoments r;
   r.mean = c4;
@@ -640,7 +640,7 @@ static datamunge_status g_chart(const size_t* gaps, size_t size, datamunge_stats
     upper = maxl_(0.L, ceill(logl(tail) / log_survival) - 1);
   }
   DATAMUNGE_TRY(chart_init(result, "g-chart", "Non-events between events", size));
-  for (i = 0; i < size; ++i) DATAMUNGE_TRY(append(result, i + 1, gaps[i], center, lower, upper));
+  for (i = 0; i < size; ++i) DATAMUNGE_TRY(append(result, i + 1, (long double)gaps[i], center, lower, upper));
   return DATAMUNGE_OK;
 }
 
@@ -711,7 +711,7 @@ static datamunge_status hotelling(const datamunge_cvec_f64* observations, size_t
       whitened[j] = residual / L[j * dim + j];
       distance += whitened[j] * whitened[j];
     }
-    DATAMUNGE_TRY(append(result, i + 1, distance, dim, 0, upper));
+    DATAMUNGE_TRY(append(result, i + 1, distance, (long double)dim, 0, upper));
   }
   return DATAMUNGE_OK;
 }

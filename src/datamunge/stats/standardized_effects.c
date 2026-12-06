@@ -93,7 +93,7 @@ datamunge_status datamunge_stats_one_sample_standardized_mean_difference(
   const int exponent = sample_exponent(sample, n, NULL, 0);
   const Moments m = shifted_moments(n, sample, NULL, exponent);
   const ld contrast = m.mean_offset + (m.origin - scalbnl((ld)reference_mean, -exponent));
-  return effect_result(contrast, sqrtl(m.squares / (n - 1)), exponent, n - 1, n,
+  return effect_result(contrast, sqrtl(m.squares / (n - 1)), exponent, n - 1, (ld)n,
                        DATAMUNGE_STATS_STANDARDIZATION_SAMPLE_SD, confidence_level, out);
 }
 
@@ -109,7 +109,7 @@ datamunge_status datamunge_stats_paired_standardized_mean_difference(
   const int exponent = sample_exponent(first, first_size, second, second_size);
   const size_t n = first_size;
   const Moments m = shifted_moments(n, first, second, exponent);
-  return effect_result(m.origin + m.mean_offset, sqrtl(m.squares / (n - 1)), exponent, n - 1, n,
+  return effect_result(m.origin + m.mean_offset, sqrtl(m.squares / (n - 1)), exponent, n - 1, (ld)n,
                        DATAMUNGE_STATS_STANDARDIZATION_PAIRED_DIFFERENCE_SD, confidence_level, out);
 }
 
@@ -124,7 +124,7 @@ datamunge_status datamunge_stats_pooled_standardized_mean_difference(
   const Moments b = shifted_moments(second_size, second, NULL, exponent);
   const ld difference = (a.origin - b.origin) + (a.mean_offset - b.mean_offset);
   const size_t df = first_size - 1 + (second_size - 1);
-  const ld n = first_size, m = second_size;
+  const ld n = (ld)first_size, m = (ld)second_size;
   return effect_result(difference, sqrtl((a.squares + b.squares) / df), exponent, df, (n / (n + m)) * m,
                        DATAMUNGE_STATS_STANDARDIZATION_POOLED_SD, confidence_level, out);
 }

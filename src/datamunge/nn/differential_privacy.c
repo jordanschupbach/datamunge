@@ -396,7 +396,7 @@ datamunge_nn_rdp_subsampled_gaussian(double q, double noise, int64_t order, doub
     *out = 0;
   else {
     double     local[514];
-    Accountant accountant;
+    Accountant accountant = {0};
     DATAMUNGE_TRY(accountant_init(
         &accountant, order, q, twice_variance, local, sizeof(local) / sizeof(*local)));
     *out = divergence(accountant, order);
@@ -434,7 +434,7 @@ datamunge_status datamunge_nn_dp_sgd_epsilon(
   const double           twice_variance = 2 * (noise * noise);
   if (twice_variance) {
     double     local[514];
-    Accountant accountant;
+    Accountant accountant = {0};
     if (q != 1)
       DATAMUNGE_TRY(accountant_init(
           &accountant, max_order, q, twice_variance, local, sizeof(local) / sizeof(*local)));

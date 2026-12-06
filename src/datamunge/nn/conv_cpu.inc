@@ -199,7 +199,7 @@ static datamunge_status CV_SUFFIX(
             g->columns,
             source + group * g->og,
             g->o,
-            t == p ? 0 : 1,
+            t == p ? (CV_TYPE)0 : (CV_TYPE)1,
             accum + group * g->og,
             g->o));
       }
@@ -370,7 +370,7 @@ static datamunge_status CV_SUFFIX(
             g->c,
             mask,
             g->o,
-            t == p ? 0 : 1,
+            t == p ? (CV_TYPE)0 : (CV_TYPE)1,
             accum,
             g->o));
       if (dx)
@@ -386,7 +386,7 @@ static datamunge_status CV_SUFFIX(
             g->o,
             filter,
             g->o,
-            a->accumulate_input ? 1 : 0,
+            a->accumulate_input ? (CV_TYPE)1 : (CV_TYPE)0,
             dx + r0 * g->c,
             g->c));
     }
@@ -441,7 +441,7 @@ static datamunge_status CV_SUFFIX(
               g->columns,
               mask,
               g->o,
-              image == p && block == 0 ? 0 : 1,
+              image == p && block == 0 ? (CV_TYPE)0 : (CV_TYPE)1,
               accum,
               g->o));
         }

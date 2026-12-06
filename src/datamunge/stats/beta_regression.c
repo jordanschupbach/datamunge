@@ -293,7 +293,7 @@ datamunge_status datamunge_stats_beta_regression(datamunge_cmat_f64 mean_design,
   const size_t limit = SIZE_MAX;
   size_t i, j, d, kx, kz;
   workspace w;
-  datamunge_linalg_SVDInfo xinfo, zinfo;
+  datamunge_linalg_SVDInfo xinfo = {0}, zinfo = {0};
   datamunge_stats_NewtonObjective objective;
   datamunge_stats_NewtonFit fit;
   datamunge_stats_BetaRegressionResult result;

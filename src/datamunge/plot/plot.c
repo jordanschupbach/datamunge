@@ -632,7 +632,7 @@ datamunge_status datamunge_plot_points(datamunge_plot_PlotBuilder* p, const doub
 
 datamunge_status datamunge_plot_marker(datamunge_plot_PlotBuilder* p, datamunge_plot_MarkerShape shape) {
   const size_t n = p->vt->series_count(p->self);
-  datamunge_plot_DataSeriesView last;
+  datamunge_plot_DataSeriesView last = {0};
   if (n > 0) p->vt->series_at(p->self, n - 1, &last);
   if (n == 0 || last.kind != DATAMUNGE_PLOT_KIND_SCATTER) {
     return datamunge_error(DATAMUNGE_LOGIC_ERROR, "RPlot::marker: the last layer is not a scatter layer");
