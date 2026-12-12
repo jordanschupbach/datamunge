@@ -191,8 +191,8 @@ datamunge_status datamunge_stats_plot_predicted_vs_actual(datamunge_plot_PlotBui
     datamunge_cvec_f64 observed, datamunge_cvec_f64 predicted,
     const datamunge_stats_RegressionPlotOptions* options) {
   const datamunge_stats_RegressionPlotOptions opts = options ? *options : datamunge_stats_RegressionPlotOptions_default();
-  double *o = NULL, *p;
-  size_t n;
+  double *o = NULL, *p = NULL;
+  size_t n = 0;
   datamunge_status status;
   TRY(finite_pairs(observed, predicted, "plot_predicted_vs_actual", &o, &p, &n));
   TRY(datamunge_plot_points(plot, o, n, p, n, opts.series_label, point, 4.0));
@@ -226,8 +226,8 @@ datamunge_status datamunge_stats_plot_residuals_vs_fitted(datamunge_plot_PlotBui
     datamunge_cvec_f64 observed, datamunge_cvec_f64 predicted,
     const datamunge_stats_RegressionPlotOptions* options) {
   const datamunge_stats_RegressionPlotOptions opts = options ? *options : datamunge_stats_RegressionPlotOptions_default();
-  double *r = NULL, *p;
-  size_t n;
+  double *r = NULL, *p = NULL;
+  size_t n = 0;
   datamunge_status status;
   TRY(finite_pairs(observed, predicted, "plot_residuals_vs_fitted", &r, &p, &n));
   for (size_t i = 0; i < n; ++i) r[i] -= p[i];
@@ -246,8 +246,8 @@ done:
 datamunge_status datamunge_stats_plot_residuals_vs_predictor(datamunge_plot_PlotBuilder* plot,
     datamunge_cvec_f64 predictor, datamunge_cvec_f64 residuals, datamunge_text name) {
   if (name.size && !name.data) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_residuals_vs_predictor: missing name");
-  double *x = NULL, *r;
-  size_t n;
+  double *x = NULL, *r = NULL;
+  size_t n = 0;
   datamunge_text_buffer title = {0};
   datamunge_status status;
   TRY(finite_pairs(predictor, residuals, "plot_residuals_vs_predictor", &x, &r, &n));

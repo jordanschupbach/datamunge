@@ -465,7 +465,7 @@ static datamunge_status fit_grid(datamunge_stats_KernelRidgeRegression* m,
   for (size_t g = 0; g < ng; ++g) {
     for (size_t i = 0; i < n; ++i)
       for (size_t j = i; j < n; ++j) {
-        double value;
+        double value = 0.0;
         TRY(kernel_scalar(m, m->x + i * p, m->x + j * p, p, gammas[g], &value));
         trial.gram[i * n + j] = trial.gram[j * n + i] = value;
       }

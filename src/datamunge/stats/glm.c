@@ -603,7 +603,7 @@ static datamunge_status retain_groups(const datamunge_stats_Formula* formula, co
   *count = 0;
   for (size_t i = 0; i < frame->nrows; ++i) {
     double value = 0;
-    int valid;
+    int valid = 0;
     DATAMUNGE_TRY(frame_number(trials, trials_name, i, &value, &valid));
     if (valid && value == 0) {
       DATAMUNGE_TRY(frame_number(response, formula->response_name, i, &value, &valid));
@@ -672,7 +672,7 @@ static datamunge_status formula_responses(datamunge_stats_GLMFormulaFit* model, 
   for (size_t i = 0; i < n; ++i) {
     const size_t row = group_rows ? group_rows[model->fitted_rows[i]] : model->fitted_rows[i];
     double count = 1, weight = 1, prior = 1;
-    int valid;
+    int valid = 0;
     if (trials) {
       DATAMUNGE_TRY(frame_number(trials, *trials_name, row, &count, &valid));
       if (!valid) count = 0;

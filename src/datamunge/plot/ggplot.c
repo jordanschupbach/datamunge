@@ -495,7 +495,7 @@ datamunge_status datamunge_plot_gg_facets(const datamunge_plot_GGFrame* frame, d
     datamunge_plot_GGFormat format, void* user, datamunge_plot_GGFacets* out) {
   if (!frame || (frame->n_columns && !frame->columns) || !out)
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "ggplot: missing frame or facet output");
-  const datamunge_dstruct_ColumnView* key;
+  const datamunge_dstruct_ColumnView* key = NULL;
   DATAMUNGE_TRY(lookup(frame, column, &key));
   datamunge_plot_GGFacets result = {0};
   DATAMUNGE_TRY(datamunge_plot_gg_groups(key, &result.groups));

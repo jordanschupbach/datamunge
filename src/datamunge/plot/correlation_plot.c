@@ -141,7 +141,7 @@ static datamunge_status add_segments(datamunge_plot_PlotBuilder* plot, Segments 
 /** @brief Adds both grid axes in alternating order. */
 static datamunge_status grid(datamunge_plot_PlotBuilder* plot, size_t n) {
   if (n >= SIZE_MAX / 2) return too_large();
-  Segments segments;
+  Segments segments = {0};
   DATAMUNGE_TRY(segment_storage(2*(n+1), &segments));
   const double end = (double)n - .5;
   for (size_t i = 0; i <= n; ++i) {
@@ -164,7 +164,7 @@ static datamunge_status crosses(datamunge_plot_PlotBuilder* plot, size_t n, cons
         lines += 2;
       }
   if (!lines) return DATAMUNGE_OK;
-  Segments segments;
+  Segments segments = {0};
   DATAMUNGE_TRY(segment_storage(lines, &segments));
   for (size_t a = 0; a < n; ++a) {
     const double y = (double)(n - 1 - a);

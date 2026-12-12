@@ -533,14 +533,24 @@ gtest_discover_tests(run_cpp23_tests)
 if(ENABLE_TEST_COVERAGE)
   if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     foreach(test_target IN ITEMS run_tests run_cpp23_tests)
-      target_compile_options(${test_target} PRIVATE -O0 -g --coverage)
+      target_compile_options(${test_target} PRIVATE -O0 -g --coverage -fprofile-update=atomic)
       target_link_options(${test_target} PRIVATE --coverage)
+    endforeach()
+
+    # Any executable may link instrumented library objects directly (tests/c/internal/ uses
+    # $<TARGET_OBJECTS:datamunge_c>), so every test executable needs the gcov runtime.
+    get_property(coverage_dir_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(coverage_target IN LISTS coverage_dir_targets)
+      get_target_property(coverage_target_type ${coverage_target} TYPE)
+      if(coverage_target_type STREQUAL "EXECUTABLE")
+        target_link_options(${coverage_target} PRIVATE --coverage)
+      endif()
     endforeach()
 
     # Instrument both native libraries when built in this tree.
     foreach(library IN ITEMS datamunge_c datamunge_cpp)
       if(TARGET ${library})
-        target_compile_options(${library} PRIVATE -O0 -g --coverage)
+        target_compile_options(${library} PRIVATE -O0 -g --coverage -fprofile-update=atomic)
         target_link_options(${library} PRIVATE --coverage)
       endif()
     endforeach()

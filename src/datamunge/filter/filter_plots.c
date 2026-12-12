@@ -942,7 +942,7 @@ datamunge_status datamunge_filter_plot_gain_traces(datamunge_plot_PlotBuilder* p
     datamunge_plot_RGB col = datamunge_plot_class_color(i);
     double last;
     for (k = 0; k < n; ++k) {
-      double x;
+      double x = 0.0;
       if ((st = fl_diag_at(&filtered[k], i, &x)) != DATAMUNGE_OK) goto done;
       if (!(x > 0)) {
         st = datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_gain_traces: variances must be positive");
@@ -950,7 +950,7 @@ datamunge_status datamunge_filter_plot_gain_traces(datamunge_plot_PlotBuilder* p
       }
       f[k] = log10(x), lo = f[k] < lo ? f[k] : lo, hi = hi < f[k] ? f[k] : hi;
       if (n_predicted) {
-        double q;
+        double q = 0.0;
         if ((st = fl_diag_at(&predicted[k], i, &q)) != DATAMUNGE_OK) goto done;
         if (!(q > 0)) {
           st = datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_gain_traces: variances must be positive");

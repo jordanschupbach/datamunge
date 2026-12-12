@@ -142,7 +142,7 @@ static datamunge_status build_surface(datamunge_plot_PlotBuilder* plot, datamung
     const int c = labels[i];
     if (c != 0 && c != 1)
       return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_network_surface: labels must be 0 or 1");
-    double probability;
+    double probability = 0.0;
     const double vx = datamunge_cvec_f64_get(x, i), vy = datamunge_cvec_f64_get(y, i);
     DATAMUNGE_TRY(sample(predict, user, vx, vy, &probability));
     correct += (probability >= 0.5) == (c == 1);

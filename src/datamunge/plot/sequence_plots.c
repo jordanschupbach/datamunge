@@ -175,7 +175,7 @@ datamunge_status datamunge_plot_token_comparison(const datamunge_plot_TokenSeque
   if (!count || !examples) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_token_comparison: no examples");
   if (!out) return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "plot_token_comparison: missing output");
   *out = NULL;
-  double cell, columns;
+  double cell = 0.0, columns = 0.0;
   DATAMUNGE_TRY(token_grid(examples, count, &columns, &cell));
   datamunge_plot_Diagram* diagram;
   DATAMUNGE_TRY(datamunge_plot_Diagram_create(64, 1300, &diagram));

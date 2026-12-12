@@ -826,7 +826,7 @@ datamunge_status datamunge_stats_gam_tensor_smooth(const datamunge_stats_GAMDesi
   if (!design || tensor >= design->tensor_count)
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "GAM: invalid tensor index");
   const datamunge_stats_GAMTensorTerm* term = &design->tensors[tensor];
-  size_t n;
+  size_t n = 0;
   DATAMUNGE_TRY(query_size(coordinates, count, term->count, &n));
   if (!coefficients.data || coefficients.size != design->columns || out.size != n || (n && !out.data))
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "GAM: invalid tensor dimensions");
@@ -880,7 +880,7 @@ datamunge_status datamunge_stats_gam_predict(const datamunge_stats_GAMDesign* de
     datamunge_cvec_f64 coefficients, const datamunge_cvec_f64* predictors, size_t count,
     const datamunge_text* labels, size_t label_count, const datamunge_text* levels, size_t level_count,
     datamunge_vec_f64 out) {
-  size_t n;
+  size_t n = 0;
   DATAMUNGE_TRY(query_size(predictors, count, design ? design->term_count : 0, &n));
   if (label_count && (!labels || label_count != n || !level_count))
     return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "GAM: invalid prediction group labels");

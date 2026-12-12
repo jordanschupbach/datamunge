@@ -129,7 +129,7 @@ static datamunge_status weighted_loss(const Workspace* work, datamunge_cvec_f64 
       const long double difference = (long double)truth - predicted;
       value = difference * difference;
     }
-    double finite;
+    double finite = 0.0;
     DATAMUNGE_TRY(finite_loss(value, &finite));
     /* Materialize both operands before dividing, including on TinyCC. */
     const long double term = (long double)finite;

@@ -238,7 +238,7 @@
       },
       "locked": {
         "lastModified": 1794547791,
-        "narHash": "sha256-2yDy/yrpmnoqyFQcCY7Gl0bnfGNPuIrkMEoi2zgTTOY=",
+        "narHash": "sha256-rBzx8SADnTtlu/WQ+DVHcD1KqSTRaNahP1Me37MDLNM=",
         "owner": "jordanschupbach",
         "repo": "rosetta",
         "rev": "9e5c6a461d738f13b4a607998ba665cb1e7139f4",
