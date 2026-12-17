@@ -29,6 +29,9 @@ TEST(I3d, Every57ActualInitializedKernelHasEqualInflatedTemporalSlices) {
   EXPECT_EQ(s.size(), 114);
 }
 TEST(I3d, PopulationMovingVarianceAndExplicitAllStateMutationPolicy) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   nn::ParameterStore p(1), s(2);
   const auto x = nn::arange(1, 5).reshape({2, 1, 1, 2, 1});

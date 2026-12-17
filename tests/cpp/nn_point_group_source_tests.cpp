@@ -5,6 +5,9 @@
 #include "../fixtures/nn_point_geometry_reference.hpp"
 
 TEST(PointGeometrySource, EveryActualCompactCadGroupAtBothSetAbstractionLevels) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace n = dm::nn;
   namespace m = n::models;
   n::NoGradGuard guard;

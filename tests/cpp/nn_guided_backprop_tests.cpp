@@ -8,6 +8,9 @@ TEST(GuidedBackprop, AllNineSignZeroRulesNonlinearVjpAndActualForwardFiniteDiffe
   GateChecks();
 }
 TEST(GuidedBackprop, All2000RealForwardLogitsUnchangedAndThreeGateCount) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace n = dm::nn;
   namespace m = n::models;
   n::set_num_threads(2);

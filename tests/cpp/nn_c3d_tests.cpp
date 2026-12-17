@@ -15,6 +15,9 @@ TEST(C3d, ActualFullSports1MAndCompactEveryEndpointAnd22Gradients) {
   GraphChecks(true);
 }
 TEST(C3d, EveryDecodedSourceFramePixelAndAnnotationIdentity) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto root = std::filesystem::path((std::filesystem::path(dm::datasets::data_home()) / "action_video"));
   const auto pools = m::LoadVideo(root);
@@ -59,6 +62,9 @@ TEST(C3d, EveryDecodedSourceFramePixelAndAnnotationIdentity) {
   EXPECT_EQ(offset, (std::array<int, 3>{24, 6, 6}));
 }
 TEST(C3d, EveryStaticMotionReferenceFeatureNeighborScoreAndMetric) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto pools = m::LoadVideo((std::filesystem::path(dm::datasets::data_home()) / "action_video"));
   for (bool motion : {false, true}) {

@@ -83,6 +83,9 @@ TEST(TwoStream, InvalidFlowGeometryAndTrainingDropout) {
 #include "../fixtures/nn_two_stream_reference.hpp"
 #include <datamunge/image/read_image.hpp>
 TEST(TwoStream, EveryOriginalResizedFramePixelAndMiddleFrameIdentity) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace n = dm::nn;
   const auto root = std::filesystem::path((std::filesystem::path(dm::datasets::data_home()) / "two_stream"));
   std::map<std::string, n::Tensor> audit;
@@ -122,6 +125,9 @@ TEST(TwoStream, EveryOriginalResizedFramePixelAndMiddleFrameIdentity) {
   EXPECT_EQ(total,10948608);EXPECT_LE(maximum,2e-7);std::cout<<"All10948608 original resized pixels,double-weight oracle with sourceFloat32coordinates max "<<maximum<<std::endl;
 }
 TEST(TwoStream, EveryOriginalHostModalityDescriptorAndMemoryNeighbor) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace n = dm::nn;
   namespace m = n::models;
   const auto pools = m::LoadTwoStream((std::filesystem::path(dm::datasets::data_home()) / "two_stream"));

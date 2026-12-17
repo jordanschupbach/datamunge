@@ -14,6 +14,9 @@ TEST(Sensor, FullBothDatasetsEveryStageAndEveryLearnedGradient) {
   FullChecks();
 }
 TEST(Sensor, EveryOriginalSampleIdLabelAndFitOnlyChannelStatistic) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   namespace r = sensor_reference;
   for (const std::string name : {"ECG200", "BasicMotions"}) {
@@ -51,6 +54,9 @@ TEST(Sensor, EveryOriginalSampleIdLabelAndFitOnlyChannelStatistic) {
   }
 }
 TEST(Sensor, EveryRealReferenceMetricAndSourceIndexDiagnostic) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   namespace r = sensor_reference;
   for (const std::string name : {"ECG200", "BasicMotions"}) {
@@ -75,6 +81,9 @@ TEST(Sensor, EveryRealReferenceMetricAndSourceIndexDiagnostic) {
   }
 }
 TEST(Sensor, BothExplicitSgdCentroidFieldsMatchEveryOracleDistance) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   for (const std::string name : {"ECG200", "BasicMotions"}) {
     const auto d =
@@ -104,6 +113,9 @@ TEST(Sensor, BothExplicitSgdCentroidFieldsMatchEveryOracleDistance) {
   }
 }
 TEST(Sensor, IndependentAllInputGradientsAndEveryChannelReplacement) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   nn::set_num_threads(2);
   const auto d = m::LoadSensor((std::filesystem::path(dm::datasets::data_home()) / "ecg_sensor/BasicMotions"));

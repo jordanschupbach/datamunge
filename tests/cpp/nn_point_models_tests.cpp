@@ -10,6 +10,9 @@ TEST(PointModels, BothFullAndCompactEveryEndpointInventoryAndConnectedGradient) 
   GraphChecks();
 }
 TEST(PointModels, BothFullCanonicalGraphsAllFiniteGradientsOnGenuineMesh) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   nn::set_num_threads(2);
   const auto arrays = LoadClouds((std::filesystem::path(dm::datasets::data_home()) / "modelnet"));
   FullRuntime(arrays);
@@ -71,6 +74,9 @@ TEST(PointModels, IndependentAll18SharedDensePopulationBnInputDerivatives) {
   EXPECT_EQ(count, 18);
 }
 TEST(PointModels, EverySourceMetadataAndRetained256SamplesAlign) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto pools = m::LoadPoints((std::filesystem::path(dm::datasets::data_home()) / "modelnet"));
   std::map<std::string, nn::Tensor> a;
@@ -88,6 +94,9 @@ TEST(PointModels, EverySourceMetadataAndRetained256SamplesAlign) {
   }
 }
 TEST(PointModels, AllMovingStateModesAndInvalidPointContracts) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto data = m::LoadPoints((std::filesystem::path(dm::datasets::data_home()) / "modelnet"));
   for (bool plus : {false, true}) {

@@ -157,8 +157,12 @@ datamunge_status datamunge_nn_crop_resize_plan(
   return DATAMUNGE_OK;
 }
 
-/* Preserve the four additions at coincident taps and the original scatter order. */
-#define SAMPLE_KERNELS(KIND, T)                                                                        \
+/* Preserve the four additions at coincident taps and the original scatter order.
+ * Each forward lerp is one fused multiply-add, as in TensorFlow's FMA builds: its
+ * ResizeBilinear and CropAndResize references are reproduced bit for bit only so
+ * (tests/cpp/nn_jpeg_tests.cpp, NnImageFolder.ResizeMatchesTensorFlow). FMA is also the
+ * single-rounding, more accurate form; the explicit call keeps it compiler-independent. */
+#define SAMPLE_KERNELS(KIND, T, FMA)                                                                   \
   static void forward_##KIND(const datamunge_nn_SamplePlan* p, int64_t channels,                         \
                             const T* source, T fill, T* restrict target) {                             \
     const int64_t h = p->input[1], w = p->input[2], oh = p->output[1], ow = p->output[2];                \
@@ -179,9 +183,9 @@ datamunge_status datamunge_nn_crop_resize_plan(
             const T* br = src + (ty.hi * w + tx.hi) * channels;                                         \
             const T xl = (T)tx.lerp, yl = (T)ty.lerp;                                                   \
             for (int64_t c = 0; c < channels; ++c) {                                                    \
-              const T top = tl[c] + (tr[c] - tl[c]) * xl;                                                \
-              const T bottom = bl[c] + (br[c] - bl[c]) * xl;                                            \
-              target[c] = top + (bottom - top) * yl;                                                   \
+              const T top = FMA(tr[c] - tl[c], xl, tl[c]);                                              \
+              const T bottom = FMA(br[c] - bl[c], xl, bl[c]);                                           \
+              target[c] = FMA(bottom - top, yl, top);                                                  \
             }                                                                                          \
           }                                                                                            \
           target += channels;                                                                          \
@@ -222,8 +226,8 @@ datamunge_status datamunge_nn_crop_resize_plan(
     }                                                                                                  \
   }
 
-SAMPLE_KERNELS(f32, float)
-SAMPLE_KERNELS(f64, double)
+SAMPLE_KERNELS(f32, float, fmaf)
+SAMPLE_KERNELS(f64, double, fma)
 #undef SAMPLE_KERNELS
 
 /** @brief Validate packed input and output byte extents for either leg of the map. */

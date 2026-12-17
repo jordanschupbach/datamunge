@@ -7,6 +7,9 @@ TEST(MedicalVolume, Every646OddEvenResidualKernelProjectionBiasInputHostDerivati
   NumericalChecks();
 }
 TEST(MedicalVolume, ActualAllStagesAnd20LearnedGradients) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   nn::set_num_threads(2);
   GraphChecks();
   namespace m = dm::nn::models;
@@ -24,6 +27,9 @@ TEST(MedicalVolume, ActualAllStagesAnd20LearnedGradients) {
   }
 }
 TEST(MedicalVolume, Every3161088OriginalVoxelAndReleasedLabelSourceIdentity) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto root = std::filesystem::path((std::filesystem::path(dm::datasets::data_home()) / "medical_volume"));
   const auto pools = m::LoadMedical(root);
@@ -53,6 +59,9 @@ TEST(MedicalVolume, Every3161088OriginalVoxelAndReleasedLabelSourceIdentity) {
   EXPECT_EQ(offset, (std::array<int, 3>{64, 16, 64}));
 }
 TEST(MedicalVolume, IndependentEveryFittingMomentBlockFeatureAndNearestScore) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto pools = m::LoadMedical((std::filesystem::path(dm::datasets::data_home()) / "medical_volume"));
   const auto raw = pools[0].voxels.to_vector<float>();
@@ -81,6 +90,9 @@ TEST(MedicalVolume, IndependentEveryFittingMomentBlockFeatureAndNearestScore) {
             medical_reference::MedicalBaseline(pools[0], pools[2]).to_vector<float>());
 }
 TEST(MedicalVolume, IndependentIntensityOnlyRestoreAndNormalizationContracts) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto d = m::LoadMedical((std::filesystem::path(dm::datasets::data_home()) / "medical_volume"));
   nn::ParameterStore p(1049), s(1051), fresh(99), state(100);

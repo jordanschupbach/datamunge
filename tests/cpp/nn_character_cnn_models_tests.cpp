@@ -15,6 +15,9 @@ TEST(CharacterCnn, FullEveryStageAndAll18LearnedGradients) {
   FullChecks();
 }
 TEST(CharacterCnn, EveryRawSourceByteAndExactWordSourceAlignment) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto chars = m::LoadCharacters((std::filesystem::path(dm::datasets::data_home()) / "character"));
   const auto words = m::LoadSentences((std::filesystem::path(dm::datasets::data_home()) / "sentence"));
@@ -67,6 +70,9 @@ TEST(CharacterCnn, EveryRawSourceByteAndExactWordSourceAlignment) {
   EXPECT_EQ(total, 1400);
 }
 TEST(CharacterCnn, EveryRealCharacterCountNbAndExplicitSgdReference) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto d = m::LoadCharacters((std::filesystem::path(dm::datasets::data_home()) / "character"));
   const auto &fit = d.pools[0];
@@ -102,6 +108,9 @@ TEST(CharacterCnn, EveryRealCharacterCountNbAndExplicitSgdReference) {
             2e-5);
 }
 TEST(CharacterCnn, UnknownHolesPaddingControlsAndInvalidDropout) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   nn::set_num_threads(2);
   const auto data = m::LoadCharacters((std::filesystem::path(dm::datasets::data_home()) / "character"));

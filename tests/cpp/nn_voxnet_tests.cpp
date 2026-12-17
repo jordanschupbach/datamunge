@@ -15,6 +15,9 @@ TEST(Voxnet, ActualFull40ClassAndThreeClassGeometryEveryGradient) {
   GraphChecks();
 }
 TEST(Voxnet, EveryVoxelDescriptorAndMemoryPredictionMatchesRetainedHostOracle) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace n = dm::nn;
   namespace m = n::models;
   auto pools = m::LoadVoxnet((std::filesystem::path(dm::datasets::data_home()) / "modelnet"));

@@ -10,6 +10,9 @@ TEST(FactorVideo, ActualBothFullReferenceGraphsAllEndpointsAndEveryLearnedGradie
   GraphChecks(true);
 }
 TEST(FactorVideo, ExplicitBatchStatsMutationAndImmutableInference) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   nn::ParameterStore p(727), s(729);
   const m::FactorVideoConfig c{false, 4, 3};

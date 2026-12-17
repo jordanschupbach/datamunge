@@ -17,6 +17,9 @@ TEST(WaveStack, FullEveryGateAndAll76LearnedGradients) {
   FullChecks();
 }
 TEST(WaveStack, EveryOriginalPcmSampleCodeShiftWindowIdentityAndPrompt) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto root = std::filesystem::path((std::filesystem::path(dm::datasets::data_home()) / "wavenet"));
   const auto data = m::LoadWaveStack(root);
@@ -60,6 +63,9 @@ TEST(WaveStack, EveryOriginalPcmSampleCodeShiftWindowIdentityAndPrompt) {
       EXPECT_EQ(prompt[row * 384 + t], codes.at(ids[row])[t]);
 }
 TEST(WaveStack, EveryOriginalCountMetricAndExplicitSgdReference) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto data = m::LoadWaveStack((std::filesystem::path(dm::datasets::data_home()) / "wavenet"));
   const auto &fit = data.pools[0];

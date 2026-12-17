@@ -15,9 +15,10 @@ machine learning. It is designed to be fast, efficient, and easy to use.
 
 >> Installing
 
-Every language binding installs through its ecosystem's package manager (pip, R CMD INSTALL,
-npm, cargo, NuGet, Maven, gem, LuaRocks, opam, pub, dub, Alire, fpm and more). See
-"Installing as a package" in docs/bindings.md for the commands, manifests and Nix packages.
+Every language binding installs through its ecosystem's package manager (pip, R
+CMD INSTALL, npm, cargo, NuGet, Maven, gem, LuaRocks, opam, pub, dub, Alire, fpm
+and more). See "Installing as a package" in docs/bindings.md for the commands,
+manifests and Nix packages.
 
 >> Demo
 

@@ -4,16 +4,41 @@
 
 > Match treated units to comparable controls, check covariate balance and estimate the effect on the treated
 
-In an observational study, treated and untreated units usually differ before treatment. Matching builds a comparison group that resembles the treated group on measured covariates. It pairs each treated unit with controls that have a similar propensity score, the estimated probability of treatment given the covariates, and then compares outcomes within the matched sample. Because each treated unit keeps its own match, the natural target is the average treatment effect on the treated (ATT).
+In an observational study, treated and untreated units usually differ before
+treatment. Matching builds a comparison group that resembles the treated group
+on measured covariates. It pairs each treated unit with controls that have a
+similar propensity score, the estimated probability of treatment given the
+covariates, and then compares outcomes within the matched sample. Because each
+treated unit keeps its own match, the natural target is the average treatment
+effect on the treated (ATT).
 
-`propensity_score_match` fits a logistic propensity model and matches greedily on it, following MatchIt's nearest-neighbor algorithm. Treated units choose in descending order of propensity, so the hardest cases are matched first. The options control the main design choices:
-- `ratio`: the number of controls per treated unit;
-- `replace`: whether a control may serve several treated units;
-- `caliper`: the largest distance allowed for a match, in standard deviations of the score (`logit_distance` matches on the logit scale, as Austin recommends).
+`propensity_score_match` fits a logistic propensity model and matches greedily
+on it, following MatchIt's nearest-neighbor algorithm. Treated units choose in
+descending order of propensity, so the hardest cases are matched first. The
+options control the main design choices: - `ratio`: the number of controls per
+treated unit; - `replace`: whether a control may serve several treated units; -
+`caliper`: the largest distance allowed for a match, in standard deviations of
+the score (`logit_distance` matches on the logit scale, as Austin recommends).
 
-Treated units without a control inside the caliper are dropped, which changes the estimand to the effect in the treated units that could be matched. The result includes MatchIt's weights and the balance of each covariate before and after matching: standardized mean differences on the treated-SD scale, variance ratios and the largest gap between the empirical CDFs. `matched_effect` fits the weighted outcome regression and clusters the standard error by matched set, or uses an HC1 robust error with replacement. On MatchIt's `lalonde` data, the unit tests reproduce MatchIt's matches, weights and balance tables, and sandwich standard errors, for 1:1, caliper, 2:1 and 2:1-with-replacement matching.
+Treated units without a control inside the caliper are dropped, which changes
+the estimand to the effect in the treated units that could be matched. The
+result includes MatchIt's weights and the balance of each covariate before and
+after matching: standardized mean differences on the treated-SD scale, variance
+ratios and the largest gap between the empirical CDFs. `matched_effect` fits the
+weighted outcome regression and clusters the standard error by matched set, or
+uses an HC1 robust error with replacement. On MatchIt's `lalonde` data, the unit
+tests reproduce MatchIt's matches, weights and balance tables, and sandwich
+standard errors, for 1:1, caliper, 2:1 and 2:1-with-replacement matching.
 
-The simulation has 1000 units and four confounders: \(x_1\) and \(x_2\) normal, \(x_3\) binary and \(x_4\) skewed (exponential). Treatment depends strongly on \(x_1\) and \(x_3\), and about 30% of units are treated. The outcome depends on all four confounders, and the treatment effect \(1+0.5x_1\) grows with \(x_1\), so the ATT (about 1.4) exceeds the average effect in the population (1). Each method's bias is measured against the sample ATT of the units it keeps. For caliper matching that is the ATT of the matched treated, so the table also reports the bias relative to the ATT of all treated units. The results cover 400 simulated studies.
+The simulation has 1000 units and four confounders: \(x_1\) and \(x_2\) normal,
+\(x_3\) binary and \(x_4\) skewed (exponential). Treatment depends strongly on
+\(x_1\) and \(x_3\), and about 30% of units are treated. The outcome depends on
+all four confounders, and the treatment effect \(1+0.5x_1\) grows with \(x_1\),
+so the ATT (about 1.4) exceeds the average effect in the population (1). Each
+method's bias is measured against the sample ATT of the units it keeps. For
+caliper matching that is the ATT of the matched treated, so the table also
+reports the bias relative to the ATT of all treated units. The results cover 400
+simulated studies.
 
 ```{cpp, id=psm, file="figures/propensity_matching.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <datamunge/causal/matching.hpp>
@@ -168,20 +193,35 @@ Plotted study: caliper matching kept 263 of 323 treated units.
 \image(figures/propensity_matching.svg)
 // result_end
 
-The unmatched difference overstates the effect by 1.9, because treated units have much higher values of the confounders. Matching on the propensity score removes most of this bias, but how much depends on the design.
+The unmatched difference overstates the effect by 1.9, because treated units
+have much higher values of the confounders. Matching on the propensity score
+removes most of this bias, but how much depends on the design.
 
-Plain 1:1 matching without replacement is not enough here. The treated group is concentrated at high propensities, where controls are scarce, so after the closest controls are used up the remaining treated units must accept distant ones. The largest standardized difference after matching is still 0.32, the bias is 0.68, and the intervals cover the ATT only 3% of the time. Matching order cannot fix a shortage of comparable controls.
+Plain 1:1 matching without replacement is not enough here. The treated group is
+concentrated at high propensities, where controls are scarce, so after the
+closest controls are used up the remaining treated units must accept distant
+ones. The largest standardized difference after matching is still 0.32, the bias
+is 0.68, and the intervals cover the ATT only 3% of the time. Matching order
+cannot fix a shortage of comparable controls.
 
-A caliper of 0.2 SD of the logit propensity refuses poor matches. Balance becomes good (largest standardized difference 0.09 on average, below the usual 0.1 threshold; see the figure for one study), but 17% of the treated units are dropped. They are the units with the highest \(x_1\), and therefore the largest effects, so the estimand shifts to the effect in the treated units that could be matched. Relative to that target the estimate is biased by +0.16, residual imbalance within the caliper. It happens to lie closer to the full-sample ATT (bias +0.07) because the two errors partly cancel, which should not be relied on. The clustered standard error (0.18) exceeds the empirical SD of the estimate (0.13), and this conservatism gives nominal coverage despite the bias.
+A caliper of 0.2 SD of the logit propensity refuses poor matches. Balance
+becomes good (largest standardized difference 0.09 on average, below the usual
+0.1 threshold; see the figure for one study), but 17% of the treated units are
+dropped. They are the units with the highest \(x_1\), and therefore the largest
+effects, so the estimand shifts to the effect in the treated units that could be
+matched. Relative to that target the estimate is biased by +0.16, residual
+imbalance within the caliper. It happens to lie closer to the full-sample ATT
+(bias +0.07) because the two errors partly cancel, which should not be relied
+on. The clustered standard error (0.18) exceeds the empirical SD of the estimate
+(0.13), and this conservatism gives nominal coverage despite the bias.
 
 2:1 matching with replacement keeps every treated unit and achieves similar balance, because well-matched controls can be reused. It has the smallest bias (0.05). The price is that heavily reused controls get large weights. The HC1 standard error treats those weights as fixed and is very conservative here (0.29 against an empirical SD of 0.17, coverage 99.7%). With replacement, a bootstrap that repeats the matching, or the Abadie–Imbens variance, gives more accurate intervals.
 
 >> Balance and overlap for one study
 
-`plot_balance` draws the balance of each covariate in several samples
-side by side, and `plot_propensity_overlap` the distributions of the
-propensity score. One new study of 1,000 units from the same design is
-matched three ways.
+`plot_balance` draws the balance of each covariate in several samples side by
+side, and `plot_propensity_overlap` the distributions of the propensity score.
+One new study of 1,000 units from the same design is matched three ways.
 
 ```{cpp, id=psm-balance, file="figures/psm-balance.svg", results="markdown", flags="-std=c++23 -O2 $(pkg-config --cflags --libs datamunge) -Wl,-rpath,$(pkg-config --variable=libdir datamunge)"}
 #include <datamunge/causal/balance_plots.hpp>

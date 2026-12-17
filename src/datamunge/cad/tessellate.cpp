@@ -7,8 +7,11 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <map>
 #include <tuple>
+#include <unordered_map>
 
 namespace datamunge::cad {
 namespace {
@@ -442,24 +445,144 @@ void DelaunayTriangulate(const std::vector<Vec2d> &points, std::vector<Triangle>
                (point[0] - b[0]) * along_x + (point[1] - b[1]) * along_y < 0.0;
     };
 
+    // FINDING THE CAVITY. The triangles in conflict with a new point form
+    // one edge-connected region (in a Delaunay triangulation, a conflicting
+    // triangle that does not contain the point has a conflicting neighbour
+    // across an edge facing it, and the region beyond the hull is reached
+    // through the ghosts). So the cavity is found by walking from the last
+    // triangle made to one that contains the point, then flooding across
+    // edges -- instead of testing every triangle, which made a face of n
+    // samples cost n^2 predicate calls. The flood collects the same set
+    // the full scan did, and is visited in storage order below, so the new
+    // triangles, and the output, are exactly what the scan produced.
+    //
+    // Neighbours come from each triangle's directed edges: the triangle
+    // across a -> b is the one that owns b -> a. An entry is rewritten
+    // when a new triangle takes the edge, and is only trusted when it
+    // names a live triangle that really has that edge.
+    auto edge_key = [](int from, int to) {
+        return (static_cast<std::uint64_t>(static_cast<std::uint32_t>(from)) << 32) |
+               static_cast<std::uint32_t>(to);
+    };
+    std::unordered_map<std::uint64_t, std::size_t> owner;
+    owner.reserve(Idx(count) * 6);
+    auto own = [&](std::size_t index) {
+        const Triangle &t = triangles[index];
+        owner[edge_key(t.a, t.b)] = index;
+        owner[edge_key(t.b, t.c)] = index;
+        owner[edge_key(t.c, t.a)] = index;
+    };
+    auto across = [&](int from, int to) -> std::ptrdiff_t {
+        const auto found = owner.find(edge_key(to, from));
+        if (found == owner.end()) return -1;
+        const Triangle &t = triangles[found->second];
+        if (!t.alive) return -1;
+        const bool has = (t.a == to && t.b == from) || (t.b == to && t.c == from) ||
+                         (t.c == to && t.a == from);
+        return has ? static_cast<std::ptrdiff_t>(found->second) : -1;
+    };
+    for (std::size_t k = 0; k < triangles.size(); ++k) own(k);
+
+    // A visibility walk: step across any edge the point lies strictly
+    // beyond. It ends at a real triangle containing the point (closed),
+    // or at a ghost, meaning the point is outside the hull past that edge.
+    // A walk that cannot proceed or runs long gives up, and the caller
+    // falls back to the full scan, so a strange configuration costs time
+    // rather than correctness.
+    auto locate = [&](std::size_t start, int p) -> std::ptrdiff_t {
+        const std::array<double, 2> point = coordinates(p);
+        std::size_t current = start;
+        for (std::size_t steps = 0; steps <= triangles.size(); ++steps) {
+            const Triangle &t = triangles[current];
+            if (t.c == infinity) {
+                // Reached across a hull edge, the point is beyond it. A
+                // ghost the walk starts on is entered unless it does.
+                if (steps > 0 ||
+                    Orient2D(coordinates(t.a).data(), coordinates(t.b).data(), point.data()) > 0) {
+                    return static_cast<std::ptrdiff_t>(current);
+                }
+                const std::ptrdiff_t inside = across(t.a, t.b);
+                if (inside < 0) return -1;
+                current = static_cast<std::size_t>(inside);
+                continue;
+            }
+            const int corners[3] = {t.a, t.b, t.c};
+            std::ptrdiff_t next = -2;
+            for (int k = 0; k < 3; ++k) {
+                const int from = corners[k];
+                const int to = corners[(k + 1) % 3];
+                if (Orient2D(coordinates(from).data(), coordinates(to).data(), point.data()) >= 0) continue;
+                next = across(from, to);
+                break;
+            }
+            if (next == -2) return static_cast<std::ptrdiff_t>(current);
+            if (next < 0) return -1;
+            current = static_cast<std::size_t>(next);
+        }
+        return -1;
+    };
+
     // Dead triangles are compacted away once they outnumber the live
-    // ones. The scan above is over every entry, so leaving them in place
-    // means re-reading the whole history of the triangulation at every
-    // insertion; clearing them out amortises to nothing and cannot change
-    // the result, since a dead triangle is skipped either way.
+    // ones. Leaving them in place would grow the storage with the whole
+    // history of the triangulation; clearing them out amortises to
+    // nothing and cannot change the result, since a dead triangle is
+    // skipped either way. The edge owners are re-pointed after each.
     std::size_t dead = 0;
+    std::size_t last = 0;  // a live triangle: the seed, then the newest
     std::vector<std::pair<int, int>> cavity;
+    std::vector<std::size_t> region;
+    std::vector<std::size_t> frontier;
+    std::vector<int> visited;  // the insertion that last reached each slot
     for (int i = 0; i < count; ++i) {
         if (i == 0 || i == second || i == third) continue;
         if (dead * 2 > triangles.size()) {
+            const Triangle newest = triangles[last];
             triangles.erase(std::remove_if(triangles.begin(), triangles.end(),
                                            [](const Triangle &t) { return !t.alive; }),
                             triangles.end());
             dead = 0;
+            owner.clear();
+            for (std::size_t k = 0; k < triangles.size(); ++k) own(k);
+            const std::ptrdiff_t moved = across(newest.b, newest.a);
+            last = moved >= 0 ? static_cast<std::size_t>(moved) : 0;
+            if (moved < 0) {
+                while (last < triangles.size() && !triangles[last].alive) ++last;
+            }
         }
+
+        region.clear();
+        const std::ptrdiff_t seed_index = locate(last, i);
+        if (seed_index >= 0 && conflicts(triangles[static_cast<std::size_t>(seed_index)], i)) {
+            visited.resize(triangles.size(), -1);
+            frontier.assign(1, static_cast<std::size_t>(seed_index));
+            visited[frontier.front()] = i;
+            while (!frontier.empty()) {
+                const std::size_t index = frontier.back();
+                frontier.pop_back();
+                region.push_back(index);
+                const Triangle t = triangles[index];
+                const int corners[3] = {t.a, t.b, t.c};
+                for (int k = 0; k < 3; ++k) {
+                    const std::ptrdiff_t next = across(corners[k], corners[(k + 1) % 3]);
+                    if (next < 0 || visited[static_cast<std::size_t>(next)] == i) continue;
+                    visited[static_cast<std::size_t>(next)] = i;
+                    if (conflicts(triangles[static_cast<std::size_t>(next)], i)) {
+                        frontier.push_back(static_cast<std::size_t>(next));
+                    }
+                }
+            }
+            std::sort(region.begin(), region.end());
+        } else {
+            // No triangle found by walking: the full scan decides, which
+            // also covers a point that conflicts with nothing (a repeat).
+            for (std::size_t k = 0; k < triangles.size(); ++k) {
+                if (triangles[k].alive && conflicts(triangles[k], i)) region.push_back(k);
+            }
+        }
+
         cavity.clear();
-        for (Triangle &t : triangles) {
-            if (!t.alive || !conflicts(t, i)) continue;
+        for (const std::size_t index : region) {
+            Triangle &t = triangles[index];
             t.alive = false;
             ++dead;
             cavity.push_back({t.a, t.b});
@@ -486,6 +609,8 @@ void DelaunayTriangulate(const std::vector<Vec2d> &points, std::vector<Triangle>
             } else {
                 triangles.push_back(Triangle{from, to, i, true});
             }
+            last = triangles.size() - 1;
+            own(last);
         }
     }
 

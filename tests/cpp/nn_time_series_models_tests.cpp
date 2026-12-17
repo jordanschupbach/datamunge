@@ -13,6 +13,9 @@ TEST(TemporalFcn, FullAllStagesAndEveryLearnedGradient) {
   FullChecks();
 }
 TEST(TemporalFcn, EveryOriginalSignalAndFitOnlyNormalization) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto d = m::LoadSeries((std::filesystem::path(dm::datasets::data_home()) / "time_series"));
   std::map<std::string, m::SeriesData> parts = {
@@ -52,6 +55,9 @@ TEST(TemporalFcn, EveryOriginalSignalAndFitOnlyNormalization) {
   EXPECT_EQ(d.config.standard_deviation, float(std::sqrt(squares / fitting.size())));
 }
 TEST(TemporalFcn, CalibratedPopulationMomentsFrozenStateAndBatchAgreement) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   nn::set_num_threads(2);
   const auto fit = m::LoadSeries((std::filesystem::path(dm::datasets::data_home()) / "time_series")).pools[0];
@@ -102,6 +108,9 @@ TEST(TemporalFcn, CalibratedPopulationMomentsFrozenStateAndBatchAgreement) {
     EXPECT_TRUE(nn::all(nn::equal(before[i], state.parameters()[i])).item<bool>());
 }
 TEST(TemporalFcn, ExplicitSgdCentroidsAndEveryTensorClassificationDiagnostic) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto data = m::LoadSeries((std::filesystem::path(dm::datasets::data_home()) / "time_series"));
   const auto fit = data.pools[0], test = data.pools[2];

@@ -22,6 +22,9 @@ TEST(KimSentence, FullEveryBranchAndEveryLearnedGradient) {
   FullChecks();
 }
 TEST(KimSentence, EveryOriginalWordLengthLabelSourceAndFitOnlyVocabulary) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const std::filesystem::path root = (std::filesystem::path(dm::datasets::data_home()) / "sentence");
   const auto data = m::LoadSentences(root);
@@ -93,6 +96,9 @@ TEST(KimSentence, EveryOriginalWordLengthLabelSourceAndFitOnlyVocabulary) {
   EXPECT_EQ(records, 1400);
 }
 TEST(KimSentence, EveryRealCountNbScoreAndVisibleSgdParity) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   const auto data = m::LoadSentences((std::filesystem::path(dm::datasets::data_home()) / "sentence"));
   const auto &fit = data.pools[0];
@@ -128,6 +134,9 @@ TEST(KimSentence, EveryRealCountNbScoreAndVisibleSgdParity) {
   EXPECT_LE(nn::max(nn::abs(logits - word_reference::SentenceNB(fit, test, v))).item(), 2e-5);
 }
 TEST(KimSentence, StructuralPadGradientsAndObservedOnlyTensorControls) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   nn::set_num_threads(2);
   const auto data = m::LoadSentences((std::filesystem::path(dm::datasets::data_home()) / "sentence"));

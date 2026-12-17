@@ -17,6 +17,9 @@ TEST(Vqa, FullCompactAllStagesAndEveryLearnedModalityGradient) {
   ModelChecks();
 }
 TEST(Vqa, EveryOriginalJpegPixelAndTenHumanAnswerPreparation) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   nn::set_num_threads(2);
   const std::filesystem::path root = (std::filesystem::path(dm::datasets::data_home()) / "vqa");
@@ -102,6 +105,9 @@ TEST(Vqa, EveryOriginalJpegPixelAndTenHumanAnswerPreparation) {
   EXPECT_EQ(m::VqaText(root).size(), 415);
 }
 TEST(Vqa, EveryRealMetricPriorAndPreviewPixelMatchesIndependentHost) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m             = dm::nn::models;
   namespace r             = vqa_reference;
   const auto  split       = m::LoadVqa((std::filesystem::path(dm::datasets::data_home()) / "vqa"));
@@ -175,6 +181,9 @@ TEST(Vqa, EveryRealMetricPriorAndPreviewPixelMatchesIndependentHost) {
   }
 }
 TEST(Vqa, FitOnlyCountsHaveVisibleSgdParityAndExactLargeQuestionIds) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m       = dm::nn::models;
   const auto d      = m::LoadVqa((std::filesystem::path(dm::datasets::data_home()) / "vqa"));
   const auto target = d.fit.target.to(nn::DType::Float64), prefix = d.fit.prefix;

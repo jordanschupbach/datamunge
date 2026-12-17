@@ -19,6 +19,9 @@ TEST(OpenPose, FullCompactAllStagesAndEveryLearnedFeedbackDerivative) {
   ModelChecks();
 }
 TEST(OpenPose, EveryRealTargetAndIndependentSourceDecoder) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   namespace r = paf_reference;
   nn::set_num_threads(2);
@@ -93,6 +96,9 @@ TEST(OpenPose, TensorReferenceSgdAndMissingNaNSafeMetrics) {
   EXPECT_EQ(m::PafFieldMSE(f, f, nn::zeros_like(mask)).item(), 0.);
 }
 TEST(OpenPose, EveryTensorPreviewPixelMatchesIndependentGeometry) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace m = dm::nn::models;
   nn::set_num_threads(2);
   const auto d =

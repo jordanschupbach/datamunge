@@ -1599,41 +1599,29 @@ memcheck:
   valgrind --leak-check=full --track-origins=yes ./build/debug/examples/{{TARGET}}
 
 
-# Coverage builds at -O0; the Nix cc-wrapper's fortify hardening forces
-# -D_FORTIFY_SOURCE, which glibc rejects without optimization (fatal under -Werror),
-# so fortify is dropped from NIX_HARDENING_ENABLE for this build only.
-# C and C++ are both built with GCC so every .gcda file matches gcov (the dev shell's CC is clang).
-# Test failures do not block the report; the recipe still exits non-zero afterwards.
-coverage:
-    rm -rf build/coverage
-    @bash -c 'set -euo pipefail; \
-      if [ -n "${NIX_HARDENING_ENABLE:-}" ]; then \
-        NIX_HARDENING_ENABLE="$(printf "%s\n" $NIX_HARDENING_ENABLE | grep -vxE "fortify3?" | tr "\n" " ")"; \
-        export NIX_HARDENING_ENABLE; \
-      fi; \
-      gtest_prefix=""; \
-      for p in /nix/store/*-gtest-*-dev; do \
-        if [ -f "$p/lib/cmake/GTest/GTestConfig.cmake" ]; then gtest_prefix="$p"; break; fi; \
-      done; \
-      cmake -S tests -B build/coverage/tests -DCMAKE_BUILD_TYPE=Debug -DENABLE_TEST_COVERAGE=ON -DCMAKE_C_COMPILER="$(command -v gcc)" -DCMAKE_CXX_COMPILER="$(command -v g++)" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_MAKE_PROGRAM="$(command -v make)" ${gtest_prefix:+-DCMAKE_PREFIX_PATH="$gtest_prefix"}; \
-      cmake --build build/coverage/tests -j{{ BUILD_JOBS }} --verbose; \
-      ctest_status=0; \
-      ctest --test-dir build/coverage/tests --output-on-failure || ctest_status=$?; \
-      echo "$ctest_status" > build/coverage/ctest-status'
-    mkdir -p build/coverage
-    lcov -c --rc lcov_function_coverage=0 --ignore-errors mismatch,inconsistent,negative --directory build/coverage/tests --output-file build/coverage/coverage.info
-    lcov --ignore-errors inconsistent --ignore-errors unused -r build/coverage/coverage.info '/nix/store/*' --output-file build/coverage/coverage.info
-    lcov --ignore-errors inconsistent --ignore-errors unused -r build/coverage/coverage.info '*/_deps/*' --output-file build/coverage/coverage.info
-    genhtml --rc genhtml_function_coverage=0 --ignore-errors inconsistent --ignore-errors corrupt build/coverage/coverage.info --output-directory build/coverage/html
-    @bash -c 'status="$(cat build/coverage/ctest-status)"; \
-      if [ "$status" != 0 ]; then \
-        echo "coverage: report written to build/coverage/html, but ctest failed (exit $status)" >&2; \
-        exit "$status"; \
-      fi'
+# Line coverage (GCC/gcov, lcov HTML) from an incremental instrumented test tree; see
+# scripts/coverage.sh. Reports go to build/coverage/<c|cpp|full>/html; DATAMUNGE_COVERAGE_CLEAN=1
+# starts over. Test failures do not block a report; the recipe still exits non-zero afterwards.
 
-test-coverage: coverage
+# C tests (tests/c) over the C sources.
+coverage:
+    bash scripts/coverage.sh c {{ BUILD_JOBS }}
+
+# C++ test suites over the C++ sources.
+coverage-cpp:
+    bash scripts/coverage.sh cpp {{ BUILD_JOBS }}
+
+# Every test over every library source.
+coverage-full:
+    bash scripts/coverage.sh full {{ BUILD_JOBS }}
+
+# Open an index of the coverage reports (links the ones that are built).
+view-coverage:
+    bash scripts/coverage.sh view
+
+test-coverage: coverage-full
     @bash -c 'set -euo pipefail; \
-      info="build/coverage/coverage.info"; \
+      info="build/coverage/full/coverage.info"; \
       test -f "$info"; \
       awk -v want1="$(pwd)/src/datamunge/datamunge.cpp" -v want2="$(pwd)/src/datamunge/datamunge_c.c" '\'' \
         function finish() { \
